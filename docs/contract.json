@@ -28878,6 +28878,7 @@
                     "asked",
                     "said",
                     "chose",
+                    "replied",
                     "automation",
                     "from"
                   ]
@@ -28886,6 +28887,9 @@
                   "type": "string"
                 },
                 "card": {
+                  "type": "string"
+                },
+                "cardId": {
                   "type": "string"
                 },
                 "key": {
@@ -30445,6 +30449,7 @@
                       "asked",
                       "said",
                       "chose",
+                      "replied",
                       "automation",
                       "from"
                     ]
@@ -30453,6 +30458,9 @@
                     "type": "string"
                   },
                   "card": {
+                    "type": "string"
+                  },
+                  "cardId": {
                     "type": "string"
                   },
                   "key": {
@@ -140302,6 +140310,7 @@
                     "asked",
                     "said",
                     "chose",
+                    "replied",
                     "automation",
                     "from"
                   ]
@@ -140310,6 +140319,9 @@
                   "type": "string"
                 },
                 "card": {
+                  "type": "string"
+                },
+                "cardId": {
                   "type": "string"
                 },
                 "key": {
