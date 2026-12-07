@@ -1,3 +1,4 @@
+import { readsSeenUpdate } from "@shared/contractFeatures";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { reportDrawnUpdate, reportWhileHere, type Touches } from "./useSeenReport";
@@ -16,10 +17,10 @@ describe("drawn update request compatibility", () => {
     const seenUpdate = vi.fn(async () => {
       throw new Error("Unsupported request");
     });
-    await reportDrawnUpdate(drawn, {}, { seen, seenUpdate });
+    await reportDrawnUpdate(drawn, readsSeenUpdate(undefined, undefined), { seen, seenUpdate });
     await reportDrawnUpdate(
       drawn,
-      { protocolVersion: "12.0.0", changes: ["another-change"] },
+      readsSeenUpdate("12.0.0", ["another-change"]),
       { seen, seenUpdate },
     );
     expect(seen.mock.calls).toEqual([
@@ -35,12 +36,12 @@ describe("drawn update request compatibility", () => {
     // An older home names the change; a home on major 13 or later folds the name in.
     await reportDrawnUpdate(
       drawn,
-      { protocolVersion: "12.0.0", changes: ["card-current-update-seen"] },
+      readsSeenUpdate("12.0.0", ["card-current-update-seen"]),
       { seen, seenUpdate },
     );
     await reportDrawnUpdate(
       drawn,
-      { protocolVersion: PROTOCOL_VERSION, changes: [] },
+      readsSeenUpdate(PROTOCOL_VERSION, []),
       { seen, seenUpdate },
     );
     expect(seenUpdate.mock.calls).toEqual([
@@ -49,7 +50,7 @@ describe("drawn update request compatibility", () => {
     ]);
     await reportDrawnUpdate(
       { ...drawn, currentUpdateId: undefined },
-      { protocolVersion: PROTOCOL_VERSION },
+      readsSeenUpdate(PROTOCOL_VERSION, undefined),
       { seen, seenUpdate },
     );
     expect(seenUpdate).toHaveBeenCalledTimes(2);
