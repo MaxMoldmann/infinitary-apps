@@ -26,7 +26,6 @@
   "settleDiscardingAfterTurn": "Discarding once its crewmate finishes what it is doing",
   "settleFollowupDeferred": "after this merges, waits for your Start",
   "settleFollowupDeferredSentence": "It waits for this to merge, then for your Start. It does not hold this merge up.",
-  "settleFollowupFilingUnread": "Your first mate has not looked at it yet.",
   "settleFollowupFilingVerdict": "Your first mate’s verdict: {verdict}",
   "settleMerging": "Merging",
   "settleMergingAfterTurn": "Merging once its crewmate finishes what it is doing",

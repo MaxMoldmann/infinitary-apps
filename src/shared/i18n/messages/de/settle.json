@@ -26,7 +26,6 @@
   "settleDiscardingAfterTurn": "Wird verworfen, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
   "settleFollowupDeferred": "nach dem Zusammenführen wartet sie auf dein Starten",
   "settleFollowupDeferredSentence": "Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.",
-  "settleFollowupFilingUnread": "Dein erster Offizier hat sie sich noch nicht angesehen.",
   "settleFollowupFilingVerdict": "Urteil deines ersten Offiziers: {verdict}",
   "settleMerging": "Wird zusammengeführt",
   "settleMergingAfterTurn": "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",

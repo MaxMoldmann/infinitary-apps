@@ -5808,7 +5808,6 @@ public enum PhoneMessages {
     public static func `settleDiscardingAfterTurn`() -> String { PhoneWords.format("settleDiscardingAfterTurn", []) }
     public static func `settleFollowupDeferred`() -> String { PhoneWords.format("settleFollowupDeferred", []) }
     public static func `settleFollowupDeferredSentence`() -> String { PhoneWords.format("settleFollowupDeferredSentence", []) }
-    public static func `settleFollowupFilingUnread`() -> String { PhoneWords.format("settleFollowupFilingUnread", []) }
     public static func `settleFollowupFilingVerdict`(`verdict`: String) -> String { PhoneWords.format("settleFollowupFilingVerdict", [`verdict`]) }
     public static func `settleMerging`() -> String { PhoneWords.format("settleMerging", []) }
     public static func `settleMergingAfterTurn`() -> String { PhoneWords.format("settleMergingAfterTurn", []) }
@@ -12175,7 +12174,6 @@ extension PhoneWords {
         "settleDiscardingAfterTurn": [],
         "settleFollowupDeferred": [],
         "settleFollowupDeferredSentence": [],
-        "settleFollowupFilingUnread": [],
         "settleFollowupFilingVerdict": ["verdict"],
         "settleMerging": [],
         "settleMergingAfterTurn": [],

@@ -5595,7 +5595,6 @@
 "settleDiscardingAfterTurn" = "Descartando assim que o tripulante terminar o que está fazendo";
 "settleFollowupDeferred" = "depois desta mesclagem, aguarda você pressionar Iniciar";
 "settleFollowupDeferredSentence" = "Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.";
-"settleFollowupFilingUnread" = "Seu imediato ainda não olhou.";
 "settleFollowupFilingVerdict" = "Parecer do seu imediato: %1$@";
 "settleMerging" = "Mesclando";
 "settleMergingAfterTurn" = "Mesclando assim que o tripulante terminar o que está fazendo";

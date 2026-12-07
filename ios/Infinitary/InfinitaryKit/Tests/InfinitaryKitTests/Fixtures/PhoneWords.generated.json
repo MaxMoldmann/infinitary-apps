@@ -4966,7 +4966,6 @@
   {"said":{"m":"settleDiscardingAfterTurn"},"words":"Discarding once its crewmate finishes what it is doing"},
   {"said":{"m":"settleFollowupDeferred"},"words":"after this merges, waits for your Start"},
   {"said":{"m":"settleFollowupDeferredSentence"},"words":"It waits for this to merge, then for your Start. It does not hold this merge up."},
-  {"said":{"m":"settleFollowupFilingUnread"},"words":"Your first mate has not looked at it yet."},
   {"said":{"m":"settleFollowupFilingVerdict","a":{"verdict":"‹verdict›"}},"words":"Your first mate’s verdict: ‹verdict›"},
   {"said":{"m":"settleMerging"},"words":"Merging"},
   {"said":{"m":"settleMergingAfterTurn"},"words":"Merging once its crewmate finishes what it is doing"},

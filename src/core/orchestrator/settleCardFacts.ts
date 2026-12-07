@@ -1029,7 +1029,7 @@ export class SettleFacts {
       tasks.crewFilingOrigin(followUp.id) !== undefined,
       () => tasks.starts.stoppedByCaptain(followUp),
     );
-    if (filing === "unread") return englishOf(said("settleFollowupFilingUnread"));
+    if (filing === "unread") return `${englishOf(said("taskQueueWaitFilingUnread"))}.`;
     if (filing === "yours")
       return englishOf(
         said("settleFollowupFilingVerdict", { verdict: followUp.verdict?.trim() ?? "" }),
