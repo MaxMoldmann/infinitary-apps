@@ -193,13 +193,13 @@ export function computerPool(
   }
   // A model this Mac's catalog lacks takes the computer's own word, by model
   // and not by provider: OpenRouter's whole list, and Gemini 4 Neon when this
-  // Mac's catalog keeps only its shipped Gemini row (#706).
-  const catalogKeys = new Set(models.map((model) => servedModelKey(model)));
+  // Mac's catalog keeps only its shipped Gemini row (#706). `add` skips the
+  // catalog's own models.
   for (const row of signIns?.served ?? []) {
     const account = signIns?.accounts.find((entry) => entry.id === row.accountId);
     if (!account || !choice.serves(account)) continue;
     for (const model of row.models) {
-      if (catalogKeys.has(servedModelKey(model)) || isCustomApiProvider(model.provider)) continue;
+      if (isCustomApiProvider(model.provider)) continue;
       add(model.provider, model.id, model.name ?? model.id);
     }
   }
@@ -211,6 +211,7 @@ export function computerPool(
     quota?.generatedAt ?? new Date(nowMs).toISOString(),
     nowMs,
   ).models;
+  const describedKeys = new Set(catalog.map((model) => servedModelKey(model)));
   const providers = [...accounts.keys()];
   const count = `${offered.length} ${offered.length === 1 ? "model" : "models"}`;
   return {
@@ -220,8 +221,11 @@ export function computerPool(
     accounts,
     place: who,
     note: `${who}'s own sign-ins (${providers.length > 0 ? providers.join(", ") : "none"}): ${count}`,
+    // Only a model the pool's catalog gives no row: Gemini 4 Neon added above
+    // is ranked by this computer's Antigravity reading, OpenRouter's is not.
     unowned: extra
       .filter((model) => !isCustomApiProvider(model.provider))
+      .filter((model) => !describedKeys.has(servedModelKey(model)))
       .map(({ provider, id }) => ({ provider, id })),
   };
 }
