@@ -53,9 +53,9 @@ export const STOP_GRACE_MS = 2_000;
 const REPORT_OUTPUT_MAX_BYTES = 1024 * 1024;
 
 /** The sign-in check: exits non-zero with no browser when the program has no usable sign-in. */
-export const USAGE_CHECK_ARGS = ["usage", "--json"] as const;
+const USAGE_CHECK_ARGS = ["usage", "--json"] as const;
 
-export const USAGE_REPORT_ARGS = [
+const USAGE_REPORT_ARGS = [
   "-p",
   "/usage",
   "--output-format",
@@ -108,7 +108,6 @@ export async function readUsageReport(options: {
       kind: "usage",
       baseArgs: [],
       geminiDir: options.geminiDir,
-      printTimeout: PRINT_TIMEOUT,
       env: baseEnv,
       platform,
     }).env;
