@@ -1,0 +1,113 @@
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createJcodeSessionFactory } from "../../src/core/jcode/jcodeSession";
+import { BoundsWatcher } from "../../src/core/session/bounds";
+import type { ModelSession, SessionFactory } from "../../src/core/session/session";
+import { type StubApi, type StubReply, servedByJcodeStub } from "./jcodeStub";
+import { manualClock } from "./manualClock";
+import { socketScratchDir } from "./scratchDirs";
+import type { ContractWorld } from "./sessionContract";
+
+/**
+ * Jcode's world for the session contract (`tests/helpers/sessionContract.ts`):
+ * the real daemon in a private instance, on a stub OpenAI-compatible
+ * provider (`jcodeStub.ts`), with no provider login inherited and telemetry
+ * off. Nothing is mocked inside the runtime and nothing reaches the network.
+ *
+ * The instance home is the world's own, one per case, so each case's
+ * conversation starts in Jcode's store fresh and a resume finds the same
+ * store its token names. It goes under `/tmp` by its short name because the
+ * daemon's own sockets live in it, and a socket's whole path must fit in 104
+ * bytes (`socketScratchDir`).
+ */
+
+const PROVIDER = "infinitary-stub";
+const MODEL = "stub-1";
+
+/** The model the stub serves, as the daemon's runtime reports it. */
+export const JCODE_CONTRACT_MODEL = { provider: PROVIDER, id: MODEL } as const;
+
+function filesUnder(dir: string): string[] {
+  try {
+    return readdirSync(dir, { recursive: true, encoding: "utf8" });
+  } catch {
+    return [];
+  }
+}
+
+/** The contract stamps the records under a directory hold. */
+function contractEntries(dir: string): Record<string, unknown>[] {
+  return filesUnder(dir)
+    .filter((name) => name.endsWith(".jsonl"))
+    .flatMap((name) => readFileSync(join(dir, name), "utf8").trim().split("\n"))
+    .map((line) => JSON.parse(line) as { type?: string; customType?: string; data?: unknown })
+    .filter((entry) => entry.type === "custom" && entry.customType === "fm-contract")
+    .map((entry) => entry.data as Record<string, unknown>);
+}
+
+export async function jcodeContractWorld(api: StubApi): Promise<ContractWorld> {
+  const root = socketScratchDir("jcode-contract-");
+  const homeDir = join(root, "home");
+  const instanceHome = join(root, "instance");
+  mkdirSync(homeDir, { recursive: true });
+  mkdirSync(instanceHome, { recursive: true, mode: 0o700 });
+  writeFileSync(
+    join(instanceHome, "config.toml"),
+    `[provider]
+default_provider = "${PROVIDER}"
+default_model = "${MODEL}"
+
+[providers.${PROVIDER}]
+type = "openai-compatible"
+base_url = "${api.url}/v1"
+api_key = "stub-key"
+requires_api_key = true
+model_catalog = false
+default_model = "${MODEL}"
+models = [{ id = "${MODEL}", context_window = 128000, input = ["text"] }]
+
+[tools]
+auto_background_timeout_ms = 0
+`,
+  );
+  const sessionsDir = join(root, "firstmate", "sessions");
+  const first = api.requests.length;
+  const clock = manualClock();
+  const opened = new Map<ModelSession, boolean>();
+  const base: SessionFactory = new BoundsWatcher(clock).factory(
+    createJcodeSessionFactory({ home: instanceHome, enabled: () => true }),
+  );
+  const factory: SessionFactory = {
+    ...base,
+    open: async (spec) => {
+      const session = await base.open(spec);
+      opened.set(session, false);
+      void session.closed().then(() => opened.set(session, true));
+      return session;
+    },
+  };
+  return {
+    factory,
+    advance: clock.advance,
+    binding: { backend: "jcode", home: instanceHome },
+    foreignBinding: { backend: "claude", accountId: "acct_claude" },
+    model: { provider: PROVIDER, id: MODEL },
+    homeDir,
+    paths: {
+      firstmateHomeDir: homeDir,
+      firstmateSessionsDir: sessionsDir,
+      firstmateClaudeDir: join(root, "claude"),
+    },
+    answer: (reply) => api.answer(reply as StubReply),
+    reached: async () => {
+      if (api.requests.length === first) await api.nextRequest();
+    },
+    // The steer's frame is written before `softInterruptWithId` resolves, so
+    // the daemon holds it by the time the session says it does.
+    holds: async () => {},
+    served: () => api.requests.slice(first).map(servedByJcodeStub),
+    records: () => filesUnder(root).filter((name) => name.endsWith(".jsonl")),
+    stamps: async () => contractEntries(sessionsDir),
+    released: () => [...opened.values()].every((closed) => closed),
+  };
+}
