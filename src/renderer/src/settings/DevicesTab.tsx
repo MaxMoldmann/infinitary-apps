@@ -1033,6 +1033,7 @@ function HomeDevicesTab() {
       now={now}
       removing={removing}
       abilityAsk={abilityAsk}
+      onAbilityAsked={() => setAbilityAsk(null)}
       carrying={carrying}
       changing={changing}
       moving={moving}
@@ -1513,6 +1514,7 @@ export function DevicesTabView(
                         ? props.abilityAsk.ability
                         : undefined
                     }
+                    onAbilityAsked={props.onAbilityAsked}
                   />
                   {props.packageUpdate?.id === device.id &&
                     (props.workerAskingAddress ||

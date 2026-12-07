@@ -4087,10 +4087,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ 컴퓨터가 일등항해사를 조작할 수 있음";
 "settingsDevicesAbilityFixedAnotherUser" = "%1$@(으)로 연 Infinitary는 %1$@의 것이에요.";
 "settingsDevicesAbilityFixedJoinedBefore" = "컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "자체 일등항해사를 실행하므로 이 일등항해사는 조작만 해요.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.";
 "settingsDevicesAbilityFixedPhone" = "휴대폰은 조작만 해요.";
 "settingsDevicesAbilityFixedRunnerWork" = "일등항해사를 실행하는 컴퓨터는 항상 작업을 맡아요.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "일등항해사를 실행하므로 항상 조작할 수 있어요.";
+"settingsDevicesAbilityFixedSameComputer" = "일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.";
 "settingsDevicesAbilityKeepOn" = "켠 채로 두기";
 "settingsDevicesAbilityTurnOff" = "끄기";
 "settingsDevicesAbilityUnreadable" = "지금은 각 컴퓨터가 할 수 있는 일을 읽을 수 없어 아무것도 바뀌지 않았어요.";
@@ -6124,6 +6125,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary가 종료되는 데 5분 넘게 걸려 업데이트를 중단했고, 아무것도 설치하지 않았습니다.";
 "viewBrowserAddressUpdateThere" = "여기에 주소를 입력하려면 %1$@의 Infinitary를 업데이트하세요.";
 "viewBrowserHttpUpdateThere" = "여기서 http로 사이트를 열려면 %1$@의 Infinitary를 업데이트하세요.";
+"viewControlOnAgain" = "이 컴퓨터에서 %1$@의 일등항해사를 다시 조작할 수 있어요.";
 "viewFromHomeOnly" = "이 항목은 %1$@의 설정에만 있어요. 그곳에서 이 카드로 선택하세요.";
 "viewFromHomeOnlyThere" = "이 항목은 일등항해사의 컴퓨터 설정에만 있어요. 그곳에서 이 카드로 선택하세요.";
 "viewGoogleUpdateThere" = "여기서 Google에 로그인하려면 %1$@의 Infinitary를 업데이트하세요.";

@@ -240,7 +240,7 @@ describe("the connection serves the core to paired devices", () => {
         inReach: false,
         controlling: false,
         // A Mac that joined only to control has no part that takes work.
-        abilities: { control: { on: true }, work: { on: false, fixed: "joined-before" } },
+        abilities: { control: { on: true }, work: { on: false, fixed: "same-computer" } },
       });
 
       // Firstmate opens there: in reach and controlling, pushed to the window.

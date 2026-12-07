@@ -191,7 +191,7 @@ describe("the home's connection", () => {
         name: "Studio Mac",
         pairedAt: clock.now(),
         onThisMac: true,
-        abilities: { control: { on: true }, work: { on: false, fixed: "joined-before" } },
+        abilities: { control: { on: true }, work: { on: false, fixed: "same-computer" } },
       },
     ]);
 

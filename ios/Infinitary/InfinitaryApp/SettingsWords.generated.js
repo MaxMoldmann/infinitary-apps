@@ -19451,6 +19451,7 @@ ${events}` : prompt;
     "phone",
     "another-user",
     "own-first-mate",
+    "same-computer",
     "joined-before",
     "runs-first-mate",
     "runner-work"
@@ -20067,6 +20068,14 @@ ${events}` : prompt;
        */
       command: commandNoticeSchema.optional(),
       /**
+       * This computer's work takes work for the first mate on `name`, which
+       * turned off its Can control your first mate (docs/view.md, "A computer
+       * that cannot control"): with `control` false the window says so; once
+       * it is turned back on while this window runs, `control` is true and the
+       * window offers Control it from here, with no new link.
+       */
+      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
+      /**
        * The window stands beside Infinitary started by a command, which runs
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
@@ -20081,6 +20090,11 @@ ${events}` : prompt;
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * This window's own entry on the first mate's list, so its Devices
+       * tab tells which row it is (docs/devices.md, "What a computer can do").
+       */
+      deviceId: string().min(1).max(64).optional(),
       /**
        * The first mate there refused this computer's window because its Can
        * control your first mate is off (docs/devices.md, "What a computer can

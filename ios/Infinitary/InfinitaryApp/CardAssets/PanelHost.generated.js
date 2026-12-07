@@ -108868,31 +108868,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesAbilityFixedOwnFirstMate() {
     switch (currentLanguage()) {
       case "ar":
-        return `يشغّل نائب قبطان خاصًا به، لذا يتحكم في هذا فقط.`;
+        return `يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.`;
       case "de":
-        return `Er hat einen eigenen ersten Offizier und steuert diesen hier nur.`;
+        return `Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.`;
       case "es":
-        return `Tiene su propio primer oficial, así que solo controla este.`;
+        return `Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.`;
       case "fr":
-        return `Il a son propre second, il ne fait donc que contrôler celui-ci.`;
+        return `Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.`;
       case "ja":
-        return `自分の一等航海士を実行しているため、こちらは操作だけを行います。`;
+        return `自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。`;
       case "ko":
-        return `자체 일등항해사를 실행하므로 이 일등항해사는 조작만 해요.`;
+        return `자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.`;
       case "pt-BR":
-        return `Ele tem um imediato próprio, então só controla este.`;
+        return `Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.`;
       case "vi":
-        return `Máy này chạy thuyền phó riêng, nên chỉ điều khiển thuyền phó này.`;
+        return `Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.`;
       case "zh-Hans":
-        return `它运行着自己的大副，所以只控制这一个。`;
+        return `它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。`;
       case "zh-Hant":
-        return `它執行著自己的大副，所以只控制這一個。`;
+        return `它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。`;
       case "en-XA":
-        return `[Îţ ŕûñš á ƒîŕšţ ɱáţé öƒ îţš öŵñ, šö îţ öñļý çöñţŕöļš ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţ ŕûñš á ƒîŕšţ ɱáţé öƒ îţš öŵñ öŕ ţáķéš ŵöŕķ ƒöŕ áñöţĥéŕ, šö îţ öñļý çöñţŕöļš ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮It runs a first mate of its own, so it only controls this one.‬`;
+        return `‮It runs a first mate of its own or takes work for another, so it only controls this one.‬`;
     }
-    return `It runs a first mate of its own, so it only controls this one.`;
+    return `It runs a first mate of its own or takes work for another, so it only controls this one.`;
   }
   function settingsDevicesAbilityFixedPhone() {
     switch (currentLanguage()) {
@@ -108980,6 +108980,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮It runs your first mate, so it always controls it.‬`;
     }
     return `It runs your first mate, so it always controls it.`;
+  }
+  function settingsDevicesAbilityFixedSameComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنه Infinitary ثانٍ على حاسوب نائب القبطان، الذي يأخذ العمل أصلًا.`;
+      case "de":
+        return `Es ist ein zweites Infinitary auf dem Computer des ersten Offiziers, der die Arbeit schon übernimmt.`;
+      case "es":
+        return `Es un segundo Infinitary en la computadora del primer oficial, que ya acepta el trabajo.`;
+      case "fr":
+        return `C’est un deuxième Infinitary sur l’ordinateur du second, qui prend déjà le travail.`;
+      case "ja":
+        return `一等航海士のコンピューター上の2つ目の Infinitary です。作業はそのコンピューターがすでに引き受けています。`;
+      case "ko":
+        return `일등항해사 컴퓨터의 두 번째 Infinitary예요. 작업은 그 컴퓨터가 이미 맡고 있어요.`;
+      case "pt-BR":
+        return `É um segundo Infinitary no computador do imediato, que já aceita o trabalho.`;
+      case "vi":
+        return `Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.`;
+      case "zh-Hans":
+        return `这是大副所在电脑上的第二个 Infinitary，那台电脑已经在接工作。`;
+      case "zh-Hant":
+        return `這是大副所在電腦上的第二個 Infinitary，那部電腦已經在接工作。`;
+      case "en-XA":
+        return `[Îţ îš á šéçöñð Îñƒîñîţáŕý öñ ţĥé ƒîŕšţ ɱáţé'š çöɱþûţéŕ, ŵĥîçĥ áļŕéáðý ţáķéš ţĥé ŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It is a second Infinitary on the first mate's computer, which already takes the work.‬`;
+    }
+    return `It is a second Infinitary on the first mate's computer, which already takes the work.`;
   }
   function settingsDevicesAbilityKeepOn() {
     switch (currentLanguage()) {
@@ -178770,6 +178799,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Update Infinitary on ${mac} before opening a site over http here.`;
   }
+  function viewControlOnAgain(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا الحاسوب التحكم في نائب القبطان على ${name} مجددًا.`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier auf ${name} wieder steuern.`;
+      case "es":
+        return `Esta computadora puede volver a controlar a tu primer oficial en ${name}.`;
+      case "fr":
+        return `Cet ordinateur peut de nouveau contrôler votre second sur ${name}.`;
+      case "ja":
+        return `このコンピューターから ${name} の一等航海士をまた操作できます。`;
+      case "ko":
+        return `이 컴퓨터에서 ${name}의 일등항해사를 다시 조작할 수 있어요.`;
+      case "pt-BR":
+        return `Este computador pode controlar seu imediato em ${name} de novo.`;
+      case "vi":
+        return `Máy tính này lại có thể điều khiển thuyền phó của bạn trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑又可以控制 ${name} 上的大副了。`;
+      case "zh-Hant":
+        return `這部電腦又可以控制 ${name} 上的大副了。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ ${name} áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer can control your first mate on ‬${name}‮ again.‬`;
+    }
+    return `This computer can control your first mate on ${name} again.`;
+  }
   function viewFromHomeOnly(input2) {
     const mac = input2.mac;
     switch (currentLanguage()) {
@@ -185909,6 +185968,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesAbilityFixedPhone,
     settingsDevicesAbilityFixedRunnerWork,
     settingsDevicesAbilityFixedRunsFirstMate,
+    settingsDevicesAbilityFixedSameComputer,
     settingsDevicesAbilityKeepOn,
     settingsDevicesAbilityTurnOff,
     settingsDevicesAbilityUnreadable,
@@ -187996,6 +188056,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateWindowsShutdownTimeout,
     viewBrowserAddressUpdateThere,
     viewBrowserHttpUpdateThere,
+    viewControlOnAgain,
     viewFromHomeOnly,
     viewFromHomeOnlyThere,
     viewGoogleUpdateThere,
@@ -191128,6 +191189,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesAbilityFixedPhone": [],
     "settingsDevicesAbilityFixedRunnerWork": [],
     "settingsDevicesAbilityFixedRunsFirstMate": [],
+    "settingsDevicesAbilityFixedSameComputer": [],
     "settingsDevicesAbilityKeepOn": [],
     "settingsDevicesAbilityTurnOff": [],
     "settingsDevicesAbilityUnreadable": [],
@@ -193215,6 +193277,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateWindowsShutdownTimeout": [],
     "viewBrowserAddressUpdateThere": ["mac"],
     "viewBrowserHttpUpdateThere": ["mac"],
+    "viewControlOnAgain": ["name"],
     "viewFromHomeOnly": ["mac"],
     "viewFromHomeOnlyThere": [],
     "viewGoogleUpdateThere": ["mac"],
@@ -195724,6 +195787,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "phone",
     "another-user",
     "own-first-mate",
+    "same-computer",
     "joined-before",
     "runs-first-mate",
     "runner-work"
@@ -203109,6 +203173,14 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       command: commandNoticeSchema.optional(),
       /**
+       * This computer's work takes work for the first mate on `name`, which
+       * turned off its Can control your first mate (docs/view.md, "A computer
+       * that cannot control"): with `control` false the window says so; once
+       * it is turned back on while this window runs, `control` is true and the
+       * window offers Control it from here, with no new link.
+       */
+      workFor: strictObject({ name: string().min(1).max(256), control: boolean() }).optional(),
+      /**
        * The window stands beside Infinitary started by a command, which runs
        * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
        * quitting closes only the window, and Settings → General offers Stop.
@@ -203123,6 +203195,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * This window's own entry on the first mate's list, so its Devices
+       * tab tells which row it is (docs/devices.md, "What a computer can do").
+       */
+      deviceId: string().min(1).max(64).optional(),
       /**
        * The first mate there refused this computer's window because its Can
        * control your first mate is off (docs/devices.md, "What a computer can

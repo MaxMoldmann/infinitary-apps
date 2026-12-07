@@ -97,7 +97,7 @@ While the first mate's computer cannot answer the list at all, such as while it 
 Under the facts of every device's row, This computer's included, the micro label "What it can do" (`--text-xs --fg-3`) over two rows, each the switch's name in `--text-sm --fg-1`, one `--text-sm --fg-2` line under it, and the core `Switch` on the right, named for a screen reader as "Mac mini can control your first mate":
 - "Can control your first mate", with "Infinitary open there shows your first mate and its cards."
 - "Can take work", with "New tasks can start there."
-  A switch the device lacks the part for stays a Tab stop, `off`, with its reason in place of its line and as the switch's note: "A phone only controls.", "Infinitary opened as Builder is Builder's own.", "It runs a first mate of its own, so it only controls this one.", "Joined before computers could do both.
+  A switch the device lacks the part for stays a Tab stop, `off`, with its reason in place of its line and as the switch's note: "A phone only controls.", "Infinitary opened as Builder is Builder's own.", "It runs a first mate of its own or takes work for another, so it only controls this one.", "It is a second Infinitary on the first mate's computer, which already takes the work.", "Joined before computers could do both.
   Add it again to change this."; This computer's two read "It runs your first mate, so it always controls it." and "The computer that runs your first mate always takes work."
   No switch waits on the other.
   Turning one on happens at once and asks nothing.

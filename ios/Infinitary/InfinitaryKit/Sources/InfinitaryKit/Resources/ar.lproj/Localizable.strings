@@ -4087,10 +4087,11 @@
 "settingsDevicesAbilityControlNamed" = "يمكن لـ %1$@ التحكم في نائب القبطان";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary المفتوح باسم %1$@ خاص بـ %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "يشغّل نائب قبطان خاصًا به، لذا يتحكم في هذا فقط.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.";
 "settingsDevicesAbilityFixedPhone" = "الهاتف يتحكم فقط.";
 "settingsDevicesAbilityFixedRunnerWork" = "الحاسوب الذي يشغّل نائب القبطان يأخذ العمل دائمًا.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "يشغّل نائب القبطان، لذا يتحكم فيه دائمًا.";
+"settingsDevicesAbilityFixedSameComputer" = "إنه Infinitary ثانٍ على حاسوب نائب القبطان، الذي يأخذ العمل أصلًا.";
 "settingsDevicesAbilityKeepOn" = "إبقاؤه مفعّلًا";
 "settingsDevicesAbilityTurnOff" = "إيقاف";
 "settingsDevicesAbilityUnreadable" = "لا يمكن قراءة ما يُسمح لكل حاسوب بفعله الآن، لذا لم يتغير شيء.";
@@ -6122,6 +6123,7 @@
 "updateWindowsShutdownTimeout" = "استغرق Infinitary أكثر من خمس دقائق ليُغلق، لذا توقّف التحديث ولم يُثبَّت شيء.";
 "viewBrowserAddressUpdateThere" = "حدّث Infinitary على %1$@ قبل كتابة عنوان هنا.";
 "viewBrowserHttpUpdateThere" = "حدّث Infinitary على %1$@ قبل فتح موقع عبر http هنا.";
+"viewControlOnAgain" = "يمكن لهذا الحاسوب التحكم في نائب القبطان على %1$@ مجددًا.";
 "viewFromHomeOnly" = "هذا موجود في الإعدادات على %1$@ فقط. اختره من هذه البطاقة هناك.";
 "viewFromHomeOnlyThere" = "هذا موجود في الإعدادات على حاسوب نائب القبطان فقط. اختره من هذه البطاقة هناك.";
 "viewGoogleUpdateThere" = "حدّث Infinitary على %1$@ لتسجيل الدخول إلى Google من هنا.";

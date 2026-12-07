@@ -75,6 +75,7 @@ While Can control your first mate is off for this computer on MacBook Pro's list
 It cannot control it.
 To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here".
 Its work keeps running, and the window opens again by itself once the switch is back on.
+Infinitary opened there while the switch is off opens as its own app, with the same words in a strip under the input; once the switch is back on, the strip reads "This computer can control your first mate on MacBook Pro again." with a secondary Control it from here, which switches the window with no new link.
 
 **Live, catching up or out of reach.**
 The top line says how fresh what this window shows is.
