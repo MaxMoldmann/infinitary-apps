@@ -31,8 +31,8 @@ import { Fragment, useState } from "react";
 import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../design";
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
-import { TailscaleWayRow } from "./DevicesLinks";
 import { abilitiesLead, DeviceAbilities } from "./DeviceAbilities";
+import { TailscaleWayRow } from "./DevicesLinks";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
