@@ -860,7 +860,58 @@ describe("a change rebuilt on an open batch's version", () => {
     );
   });
 
-  it("is left out, never carried with work that is not approved, once a change it was built on is neither ahead of it nor merged", async () => {
+  // Intent: INF-10199's fix 1, which the captain picked: a rebuilt change whose batch lost a
+  // change it carried goes onto the batch's new version by itself when its own difference still
+  // combines, without the work that left, and its crewmate rebuilds only on a real clash.
+  it("goes alone as its own difference once a change it was built on left the batch, without that change's work", async () => {
+    const at = host();
+    const rows = change(at, ROWS);
+    const exported = change(at, EXPORT);
+    const first = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [rows, exported],
+      at: AT,
+    });
+    await pushBatch({ repoDir: at.home, branch: BATCH, head: first.head, expected: null });
+    const rebuilt: BatchChange = {
+      ...change(at, {
+        ...COUNT,
+        files: { "src/count.ts": "export const count = (rows: string[]) => rows.length;\n" },
+        from: `origin/${BATCH}`,
+      }),
+      onBatch: {
+        head: first.head,
+        members: [
+          { taskId: rows.taskId, head: rows.head },
+          { taskId: exported.taskId, head: exported.head },
+        ],
+      },
+    };
+
+    // The export change left the batch: the batch now carries the rows change alone.
+    const result = await combine({
+      repoDir: at.home,
+      defaultBranch: "main",
+      changes: [rows, rebuilt],
+      at: AT + 60_000,
+    });
+
+    expect(result.leftOut).toEqual([]);
+    expect(result.members.map((member) => member.taskId)).toEqual(["task-rows", "task-count"]);
+    const countCommit = result.members[1]?.commit as string;
+    expect(run(at.home, "diff", "--name-only", `${countCommit}^`, countCommit)).toBe(
+      "src/count.ts",
+    );
+    expect(run(at.home, "ls-tree", "-r", "--name-only", result.head)).not.toContain(
+      "src/export.ts",
+    );
+    expect(run(at.home, "show", `${result.head}:src/report.ts`)).toBe(
+      "export const rows = ['date', 'total', 'zone'];",
+    );
+  });
+
+  it("is left out, never carried with work that is not approved, once a change it was built on is neither ahead of it nor merged and its own difference clashes without it", async () => {
     const at = host();
     const { rebuilt } = await openBatch(at);
     const exported = change(at, EXPORT);
