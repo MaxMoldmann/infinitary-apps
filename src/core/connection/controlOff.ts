@@ -55,7 +55,7 @@ export function refuseControl<C extends Pick<Client, "changes">>(
  * went off. The local door is the captain's own and is never cut.
  */
 export function cutWhatTheListRefuses<C extends Client>(
-  clients: readonly C[],
+  clients: Iterable<C>,
   devices: Pick<PairedDevices, "holds" | "controls">,
   cut: (client: C, code: number, reason: string) => void,
 ): void {
