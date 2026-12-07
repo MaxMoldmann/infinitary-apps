@@ -7,7 +7,7 @@
 
 import { decode } from "@toon-format/toon";
 import { basename } from "node:path";
-import { parseServedInput } from "../../src/shared/servedFrame.ts";
+import { parseServedInput, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
 import { cardWordOf } from "./cards.ts";
 
 // --------------------------------------------------------------------------
@@ -383,7 +383,8 @@ export function parseTurnText(raw: string): {
   ops: string[];
   user: string | null;
 } {
-  const framed = parseServedInput(raw);
+  // The words marks only cut the model's text blocks (`servedTextBlocks`).
+  const framed = parseServedInput(withoutWordsMarks(raw));
   if (framed) {
     const bodies = (kind: string) =>
       framed.filter((segment) => segment.kind === kind).map((segment) => segment.body);
