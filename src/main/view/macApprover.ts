@@ -225,7 +225,12 @@ export class MacApprover {
     return this.approver() ? SECRET_MAC_WORDS.notSetUp(home) : SECRET_MAC_WORDS.cannotApprove(home);
   }
 
-  /** The home cannot confirm the person and no device can allow there: its own card says so, and this window adds nothing. */
+  /**
+   * The home cannot confirm the person and no device can allow there. A use
+   * card says so itself and this window adds nothing; a key bring card does
+   * not say so, and this window still adds nothing, while a Bring press is
+   * refused with `notApproving`'s words.
+   */
   private noApprover(): boolean {
     return this.approvers?.length === 0;
   }
