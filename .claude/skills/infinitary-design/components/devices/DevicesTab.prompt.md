@@ -20,7 +20,7 @@ A computer added before every computer could do both keeps what it could do - on
 **Your first mates** (the captain's ask: "let's plan a similar functionality on desktop app", after the phone's).
 On every desktop the tab opens with a micro label `YOUR FIRST MATES`, the line "The window shows one at a time.
 Switch at the top of the window, or here.", and one box in the Projects list's shape with a row per first mate this computer keeps: this computer's own first, where it hosts one, then each kept one in the order it was added.
-A row: a `StatusDot` (`ok`, `warn` for one not answering from here or out of reach, or `idle` for one that cannot be controlled from here), the computer's name, and a `--text-sm --fg-2` line, "Shown now", "On this computer", "Answers now", "Not answering from here", "Cannot control it" (with no Switch button, as its Can control your first mate is off for this computer) or "Checking…", joined by " · " with "This computer runs its work" for the one whose work runs here, or "MacBook Pro lists this computer as one that runs work; none runs here" for one an older first mate listed so.
+A row: a `StatusDot` (`ok`, `warn` for one not answering from here or out of reach, or `idle` for one that cannot be controlled from here), the computer's name, and a `--text-sm --fg-2` line, "Shown now", "On this computer", "Answers now", "Not answering from here", "Cannot control it" (with no Switch button, as its Can control your first mate is off for this computer) or "Checking…", joined by " · " with "This computer takes work for it" for the one whose work runs here, or "MacBook Pro lists this computer as one that runs work; none runs here" for one an older first mate listed so.
 The window shows one at a time, so the shown row keeps the full look and every other row is gray (the captain's ask: "the active one should remain normal, while inactive ones use gray").
 The shown row's dot is the only one that glows, and its name stays `--fg-1`.
 Every other row's name is `--fg-3` and its dot `idle`, except a first mate not answering from here, whose dot stays `warn`; its line under the name still says how it answers.
@@ -252,6 +252,7 @@ In it a micro label, one `--text-sm --fg-2` line, the link or command on one lin
   Paste this link into Infinitary on your other computer, at its first launch.", and "Copy link".
 - a command for another computer: `NEW COMMAND · ANOTHER COMPUTER`, "Run this once in Terminal on the other computer, as the user who should run its work.
   It gets Infinitary from this computer, so both need the same network.", and "Copy command".
+- a link or a command made with one of + A computer's switches off (`AddAMac.prompt.md`, "What it can do") opens with "It adds a computer that takes work only and cannot control your first mate." or "It adds a computer that can control your first mate and takes no work.", in place of the link's line that the other computer will show it and can run work for it.
 - a command for another user: `NEW COMMAND · RUNNING AS ANOTHER USER`, "Log in as the user who should run the work, and run this once in Terminal.
   Switch back when it says it joined.", and "Copy command".
 
