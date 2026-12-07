@@ -9,13 +9,14 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
-import { mkdir, open, writeFile } from "node:fs/promises";
+import { mkdir, open, rm, writeFile } from "node:fs/promises";
 import { connect } from "node:net";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import { LOCAL_DOOR_FOLDER } from "@shared/connection";
 import {
   HOME_ABANDON_ORDER,
   HOME_ARRIVE_ORDER,
+  HOME_HOLDS_ORDER,
   HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
   HOME_MOVE_MANIFEST_LINES,
@@ -25,6 +26,7 @@ import {
   type HomeMoveFacts,
   type HomeMoveManifestHead,
   type HomeMoveOrderChannel,
+  homeMoveIdSchema,
   homeMoveOrders,
   type RecordFile,
 } from "@shared/homeMove";
@@ -41,6 +43,7 @@ import {
   PACK_BYTES,
   ReceivedList,
   readManifest,
+  receivedBytes,
   splitPack,
   turnTaker,
   unpackBytes,
@@ -139,6 +142,12 @@ export class IncomingHomeMove {
   private readonly received = new Map<string, ReceivedList>();
   /** This process's own mark on what it noted arrived whole (`ReceivedList`). */
   private readonly run = randomUUID();
+  /**
+   * For each move asking what this computer holds, the folders earlier
+   * unfinished moves left, read at its first ask, each with its list of
+   * what arrived whole there, whose notes go as their files are taken or removed.
+   */
+  private readonly earlier = new Map<string, { dir: string; list: ReceivedList }[]>();
 
   constructor(private readonly options: IncomingHomeMoveOptions) {}
 
@@ -151,11 +160,13 @@ export class IncomingHomeMove {
         return this.receive(homeMoveOrders[HOME_RECEIVE_ORDER].request.parse(args)[0]);
       case HOME_PACK_ORDER:
         return this.pack(homeMoveOrders[HOME_PACK_ORDER].request.parse(args)[0]);
+      case HOME_HOLDS_ORDER:
+        return this.holds(homeMoveOrders[HOME_HOLDS_ORDER].request.parse(args)[0]);
       case HOME_ARRIVE_ORDER:
         return this.arrive(homeMoveOrders[HOME_ARRIVE_ORDER].request.parse(args)[0]);
       case HOME_ABANDON_ORDER: {
-        const [{ move }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
-        return this.abandon(move);
+        const [{ move, cancelled }] = homeMoveOrders[HOME_ABANDON_ORDER].request.parse(args);
+        return this.abandon(move, cancelled === true);
       }
       case HOME_LOCK_ORDER: {
         const [{ move, hybrid }] = homeMoveOrders[HOME_LOCK_ORDER].request.parse(args);
@@ -180,6 +191,7 @@ export class IncomingHomeMove {
     const held = await readStandbyLock(custody);
     if (held === "unavailable") return { key: null };
     let key = held?.publicKey;
+    if (key) this.adoptLockMade(move, key);
     if (!key) {
       const made = makeLock();
       const bytes = Buffer.from(JSON.stringify(made));
@@ -194,6 +206,27 @@ export class IncomingHomeMove {
     }
     const half = hybrid ? await keepHalf(custody) : undefined;
     return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
+  }
+
+  /**
+   * The lock an earlier unfinished move made, which this move uses now: its
+   * note moves to this move's folder, so removing that earlier folder never
+   * takes away the lock this move's Secrets are sealed to, and this move's
+   * own abandon removes it.
+   */
+  private adoptLockMade(move: string, key: string): void {
+    for (const earlier of this.unfinished(move)) {
+      const file = join(this.dirOf(earlier), LOCK_MADE_FILE);
+      try {
+        const made = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
+        if (made.key !== key) continue;
+        mkdirSync(this.dirOf(move), { recursive: true, mode: 0o700 });
+        renameSync(file, join(this.dirOf(move), LOCK_MADE_FILE));
+        return;
+      } catch {
+        // No lock made for that move, or one this move does not use.
+      }
+    }
   }
 
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
@@ -261,10 +294,16 @@ export class IncomingHomeMove {
    * An arrive cut short while the first mate started is settled first: a
    * first mate running here keeps the move.
    */
-  private abandon(move: string): Promise<{ dropped: boolean }> {
+  private abandon(move: string, cancelled = false): Promise<{ dropped: boolean }> {
     const running = this.abandoning.get(move);
     if (running) return running;
-    const abandoned = this.abandonOnce(move).finally(() => this.abandoning.delete(move));
+    const abandoned = this.abandonOnce(move)
+      .then((answer) => {
+        // The captain cancelled: what earlier unfinished moves left goes too.
+        if (answer.dropped && cancelled) void this.dropUnfinished(move);
+        return answer;
+      })
+      .finally(() => this.abandoning.delete(move));
     this.abandoning.set(move, abandoned);
     return abandoned;
   }
@@ -276,6 +315,7 @@ export class IncomingHomeMove {
     this.undo(move);
     await this.dropLockMade(move);
     this.closeReceived(move);
+    this.closeEarlier(move);
     rmSync(dir, { recursive: true, force: true });
     return { dropped: true };
   }
@@ -310,9 +350,139 @@ export class IncomingHomeMove {
     rmSync(join(dir, ARRIVING_FILE), { force: true });
     rmSync(join(dir, "files"), { recursive: true, force: true });
     this.closeReceived(move);
+    this.closeEarlier(move);
     for (const suffix of ["", "-wal", "-shm"])
       rmSync(join(dir, `${RECEIVED_FILE}${suffix}`), { force: true });
+    // The move arrived: what earlier unfinished moves left can serve no other.
+    void this.dropUnfinished(move);
     return arrived;
+  }
+
+  /**
+   * The moves whose folders here were left by a move that never reached the
+   * stop (docs/devices.md, "What an earlier move left"): neither arrived nor
+   * arriving, with no list of files, which the old home sends only after it
+   * stopped, and with no order of theirs being answered. A move that reached
+   * the stop is left for its own old home, since only this computer's answer
+   * to it decides whether the first mate starts again there.
+   */
+  private unfinished(except: string): string[] {
+    let names: string[];
+    try {
+      names = readdirSync(this.options.arrivingDir);
+    } catch {
+      return [];
+    }
+    return names.filter((name) => {
+      if (name === except || !homeMoveIdSchema.safeParse(name).success) return false;
+      if (this.arriving.has(name) || this.abandoning.has(name) || this.fromCopy.has(name))
+        return false;
+      const dir = this.dirOf(name);
+      if (existsSync(join(dir, ARRIVED_FILE)) || existsSync(join(dir, ARRIVING_FILE))) return false;
+      const files = join(dir, "files");
+      return (
+        !existsSync(join(files, HOME_MOVE_MANIFEST_LINES)) &&
+        !existsSync(join(files, HOME_MOVE_MANIFEST))
+      );
+    });
+  }
+
+  /** What earlier unfinished moves left here, by what each noted arriving whole. */
+  private leftBytes(): number {
+    let bytes = 0;
+    for (const move of this.unfinished("")) bytes += receivedBytes(join(this.dirOf(move), RECEIVED_FILE));
+    return bytes;
+  }
+
+  /**
+   * Removes every folder an earlier unfinished move left, once `move`
+   * arrived or the captain cancelled it, each with a lock made for it alone.
+   * The files go off the event loop's thread, since a folder may hold a
+   * million of them.
+   */
+  private async dropUnfinished(move: string): Promise<void> {
+    for (const earlier of this.unfinished(move)) {
+      try {
+        this.closeReceived(earlier);
+        for (const [asking, lists] of this.earlier)
+          if (lists.some((each) => each.dir === this.dirOf(earlier))) this.closeEarlier(asking);
+        await this.dropLockMade(earlier);
+        await rm(this.dirOf(earlier), { recursive: true, force: true });
+        // i18n-exempt: a line of the work log, not shown
+        this.options.log(`removed what an earlier move left: ${earlier}`);
+      } catch (caught) {
+        // i18n-exempt: a line of the work log, not shown
+        this.options.log(`could not remove what an earlier move left: ${String(caught)}`);
+      }
+    }
+  }
+
+  private closeEarlier(move: string): void {
+    for (const { list } of this.earlier.get(move) ?? []) list.close();
+    this.earlier.delete(move);
+  }
+
+  /**
+   * Which of these files this move lacks (`inf:home:holds`): one it kept
+   * whole already is not lacking, nor one an earlier unfinished move left
+   * with the same path, size and SHA-256, which is renamed into this move's
+   * files. Any other copy an earlier move left of that path is removed, so
+   * what is left there only ever counts what a later move may still use.
+   */
+  private async holds(order: { move: string; files: RecordFile[] }): Promise<{ lacks: number[] }> {
+    const dir = this.dirOf(order.move);
+    if (existsSync(join(dir, ARRIVED_FILE))) return { lacks: [] };
+    const received = this.receivedOf(order.move);
+    let earlier = this.earlier.get(order.move);
+    if (!earlier) {
+      earlier = this.unfinished(order.move).map((move) => ({
+        dir: this.dirOf(move),
+        list: new ReceivedList(join(this.dirOf(move), RECEIVED_FILE), this.run),
+      }));
+      this.earlier.set(order.move, earlier);
+    }
+    const left = earlier;
+    const at = (root: string, path: string) => join(root, "files", ...path.split("/"));
+    const sized = (file: string, size: number) => {
+      try {
+        return statSync(file).size === size;
+      } catch {
+        return false;
+      }
+    };
+    const lacks: number[] = [];
+    const holdsOne = async (file: RecordFile): Promise<boolean> => {
+      const mine = at(dir, file.path);
+      if (sized(mine, file.size)) {
+        if (received.holds(file)) return true;
+        if ((await hashFile(mine)) === file.sha256) {
+          received.keep([file]);
+          return true;
+        }
+      }
+      let taken = false;
+      for (const other of left) {
+        const there = at(other.dir, file.path);
+        if (!existsSync(there)) continue;
+        if (!taken && sized(there, file.size) && (await hashFile(there)) === file.sha256) {
+          received.forget([file.path]);
+          await mkdir(dirname(mine), { recursive: true, mode: 0o700 });
+          renameSync(there, mine);
+          received.keep([file]);
+          taken = true;
+        } else await rm(there, { force: true });
+        other.list.forget([file.path]);
+      }
+      return taken;
+    };
+    // A few at once: each hash waits on the disk, not the processor.
+    let next = 0;
+    const asker = async () => {
+      for (let index = next++; index < order.files.length; index = next++)
+        if (!(await holdsOne(order.files[index] as RecordFile))) lacks.push(index);
+    };
+    await Promise.all(Array.from({ length: WRITES_AT_ONCE }, asker));
+    return { lacks: lacks.sort((a, b) => a - b) };
   }
 
   /** Undoes an arrive that stopped part way, from what it kept of how far it went. */
@@ -448,6 +618,7 @@ export class IncomingHomeMove {
       firstMateRunning: await firstMateAnswers(join(homeData, LOCAL_DOOR_FOLDER)),
       background: this.options.background,
       secrets: { lock: this.options.lock !== undefined, own: keepsSecrets(homeData) },
+      leftBytes: this.leftBytes(),
     };
   }
 
