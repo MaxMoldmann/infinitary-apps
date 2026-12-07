@@ -210,6 +210,31 @@ struct PhoneCards<Content: View>: View {
         built = Set(PhoneCardRing.slots(around: index, count: stack.count, side: ringSide).map { stack[$0.place].id })
     }
 
+    @ViewBuilder
+    private func cardPane(for card: PhoneCard, shown: Bool, visible: Bool, replyLeaves: Bool, deckBridge: PhoneDeckBridge? = nil) -> some View {
+        if let entry = card.panelEntryID, let panels {
+            PhonePanelCardPane(entryID: entry, model: panels, shown: shown, visible: visible, row: row)
+        } else {
+            PhoneCardPane(card: card, session: session, bodies: card.isPast ? nil : bodies,
+                // INF-5445 piece 2: each card's picks, the words in its field and its queued notes are the card's draft,
+                // which the session shares with every other screen (docs/ios.md, "Unsent picks on the phone").
+                fill: card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id),
+                reply: Binding(get: { session.cardDrafts.words[card.id] ?? "" }, set: { session.cardDrafts.type(card.id, words: $0) }),
+                notes: Binding(get: { session.cardDrafts.notes[card.id] ?? [] }, set: { session.cardDrafts.note(card.id, notes: $0) }),
+                photos: Binding(get: { fieldPhotos[card.id] ?? [] }, set: { fieldPhotos[card.id] = $0 }),
+                onSeen: { session.markSeen(card) },
+                onRead: { newRead.insert(Self.newKey(card)) },
+                onHide: { past = nil },
+                onSent: { sent += 1 },
+                shown: shown, visible: visible,
+                replyLeaves: replyLeaves,
+                row: row,
+                onTask: { messageContext.openTask = $0 }, onDraft: { messageContext.draft = $0 },
+                side: Binding(get: { sides[card.id] ?? PhoneCardSide() }, set: { sides[card.id] = $0 }),
+                deckBridge: deckBridge)
+        }
+    }
+
     /// INF-9611: deck view when Swipe to decide is on: up to two peeking cards behind the shown card,
     /// bottom-anchored lean, stamps, Reduce Motion darkening + side chip, and throw gesture.
     private var cardDeck: some View {
@@ -217,50 +242,18 @@ struct PhoneCards<Content: View>: View {
         return ZStack(alignment: .top) {
             ForEach(deckSlots) { place in
                 let c = place.card
+                let leaves = !c.value["holdsPlace"].flag && visibleStack.count > 1
                 if place.depth == 1 && deck.showsNextCard {
-                    if let entry = c.panelEntryID, let panels {
-                        PhonePanelCardPane(entryID: entry, model: panels, shown: false, visible: false, row: row)
-                            .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
-                            .zIndex(2)
-                    } else {
-                        PhoneCardPane(card: c, session: session, bodies: c.isPast ? nil : bodies,
-                            fill: c.isPast ? c.value["answers"] : session.cardDrafts.fill(c.id),
-                            reply: Binding(get: { session.cardDrafts.words[c.id] ?? "" }, set: { session.cardDrafts.type(c.id, words: $0) }),
-                            notes: Binding(get: { session.cardDrafts.notes[c.id] ?? [] }, set: { session.cardDrafts.note(c.id, notes: $0) }),
-                            photos: Binding(get: { fieldPhotos[c.id] ?? [] }, set: { fieldPhotos[c.id] = $0 }),
-                            onSeen: {}, onRead: {}, onHide: {}, onSent: {},
-                            shown: false, visible: false,
-                            replyLeaves: !c.value["holdsPlace"].flag && visibleStack.count > 1,
-                            row: row, onTask: { _ in }, onDraft: { _ in },
-                            side: Binding(get: { sides[c.id] ?? PhoneCardSide() }, set: { sides[c.id] = $0 }))
-                            .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
-                            .zIndex(2)
-                    }
+                    cardPane(for: c, shown: false, visible: false, replyLeaves: leaves)
+                        .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
+                        .zIndex(2)
                 } else if place.depth > 0 {
                     PhoneCardDeckEdge(row: row, deck: deck, depth: place.depth)
                         .background(alignment: .top) { if place.depth == 1 { loading(c) } }
                         .zIndex(Double(3 - place.depth))
-                } else if let entry = c.panelEntryID, let panels {
-                    PhonePanelCardPane(entryID: entry, model: panels, shown: true,
-                                       visible: !moving && messageContext.cardsVisible, row: row)
-                        .modifier(PhoneCardDeckShown(deck: deck, reduceMotion: reduceMotion, rightToLeft: isRightToLeft))
-                        .zIndex(4)
                 } else {
-                    PhoneCardPane(card: c, session: session, bodies: c.isPast ? nil : bodies,
-                        fill: c.isPast ? c.value["answers"] : session.cardDrafts.fill(c.id),
-                        reply: Binding(get: { session.cardDrafts.words[c.id] ?? "" }, set: { session.cardDrafts.type(c.id, words: $0) }),
-                        notes: Binding(get: { session.cardDrafts.notes[c.id] ?? [] }, set: { session.cardDrafts.note(c.id, notes: $0) }),
-                        photos: Binding(get: { fieldPhotos[c.id] ?? [] }, set: { fieldPhotos[c.id] = $0 }),
-                        onSeen: { session.markSeen(c) },
-                        onRead: { newRead.insert(Self.newKey(c)) },
-                        onHide: { past = nil },
-                        onSent: { sent += 1 },
-                        shown: true, visible: !moving && messageContext.cardsVisible,
-                        replyLeaves: !c.value["holdsPlace"].flag && visibleStack.count > 1,
-                        row: row,
-                        onTask: { messageContext.openTask = $0 }, onDraft: { messageContext.draft = $0 },
-                        side: Binding(get: { sides[c.id] ?? PhoneCardSide() }, set: { sides[c.id] = $0 }),
-                        deckBridge: deckBridge)
+                    cardPane(for: c, shown: true, visible: !moving && messageContext.cardsVisible,
+                             replyLeaves: leaves, deckBridge: deckBridge)
                         .modifier(PhoneCardDeckShown(deck: deck, reduceMotion: reduceMotion, rightToLeft: isRightToLeft))
                         .zIndex(4)
                 }
@@ -282,32 +275,18 @@ struct PhoneCards<Content: View>: View {
             ForEach(rowCards) { place in
                 let card = place.card
                 let shown = place.slot == 0
-                if let entry = card.panelEntryID, let panels {
-                    PhonePanelCardPane(entryID: entry, model: panels, shown: shown,
-                                       visible: shown && !moving && messageContext.cardsVisible, row: row)
+                if card.panelEntryID != nil && panels != nil {
+                    cardPane(for: card, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
+                             replyLeaves: !card.value["holdsPlace"].flag && stack.count > 1)
                         .modifier(PhoneCardRowPlace(row: row, slot: place.slot))
                 } else if !place.built {
                     PhoneCardRowEdge(row: row)
                         .background(alignment: .top) { loading(card) }
                         .modifier(PhoneCardRowPlace(row: row, slot: place.slot))
                 } else {
-                PhoneCardPane(card: card, session: session, bodies: card.isPast ? nil : bodies,
-                    // INF-5445 piece 2: each card's picks, the words in its field and its queued notes are the card's draft,
-                    // which the session shares with every other screen (docs/ios.md, "Unsent picks on the phone").
-                    fill: card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id),
-                    reply: Binding(get: { session.cardDrafts.words[card.id] ?? "" }, set: { session.cardDrafts.type(card.id, words: $0) }),
-                    notes: Binding(get: { session.cardDrafts.notes[card.id] ?? [] }, set: { session.cardDrafts.note(card.id, notes: $0) }),
-                    photos: Binding(get: { fieldPhotos[card.id] ?? [] }, set: { fieldPhotos[card.id] = $0 }),
-                    onSeen: { session.markSeen(card) },
-                    onRead: { newRead.insert(Self.newKey(card)) },
-                    onHide: { past = nil },
-                    onSent: { sent += 1 },
-                    shown: shown, visible: shown && !moving && messageContext.cardsVisible,
-                    replyLeaves: !card.value["holdsPlace"].flag && stack.count > 1,
-                    row: row,
-                    onTask: { messageContext.openTask = $0 }, onDraft: { messageContext.draft = $0 },
-                    side: Binding(get: { sides[card.id] ?? PhoneCardSide() }, set: { sides[card.id] = $0 }))
-                    .modifier(PhoneCardRowPlace(row: row, slot: place.slot))
+                    cardPane(for: card, shown: shown, visible: shown && !moving && messageContext.cardsVisible,
+                             replyLeaves: !card.value["holdsPlace"].flag && stack.count > 1)
+                        .modifier(PhoneCardRowPlace(row: row, slot: place.slot))
                 }
             }
         }

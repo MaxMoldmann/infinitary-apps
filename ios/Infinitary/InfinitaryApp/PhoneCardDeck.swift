@@ -135,7 +135,7 @@ struct PhoneCardDeckBehind: ViewModifier {
 }
 
 /// A peeking card behind the shown card in the deck (`peekPt = 8`, `peekScale = 0.97`).
-/// Drawn as a plain raised surface at rest so accessibility finds only the shown card's controls.
+/// Drawn as a plain raised surface while the deck is still, with the next card's body loading behind it (INF-3460).
 struct PhoneCardDeckEdge: View {
     let row: PhoneCardRow
     let deck: PhoneCardDeckState
