@@ -1,3 +1,4 @@
+import { channelIn } from "@shared/codeNames";
 import {
   CONNECTION_CLOSE,
   DEVICE_ABILITIES,
@@ -96,7 +97,6 @@ export function welcomeAbilities(
 export function tellOwnAbilities(
   clients: Iterable<Client>,
   devices: Pick<PairedDevices, "controls" | "takesWork" | "holds">,
-  send: (client: Client, channel: string, payload: OwnAbilities) => void,
 ): void {
   for (const client of clients) {
     if (client.local || client.closing || !client.welcomed || client.role !== "work") continue;
@@ -105,6 +105,7 @@ export function tellOwnAbilities(
     const told = JSON.stringify(abilities);
     if (told === client.toldAbilities) continue;
     client.toldAbilities = told;
-    send(client, OWN_ABILITIES_LIVE, abilities);
+    const channel = channelIn(OWN_ABILITIES_LIVE, client.spelling);
+    client.out.send(JSON.stringify({ t: "live", channel, payload: abilities }));
   }
 }
