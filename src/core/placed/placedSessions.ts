@@ -144,7 +144,7 @@ export type PlacedSessionsOptions = {
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
+  profiles: { pi: ControlProfile } & Partial<Record<SessionBackend, ControlProfile>>;
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string | undefined;
   /** A paired computer as the list shows it (`ownNameOf`, `ownWordOf`, `takesNewWork`). */
@@ -842,10 +842,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    // A computer offers the three backends it can run there, so a backend
-    // another home admitted opens nothing here.
-    const profiles: Partial<Record<SessionBackend, ControlProfile>> = this.options.profiles;
-    const profile = profiles[backend];
+    const profile = this.options.profiles[backend];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.
