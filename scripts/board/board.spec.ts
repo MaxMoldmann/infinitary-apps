@@ -7,7 +7,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
-import electronPath from "electron";
 import { openDatabase } from "../../src/core/storage/db";
 import type { Card } from "../../src/shared/cards";
 import { settingFrom } from "../../src/shared/envSettings";
@@ -268,25 +267,26 @@ async function inFront(app: ElectronApplication): Promise<void> {
 /**
  * Covers the app's window with another program's window over the whole
  * screen, as another app in front of it does; the cover is a program of its
- * own, so none of its processes is counted.
+ * own, so none of its processes is counted. macOS tells a window it is
+ * covered only by an opaque window: an Electron window over it, framed or
+ * not, leaves the page visible, so the cover is a plain opaque window drawn
+ * through osascript.
  */
 function coverWindow(): { stop: () => void } {
-  const dir = scratchDir("infinitary-board-cover-");
-  writeFileSync(
-    join(dir, "main.js"),
-    `const { app, BrowserWindow, screen } = require("electron");
-app.whenReady().then(() => {
-  const { bounds } = screen.getPrimaryDisplay();
-  const win = new BrowserWindow({ ...bounds, frame: false, backgroundColor: "#808080", alwaysOnTop: true });
-  win.loadURL("about:blank");
-  app.focus({ steal: true });
-});`,
-  );
-  writeFileSync(
-    join(dir, "package.json"),
-    JSON.stringify({ name: "board-cover", main: "main.js" }),
-  );
-  const child = spawn(electronPath as unknown as string, [dir], { stdio: "ignore" });
+  const script = `ObjC.import("Cocoa");
+const ns = $.NSApplication.sharedApplication;
+ns.setActivationPolicy($.NSApplicationActivationPolicyRegular);
+const cover = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(
+  $.NSScreen.mainScreen.frame, $.NSWindowStyleMaskBorderless, $.NSBackingStoreBuffered, false);
+cover.opaque = true;
+cover.backgroundColor = $.NSColor.grayColor;
+cover.level = $.NSFloatingWindowLevel;
+cover.makeKeyAndOrderFront(null);
+ns.activateIgnoringOtherApps(true);
+for (;;) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));`;
+  const child = spawn("/usr/bin/osascript", ["-l", "JavaScript", "-e", script], {
+    stdio: "ignore",
+  });
   return { stop: () => child.kill() };
 }
 
