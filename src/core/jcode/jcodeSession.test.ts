@@ -35,6 +35,12 @@ function crewmateSpec(
   return { ...spec, tools: [] };
 }
 
+function only<T>(tools: readonly T[]): T {
+  const [one] = tools;
+  if (!one) throw new Error("the tool mapping produced no tool");
+  return one;
+}
+
 function factory(admitted: boolean) {
   return createJcodeSessionFactory({ home: HOME, enabled: () => admitted });
 }
@@ -97,7 +103,7 @@ describe("the app's tools, as Jcode custom tools", () => {
   });
 
   it("keeps the name, the words and the schema the model reads on every backend, and caps the call at the measured deadline", () => {
-    const [tool] = jcodeToolsOf([lookUp]);
+    const tool = only(jcodeToolsOf([lookUp]));
     expect(tool.name).toBe("look_up");
     expect(tool.description).toBe("Read a named thing.");
     expect(tool.parameters).toEqual(lookUp.parameters);
@@ -115,7 +121,9 @@ describe("the app's tools, as Jcode custom tools", () => {
         throw new Error("the command exited 1");
       },
     });
-    const [ok, bad] = jcodeToolsOf([lookUp, failing]);
+    const tools = jcodeToolsOf([lookUp, failing]);
+    const ok = only(tools);
+    const bad = only(tools.slice(1));
     await expect(ok.execute({ name: "kite" }, { callId: "c1" } as never)).resolves.toEqual({
       output: "read kite",
     });
@@ -140,7 +148,7 @@ describe("the app's tools, as Jcode custom tools", () => {
     const hooks: JcodeToolHooks = {
       beforeRun: (callId) => (callId === "c3" ? "A stop is under way." : undefined),
     };
-    const [tool] = jcodeToolsOf([held], hooks);
+    const tool = only(jcodeToolsOf([held], hooks));
     await expect(tool.execute({}, { callId: "c3" } as never)).resolves.toEqual({
       output: "",
       error: "A stop is under way.",
