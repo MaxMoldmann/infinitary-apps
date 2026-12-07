@@ -452,7 +452,6 @@ export async function createServices(
     modelLabel,
     step,
     currentStep: () => passSteps.current(),
-    standIns,
     broadcastEvent,
     emit,
   });

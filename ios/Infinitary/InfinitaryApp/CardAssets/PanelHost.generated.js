@@ -211720,8 +211720,8 @@ ${FRAME_KEYBOARD_SCRIPT}
           if (held.seq !== read.seq) return held.seq > read.seq;
           return held.closedLeftOut === void 0 || read.closedLeftOut !== void 0;
         },
-        // Above the measured trigger the core pushes what changed (P5); the
-        // executor folds it onto the board it holds, and a gap re-reads.
+        // After the first push the core pushes what changed; the executor
+        // folds it onto the board it holds, and a gap re-reads.
         deltaFromPush: {
           channel: "inf:tasks:delta",
           apply: (current, delta) => applyTaskBoardDelta(current, delta)
