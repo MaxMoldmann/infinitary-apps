@@ -63,7 +63,7 @@ function projects(runsOn: Record<string, string | null>) {
       [...kept].map(([id, on]) => ({ id, ...(on ? { runsOn: on } : {}) }) as unknown as RepoView),
     setRunsOn: (id: string, deviceId: string | null) => {
       kept.set(id, deviceId);
-      return { id } as unknown as RepoView;
+      return { id, name: id, ...(deviceId ? { runsOn: deviceId } : {}) } as unknown as RepoView;
     },
   };
 }
@@ -94,6 +94,14 @@ describe("turning off Can take work", () => {
         on: false,
         changedOn: "MacBook Air",
       },
+      // Settings, another computer's window and the phone read a project's Runs on again on this.
+      expect.objectContaining({
+        type: "repo_runs_on",
+        repoId: "site",
+        name: "site",
+        runsOn: null,
+        text: "site runs on this computer now. Its next task starts here.",
+      }),
     ]);
     // A new task named for it is refused with the way to turn it back on.
     expect(() => resolveTakingWork("Mac mini", pairing.list())).toThrow(
