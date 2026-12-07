@@ -33234,6 +33234,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `If your first mate reaches ${provider} on another sign-in, such as a token your own setup passes, trying again sends your messages once; if the allowance is still used up, it pauses again.`;
   }
+  function cardStallCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها، لذا لا يوجد زر التنبيه: يختار نائب القبطان هل يوجّهها أو يعيد تشغيلها أو ينقلها.`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb gibt es kein Anstoßen: Dein erster Offizier entscheidet, ob er sie lenkt, neu startet oder verschiebt.`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno, así que no hay Empujar: tu primer oficial decide si la guía, la reinicia o la mueve.`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc il n'y a pas de Relancer : votre second choisit de la guider, de la redémarrer ou de la déplacer.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、促す操作はありません。指示する、再開する、移すのどれにするかは一等航海士が選びます。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次，所以没有“催促”：由你的大副决定是引导它、重新开始还是移走它。`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次，所以沒有「催促」：由你的大副決定是引導它、重新開始還是移走它。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ţĥéŕé îš ñö Ñûðĝé: ýöûŕ ƒîŕšţ ɱáţé çĥööšéš ŵĥéţĥéŕ ţö šţééŕ îţ, ŕéšţáŕţ îţ öŕ ɱöṽé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn, so there is no Nudge: your first mate chooses whether to steer it, restart it or move it.`;
+  }
   function cardStandingStripLead(input2) {
     const button = input2.button;
     switch (currentLanguage()) {
@@ -168965,6 +168994,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardSpentStartTitleNext,
     cardSpentStartTitleNoRoom,
     cardSpentTryOnce,
+    cardStallCrashHeld,
     cardStandingStripLead,
     cardStandingStripNote,
     cardStandingYes,
@@ -174093,6 +174123,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardSpentStartTitleNext": ["where"],
     "cardSpentStartTitleNoRoom": ["provider", "where"],
     "cardSpentTryOnce": ["provider"],
+    "cardStallCrashHeld": [],
     "cardStandingStripLead": ["button"],
     "cardStandingStripNote": [],
     "cardStandingYes": [],

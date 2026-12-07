@@ -1,8 +1,10 @@
 import { type Card, cardWord } from "@shared/cards";
 import { reportSummary } from "@shared/feed";
+import * as m from "@shared/i18n/messages.generated";
 import { crewProblem, typedFailureOf } from "@shared/plainProblem";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { withoutDigest, workWaitSchema } from "@shared/recovery";
+import type { InboxStore } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import { escapeCardText } from "./cardText";
@@ -30,6 +32,7 @@ export type StallCardHost = {
     effect: () => void,
   ): void;
   raiseCard(card: Card): void;
+  inbox: Pick<InboxStore, "stuck">;
 };
 
 /**
@@ -50,6 +53,7 @@ export function raiseStallCard(
   nudged: boolean,
   now: number,
 ): void {
+  const crashHeld = host.inbox.stuck(record.id)?.crashes !== undefined;
   const observed = host.tasks
     .timeline(record.id)
     .filter((event) => event.kind === "report")
@@ -96,7 +100,18 @@ export function raiseStallCard(
           : "Your first mate has recorded no attempt to get around it."
       }</p>`
     : "";
-  const nudges = "Nudge tells it to finish or say what is in its way.";
+  // A turn the app stopped under twice offers no Nudge: it would run that turn
+  // again (docs/inbox.md, "A turn the app stops under twice"), as Continue would.
+  const nudges = crashHeld
+    ? m.cardStallCrashHeld()
+    : "Nudge tells it to finish or say what is in its way.";
+  const nudge: Card["actions"][number] = {
+    id: "nudge",
+    label: "Nudge",
+    variant: "primary",
+    default: true,
+    effect: { kind: "host", op: "continue-task", arg: record.id },
+  };
   const card: Card = {
     id,
     taskId: record.id,
@@ -117,13 +132,7 @@ export function raiseStallCard(
     // mate, which can always answer, and nuanced operations ride it.
     answeredBy: "firstmate",
     actions: [
-      {
-        id: "nudge",
-        label: "Nudge",
-        variant: "primary",
-        default: true,
-        effect: { kind: "host", op: "continue-task", arg: record.id },
-      },
+      ...(crashHeld ? [] : [nudge]),
       {
         // INF-3143's direction A: a blocker nothing will change soon parks
         // where its wait shows, its work kept, instead of a Nudge starting
@@ -131,7 +140,8 @@ export function raiseStallCard(
         // pick: a card holds three buttons).
         id: "backlog",
         label: "Back to backlog",
-        variant: "secondary",
+        variant: crashHeld ? "primary" : "secondary",
+        ...(crashHeld ? { default: true } : {}),
         effect: { kind: "host", op: "backlog-task", arg: record.id },
       },
       {

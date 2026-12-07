@@ -378,7 +378,10 @@ export class HostOps {
       case "continue-task":
         // The stall card's Continue: the ladder's nudge again, now with the
         // captain's authority - a new turn, which ends the episode.
-        if (effect.arg) this.continueStuckTask(effect.arg, "card");
+        if (effect.arg) {
+          const refused = this.continueStuckTask(effect.arg, "card");
+          if (refused) this.reportCardEffectFailure(effect.arg, new Error(refused));
+        }
         return {};
       case "backlog-task": {
         // The stall card's Back to backlog (INF-3143, direction A): the
@@ -507,12 +510,7 @@ export class HostOps {
       case "start-task":
         return this.startOnRequest(taskId, TASK_CARD_VIA, panel);
       case "continue-task":
-        // Continue would run again the turn the app stopped under twice; the
-        // first mate answers that hold (docs/inbox.md, "A turn the app stops under twice").
-        if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined)
-          return m.taskMoveCrashHeld();
-        this.continueStuckTask(taskId, TASK_CARD_VIA, panel);
-        return undefined;
+        return this.continueStuckTask(taskId, TASK_CARD_VIA, panel);
       case "stop-task":
         return this.dropStarted(taskId, TASK_CARD_VIA, panel);
     }
@@ -1151,13 +1149,17 @@ export class HostOps {
   /**
    * The ladder's nudge with the captain's authority. The stall card's names
    * its card; the task card's names where it came from, so the two clicks
-   * read apart on the record and neither is listed twice.
+   * read apart on the record and neither is listed twice. It refuses a turn
+   * the app stopped under twice, whichever button sent it: Continue would run
+   * that turn again, and the first mate answers the hold (docs/inbox.md,
+   * "A turn the app stops under twice").
    */
   private continueStuckTask(
     taskId: string,
     from: "card" | typeof TASK_CARD_VIA,
     panel?: string,
-  ): void {
+  ): string | undefined {
+    if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined) return m.taskMoveCrashHeld();
     void this.core.steer
       .steerCrewmate(
         taskId,
@@ -1168,6 +1170,7 @@ export class HostOps {
           : { via: from, ...(panel ? { panel } : {}) },
       )
       .catch((caught: unknown) => this.reportCardEffectFailure(taskId, caught));
+    return undefined;
   }
 
   /** A stall card's effect that could not run: one feed line, as a card choice's does. */
