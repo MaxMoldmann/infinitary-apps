@@ -1288,11 +1288,6 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     contact: viewContactSchema,
     readOnly: z.enum(["newer-there", "older-there"]).nullable(),
     /**
-     * This window's own entry on the first mate's list, so its Devices
-     * tab tells which row it is (docs/devices.md, "What a computer can do").
-     */
-    deviceId: z.string().min(1).max(64).optional(),
-    /**
      * The first mate there refused this computer's window because its Can
      * control your first mate is off (docs/devices.md, "What a computer can
      * do"): the window says so, and is let in again once it is on.

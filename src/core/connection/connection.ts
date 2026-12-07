@@ -103,6 +103,7 @@ import type {
 } from "./connectionTypes";
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import {
+  cutWhatTheListRefuses,
   mayNoLongerControl,
   refuseControl,
   tellOwnAbilities,
@@ -464,10 +465,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       else await stop(CONNECTION_CLOSE.closing);
     }
     if (!run) run = await start(listed);
-    for (const client of run?.clients ?? [])
-      if (!client.local && !devices.holds(client.device.id))
-        cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
-      else if (mayNoLongerControl(client, devices)) refuseControl(client, cut);
+    cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
     tellOwnAbilities(run?.clients ?? [], devices, (client, channel, payload) =>
       client.out.send(
         JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
@@ -490,10 +488,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // A device whose pairing went is cut in the same call that removed it
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
-    for (const client of run?.clients ?? [])
-      if (!client.local && !devices.holds(client.device.id))
-        cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
-      else if (mayNoLongerControl(client, devices)) refuseControl(client, cut);
+    cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
     void reconcile();
   });
   void reconcile();

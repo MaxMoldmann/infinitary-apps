@@ -11,7 +11,6 @@ import { shortCommit } from "./buildIdentity";
 import { type AppCostLimitView, costLimitSchema, formatUsd } from "./costLimit";
 import { crewSpeedSchema, SPEED_NAMES } from "./crewSpeed";
 import { type DecisionsView, decisionAnswererSchema, decisionModelDone } from "./decisions";
-import { deviceAbilityLines } from "./deviceAbilityActions";
 import type { DeviceMake } from "./deviceArrival";
 import { addressFormOffer, addressOffer, deviceInviteLine } from "./deviceInvite";
 import { anotherUserHere, COMPUTER, HERE } from "./deviceNames";
@@ -1703,7 +1702,6 @@ const actionLines = {
   },
   ...ambientLines,
   ...handoverLines,
-  ...deviceAbilityLines,
   ...showLines,
   ...summaryPointLines,
   ...keptFilesLines,
