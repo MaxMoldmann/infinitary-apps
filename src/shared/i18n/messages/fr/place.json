@@ -1,8 +1,10 @@
 {
   "placeAs": "sous l’utilisateur {user}",
   "placeHere": "ici",
+  "placeNoComputerTakesWork": "En attente : aucun ordinateur ne prend de travail. Activez Peut prendre du travail pour l’un d’eux dans Réglages → Appareils.",
   "placeOn": "sur {computer}",
   "placeOnOther": "sur l’autre ordinateur",
+  "placeOnlyHomeTakesNoWork": "En attente : seul l’ordinateur qui fait tourner votre second peut exécuter cette tâche, et il ne prend pas de travail pour l’instant. Activez Peut prendre du travail pour lui dans Réglages → Appareils.",
   "placeOther": "L’autre ordinateur",
   "placePremiumModelWait": "En attente : {model}, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.",
   "placeRunningAs": "Sous l’utilisateur {user}",

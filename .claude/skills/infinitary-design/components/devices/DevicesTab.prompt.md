@@ -91,7 +91,7 @@ Under the facts of every device's row, This computer's included, the micro label
 - "Can control your first mate", with "Infinitary open there shows your first mate and its cards."
 - "Can take work", with "New tasks can start there."
   A switch the device lacks the part for stays a Tab stop, `off`, with its reason in place of its line and as the switch's note: "A phone only controls.", "Infinitary opened as Builder is Builder's own.", "It runs a first mate of its own or takes work for another, so it only controls this one.", "It is a second Infinitary on the first mate's computer, which already takes the work.", "Joined before computers could do both.
-  Add it again to change this."; This computer's two read "It runs your first mate, so it always controls it." and "The computer that runs your first mate always takes work."
+  Add it again to change this."; This computer's Can control reads "It runs your first mate, so it always controls it.", and its Can take work turns like any other (the captain's ask, outside request #341: a computer added only to run work), reading "The computer that runs your first mate always takes work." only from a first mate too old to turn it.
   No switch waits on the other.
   Turning one on happens at once and asks nothing.
   Turning one off opens one question in place under that switch, `RemoveProject`'s shape, with a small ghost "Keep it on" focused, so Enter never turns it off, and a small danger "Turn off":
@@ -100,7 +100,11 @@ Under the facts of every device's row, This computer's included, the micro label
   It keeps taking work.", adding "It also stops approving secret uses." for a Mac and "You are using it now." while its window is connected.
 - "Stop giving Mac mini work?
   Tasks already there finish there.
-  No new task starts there.", adding "New tasks for website and api start on Kun's MacBook Pro instead." when projects run there.
+  No new task starts there.", adding "New tasks for website and api start on Kun's MacBook Pro instead." when projects run there, or "New tasks for website go to Automatic instead." while This computer takes no work.
+- This computer's: "Stop giving this computer work?
+  New tasks run on your other computers.", adding "ledger and website set to run here go to Automatic." and "notes exists only here, so its tasks wait." as they apply.
+  Either take-work question adds "No other computer takes work.
+  New tasks wait until one does." when it would leave none, and so does Remove's for the last computer that takes work: the switch still turns.
   Turning off the last one on asks instead "Mac mini would have nothing left to do.
   Remove it?" with a ghost "Keep it", focused, and a danger "Remove", which opens Remove's own question.
   Escape closes the question and gives focus back to its switch.

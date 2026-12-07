@@ -21,6 +21,7 @@ export function startHomeProjects({
   notify,
   automationsAbout,
   fileRulesOf,
+  firstMatesComputer,
 }: {
   repos: RepoRegistry;
   tasks: TaskService;
@@ -34,6 +35,8 @@ export function startHomeProjects({
   automationsAbout: (projectId: string) => number;
   /** How many rules a repository's own files declare, which move with it. */
   fileRulesOf: (repoId: string) => number;
+  /** Whether this computer takes work itself, and its name (docs/devices.md, "The first mate's own computer"). */
+  firstMatesComputer?: () => { takesWork: boolean; name: string };
 }) {
   const projectContributions = new ProjectContributions({
     repos,
@@ -59,6 +62,7 @@ export function startHomeProjects({
   const projectSetups = new ProjectSetups({
     repos,
     devices,
+    ...(firstMatesComputer ? { firstMatesComputer } : {}),
     raiseCard: (card) => supervisor.cards.hostCards.raiseHostCard(card),
     tell: (facts) => notify({ facts }),
     broadcast: (event) => broadcastEvent(event),
@@ -77,6 +81,7 @@ export function startHomeProjects({
   const projectChanges = new ProjectChanges({
     repos,
     devices,
+    ...(firstMatesComputer ? { firstMatesComputer } : {}),
     joining: (move) =>
       moveImpact(move, {
         tasksJoining: (joining) => tasks.tasksJoining(joining),

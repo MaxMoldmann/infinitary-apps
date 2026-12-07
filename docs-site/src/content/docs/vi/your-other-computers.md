@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "b5fb3f258fa2f5da"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -140,6 +140,10 @@ Tắt nó, các tác vụ đã ở đó sẽ hoàn thành ở đó, không tác 
 Tắt một công tắc sẽ hỏi trước, và tắt công tắc cuối cùng của một máy tính sẽ hỏi có gỡ nó không.
 Một công tắc mà máy tính không dùng được sẽ tắt và nói lý do: chẳng hạn điện thoại chỉ điều khiển.
 Mọi máy tính bạn thêm đều làm được cả hai cho đến khi bạn đổi.
+
+Máy tính nơi thuyền phó của bạn ở luôn điều khiển được thuyền phó, và bạn cũng có thể tắt **Có thể nhận công việc** của máy đó, để công việc chỉ chạy trên các máy tính khác của bạn.
+Khi đó các dự án của nó chuyển sang Automatic, dự án chỉ có ở đó sẽ chờ đến khi bạn bật lại công tắc, và không gian làm việc riêng của thuyền phó vẫn ở đó.
+Có thể tắt hoặc gỡ máy tính cuối cùng nhận công việc: trước đó nó báo rằng các tác vụ mới sẽ chờ đến khi có máy tính nhận công việc trở lại.
 
 ## Một máy tính chạy công việc {#a-computer-that-runs-work}
 

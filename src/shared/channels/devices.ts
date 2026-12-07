@@ -10,7 +10,11 @@ import {
   customListedModelSchema,
   customNetworkModeSchema,
 } from "../customApi";
-import { abilityAnswerSchema, deviceAbilitySchema } from "../deviceAbilities";
+import {
+  abilityAnswerSchema,
+  deviceAbilitiesSchema,
+  deviceAbilitySchema,
+} from "../deviceAbilities";
 import { deviceRestartResultSchema } from "../deviceRestart";
 import {
   computerPresenceSchema,
@@ -299,9 +303,21 @@ export const deviceChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().max(256).nullable()]),
     response: okSchema,
   },
+  // The two switches of the computer that runs the first mate, as its row in
+  // Settings -> Devices shows them (docs/devices.md, "The first mate's own
+  // computer"); a home without `home-takes-work` has no such request.
+  "inf:devices:home-abilities": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: deviceAbilitiesSchema,
+  },
   // The captain turning one of a computer's switches, Can control your first
   // mate or Can take work (docs/devices.md, "What a computer can do"); the
-  // last one left, or one the device lacks the part for, is refused.
+  // last one left, or one the device lacks the part for, is refused. `"this"`
+  // names the computer that runs the first mate, whose Can take work alone
+  // turns (the `home-takes-work` change).
   "inf:devices:set-ability": {
     effect: "change",
     surface: "core",

@@ -11,6 +11,7 @@ Automatic's description is "Choose a compatible computer with room for each new 
 A started task stays there."
 Automatic uses the same select, Tab reach, arrow keys and focus ring; there is no extra command or task editor.
 Open, it lists "Automatic", "This computer", then the group "Your computers" with each computer by name, then the group "As another user" with "Running as Builder".
+"This computer" is left out while the first mate's computer takes no work (its Can take work in Devices), unless the project is still set there.
 An option for a device that cannot take work now names why after a middle dot: "MacBook Air · no sign-ins yet", "Mac mini · out of reach" ("Mac mini · connecting" while its connection is being made, "Mac mini · updating" while Infinitary there is updated; Subscriptions' device sign-ins and the device forge rows say it the same way).
 A project kept on this computer only shows "This computer" as text, with the description "Kept on this computer only, so its tasks run there."
 On a computer that controls the first mate, "this computer" in both names the first mate's computer.

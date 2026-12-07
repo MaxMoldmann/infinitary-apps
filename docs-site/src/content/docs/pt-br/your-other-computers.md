@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "b5fb3f258fa2f5da"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -140,6 +140,10 @@ Desative, e as tarefas que já estão lá terminam lá, nenhuma tarefa nova come
 Desativar um interruptor pergunta antes, e desativar o último de um computador pergunta se você quer removê-lo.
 Um interruptor que um computador não pode usar fica desativado e diz por quê: um celular só controla, por exemplo.
 Todo computador que você adiciona pode fazer as duas coisas até você mudar isso.
+
+O computador onde seu imediato mora sempre o controla, e você também pode desativar o **Pode aceitar trabalho** dele, para que seu trabalho rode só nos seus outros computadores.
+Os projetos dele passam então para Automatic, um projeto que existe só lá aguarda até você reativar o interruptor, e o espaço de trabalho do seu imediato fica lá.
+Desativar ou remover o último computador que aceita trabalho é permitido: antes ele avisa que novas tarefas aguardam até um computador voltar a aceitar trabalho.
 
 ## Um computador que roda trabalho {#a-computer-that-runs-work}
 

@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "علامات التبويب";
 "placeAs" = "باسم %1$@";
 "placeHere" = "هنا";
+"placeNoComputerTakesWork" = "في الانتظار: لا يأخذ أي حاسوب عملًا. فعّل يمكنه أخذ العمل لأحدها في الإعدادات ← الأجهزة.";
 "placeOn" = "على %1$@";
 "placeOnOther" = "على الحاسوب الآخر";
+"placeOnlyHomeTakesNoWork" = "في الانتظار: لا يمكن تشغيل هذه المهمة إلا على الحاسوب الذي يشغّل نائب القبطان، وهو لا يأخذ عملًا الآن. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.";
 "placeOther" = "الحاسوب الآخر";
 "placePremiumModelWait" = "في الانتظار: %1$@، النموذج المسمّى لهذه المهمة، صار الآن في مستوى ممتاز، ولم يُطلب ممتاز. يبقى العمل الحالي حيث بدأ.";
 "placeRunningAs" = "التشغيل باسم %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "إصلاح";
 "settingsDevicesFixItNamed" = "إعداد العمل من جديد: %1$@";
 "settingsDevicesHeldLine" = "لم يصل إلى هذا الحاسوب منذ انضمامه. لا يسمح macOS لـInfinitary على %1$@ باستخدام شبكتك المحلية إلا بعد أن يأذن بذلك شخص هناك. إذا أُضيف بعنوانه، يصل إليه هذا الحاسوب بمفتاح SSH الخاص بك بدلًا من ذلك.";
+"settingsDevicesHomeWorkOffAsk" = "التوقف عن إعطاء %1$@ عملًا؟ تعمل المهام الجديدة على حواسيبك الأخرى.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ موجود هنا فقط، لذلك تنتظر مهامه.";
+"settingsDevicesHomeWorkOffProjects" = "تنتقل %1$@ المضبوطة على التشغيل هنا إلى Automatic.";
 "settingsDevicesIdle" = "خامل";
 "settingsDevicesIntroHere" = "يقيم نائب القبطان على هذا الحاسوب. تبقى مهامه ومحادثته هنا. من أي حاسوب تضيفه يمكنك التحكم فيه، وأي حاسوب تضيفه يمكنه تشغيل عمل مشروع. التشغيل باسم مستخدم آخر على هذا الحاسوب يشغّل العمل، ويمكن نقل نائب القبطان إليه. %1$@";
 "settingsDevicesIntroThere" = "يقيم نائب القبطان على هذا الحاسوب. تبقى مهامه ومحادثته هناك. من أي حاسوب تضيفه يمكنك التحكم فيه، وأي حاسوب تضيفه يمكنه تشغيل عمل مشروع. التشغيل باسم مستخدم آخر على هذا الحاسوب يشغّل العمل، ويمكن نقل نائب القبطان إليه. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "إذا عاد %1$@ فقد يشغّل نائب القبطان أيضًا. تبقى أجهزتك مع هذا الحاسوب وترفض %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "جارٍ نقل نائب القبطان إلى %1$@. تعذّر ختم أسرارك من أجل %1$@، لذا تبقى على هذا الحاسوب.";
 "settingsDevicesNoNewWork" = "لا عمل جديد";
+"settingsDevicesNoOtherTakesWork" = "لا يأخذ أي حاسوب آخر عملًا. تنتظر المهام الجديدة حتى يأخذ أحدها.";
 "settingsDevicesNoSignIns" = "لا تسجيلات دخول بعد";
 "settingsDevicesOtherAddress" = "عناوين أخرى";
 "settingsDevicesOwnNamePart" = "اسمه الخاص %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "عمله يعمل على %1$@، لكنه لم يصل إلى هذا الحاسوب.";
 "settingsDevicesWorkOffAsk" = "التوقف عن إعطاء %1$@ عملًا؟ المهام الموجودة هناك تنتهي هناك. لا تبدأ أي مهمة جديدة هناك.";
 "settingsDevicesWorkOffProjects" = "تبدأ المهام الجديدة لـ %2$@ على %1$@ بدلًا من ذلك.";
+"settingsDevicesWorkOffProjectsAutomatic" = "تنتقل المهام الجديدة لـ %1$@ إلى Automatic بدلًا من ذلك.";
 "settingsDevicesWorkOtherEntry" = "لا يمكن أن يبدأ عمله: يشغّل %1$@ هذا العمل بالفعل كحاسوب آخر في هذه القائمة. أزل ذلك الحاسوب، ثم اضغط إصلاح.";
 "settingsDevicesWorkOtherHome" = "لا يمكن أن يبدأ عمله: يشغّل %1$@ بالفعل عمل نائب قبطان آخر.";
 "settingsDevicesWorkRemovalUnfinished" = "لا يمكن أن يبدأ عمله بعد: لم تنتهِ إزالة سابقة على %1$@.";

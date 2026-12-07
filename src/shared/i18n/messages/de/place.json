@@ -1,8 +1,10 @@
 {
   "placeAs": "als {user}",
   "placeHere": "hier",
+  "placeNoComputerTakesWork": "Wartet: Kein Computer übernimmt Arbeit. Schalte Kann Arbeit übernehmen für einen unter Einstellungen → Geräte ein.",
   "placeOn": "auf {computer}",
   "placeOnOther": "auf dem anderen Computer",
+  "placeOnlyHomeTakesNoWork": "Wartet: Nur der Computer, auf dem dein erster Offizier läuft, kann diese Aufgabe ausführen, und er übernimmt gerade keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.",
   "placeOther": "Der andere Computer",
   "placePremiumModelWait": "Wartet: {model}, das für diese Aufgabe genannte Modell, liegt jetzt auf Premium, und Premium wurde nicht angefragt. Bestehende Arbeit bleibt, wo sie begonnen hat.",
   "placeRunningAs": "Läuft als {user}",

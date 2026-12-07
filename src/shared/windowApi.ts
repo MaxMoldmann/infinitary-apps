@@ -56,7 +56,7 @@ import type {
 import type { CustomApiFileView } from "./customApiFile";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
-import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
+import type { AbilityAnswer, DeviceAbilities, DeviceAbility } from "./deviceAbilities";
 import type { DeviceRestartResult } from "./deviceRestart";
 import type {
   DeviceAddresses,
@@ -590,6 +590,11 @@ export type FirstmateApi = {
      * can do"); a refusal comes back as an answer, never thrown.
      */
     setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
+    /**
+     * The two switches of the computer that runs the first mate (docs/devices.md,
+     * "The first mate's own computer"); a home without them refuses the read.
+     */
+    homeAbilities: () => Promise<DeviceAbilities>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**

@@ -150,3 +150,96 @@ describe("turning off Can take work", () => {
     ]);
   });
 });
+
+/**
+ * The captain turning off Can take work for the computer that runs the first
+ * mate (docs/devices.md, "The first mate's own computer"; outside request
+ * #341): projects set to run there go to Automatic, one kept only there stays
+ * and its tasks wait, the switch turns with no other computer taking work,
+ * and its Can control never turns.
+ */
+describe("turning off Can take work for the first mate's computer", () => {
+  function kept(repos: Record<string, { runsOn?: string; origin?: string; kind?: string }>) {
+    const shapes = new Map(Object.entries(repos));
+    return {
+      shapes,
+      list: () => [...shapes].map(([id, repo]) => ({ id, name: id, ...repo }) as RepoView),
+      setRunsOn: (id: string, deviceId: string | null) => {
+        const { runsOn: _, ...rest } = shapes.get(id) ?? {};
+        shapes.set(id, { ...rest, ...(deviceId ? { runsOn: deviceId } : {}) });
+        return { id, name: id, ...shapes.get(id) } as RepoView;
+      },
+    };
+  }
+
+  it("sends projects set to run there to Automatic and keeps one that exists only there", () => {
+    const { pairing, ids } = joined(["Mac mini"]);
+    const [mini] = ids as [string];
+    const repos = kept({
+      site: { origin: "https://example.com/site.git" },
+      app: { origin: "https://example.com/app.git", runsOn: mini },
+      notes: {},
+      personal: { kind: "personal" },
+    });
+    const events: FmEvent[] = [];
+    const options = {
+      devices: pairing,
+      repos,
+      broadcastEvent: (event: FmEvent) => events.push(event),
+      ownComputerName: "MacBook Pro",
+    };
+
+    expect(setDeviceAbility(options, "this", "control", false, undefined)).toEqual({
+      ok: false,
+      refused: "fixed",
+    });
+    expect(setDeviceAbility(options, "this", "work", false, mini)).toEqual({ ok: true });
+
+    expect(pairing.homeTakesWork()).toBe(false);
+    expect(pairing.homeAbilities()).toEqual({
+      control: { on: true, fixed: "runs-first-mate" },
+      work: { on: false },
+    });
+    expect(Object.fromEntries([...repos.shapes].map(([id, repo]) => [id, repo.runsOn]))).toEqual({
+      site: "automatic",
+      app: mini,
+      notes: undefined,
+      personal: undefined,
+    });
+    expect(events).toEqual([
+      {
+        type: "device_ability",
+        deviceId: "this",
+        name: "MacBook Pro",
+        ability: "work",
+        on: false,
+        changedOn: "Mac mini",
+      },
+      expect.objectContaining({ type: "repo_runs_on", repoId: "site", runsOn: "automatic" }),
+    ]);
+
+    // With this computer off, the last other computer that takes work still turns off,
+    // and its projects go to Automatic rather than to a computer that takes no work.
+    expect(setDeviceAbility(options, mini, "work", false, undefined)).toEqual({ ok: true });
+    expect(repos.shapes.get("app")?.runsOn).toBe("automatic");
+  });
+
+  it("keeps the switch across a restart of the first mate", () => {
+    const dir = join(scratchDir("home-work-"), "devices");
+    const open = () => {
+      const pairing = new DevicePairing({
+        dir,
+        onProblem: () => {},
+        interfaces: () => ({}),
+        ownUid: 501,
+      });
+      made.push(pairing);
+      return pairing;
+    };
+    const first = open();
+    expect(first.homeTakesWork()).toBe(true);
+    expect(first.setHomeWork(false)).toEqual({ ok: true });
+    first.dispose();
+    expect(open().homeTakesWork()).toBe(false);
+  });
+});

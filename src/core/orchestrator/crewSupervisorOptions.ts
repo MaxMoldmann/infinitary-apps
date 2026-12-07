@@ -345,6 +345,12 @@ export type CrewSupervisorOptions = {
    * waiting for it says so, not that it is out of reach.
    */
   takesNoWorkUntilUpdated?: (deviceId: string) => boolean;
+  /**
+   * Whether the computer that runs the first mate takes new work itself
+   * (docs/devices.md, "The first mate's own computer"): off, a task here goes
+   * to Automatic, and one only this computer can run waits. Absent, it does.
+   */
+  homeTakesWork?: () => boolean;
   /** The one reach value (`reachFrom`). Absent, out of reach. */
   reachOf?: (deviceId: string) => ComputerReach;
   /**

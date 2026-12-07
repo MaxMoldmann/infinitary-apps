@@ -840,6 +840,7 @@ export async function createServices(
   const { takesNoWorkUntilUpdated } = homeDevices;
   const automaticPlacement: AutomaticPlacement = new AutomaticPlacement({
     takesNoWorkUntilUpdated,
+    homeTakesWork: () => devices.homeTakesWork(),
     reachOf,
     updatingOf: homeDevices.updatingOf,
     restartingOf: homeDevices.restartingOf,
@@ -903,6 +904,7 @@ export async function createServices(
     sessionFactories,
     placed,
     takesNoWorkUntilUpdated,
+    homeTakesWork: () => devices.homeTakesWork(),
     reachOf,
     homeDevices,
     crewBinder,
@@ -1055,6 +1057,7 @@ export async function createServices(
     automationsAbout: (projectId) =>
       scheduler.rules().filter((rule) => rule.projectId === projectId).length,
     fileRulesOf: (repoId) => scheduler.fileRules(repoId).length,
+    firstMatesComputer: () => ({ takesWork: devices.homeTakesWork(), name: homeName() }),
   });
   // A sign-in where projects live, as the captain meets it (PR 1.2), and
   // the first read of every sign-in, below the UI.

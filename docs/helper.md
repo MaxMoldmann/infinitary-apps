@@ -1081,6 +1081,7 @@ An explicit computer stays the captain's choice; Automatic chooses separately fo
   `repos.runs_on` (migration 64) holds the computer's device id, or null for this Mac, written only by `RepoRegistry.setRunsOn`, and `RepoView.runsOn` carries it.
   `inf:devices:runs-on` sets it to `automatic`, this computer (`null`), or a listed device that may run work (`mac` or `work`) whose Can take work is on (`resolveTakingWork`); a computer whose take work is off is refused with "Mac mini takes no work.
   Turn on Can take work for it in Settings → Devices.", Runs on leaves it out of its choices, and Automatic never picks it (`docs/devices.md`, "What a computer can do").
+  While the first mate's own computer takes no work, setting this computer is refused the same way, Runs on leaves This computer out unless the project is still set there, projects set there go to Automatic, and a project kept only there waits (`docs/devices.md`, "The first mate's own computer").
   The personal workspace and a project with no origin run only here (`runsHereOnly`), since no other computer could clone them.
 - **In Settings and by talking.**
   Settings -> Projects draws Runs on in the Tasks group of the repository's settings on its project's page, for an eligible project or once a computer that runs work is on the list, with one select: Automatic, This computer, then "Your computers", then "As another user", each naming why it cannot take work now ("out of reach", "connecting" while its connection is being made, "no sign-ins yet").

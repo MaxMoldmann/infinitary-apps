@@ -1,22 +1,39 @@
-import type {
-  DeviceAbilities as Abilities,
-  AbilityFixed,
-  DeviceAbility,
+import {
+  type DeviceAbilities as Abilities,
+  type AbilityFixed,
+  type DeviceAbility,
+  FIRST_MATES_COMPUTER,
 } from "@shared/deviceAbilities";
-import { type DeviceView, deviceLabel, namesInWords, userDisplayName } from "@shared/devices";
+import {
+  type DeviceView,
+  deviceLabel,
+  deviceTakesWork,
+  namesInWords,
+  userDisplayName,
+} from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
+import { type RepoView, runsHereOnly } from "@shared/repos";
 import { useEffect, useRef, useState } from "react";
 import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
+import { takesWork, useHomeAbilities } from "./useHomeAbilities";
 
 const ORDER: readonly DeviceAbility[] = ["control", "work"];
 
-/** The row's switches for the first mate's own computer: both on, each fixed by what it is. */
-export const HOME_ABILITIES: Abilities = {
-  control: { on: true, fixed: "runs-first-mate" },
-  work: { on: true, fixed: "runner-work" },
-};
+/**
+ * What turning off Can take work for the computer that runs the first mate
+ * does to the projects set to run there (docs/devices.md, "The first mate's
+ * own computer"): those that can run elsewhere go to Automatic, and those
+ * kept only there wait. The personal workspace stays there.
+ */
+function homeProjects(repos: readonly RepoView[]): { automatic: string[]; kept: string[] } {
+  const here = repos.filter((repo) => (repo.runsOn ?? null) === null && repo.kind !== "personal");
+  return {
+    automatic: here.filter((repo) => runsHereOnly(repo) === null).map((repo) => repo.name),
+    kept: here.filter((repo) => runsHereOnly(repo) !== null).map((repo) => repo.name),
+  };
+}
 
 /** `user` names another user on this computer by its macOS user, as its row's summary does. */
 function fixedLine(fixed: AbilityFixed, label: string, user: string | undefined): string {
@@ -71,7 +88,7 @@ export function DeviceAbilities({
   onAskRemove,
   homeLabel,
 }: {
-  /** Absent for the first mate's own computer, whose switches never turn. */
+  /** Absent for the first mate's own computer, whose Can take work alone turns. */
   device?: DeviceView;
   abilities: Abilities;
   /** A card's button arrived to turn this switch off: its question opens at once. */
@@ -92,6 +109,9 @@ export function DeviceAbilities({
   const [asking, setAsking] = useState<Asking | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, setPending] = useState<DeviceAbility | null>(null);
+  const [repos, setRepos] = useState<readonly RepoView[]>([]);
+  const [listed, setListed] = useState<readonly DeviceView[]>([]);
+  const homeWork = takesWork(useHomeAbilities());
   const switches = useRef<Partial<Record<DeviceAbility, HTMLDivElement | null>>>({});
   const refocus = useRef<DeviceAbility | null>(null);
 
@@ -116,17 +136,35 @@ export function DeviceAbilities({
     switches.current[ability]?.querySelector<HTMLElement>('[role="switch"]')?.focus();
   }, [asking]);
 
+  // A Can take work question reads, as it opens, whether another computer
+  // still takes work, and the home's names the projects that move or wait.
+  useEffect(() => {
+    if (asking?.ability !== "work") return;
+    let live = true;
+    void window.infinitary.devices
+      .list()
+      .then((next) => live && setListed(next))
+      .catch(() => {});
+    if (!device)
+      void window.infinitary.repos
+        .list()
+        .then((next) => live && setRepos(next))
+        .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [device, asking]);
+
   const close = (ability: DeviceAbility) => {
     refocus.current = ability;
     setAsking(null);
   };
 
   const turn = (ability: DeviceAbility, on: boolean) => {
-    if (!device) return;
     setProblem(null);
     setPending(ability);
     void window.infinitary.devices
-      .setAbility(device.id, ability, on)
+      .setAbility(device?.id ?? FIRST_MATES_COMPUTER, ability, on)
       .then((answer) => {
         if (answer.ok) return;
         if (answer.refused === "last") setAsking({ ability, last: true });
@@ -135,21 +173,46 @@ export function DeviceAbilities({
       // A window turning off its own control is cut as the first mate keeps
       // it, before the answer can come back: that lost answer is the change.
       .catch(() => {
-        if (!(ability === "control" && !on && device.id === ownEntry))
+        if (!(ability === "control" && !on && device?.id === ownEntry))
           setProblem(m.settingsSaveFailed());
       })
       .finally(() => setPending(null));
   };
 
+  // Turning this one off would leave no computer taking work: new tasks then wait.
+  const noOtherTaker =
+    !(device ? homeWork : false) &&
+    !listed.some((each) => each.id !== device?.id && deviceTakesWork(each));
+
   const question = (ability: DeviceAbility, last: boolean): string[] => {
     if (last) return [m.settingsDevicesLastAbilityAsk({ device: label })];
+    const warning = noOtherTaker ? [m.settingsDevicesNoOtherTakesWork()] : [];
+    if (ability === "work" && !device) {
+      const { automatic, kept } = homeProjects(repos);
+      return [
+        // Mid-sentence, this computer is named as a place, never by its row's capitalised label.
+        m.settingsDevicesHomeWorkOffAsk({ device: place }),
+        ...(automatic.length > 0
+          ? [m.settingsDevicesHomeWorkOffProjects({ projects: namesInWords(automatic) })]
+          : []),
+        ...(kept.length > 0
+          ? [m.settingsDevicesHomeWorkOffKept({ projects: namesInWords(kept) })]
+          : []),
+        ...warning,
+      ];
+    }
     if (ability === "work") {
       const runs = device?.runs ?? [];
       return [
         m.settingsDevicesWorkOffAsk({ device: label }),
         ...(runs.length > 0
-          ? [m.settingsDevicesWorkOffProjects({ projects: namesInWords(runs), home: place })]
+          ? [
+              homeWork
+                ? m.settingsDevicesWorkOffProjects({ projects: namesInWords(runs), home: place })
+                : m.settingsDevicesWorkOffProjectsAutomatic({ projects: namesInWords(runs) }),
+            ]
           : []),
+        ...warning,
       ];
     }
     return [
@@ -206,7 +269,7 @@ export function DeviceAbilities({
             <Switch
               checked={one.on}
               aria-label={named}
-              off={one.fixed !== undefined || !device}
+              off={one.fixed !== undefined}
               note={one.fixed ? line : undefined}
               disabled={pending !== null}
               onChange={(on) => {
@@ -214,7 +277,7 @@ export function DeviceAbilities({
                 else setAsking({ ability, last: lastIf(ability) });
               }}
             />
-            {open && device && (
+            {open && (
               <div className="fm-device-ability-question" data-ability-question={ability}>
                 {question(ability, open.last).map((text) => (
                   <span key={text} className="fm-devices-question">
@@ -231,7 +294,7 @@ export function DeviceAbilities({
                       size="sm"
                       onClick={() => {
                         setAsking(null);
-                        onAskRemove?.(device.id);
+                        if (device) onAskRemove?.(device.id);
                       }}
                     >
                       {m.settingsDevicesRemoveButton()}

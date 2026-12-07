@@ -17175,6 +17175,70 @@
         ]
       }
     },
+    "inf:devices:home-abilities": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "control": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "fixed": {
+                "type": "string",
+                "enum": [
+                  "phone",
+                  "another-user",
+                  "own-first-mate",
+                  "same-computer",
+                  "joined-before",
+                  "runs-first-mate",
+                  "runner-work"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          },
+          "work": {
+            "type": "object",
+            "properties": {
+              "on": {
+                "type": "boolean"
+              },
+              "fixed": {
+                "type": "string",
+                "enum": [
+                  "phone",
+                  "another-user",
+                  "own-first-mate",
+                  "same-computer",
+                  "joined-before",
+                  "runs-first-mate",
+                  "runner-work"
+                ]
+              }
+            },
+            "required": [
+              "on"
+            ]
+          }
+        },
+        "required": [
+          "control",
+          "work"
+        ]
+      }
+    },
     "inf:devices:set-ability": {
       "effect": "change",
       "reach": "views",

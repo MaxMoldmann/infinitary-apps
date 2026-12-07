@@ -22,7 +22,7 @@ import {
 } from "@shared/repos";
 import { devicePlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
-import { resolveTakingWork } from "@shared/workComputer";
+import { refuseHomeWithoutWork, resolveTakingWork } from "@shared/workComputer";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { z } from "zod";
 import type { CoreDispatch } from "../dispatcher";
@@ -55,6 +55,8 @@ export class ProjectChanges {
     private readonly options: {
       repos: RepoRegistry;
       devices: () => readonly DeviceView[];
+      /** Whether this computer takes work itself, and its name: Runs on refuses it while it does not. */
+      firstMatesComputer?: () => { takesWork: boolean; name: string };
       /**
        * What a move of repositories takes along, for its card (INF-5005): the
        * tasks that join, and how many automations are about a project it
@@ -98,6 +100,9 @@ export class ProjectChanges {
       const resolved = resolveTakingWork(value.deviceId, this.options.devices());
       value.deviceId = resolved === RUNS_ON_THIS_MAC ? null : resolved;
     }
+    const home = this.options.firstMatesComputer?.();
+    if (action === "project-runs-on" && home)
+      refuseHomeWithoutWork(value.deviceId as string | null, home);
     if (action === "project-settings") {
       await this.options.repos.checkDetails(
         value.repoId as string,

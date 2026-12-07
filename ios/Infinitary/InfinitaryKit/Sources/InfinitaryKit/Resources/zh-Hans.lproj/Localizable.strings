@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "标签页";
 "placeAs" = "以 %1$@ 身份";
 "placeHere" = "在这里";
+"placeNoComputerTakesWork" = "等待中：没有电脑接工作。请在设置 → 设备中为其中一台打开“可以接工作”。";
 "placeOn" = "在 %1$@ 上";
 "placeOnOther" = "在另一台电脑上";
+"placeOnlyHomeTakesNoWork" = "等待中：只有运行你的大副的电脑能运行这个任务，而它现在不接工作。请在设置 → 设备中为它打开“可以接工作”。";
 "placeOther" = "另一台电脑";
 "placePremiumModelWait" = "等待中：为此任务指定的模型 %1$@ 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。";
 "placeRunningAs" = "以 %1$@ 身份运行";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "修复";
 "settingsDevicesFixItNamed" = "重新设置工作：%1$@";
 "settingsDevicesHeldLine" = "它加入后还没有连上过这台电脑。只有当 %1$@ 那边有人允许后，macOS 才会让那里的 Infinitary 使用你的本地网络。如果按地址添加，这台电脑会改用你的 SSH 密钥连接它。";
+"settingsDevicesHomeWorkOffAsk" = "不再给 %1$@ 工作？新任务会在你的其他电脑上运行。";
+"settingsDevicesHomeWorkOffKept" = "%1$@ 只在这里，所以它的任务会等待。";
+"settingsDevicesHomeWorkOffProjects" = "设为在这里运行的 %1$@ 改为 Automatic。";
 "settingsDevicesIdle" = "空闲";
 "settingsDevicesIntroHere" = "你的大副在这台电脑上。它的任务和对话都留在这里。你可以从任何添加的电脑控制它，任何添加的电脑也都能运行项目的工作。在这台电脑上以另一个用户身份运行会运行工作，你的大副也可以搬到那里。%1$@";
 "settingsDevicesIntroThere" = "你的大副在这台电脑上。它的任务和对话都留在那里。你可以从任何添加的电脑控制它，任何添加的电脑也都能运行项目的工作。在这台电脑上以另一个用户身份运行会运行工作，你的大副也可以搬到那里。%1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "如果 %1$@ 回来，它也可能运行你的大副。你的设备会留在这台电脑上并拒绝 %1$@。";
 "settingsDevicesMoveStartedSecretsStay" = "正在把你的大副搬到 %1$@。你的机密无法为 %1$@ 密封，所以会留在这台电脑上。";
 "settingsDevicesNoNewWork" = "不接新工作";
+"settingsDevicesNoOtherTakesWork" = "没有其他电脑接工作。新任务会等到有一台接工作为止。";
 "settingsDevicesNoSignIns" = "尚无登录";
 "settingsDevicesOtherAddress" = "其他地址";
 "settingsDevicesOwnNamePart" = "自身名称 %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "它的工作正在 %1$@ 上运行，但还没有连上这台电脑。";
 "settingsDevicesWorkOffAsk" = "不再给 %1$@ 工作？已在那里的任务会在那里完成。不会有新任务在那里开始。";
 "settingsDevicesWorkOffProjects" = "%2$@ 的新任务改为在 %1$@ 上开始。";
+"settingsDevicesWorkOffProjectsAutomatic" = "%1$@ 的新任务改为 Automatic。";
 "settingsDevicesWorkOtherEntry" = "它的工作无法开始：%1$@ 已经以这个列表上的另一台电脑运行这项工作。请移除那一台，然后点击“修复”。";
 "settingsDevicesWorkOtherHome" = "它的工作无法开始：%1$@ 已经在运行另一位大副的工作。";
 "settingsDevicesWorkRemovalUnfinished" = "它的工作暂时无法开始：%1$@ 上之前的一次移除还没有完成。";

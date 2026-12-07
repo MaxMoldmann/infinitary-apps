@@ -102,6 +102,7 @@ export const LEDGER: Ledger = {
       stands("link", "a computer that has said nothing of its sign-ins cannot be routed for, so the start or review waits", 2),
       merges("computer-port", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
+      stands("one record", "the first mate's computer keeps its own Can take work beside the device list, never in a device's record, so a task bound to it waits while it is off", 2),
     ],
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 6)],
     "src/core/orchestrator/workShape.ts": [merges("working-copies", 3)],
@@ -140,7 +141,10 @@ export const LEDGER: Ledger = {
     ],
     "src/shared/settingsActs.ts": [stands("link", DEVICES, 1)],
     "src/shared/taskWaits.ts": [stands("link", OUT_OF_REACH, 1)],
-    "src/shared/workComputer.ts": [merges("computer-port", 1)],
+    "src/shared/workComputer.ts": [
+      merges("computer-port", 1),
+      stands("one record", "the first mate's computer keeps its own Can take work beside the device list, never in a device's record", 1),
+    ],
   },
 
   pairs: {

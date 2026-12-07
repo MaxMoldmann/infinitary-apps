@@ -1,8 +1,10 @@
 {
   "placeAs": "以 {user} 身份",
   "placeHere": "在这里",
+  "placeNoComputerTakesWork": "等待中：没有电脑接工作。请在设置 → 设备中为其中一台打开“可以接工作”。",
   "placeOn": "在 {computer} 上",
   "placeOnOther": "在另一台电脑上",
+  "placeOnlyHomeTakesNoWork": "等待中：只有运行你的大副的电脑能运行这个任务，而它现在不接工作。请在设置 → 设备中为它打开“可以接工作”。",
   "placeOther": "另一台电脑",
   "placePremiumModelWait": "等待中：为此任务指定的模型 {model} 现在位于顶级，但没有请求顶级。已有的工作留在开始的地方。",
   "placeRunningAs": "以 {user} 身份运行",

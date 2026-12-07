@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "b5fb3f258fa2f5da"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -140,6 +140,10 @@ Si lo desactivas, las tareas que ya están allí terminan allí, ninguna tarea n
 Desactivar un interruptor pregunta primero, y desactivar el último de una computadora pregunta si quieres quitarla.
 Un interruptor que una computadora no puede usar queda desactivado y dice por qué: un teléfono solo controla, por ejemplo.
 Cada computadora que agregas puede hacer ambas cosas hasta que lo cambies.
+
+La computadora donde vive tu primer oficial siempre lo controla, y también puedes desactivar su **Puede aceptar trabajo**, para que tu trabajo se ejecute solo en tus otras computadoras.
+Sus proyectos pasan entonces a Automatic, un proyecto que solo existe allí espera hasta que vuelvas a activar el interruptor, y el espacio de trabajo propio de tu primer oficial se queda allí.
+Desactivar o quitar la última computadora que acepta trabajo está permitido: antes avisa que las tareas nuevas esperan hasta que una computadora vuelva a aceptar trabajo.
 
 ## Una computadora que hace trabajo {#a-computer-that-runs-work}
 

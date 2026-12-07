@@ -36,7 +36,7 @@ import {
   type RemoteLoginUpdateOptions,
   remoteLoginWords,
 } from "@shared/remoteLogin";
-import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { compareSemver } from "@shared/semver";
 import { devicePlace } from "@shared/signIns";
 import {
@@ -70,6 +70,7 @@ import {
   type WorkDeviceVersion,
 } from "../connection/connection";
 import { TaskService } from "../tasks/taskService";
+import { moveProjectsHome } from "./abilityChanges";
 import { copyCount } from "./appArchive";
 import { ComputerRestarts } from "./computerRestart";
 import type { ComputersOptions, DeviceUpdateEvent } from "./computersOptions";
@@ -144,23 +145,6 @@ const SOURCE_FAILED_WORDS: Record<SourceBuildStep, (device: string) => string> =
 };
 /** A commit as a copy that did not start is kept: a version is never this. */
 const COMMIT = /^[a-f0-9]{40,64}$/;
-
-/**
- * Every project that runs on the computer runs on this Mac from now, as
- * Remove and turning off its Can take work both do; answers their names.
- */
-export function moveProjectsHome(
-  repos: { list(): RepoView[]; setRunsOn(id: string, deviceId: string | null): unknown },
-  deviceId: string,
-): string[] {
-  const moved: string[] = [];
-  for (const repo of repos.list()) {
-    if (repo.runsOn !== deviceId) continue;
-    repos.setRunsOn(repo.id, null);
-    moved.push(repo.name);
-  }
-  return moved;
-}
 
 export class Computers {
   /** Removals under way, with the projects each computer ran when it began. */
@@ -740,6 +724,8 @@ export class Computers {
     const target = devices.find((device) => device.id === to);
     if (to === from || (to !== RUNS_ON_THIS_MAC && (!target || !deviceTakesWork(target))))
       throw new Error("Choose another computer that runs work, or this one.");
+    if (to === RUNS_ON_THIS_MAC && !this.options.pairing.homeTakesWork())
+      throw new Error(m.devicesTakesNoWork({ device: HERE.This }));
     if (target && !work.inReach(to)) throw new Error(`${deviceLabel(target)} is out of reach.`);
     const toName = target ? deviceLabel(target) : HERE.this;
     // Runs on first, so nothing new starts on the computer out of reach.
@@ -1514,7 +1500,7 @@ export class Computers {
   }
 
   private moveProjectsHome(deviceId: string): string[] {
-    return moveProjectsHome(this.options.repos, deviceId);
+    return moveProjectsHome(this.options.repos, deviceId, this.options.pairing.homeTakesWork());
   }
 
   private contact(contact: WorkDeviceContact): void {

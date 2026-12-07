@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "b5fb3f258fa2f5da"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -140,6 +140,10 @@ Schaltest du ihn aus, enden die Aufgaben, die schon dort laufen, dort, keine neu
 Bevor ein Schalter ausgeht, wirst du gefragt, und beim letzten Schalter eines Computers wirst du stattdessen gefragt, ob du ihn entfernen willst.
 Ein Schalter, den ein Computer nicht nutzen kann, bleibt aus und sagt, warum: Ein Telefon steuert zum Beispiel nur.
 Jeder Computer, den du hinzufügst, kann beides, bis du es änderst.
+
+Der Computer, auf dem dein erster Offizier lebt, steuert ihn immer, und du kannst auch sein **Kann Arbeit übernehmen** ausschalten, damit deine Arbeit nur auf deinen anderen Computern läuft.
+Seine Projekte wechseln dann zu Automatic, ein Projekt, das es nur dort gibt, wartet, bis du den Schalter wieder einschaltest, und der eigene Arbeitsbereich deines ersten Offiziers bleibt dort.
+Den letzten Computer, der Arbeit übernimmt, auszuschalten oder zu entfernen, ist erlaubt: Vorher wird gesagt, dass neue Aufgaben warten, bis wieder ein Computer Arbeit übernimmt.
 
 ## Ein Computer, der Arbeit ausführt {#a-computer-that-runs-work}
 

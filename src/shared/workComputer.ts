@@ -58,3 +58,17 @@ export function takesNoNewWorkWords(name: string): string {
   // i18n-exempt: served to the first mate, whose text stays English
   return `${name} takes no new work: its Can take work is off in Settings → Devices. Only the captain turns it on there.`;
 }
+
+/**
+ * Refuses a project's Runs on or a move naming this computer, the one that
+ * runs the first mate, while its Can take work is off (docs/devices.md, "The
+ * first mate's own computer"), with the words that say how to turn it on.
+ * `resolved` is null or `this-mac` for this computer.
+ */
+export function refuseHomeWithoutWork(
+  resolved: string | null | undefined,
+  home: { takesWork: boolean; name: string },
+): void {
+  if ((resolved === null || resolved === RUNS_ON_THIS_MAC) && !home.takesWork)
+    throw new Error(m.devicesTakesNoWork({ device: home.name }));
+}

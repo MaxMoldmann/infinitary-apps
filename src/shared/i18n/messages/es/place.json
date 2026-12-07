@@ -1,8 +1,10 @@
 {
   "placeAs": "como {user}",
   "placeHere": "aquí",
+  "placeNoComputerTakesWork": "Esperando: ninguna computadora acepta trabajo. Activa Puede aceptar trabajo para una en Configuración → Dispositivos.",
   "placeOn": "en {computer}",
   "placeOnOther": "en la otra computadora",
+  "placeOnlyHomeTakesNoWork": "Esperando: solo la computadora que ejecuta a tu primer oficial puede ejecutar esta tarea, y ahora no acepta trabajo. Activa Puede aceptar trabajo para ella en Configuración → Dispositivos.",
   "placeOther": "La otra computadora",
   "placePremiumModelWait": "Esperando: {model}, el modelo indicado para esta tarea, ahora está en Premium, y no se pidió Premium. El trabajo existente se queda donde empezó.",
   "placeRunningAs": "Se ejecuta como {user}",

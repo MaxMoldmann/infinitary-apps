@@ -72678,6 +72678,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `here`;
   }
+  function placeNoComputerTakesWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: لا يأخذ أي حاسوب عملًا. فعّل يمكنه أخذ العمل لأحدها في الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Wartet: Kein Computer übernimmt Arbeit. Schalte Kann Arbeit übernehmen für einen unter Einstellungen → Geräte ein.`;
+      case "es":
+        return `Esperando: ninguna computadora acepta trabajo. Activa Puede aceptar trabajo para una en Configuración → Dispositivos.`;
+      case "fr":
+        return `En attente : aucun ordinateur ne prend de travail. Activez Peut prendre du travail pour l’un d’eux dans Réglages → Appareils.`;
+      case "ja":
+        return `待機中: 作業を引き受けるコンピューターがありません。「設定 → デバイス」で、どれかの「作業を引き受けられる」をオンにしてください。`;
+      case "ko":
+        return `대기 중: 작업을 맡는 컴퓨터가 없어요. 설정 → 기기에서 한 컴퓨터의 작업을 맡을 수 있음을 켜세요.`;
+      case "pt-BR":
+        return `Aguardando: nenhum computador aceita trabalho. Ative Pode aceitar trabalho para um deles em Ajustes → Dispositivos.`;
+      case "vi":
+        return `Đang chờ: không máy tính nào nhận công việc. Bật Có thể nhận công việc cho một máy trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `等待中：没有电脑接工作。请在设置 → 设备中为其中一台打开“可以接工作”。`;
+      case "zh-Hant":
+        return `等待中：沒有電腦接工作。請在設定 → 裝置中為其中一台開啟「可以接工作」。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: ñö çöɱþûţéŕ ţáķéš ŵöŕķ. Ţûŕñ öñ Çáñ ţáķé ŵöŕķ ƒöŕ öñé îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: no computer takes work. Turn on Can take work for one in Settings → Devices.‬`;
+    }
+    return `Waiting: no computer takes work. Turn on Can take work for one in Settings → Devices.`;
+  }
   function placeOn(input2) {
     const computer = input2.computer;
     switch (currentLanguage()) {
@@ -72736,6 +72765,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮on the other computer‬`;
     }
     return `on the other computer`;
+  }
+  function placeOnlyHomeTakesNoWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار: لا يمكن تشغيل هذه المهمة إلا على الحاسوب الذي يشغّل نائب القبطان، وهو لا يأخذ عملًا الآن. فعّل يمكنه أخذ العمل له في الإعدادات ← الأجهزة.`;
+      case "de":
+        return `Wartet: Nur der Computer, auf dem dein erster Offizier läuft, kann diese Aufgabe ausführen, und er übernimmt gerade keine Arbeit. Schalte dafür Kann Arbeit übernehmen unter Einstellungen → Geräte ein.`;
+      case "es":
+        return `Esperando: solo la computadora que ejecuta a tu primer oficial puede ejecutar esta tarea, y ahora no acepta trabajo. Activa Puede aceptar trabajo para ella en Configuración → Dispositivos.`;
+      case "fr":
+        return `En attente : seul l’ordinateur qui fait tourner votre second peut exécuter cette tâche, et il ne prend pas de travail pour l’instant. Activez Peut prendre du travail pour lui dans Réglages → Appareils.`;
+      case "ja":
+        return `待機中: このタスクを実行できるのは一等航海士を実行しているコンピューターだけですが、今は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。`;
+      case "ko":
+        return `대기 중: 이 작업은 일등항해사를 실행하는 컴퓨터에서만 실행할 수 있는데, 그 컴퓨터는 지금 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.`;
+      case "pt-BR":
+        return `Aguardando: só o computador que roda seu imediato pode rodar esta tarefa, e ele não aceita trabalho agora. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.`;
+      case "vi":
+        return `Đang chờ: chỉ máy tính chạy thuyền phó của bạn mới chạy được tác vụ này, và hiện máy đó không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `等待中：只有运行你的大副的电脑能运行这个任务，而它现在不接工作。请在设置 → 设备中为它打开“可以接工作”。`;
+      case "zh-Hant":
+        return `等待中：只有執行你的大副的電腦能執行這個任務，而它現在不接工作。請在設定 → 裝置中為它開啟「可以接工作」。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ: öñļý ţĥé çöɱþûţéŕ ţĥáţ ŕûñš ýöûŕ ƒîŕšţ ɱáţé çáñ ŕûñ ţĥîš ţášķ, áñð îţ ţáķéš ñö ŵöŕķ ñöŵ. Ţûŕñ öñ Çáñ ţáķé ŵöŕķ ƒöŕ îţ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting: only the computer that runs your first mate can run this task, and it takes no work now. Turn on Can take work for it in Settings → Devices.‬`;
+    }
+    return `Waiting: only the computer that runs your first mate can run this task, and it takes no work now. Turn on Can take work for it in Settings → Devices.`;
   }
   function placeOther() {
     switch (currentLanguage()) {
@@ -102706,6 +102764,96 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It has not reached this computer since it joined. macOS lets Infinitary on ${device} use your local network only once someone there allows it. Added by its address, this computer reaches it with your SSH key instead.`;
   }
+  function settingsDevicesHomeWorkOffAsk(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `التوقف عن إعطاء ${device} عملًا؟ تعمل المهام الجديدة على حواسيبك الأخرى.`;
+      case "de":
+        return `${device} keine Arbeit mehr geben? Neue Aufgaben laufen auf deinen anderen Computern.`;
+      case "es":
+        return `¿Dejar de darle trabajo a ${device}? Las tareas nuevas se ejecutan en tus otras computadoras.`;
+      case "fr":
+        return `Ne plus donner de travail à ${device} ? Les nouvelles tâches tournent sur vos autres ordinateurs.`;
+      case "ja":
+        return `${device} に作業を渡すのをやめますか？新しいタスクはほかのコンピューターで実行されます。`;
+      case "ko":
+        return `${device} 컴퓨터에 작업 주기를 멈출까요? 새 작업은 다른 컴퓨터에서 실행돼요.`;
+      case "pt-BR":
+        return `Parar de dar trabalho a ${device}? Novas tarefas rodam nos seus outros computadores.`;
+      case "vi":
+        return `Ngừng giao việc cho ${device}? Các tác vụ mới sẽ chạy trên các máy tính khác của bạn.`;
+      case "zh-Hans":
+        return `不再给 ${device} 工作？新任务会在你的其他电脑上运行。`;
+      case "zh-Hant":
+        return `不再給 ${device} 工作？新任務會在你的其他電腦上執行。`;
+      case "en-XA":
+        return `[Šţöþ ĝîṽîñĝ ${device} ŵöŕķ? Ñéŵ ţášķš ŕûñ öñ ýöûŕ öţĥéŕ çöɱþûţéŕš. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Stop giving ‬${device}‮ work? New tasks run on your other computers.‬`;
+    }
+    return `Stop giving ${device} work? New tasks run on your other computers.`;
+  }
+  function settingsDevicesHomeWorkOffKept(input2) {
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${projects} موجود هنا فقط، لذلك تنتظر مهامه.`;
+      case "de":
+        return `${projects} gibt es nur hier, deshalb warten seine Aufgaben.`;
+      case "es":
+        return `${projects} solo existe aquí, así que sus tareas esperan.`;
+      case "fr":
+        return `${projects} n’existe qu’ici, donc ses tâches attendent.`;
+      case "ja":
+        return `${projects} はここにしかないため、そのタスクは待機します。`;
+      case "ko":
+        return `${projects}은(는) 여기에만 있어서 그 작업은 기다려요.`;
+      case "pt-BR":
+        return `${projects} existe só aqui, então suas tarefas aguardam.`;
+      case "vi":
+        return `${projects} chỉ có ở đây, nên các tác vụ của nó sẽ chờ.`;
+      case "zh-Hans":
+        return `${projects} 只在这里，所以它的任务会等待。`;
+      case "zh-Hant":
+        return `${projects} 只在這裡，所以它的任務會等待。`;
+      case "en-XA":
+        return `[${projects} éẋîšţš öñļý ĥéŕé, šö îţš ţášķš ŵáîţ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${projects}‮ exists only here, so its tasks wait.‬`;
+    }
+    return `${projects} exists only here, so its tasks wait.`;
+  }
+  function settingsDevicesHomeWorkOffProjects(input2) {
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتقل ${projects} المضبوطة على التشغيل هنا إلى Automatic.`;
+      case "de":
+        return `${projects}, die hier laufen sollen, wechseln zu Automatic.`;
+      case "es":
+        return `${projects}, configurados para ejecutarse aquí, pasan a Automatic.`;
+      case "fr":
+        return `${projects}, réglés pour tourner ici, passent à Automatic.`;
+      case "ja":
+        return `ここで実行するよう設定された ${projects} は Automatic になります。`;
+      case "ko":
+        return `여기서 실행하도록 설정된 ${projects}은(는) Automatic으로 바뀌어요.`;
+      case "pt-BR":
+        return `${projects}, definidos para rodar aqui, passam para Automatic.`;
+      case "vi":
+        return `${projects} đang đặt chạy ở đây sẽ chuyển sang Automatic.`;
+      case "zh-Hans":
+        return `设为在这里运行的 ${projects} 改为 Automatic。`;
+      case "zh-Hant":
+        return `設為在這裡執行的 ${projects} 改為 Automatic。`;
+      case "en-XA":
+        return `[${projects} šéţ ţö ŕûñ ĥéŕé ĝö ţö Åûţöɱáţîç. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${projects}‮ set to run here go to Automatic.‬`;
+    }
+    return `${projects} set to run here go to Automatic.`;
+  }
   function settingsDevicesIdle() {
     switch (currentLanguage()) {
       case "ar":
@@ -104675,6 +104823,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮no new work‬`;
     }
     return `no new work`;
+  }
+  function settingsDevicesNoOtherTakesWork() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يأخذ أي حاسوب آخر عملًا. تنتظر المهام الجديدة حتى يأخذ أحدها.`;
+      case "de":
+        return `Kein anderer Computer übernimmt Arbeit. Neue Aufgaben warten, bis einer es tut.`;
+      case "es":
+        return `Ninguna otra computadora acepta trabajo. Las tareas nuevas esperan hasta que una lo haga.`;
+      case "fr":
+        return `Aucun autre ordinateur ne prend de travail. Les nouvelles tâches attendent qu’un ordinateur en prenne.`;
+      case "ja":
+        return `ほかに作業を引き受けるコンピューターはありません。引き受けるコンピューターができるまで、新しいタスクは待機します。`;
+      case "ko":
+        return `작업을 맡는 다른 컴퓨터가 없어요. 맡는 컴퓨터가 생길 때까지 새 작업은 기다려요.`;
+      case "pt-BR":
+        return `Nenhum outro computador aceita trabalho. Novas tarefas aguardam até que um aceite.`;
+      case "vi":
+        return `Không có máy tính nào khác nhận công việc. Các tác vụ mới sẽ chờ đến khi có máy nhận.`;
+      case "zh-Hans":
+        return `没有其他电脑接工作。新任务会等到有一台接工作为止。`;
+      case "zh-Hant":
+        return `沒有其他電腦接工作。新任務會等到有一台接工作為止。`;
+      case "en-XA":
+        return `[Ñö öţĥéŕ çöɱþûţéŕ ţáķéš ŵöŕķ. Ñéŵ ţášķš ŵáîţ ûñţîļ öñé ðöéš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No other computer takes work. New tasks wait until one does.‬`;
+    }
+    return `No other computer takes work. New tasks wait until one does.`;
   }
   function settingsDevicesNoSignIns() {
     switch (currentLanguage()) {
@@ -110200,6 +110377,36 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮New tasks for ‬${projects}‮ start on ‬${home}‮ instead.‬`;
     }
     return `New tasks for ${projects} start on ${home} instead.`;
+  }
+  function settingsDevicesWorkOffProjectsAutomatic(input2) {
+    const projects = input2.projects;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتقل المهام الجديدة لـ ${projects} إلى Automatic بدلًا من ذلك.`;
+      case "de":
+        return `Neue Aufgaben für ${projects} gehen stattdessen an Automatic.`;
+      case "es":
+        return `Las tareas nuevas de ${projects} pasan a Automatic en su lugar.`;
+      case "fr":
+        return `Les nouvelles tâches de ${projects} passent plutôt à Automatic.`;
+      case "ja":
+        return `${projects} の新しいタスクは代わりに Automatic になります。`;
+      case "ko":
+        return `${projects}의 새 작업은 대신 Automatic으로 가요.`;
+      case "pt-BR":
+        return `Novas tarefas de ${projects} passam para Automatic no lugar.`;
+      case "vi":
+        return `Các tác vụ mới của ${projects} sẽ chuyển sang Automatic thay vào đó.`;
+      case "zh-Hans":
+        return `${projects} 的新任务改为 Automatic。`;
+      case "zh-Hant":
+        return `${projects} 的新任務改為 Automatic。`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš ƒöŕ ${projects} ĝö ţö Åûţöɱáţîç îñšţéáð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks for ‬${projects}‮ go to Automatic instead.‬`;
+    }
+    return `New tasks for ${projects} go to Automatic instead.`;
   }
   function settingsDevicesWorkOtherEntry(input2) {
     const device = input2.device;
@@ -170452,8 +170659,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     pastedFileRemoveNamed,
     placeAs,
     placeHere,
+    placeNoComputerTakesWork,
     placeOn,
     placeOnOther,
+    placeOnlyHomeTakesNoWork,
     placeOther,
     placePremiumModelWait,
     placeRunningAs,
@@ -171377,6 +171586,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesFixIt,
     settingsDevicesFixItNamed,
     settingsDevicesHeldLine,
+    settingsDevicesHomeWorkOffAsk,
+    settingsDevicesHomeWorkOffKept,
+    settingsDevicesHomeWorkOffProjects,
     settingsDevicesIdle,
     settingsDevicesIntroHere,
     settingsDevicesIntroThere,
@@ -171444,6 +171656,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesMoveStartHereSure,
     settingsDevicesMoveStartedSecretsStay,
     settingsDevicesNoNewWork,
+    settingsDevicesNoOtherTakesWork,
     settingsDevicesNoSignIns,
     settingsDevicesOtherAddress,
     settingsDevicesOwnNamePart,
@@ -171615,6 +171828,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsDevicesWorkNotReached,
     settingsDevicesWorkOffAsk,
     settingsDevicesWorkOffProjects,
+    settingsDevicesWorkOffProjectsAutomatic,
     settingsDevicesWorkOtherEntry,
     settingsDevicesWorkOtherHome,
     settingsDevicesWorkRemovalUnfinished,
@@ -175594,8 +175808,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "pastedFileRemoveNamed": ["name"],
     "placeAs": ["user"],
     "placeHere": [],
+    "placeNoComputerTakesWork": [],
     "placeOn": ["computer"],
     "placeOnOther": [],
+    "placeOnlyHomeTakesNoWork": [],
     "placeOther": [],
     "placePremiumModelWait": ["model"],
     "placeRunningAs": ["user"],
@@ -176519,6 +176735,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesFixIt": [],
     "settingsDevicesFixItNamed": ["device"],
     "settingsDevicesHeldLine": ["device"],
+    "settingsDevicesHomeWorkOffAsk": ["device"],
+    "settingsDevicesHomeWorkOffKept": ["projects"],
+    "settingsDevicesHomeWorkOffProjects": ["projects"],
     "settingsDevicesIdle": [],
     "settingsDevicesIntroHere": ["reads"],
     "settingsDevicesIntroThere": ["reads"],
@@ -176586,6 +176805,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesMoveStartHereSure": ["device"],
     "settingsDevicesMoveStartedSecretsStay": ["device"],
     "settingsDevicesNoNewWork": [],
+    "settingsDevicesNoOtherTakesWork": [],
     "settingsDevicesNoSignIns": [],
     "settingsDevicesOtherAddress": [],
     "settingsDevicesOwnNamePart": ["name"],
@@ -176757,6 +176977,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsDevicesWorkNotReached": ["device"],
     "settingsDevicesWorkOffAsk": ["device"],
     "settingsDevicesWorkOffProjects": ["home", "projects"],
+    "settingsDevicesWorkOffProjectsAutomatic": ["projects"],
     "settingsDevicesWorkOtherEntry": ["device"],
     "settingsDevicesWorkOtherHome": ["device"],
     "settingsDevicesWorkRemovalUnfinished": ["device"],

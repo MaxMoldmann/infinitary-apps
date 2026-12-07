@@ -255,6 +255,32 @@ describe("AutomaticPlacement's room set aside for starting tasks", () => {
     }
   });
 
+  // Outside request #341 - docs/devices.md, "The first mate's own computer":
+  // Automatic leaves out the computer that runs the first mate while its Can
+  // take work is off, and with no other computer taking work the task waits
+  // and says why.
+  it("starts nothing on the first mate's computer while its Can take work is off, and says no computer takes work", async () => {
+    const home = { work: false };
+    const w = world(undefined, { homeTakesWork: () => home.work });
+    try {
+      const footer = w.task("footer", "Fix the ledger footer");
+      expect(await w.start(footer)).toEqual({
+        wait: {
+          kind: "other",
+          words:
+            "Waiting: no computer takes work. Turn on Can take work for one in Settings → Devices.",
+          said: expect.anything(),
+        },
+      });
+      expect(w.tasks.get(footer.id)?.placement).toBeNull();
+
+      home.work = true;
+      expect(await w.start(footer)).toMatchObject({ computerId: null });
+    } finally {
+      w.dispose();
+    }
+  });
+
   it("keeps the room of tasks that have not started running, and says that is why it waits", async () => {
     const w = world();
     try {

@@ -95,6 +95,7 @@ export function startHomeCrew({
   sessionFactories,
   placed,
   takesNoWorkUntilUpdated,
+  homeTakesWork,
   reachOf,
   homeDevices,
   crewBinder,
@@ -163,6 +164,7 @@ export function startHomeCrew({
   sessionFactories: SessionFactories;
   placed: PlacedSessions;
   takesNoWorkUntilUpdated: HomeDevices["takesNoWorkUntilUpdated"];
+  homeTakesWork: () => boolean;
   reachOf: HomeDevices["reachOf"];
   homeDevices: Pick<HomeDevices, "recallUpdateCard" | "updatingOf" | "restartingOf" | "signIns">;
   crewBinder: SessionBinder;
@@ -284,6 +286,7 @@ export function startHomeCrew({
     sessions: sessionFactories,
     machines: placed,
     takesNoWorkUntilUpdated,
+    homeTakesWork,
     reachOf,
     updatingOf: homeDevices.updatingOf,
     restartingOf: homeDevices.restartingOf,

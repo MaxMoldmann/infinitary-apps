@@ -17,6 +17,7 @@ import {
   deviceConnecting,
   deviceLabel,
   deviceRunsWork,
+  deviceTakesWork,
   deviceWords,
   installedThere,
   isPhone,
@@ -52,6 +53,7 @@ import {
 } from "./devicesWords";
 import { PhoneApprovals } from "./PhoneApprovals";
 import { StandbyLine } from "./Standby";
+import { takesWork, useHomeAbilities } from "./useHomeAbilities";
 
 /** One thing on a row that needs the captain: its sentence, and the one button that answers it. */
 type Notice = {
@@ -743,6 +745,7 @@ export function CarryQuestion({
   onCarry,
 }: DevicesTabViewProps & { ask: CarryAsk }) {
   const here = useHereAs();
+  const homeWork = takesWork(useHomeAbilities());
   const [picked, setPicked] = useState(ask.to ?? "");
   const from = devices.find((each) => each.id === ask.from);
   if (!from) return null;
@@ -759,7 +762,7 @@ export function CarryQuestion({
               each.carrying === undefined,
           )
           .map((each) => ({ value: each.id, label: deviceLabel(each) })),
-        { value: RUNS_ON_THIS_MAC, label: here(HERE.This) },
+        ...(homeWork ? [{ value: RUNS_ON_THIS_MAC, label: here(HERE.This) }] : []),
       ];
   const to = picked ? here(carryName(devices, picked)) : "";
   const fromName = deviceLabel(from);
@@ -835,8 +838,15 @@ export function RemoveQuestion({
   busy,
   onAskRemove,
   onRemove,
+  devices,
 }: DevicesTabViewProps & { device: DeviceView }) {
   const here = useHereAs();
+  // Removing the last computer that takes work is allowed, and says new tasks then wait.
+  const homeWork = takesWork(useHomeAbilities());
+  const lastTaker =
+    deviceTakesWork(device) &&
+    !homeWork &&
+    !devices.some((each) => each.id !== device.id && deviceTakesWork(each));
   const keep = (
     <Button
       variant="ghost"
@@ -848,7 +858,10 @@ export function RemoveQuestion({
       {m.settingsDevicesKeepIt()}
     </Button>
   );
-  const lines = removeLines(device).map(here);
+  const lines = [
+    ...removeLines(device).map(here),
+    ...(lastTaker ? [m.settingsDevicesNoOtherTakesWork()] : []),
+  ];
   return (
     <div className="fm-devices-row" data-device-removing={device.id}>
       <span className="fm-devices-dot" />

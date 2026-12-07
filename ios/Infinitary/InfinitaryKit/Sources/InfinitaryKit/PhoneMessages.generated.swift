@@ -3357,8 +3357,10 @@ public enum PhoneMessages {
     public static func `phoneWorkspaceTabs`() -> String { PhoneWords.format("phoneWorkspaceTabs", []) }
     public static func `placeAs`(`user`: String) -> String { PhoneWords.format("placeAs", [`user`]) }
     public static func `placeHere`() -> String { PhoneWords.format("placeHere", []) }
+    public static func `placeNoComputerTakesWork`() -> String { PhoneWords.format("placeNoComputerTakesWork", []) }
     public static func `placeOn`(`computer`: String) -> String { PhoneWords.format("placeOn", [`computer`]) }
     public static func `placeOnOther`() -> String { PhoneWords.format("placeOnOther", []) }
+    public static func `placeOnlyHomeTakesNoWork`() -> String { PhoneWords.format("placeOnlyHomeTakesNoWork", []) }
     public static func `placeOther`() -> String { PhoneWords.format("placeOther", []) }
     public static func `placePremiumModelWait`(`model`: String) -> String { PhoneWords.format("placePremiumModelWait", [`model`]) }
     public static func `placeRunningAs`(`user`: String) -> String { PhoneWords.format("placeRunningAs", [`user`]) }
@@ -4282,6 +4284,9 @@ public enum PhoneMessages {
     public static func `settingsDevicesFixIt`() -> String { PhoneWords.format("settingsDevicesFixIt", []) }
     public static func `settingsDevicesFixItNamed`(`device`: String) -> String { PhoneWords.format("settingsDevicesFixItNamed", [`device`]) }
     public static func `settingsDevicesHeldLine`(`device`: String) -> String { PhoneWords.format("settingsDevicesHeldLine", [`device`]) }
+    public static func `settingsDevicesHomeWorkOffAsk`(`device`: String) -> String { PhoneWords.format("settingsDevicesHomeWorkOffAsk", [`device`]) }
+    public static func `settingsDevicesHomeWorkOffKept`(`projects`: String) -> String { PhoneWords.format("settingsDevicesHomeWorkOffKept", [`projects`]) }
+    public static func `settingsDevicesHomeWorkOffProjects`(`projects`: String) -> String { PhoneWords.format("settingsDevicesHomeWorkOffProjects", [`projects`]) }
     public static func `settingsDevicesIdle`() -> String { PhoneWords.format("settingsDevicesIdle", []) }
     public static func `settingsDevicesIntroHere`(`reads`: String) -> String { PhoneWords.format("settingsDevicesIntroHere", [`reads`]) }
     public static func `settingsDevicesIntroThere`(`reads`: String) -> String { PhoneWords.format("settingsDevicesIntroThere", [`reads`]) }
@@ -4349,6 +4354,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesMoveStartHereSure`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveStartHereSure", [`device`]) }
     public static func `settingsDevicesMoveStartedSecretsStay`(`device`: String) -> String { PhoneWords.format("settingsDevicesMoveStartedSecretsStay", [`device`]) }
     public static func `settingsDevicesNoNewWork`() -> String { PhoneWords.format("settingsDevicesNoNewWork", []) }
+    public static func `settingsDevicesNoOtherTakesWork`() -> String { PhoneWords.format("settingsDevicesNoOtherTakesWork", []) }
     public static func `settingsDevicesNoSignIns`() -> String { PhoneWords.format("settingsDevicesNoSignIns", []) }
     public static func `settingsDevicesOtherAddress`() -> String { PhoneWords.format("settingsDevicesOtherAddress", []) }
     public static func `settingsDevicesOwnNamePart`(`name`: String) -> String { PhoneWords.format("settingsDevicesOwnNamePart", [`name`]) }
@@ -4520,6 +4526,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkNotReached`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotReached", [`device`]) }
     public static func `settingsDevicesWorkOffAsk`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOffAsk", [`device`]) }
     public static func `settingsDevicesWorkOffProjects`(`home`: String, `projects`: String) -> String { PhoneWords.format("settingsDevicesWorkOffProjects", [`home`, `projects`]) }
+    public static func `settingsDevicesWorkOffProjectsAutomatic`(`projects`: String) -> String { PhoneWords.format("settingsDevicesWorkOffProjectsAutomatic", [`projects`]) }
     public static func `settingsDevicesWorkOtherEntry`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOtherEntry", [`device`]) }
     public static func `settingsDevicesWorkOtherHome`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOtherHome", [`device`]) }
     public static func `settingsDevicesWorkRemovalUnfinished`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkRemovalUnfinished", [`device`]) }
@@ -9753,8 +9760,10 @@ extension PhoneWords {
         "phoneWorkspaceTabs": [],
         "placeAs": ["user"],
         "placeHere": [],
+        "placeNoComputerTakesWork": [],
         "placeOn": ["computer"],
         "placeOnOther": [],
+        "placeOnlyHomeTakesNoWork": [],
         "placeOther": [],
         "placePremiumModelWait": ["model"],
         "placeRunningAs": ["user"],
@@ -10678,6 +10687,9 @@ extension PhoneWords {
         "settingsDevicesFixIt": [],
         "settingsDevicesFixItNamed": ["device"],
         "settingsDevicesHeldLine": ["device"],
+        "settingsDevicesHomeWorkOffAsk": ["device"],
+        "settingsDevicesHomeWorkOffKept": ["projects"],
+        "settingsDevicesHomeWorkOffProjects": ["projects"],
         "settingsDevicesIdle": [],
         "settingsDevicesIntroHere": ["reads"],
         "settingsDevicesIntroThere": ["reads"],
@@ -10745,6 +10757,7 @@ extension PhoneWords {
         "settingsDevicesMoveStartHereSure": ["device"],
         "settingsDevicesMoveStartedSecretsStay": ["device"],
         "settingsDevicesNoNewWork": [],
+        "settingsDevicesNoOtherTakesWork": [],
         "settingsDevicesNoSignIns": [],
         "settingsDevicesOtherAddress": [],
         "settingsDevicesOwnNamePart": ["name"],
@@ -10916,6 +10929,7 @@ extension PhoneWords {
         "settingsDevicesWorkNotReached": ["device"],
         "settingsDevicesWorkOffAsk": ["device"],
         "settingsDevicesWorkOffProjects": ["home", "projects"],
+        "settingsDevicesWorkOffProjectsAutomatic": ["projects"],
         "settingsDevicesWorkOtherEntry": ["device"],
         "settingsDevicesWorkOtherHome": ["device"],
         "settingsDevicesWorkRemovalUnfinished": ["device"],

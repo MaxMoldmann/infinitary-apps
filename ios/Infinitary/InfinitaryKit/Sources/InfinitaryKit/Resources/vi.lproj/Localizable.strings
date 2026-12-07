@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "Thẻ mục";
 "placeAs" = "dưới tên người dùng %1$@";
 "placeHere" = "tại đây";
+"placeNoComputerTakesWork" = "Đang chờ: không máy tính nào nhận công việc. Bật Có thể nhận công việc cho một máy trong Cài đặt → Thiết bị.";
 "placeOn" = "trên %1$@";
 "placeOnOther" = "trên máy tính kia";
+"placeOnlyHomeTakesNoWork" = "Đang chờ: chỉ máy tính chạy thuyền phó của bạn mới chạy được tác vụ này, và hiện máy đó không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.";
 "placeOther" = "Máy tính kia";
 "placePremiumModelWait" = "Đang chờ: %1$@, mô hình được chỉ định cho tác vụ này, hiện ở mức Cao cấp trong khi mức Cao cấp chưa được yêu cầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.";
 "placeRunningAs" = "Đang chạy dưới tên người dùng %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "Sửa lại";
 "settingsDevicesFixItNamed" = "Thiết lập lại công việc trên %1$@";
 "settingsDevicesHeldLine" = "Máy này chưa liên lạc lại với máy tính này kể từ khi tham gia. macOS chỉ cho phép Infinitary trên %1$@ dùng mạng cục bộ sau khi có người ở đó đồng ý. Nếu thêm bằng địa chỉ, máy tính này sẽ liên lạc với nó bằng khóa SSH của bạn.";
+"settingsDevicesHomeWorkOffAsk" = "Ngừng giao việc cho %1$@? Các tác vụ mới sẽ chạy trên các máy tính khác của bạn.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ chỉ có ở đây, nên các tác vụ của nó sẽ chờ.";
+"settingsDevicesHomeWorkOffProjects" = "%1$@ đang đặt chạy ở đây sẽ chuyển sang Automatic.";
 "settingsDevicesIdle" = "đang nghỉ";
 "settingsDevicesIntroHere" = "Thuyền phó của bạn chạy trên máy tính này. Các tác vụ và cuộc trò chuyện của thuyền phó được giữ tại đây. Từ bất kỳ máy tính nào bạn thêm, bạn có thể điều khiển thuyền phó, và bất kỳ máy tính nào bạn thêm đều có thể chạy công việc của dự án. Chạy dưới tên người dùng khác trên máy tính này cũng chạy được công việc, và thuyền phó của bạn có thể chuyển sang đó. %1$@";
 "settingsDevicesIntroThere" = "Thuyền phó của bạn chạy trên máy tính này. Các tác vụ và cuộc trò chuyện của thuyền phó được giữ ở đó. Từ bất kỳ máy tính nào bạn thêm, bạn có thể điều khiển thuyền phó, và bất kỳ máy tính nào bạn thêm đều có thể chạy công việc của dự án. Chạy dưới tên người dùng khác trên máy tính này cũng chạy được công việc, và thuyền phó của bạn có thể chuyển sang đó. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "Nếu %1$@ hoạt động lại, nó cũng có thể chạy thuyền phó của bạn. Các thiết bị của bạn sẽ ở lại với máy tính này và từ chối %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "Đang chuyển thuyền phó của bạn sang %1$@. Bí mật của bạn không thể niêm phong cho %1$@, nên sẽ ở lại máy tính này.";
 "settingsDevicesNoNewWork" = "không nhận việc mới";
+"settingsDevicesNoOtherTakesWork" = "Không có máy tính nào khác nhận công việc. Các tác vụ mới sẽ chờ đến khi có máy nhận.";
 "settingsDevicesNoSignIns" = "Chưa có đăng nhập nào";
 "settingsDevicesOtherAddress" = "Địa chỉ khác";
 "settingsDevicesOwnNamePart" = "tên gốc là %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "Công việc đang chạy trên %1$@, nhưng chưa liên lạc được với máy tính này.";
 "settingsDevicesWorkOffAsk" = "Ngừng giao việc cho %1$@? Các tác vụ đã ở đó sẽ hoàn tất ở đó. Không tác vụ mới nào bắt đầu ở đó.";
 "settingsDevicesWorkOffProjects" = "Các tác vụ mới của %2$@ sẽ bắt đầu trên %1$@ thay vào đó.";
+"settingsDevicesWorkOffProjectsAutomatic" = "Các tác vụ mới của %1$@ sẽ chuyển sang Automatic thay vào đó.";
 "settingsDevicesWorkOtherEntry" = "Không thể khởi chạy công việc: %1$@ đã chạy công việc này với tư cách một máy tính khác trong danh sách. Hãy gỡ bỏ máy kia rồi nhấn Sửa lại.";
 "settingsDevicesWorkOtherHome" = "Không thể khởi chạy công việc: %1$@ đang chạy công việc cho một thuyền phó khác.";
 "settingsDevicesWorkRemovalUnfinished" = "Chưa thể khởi chạy công việc: lần gỡ bỏ trước đó trên %1$@ chưa hoàn tất.";

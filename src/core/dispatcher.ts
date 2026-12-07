@@ -26,7 +26,7 @@ import { type AuthPromptView, providerServesRole } from "@shared/providers";
 import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
-import { resolveTakingWork } from "@shared/workComputer";
+import { refuseHomeWithoutWork, resolveTakingWork } from "@shared/workComputer";
 import { WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView, askingView } from "./askedFromAView";
 import { batchesViewOf } from "./batches/viewSources";
@@ -574,7 +574,19 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:devices:own-name": () => services.devices.names.ownNames(services.ownComputerName),
     "inf:devices:rename": (...a) => services.devices.rename(...a, services.ownComputerName),
     "inf:devices:set-ability": (deviceId, ability, on) =>
-      setDeviceAbility(services, deviceId, ability, on, askingView()),
+      setDeviceAbility(
+        {
+          devices: services.devices,
+          repos: services.repos,
+          broadcastEvent: services.broadcastEvent,
+          ownComputerName: services.devices.names.own() ?? services.ownComputerName,
+        },
+        deviceId,
+        ability,
+        on,
+        askingView(),
+      ),
+    "inf:devices:home-abilities": () => services.devices.homeAbilities(),
     // Answered in `Computers.foldAsked`, which knows the window that asked.
     "inf:devices:fold": () => Promise.reject(new Error("Only a Mac's own window folds its entry.")),
     "inf:devices:keep": (deviceId) => services.computers.keep(deviceId),
@@ -654,6 +666,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       try {
         const resolved =
           deviceId === null ? null : resolveTakingWork(deviceId, services.devices.list());
+        refuseHomeWithoutWork(resolved, {
+          takesWork: services.devices.homeTakesWork(),
+          name: services.devices.names.own() ?? services.ownComputerName,
+        });
         return services.repos.setRunsOn(repoId, resolved === "this-mac" ? null : resolved);
       } catch (caught) {
         // A refused change is a feed line, as a refused project setting is.

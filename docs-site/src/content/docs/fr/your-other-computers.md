@@ -13,7 +13,7 @@ source:
   "#rename-a-computer":
     "b1feef273d5da84f"
   "#choose-what-a-computer-can-do":
-    "37e42fd77672a165"
+    "b5fb3f258fa2f5da"
   "#a-computer-that-runs-work":
     "356750b387362295"
   "#disk-space-on-a-computer-that-runs-work":
@@ -140,6 +140,10 @@ Désactivez-le, et les tâches déjà là-bas s'y terminent, aucune nouvelle tâ
 Désactiver un interrupteur demande d'abord, et désactiver le dernier d'un ordinateur demande plutôt de le retirer.
 Un interrupteur qu'un ordinateur ne peut pas utiliser reste désactivé et dit pourquoi : un téléphone ne fait que contrôler, par exemple.
 Chaque ordinateur que vous ajoutez peut faire les deux jusqu'à ce que vous changiez cela.
+
+L'ordinateur où vit votre second le contrôle toujours, et vous pouvez aussi désactiver son **Peut prendre du travail**, pour que votre travail ne tourne que sur vos autres ordinateurs.
+Ses projets passent alors à Automatic, un projet qui n'existe que là-bas attend que vous réactiviez l'interrupteur, et l'espace de travail propre de votre second y reste.
+Désactiver ou retirer le dernier ordinateur qui prend du travail est permis : il prévient d'abord que les nouvelles tâches attendent qu'un ordinateur reprenne du travail.
 
 ## Un ordinateur qui exécute le travail {#a-computer-that-runs-work}
 

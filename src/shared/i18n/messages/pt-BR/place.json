@@ -1,8 +1,10 @@
 {
   "placeAs": "como {user}",
   "placeHere": "aqui",
+  "placeNoComputerTakesWork": "Aguardando: nenhum computador aceita trabalho. Ative Pode aceitar trabalho para um deles em Ajustes → Dispositivos.",
   "placeOn": "em {computer}",
   "placeOnOther": "no outro computador",
+  "placeOnlyHomeTakesNoWork": "Aguardando: só o computador que roda seu imediato pode rodar esta tarefa, e ele não aceita trabalho agora. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.",
   "placeOther": "O outro computador",
   "placePremiumModelWait": "Aguardando: {model}, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.",
   "placeRunningAs": "Rodando como {user}",

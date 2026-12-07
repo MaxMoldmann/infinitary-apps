@@ -47,8 +47,10 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
 
 No switch waits on another.
-A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
+A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always controls (below, "The first mate's own computer").
 Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
+Turning off or removing the last computer that takes work is allowed: its question adds "No other computer takes work.
+New tasks wait until one does.", and a task with nowhere to run then waits and says why (`placementNoTakerWait`, `src/shared/placement.ts`).
 Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
 Every way of adding a computer turns both on.
 
@@ -56,6 +58,26 @@ Each change says so in Activity, with the window it was changed on when that was
 Changed on MacBook Air."
 (`device_ability`).
 The first mate can only offer the captain's card for it (`device-ability`, tier `hands`), whose button opens the row with that switch's question asked; only the captain's click turns one.
+
+### The first mate's own computer
+
+The computer that runs the first mate has the same row, with Can control fixed on and Can take work a switch of its own (`inf:devices:home-abilities`; `inf:devices:set-ability` with the device id `this`, `FIRST_MATES_COMPUTER`).
+It keeps the switch in `home-work.json` beside the list, which stays with this computer and never moves with the first mate (`PairingHomeWork`, `src/core/devices/pairingHomeWork.ts`); one that cannot be read reads on and does not turn.
+Turned off, with the question "Stop giving MacBook Pro work?
+New tasks run on your other computers.", naming the projects that move and wait:
+
+- Automatic leaves it out (`AutomaticPlacement`'s `homeTakesWork`, refused as `work-disabled`), and Runs on, Move to a computer and Carry its tasks on stop offering it.
+- Each project set to run there goes to Automatic, with a `repo_runs_on` event for each; a computer whose Can take work then goes off, or that is removed, sends its projects to Automatic instead of there (`moveProjectsHome`).
+- A project kept only there, a task with no project and a task that names this computer wait, with "Waiting: only the computer that runs your first mate can run this task, and it takes no work now.
+  Turn on Can take work for it in Settings → Devices."
+  (`TaskPlacement.waitsForHome`), and start once it is on again.
+- Setting a project or a task to run there is refused with "MacBook Pro takes no work.
+  Turn on Can take work for it in Settings → Devices."
+  (`refuseHomeWithoutWork`, `src/shared/workComputer.ts`).
+- What the first mate does in its own workspace stays there: the personal workspace, work in a project's folder, a folder repair's look, an unsafe data reader and a review of a builder there.
+
+Tasks already started there finish there.
+An older first mate refuses the read, and a view shows its switches both on and fixed, as before.
 
 ## Keys
 
@@ -1672,7 +1694,7 @@ Someone at that Mac allowing Infinitary there brings it into reach too, and once
 ## The saved list
 
 `devices/devices.json` holds `{ "version": 1, "devices": [{ "id", "kind", "name", "pairedAt", "user", "onThisMac", "keyPin" }] }`.
-Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); and `abilities.json`, each device's true kind and both switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do").
+Beside it, in files of their own so a list an older app reads is still the list it knows: `seen.json`, when each device was last in reach; `reached.json`, where each last reached this Mac (above, "Finding the home again"); `removing.json`, the computers to remove once they are back; `removed.json`, the key pins of computers removed while out of reach that have yet to hear it (below, "Remove"); `ssh.json`, how this Mac reaches each computer it added over Remote Login (above, "Kept with the device"); `package-update-addresses.json`, verified Ubuntu update addresses by worker; `systems.json`, what each device said it is in its hello (above, "The shape"); `names.json`, the names the person chose (above, "A name the person chooses"); `pushes.json`, where each paired phone's cards are pushed (`docs/phone-push.md`); `abilities.json`, each device's true kind and both switches, kept only for a device whose switches the captain ever turned (above, "What a computer can do"); and `home-work.json`, whether this computer takes work, written only once the captain turns it (above, "The first mate's own computer").
 A `systems.json` that cannot be read is never written over, and until it can be every device reads as a computer.
 A `pushes.json` that cannot be read is never written over, and until it can be no phone's cards are pushed.
 The list writes the narrower kind a device's switches leave it (`narrowedKind`): a Mac whose control is off is saved as `work`, and one whose take work alone is off as `view`, so an older app reading the list, or this one with `abilities.json` lost, never admits a controller the switches refuse.
@@ -1766,7 +1788,7 @@ When the last device goes and no link is open, the connection stops listening.
 
 A computer that runs work never loses work that never merged to a removal (`Computers.remove`):
 
-- **In reach**: each project whose Runs on names it runs on this Mac from then on, so a task that has not started follows its project here, and a task's own Runs on that names it is forgotten, so that task follows its parent's or its project's (`TaskService.placement.forgetRunsOn`); each task started there stops, as the captain's Stop stops one (`CrewSessions.stopTasksOn`); every task's conversation there is closed and its working copy retired once its kept work is here (`PlacedSessions.bringHome`), which refuses when a working copy there still holds work this Mac lacks; and only then is it taken off the list.
+- **In reach**: each project whose Runs on names it runs on this Mac from then on, or on Automatic while this Mac takes no work, so a task that has not started follows its project here, and a task's own Runs on that names it is forgotten, so that task follows its parent's or its project's (`TaskService.placement.forgetRunsOn`); each task started there stops, as the captain's Stop stops one (`CrewSessions.stopTasksOn`); every task's conversation there is closed and its working copy retired once its kept work is here (`PlacedSessions.bringHome`), which refuses when a working copy there still holds work this Mac lacks; and only then is it taken off the list.
   Cut off, it removes what Infinitary set up there (`docs/helper.md`, "Removed").
   Devices reads "Bringing website's unmerged work to this computer…", then "Removing what Infinitary set up on Mac mini…" (`removal` on its row), and the feed "Removed Mac mini. website runs on this computer now.".
   When its work cannot all come here, it stays on the list and the tab says why.
@@ -1788,7 +1810,8 @@ A computer that runs work never loses work that never merged to a removal (`Comp
 | `inf:devices:remove` | views | `device-remove`, tier `hands`; a computer that runs work out of reach takes `when-back` or `now` |
 | `inf:devices:fold` | views | none: only a Mac's own window folds its entry into the one its work keeps ("One computer, one entry") |
 | `inf:devices:carry-on` | views | none: the captain's yes under Carry its tasks on moves an entry out of reach's tasks and projects to another computer, then removes it ("Joined again") |
-| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns one of a device's two switches (above, "What a computer can do") |
+| `inf:devices:set-ability` | views | `device-ability`, tier `hands`, only offers the card: the captain's click turns one of a device's two switches, or the first mate's own computer's Can take work (above, "What a computer can do") |
+| `inf:devices:home-abilities` | views | none: the switches of the first mate's own computer (above, "The first mate's own computer") |
 | `inf:devices:keep` | views | none: it takes back the captain's own wait to remove a computer once it is back |
 | `inf:devices:try-again` | views | none: the captain's Try again, or the `devices.try-again` command, tries this Mac's own SSH connection once more and sets nothing |
 | `inf:devices:change-address` | views | none: the captain's Change address reaches a computer added by its address somewhere else, once a look there finds the same computer |
@@ -1901,14 +1924,16 @@ The tab after Usage, built to the agreed design in the design skill's `component
 - **What it can do**: under a device's facts, the micro label "What it can do" over its two switches, each a row with its name, one line and the switch: "Can control your first mate" with "Infinitary open there shows your first mate and its cards.", and "Can take work" with "New tasks can start there."
   (`DeviceAbilities`, `src/renderer/src/settings/DeviceAbilities.tsx`).
   A fixed switch shows its reason in place of its line, such as "A phone only controls." or "Joined before computers could do both.
-  Add it again to change this.", stays a Tab stop, and does not turn; the home's row shows both on and fixed.
+  Add it again to change this.", stays a Tab stop, and does not turn; the home's row shows Can control on and fixed, and its own Can take work.
   Turning one on asks nothing.
   Turning one off asks in place first, with Keep it on focused and a danger Turn off: "Stop MacBook Air controlling your first mate?
   Infinitary open there stops showing your first mate at once.
   It keeps taking work."
   (with "It also stops approving secret uses." for a Mac, and "You are using it now." while that computer's window is connected), or "Stop giving Mac mini work?
   Tasks already there finish there.
-  No new task starts there." with "New tasks for website start on Kun's MacBook Pro instead." when projects run there.
+  No new task starts there." with "New tasks for website start on Kun's MacBook Pro instead." when projects run there, or "New tasks for website go to Automatic instead." while the first mate's computer takes no work.
+  The home's asks "Stop giving this computer work?
+  New tasks run on your other computers." with "ledger and website set to run here go to Automatic." and "notes exists only here, so its tasks wait." as they apply.
   Turning the last one off asks "Mac mini would have nothing left to do.
   Remove it?" with Keep it and Remove, which opens Remove's own question.
   Escape closes a question and gives focus back to its switch.

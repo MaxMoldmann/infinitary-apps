@@ -23,6 +23,7 @@ import {
   AUTOMATIC_COMPUTER,
   AUTOMATIC_WORD,
   placementCandidateLines,
+  placementHomeOnlyWait,
   placementReason,
   UNCOMPARED_WAIT,
 } from "@shared/placement";
@@ -152,6 +153,12 @@ export class TaskPlacement {
    * said once per project and computer until that computer signs in.
    */
   private readonly deviceForgeSaid = new Set<string>();
+  /**
+   * Tasks waiting because only this computer can run them while it takes no
+   * work (`waitsForHome`), said once each until they start. Kept in memory:
+   * after a restart here a wait still standing is said once more.
+   */
+  private readonly homeWaitSaid = new Set<string>();
   private readonly placeFact = Symbol("task place");
 
   constructor(
@@ -366,11 +373,47 @@ export class TaskPlacement {
     // A computer whose Can take work is off starts no new task: it starts on
     // this Mac instead. This answer never decides a review's place, since
     // `placementOf` reads the computer recorded for it, its builder's, first.
-    return target && target !== AUTOMATIC_COMPUTER && !this.takesNewWork(target) ? null : target;
+    const taking =
+      target && target !== AUTOMATIC_COMPUTER && !this.takesNewWork(target) ? null : target;
+    // This computer taking no work either sends it to Automatic, unless it
+    // follows its builder or only this computer can run it, which then waits
+    // (`waitsForHome`). A task with no project starts from this computer's
+    // own workspace, which Automatic does not compare, so it waits too.
+    if (
+      taking !== null ||
+      this.homeTakesWork() ||
+      !record.repoId ||
+      this.runsOnlyHere(record) ||
+      this.host.reviewBuilderOf(record)
+    )
+      return taking;
+    return AUTOMATIC_COMPUTER;
   }
 
   private takesNewWork(device: string): boolean {
     return this.options.machines?.takesNewWork?.(device) !== false;
+  }
+
+  /** Whether this computer, which runs the first mate, takes new work itself. */
+  homeTakesWork(): boolean {
+    return this.options.homeTakesWork?.() !== false;
+  }
+
+  /**
+   * Whether a task that has not started waits because it would start on this
+   * computer while this computer takes no work (docs/devices.md, "The first
+   * mate's own computer"). The first mate's own work stays here: a task of
+   * the personal workspace, work in a project's folder, a folder repair's
+   * look, an unsafe data reader and a review of a builder here.
+   */
+  waitsForHome(record: PlacementRecord): boolean {
+    if (this.homeTakesWork() || record.placement || record.branch || record.sessionFile)
+      return false;
+    const shape = record.shape;
+    if (isRepairAssessment(shape) || shape?.in_place || shape?.unsafe_data_reader) return false;
+    if (record.repoId && this.options.repos.get(record.repoId)?.kind === "personal") return false;
+    if (this.host.reviewBuilderOf(record)) return false;
+    return this.startPlace(record) === null;
   }
 
   /**
@@ -517,6 +560,8 @@ export class TaskPlacement {
     if (resolved !== AUTOMATIC_COMPUTER && resolved !== RUNS_ON_THIS_MAC && machines)
       if (!this.takesNewWork(resolved))
         throw new Error(takesNoNewWorkWords(machines.nameOf(resolved)));
+    if (resolved === RUNS_ON_THIS_MAC && !this.homeTakesWork())
+      throw new Error(takesNoNewWorkWords(HERE.This));
     return resolved;
   }
 
@@ -539,6 +584,7 @@ export class TaskPlacement {
       return "No computer that runs work has that deviceId. Look with app_state.";
     if (ask !== AUTOMATIC_COMPUTER && ask !== RUNS_ON_THIS_MAC && !this.takesNewWork(ask))
       return takesNoNewWorkWords(this.options.machines?.nameOf(ask) ?? ask);
+    if (ask === RUNS_ON_THIS_MAC && !this.homeTakesWork()) return takesNoNewWorkWords(HERE.This);
     return undefined;
   }
 
@@ -729,12 +775,38 @@ export class TaskPlacement {
   placeForStart(taskId: string): boolean {
     const record = this.options.tasks.get(taskId);
     if (!record) return false;
+    if (this.waitsForHome(record)) {
+      this.sayHomeWait(record);
+      return true;
+    }
+    this.homeWaitSaid.delete(taskId);
     const target = this.placementOf(record);
     if (target && !record.deviceId) this.options.tasks.placement.setDevice(taskId, target);
     if (!(target ? this.waitsForComputer(taskId, target) : this.host.outOfReach(taskId)))
       return false;
     if (target) this.sayPlacedWait(this.waitSubject(record), target);
     return true;
+  }
+
+  /**
+   * Keeps the home wait's words for Details and leaves the task to the ready
+   * sweep, which starts it once this computer takes work again; Activity
+   * says it once.
+   */
+  private sayHomeWait(record: TaskRecord): void {
+    const wait = placementHomeOnlyWait();
+    this.options.tasks.placement.waitForPlacement(record.id, false, wait.words, wait.said);
+    this.options.tasks.placement.setPlacementWait(record.id, wait);
+    if (this.homeWaitSaid.has(record.id)) return;
+    this.homeWaitSaid.add(record.id);
+    this.options.broadcastEvent({
+      type: "firstmate_note",
+      taskId: record.id,
+      text: `"${record.title}": ${wait.words}`,
+      ...(wait.said
+        ? { said: said("placeTaskWait", { title: record.title, wait: wait.said }) }
+        : {}),
+    });
   }
 
   /**

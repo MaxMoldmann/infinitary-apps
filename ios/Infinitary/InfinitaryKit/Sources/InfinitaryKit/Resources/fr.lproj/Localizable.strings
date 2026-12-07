@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "Onglets";
 "placeAs" = "sous l’utilisateur %1$@";
 "placeHere" = "ici";
+"placeNoComputerTakesWork" = "En attente : aucun ordinateur ne prend de travail. Activez Peut prendre du travail pour l’un d’eux dans Réglages → Appareils.";
 "placeOn" = "sur %1$@";
 "placeOnOther" = "sur l’autre ordinateur";
+"placeOnlyHomeTakesNoWork" = "En attente : seul l’ordinateur qui fait tourner votre second peut exécuter cette tâche, et il ne prend pas de travail pour l’instant. Activez Peut prendre du travail pour lui dans Réglages → Appareils.";
 "placeOther" = "L’autre ordinateur";
 "placePremiumModelWait" = "En attente : %1$@, le modèle indiqué pour cette tâche, est désormais en Premium, et Premium n’a pas été demandé. Le travail existant reste là où il a commencé.";
 "placeRunningAs" = "Sous l’utilisateur %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "Réparer";
 "settingsDevicesFixItNamed" = "Remettre en place le travail : %1$@";
 "settingsDevicesHeldLine" = "Il n’a pas joint cet ordinateur depuis qu’il a rejoint. macOS ne laisse Infinitary sur %1$@ utiliser votre réseau local qu’une fois que quelqu’un l’y autorise sur place. Ajouté par son adresse, il est joint par cet ordinateur avec votre clé SSH.";
+"settingsDevicesHomeWorkOffAsk" = "Ne plus donner de travail à %1$@ ? Les nouvelles tâches tournent sur vos autres ordinateurs.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ n’existe qu’ici, donc ses tâches attendent.";
+"settingsDevicesHomeWorkOffProjects" = "%1$@, réglés pour tourner ici, passent à Automatic.";
 "settingsDevicesIdle" = "inactif";
 "settingsDevicesIntroHere" = "Votre second se trouve sur cet ordinateur. Ses tâches et sa conversation restent ici. Depuis tout ordinateur que vous ajoutez, vous pouvez le contrôler, et tout ordinateur que vous ajoutez peut exécuter le travail d’un projet. Un autre utilisateur de cet ordinateur exécute du travail, et vous pouvez y déplacer votre second. %1$@";
 "settingsDevicesIntroThere" = "Votre second se trouve sur cet ordinateur. Ses tâches et sa conversation y restent. Depuis tout ordinateur que vous ajoutez, vous pouvez le contrôler, et tout ordinateur que vous ajoutez peut exécuter le travail d’un projet. Un autre utilisateur de cet ordinateur exécute du travail, et vous pouvez y déplacer votre second. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "Si %1$@ revient, il pourrait aussi faire tourner votre second. Vos appareils restent avec cet ordinateur et refusent %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "Déplacement de votre second vers %1$@. Vos Secrets n’ont pas pu être scellés pour %1$@, ils restent donc sur cet ordinateur.";
 "settingsDevicesNoNewWork" = "pas de nouveau travail";
+"settingsDevicesNoOtherTakesWork" = "Aucun autre ordinateur ne prend de travail. Les nouvelles tâches attendent qu’un ordinateur en prenne.";
 "settingsDevicesNoSignIns" = "Aucune connexion pour l’instant";
 "settingsDevicesOtherAddress" = "Autres adresses";
 "settingsDevicesOwnNamePart" = "son propre nom %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "Son travail tourne sur %1$@, mais il n’a pas joint cet ordinateur.";
 "settingsDevicesWorkOffAsk" = "Ne plus donner de travail à %1$@ ? Les tâches déjà là-bas s’y terminent. Aucune nouvelle tâche n’y démarre.";
 "settingsDevicesWorkOffProjects" = "Les nouvelles tâches de %2$@ démarrent plutôt sur %1$@.";
+"settingsDevicesWorkOffProjectsAutomatic" = "Les nouvelles tâches de %1$@ passent plutôt à Automatic.";
 "settingsDevicesWorkOtherEntry" = "Son travail ne peut pas démarrer : %1$@ fait déjà ce travail comme un autre ordinateur de cette liste. Retirez celui-là, puis appuyez sur Réparer.";
 "settingsDevicesWorkOtherHome" = "Son travail ne peut pas démarrer : %1$@ fait déjà le travail d’un autre second.";
 "settingsDevicesWorkRemovalUnfinished" = "Son travail ne peut pas encore démarrer : un retrait précédent sur %1$@ n’est pas terminé.";

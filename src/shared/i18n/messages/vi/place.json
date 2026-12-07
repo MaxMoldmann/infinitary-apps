@@ -1,8 +1,10 @@
 {
   "placeAs": "dưới tên người dùng {user}",
   "placeHere": "tại đây",
+  "placeNoComputerTakesWork": "Đang chờ: không máy tính nào nhận công việc. Bật Có thể nhận công việc cho một máy trong Cài đặt → Thiết bị.",
   "placeOn": "trên {computer}",
   "placeOnOther": "trên máy tính kia",
+  "placeOnlyHomeTakesNoWork": "Đang chờ: chỉ máy tính chạy thuyền phó của bạn mới chạy được tác vụ này, và hiện máy đó không nhận công việc. Bật Có thể nhận công việc cho máy này trong Cài đặt → Thiết bị.",
   "placeOther": "Máy tính kia",
   "placePremiumModelWait": "Đang chờ: {model}, mô hình được chỉ định cho tác vụ này, hiện ở mức Cao cấp trong khi mức Cao cấp chưa được yêu cầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.",
   "placeRunningAs": "Đang chạy dưới tên người dùng {user}",

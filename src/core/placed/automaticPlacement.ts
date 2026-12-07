@@ -127,6 +127,8 @@ export class AutomaticPlacement {
       devices: () => readonly DeviceView[];
       /** Whether a computer is connected on an older Firstmate and takes no new work. */
       takesNoWorkUntilUpdated?: (deviceId: string) => boolean;
+      /** Whether this computer takes new work itself; off, it is compared and refused as `work-disabled`. */
+      homeTakesWork?: () => boolean;
       /** The one reach value (`reachFrom`). Absent, out of reach. */
       reachOf?: (deviceId: string) => ComputerReach;
       /** Whether the home follows that computer's update now (`Computers.updatingOf`). */
@@ -404,7 +406,7 @@ export class AutomaticPlacement {
           ...(computer.computerId !== null && this.options.reachOf
             ? { reach: this.options.reachOf(computer.computerId) }
             : {}),
-          workEnabled: true,
+          workEnabled: computer.computerId !== null || this.options.homeTakesWork?.() !== false,
           ...(valid ? { system: read.facts.system, chip: read.facts.chip } : {}),
           physicalComputerId: valid ? read.facts.physicalComputerId : null,
           tools: valid ? read.facts.tools : {},

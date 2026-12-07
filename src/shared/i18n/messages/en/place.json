@@ -1,8 +1,10 @@
 {
   "placeAs": "as {user}",
   "placeHere": "here",
+  "placeNoComputerTakesWork": "Waiting: no computer takes work. Turn on Can take work for one in Settings → Devices.",
   "placeOn": "on {computer}",
   "placeOnOther": "on the other computer",
+  "placeOnlyHomeTakesNoWork": "Waiting: only the computer that runs your first mate can run this task, and it takes no work now. Turn on Can take work for it in Settings → Devices.",
   "placeOther": "The other computer",
   "placePremiumModelWait": "Waiting: {model}, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.",
   "placeRunningAs": "Running as {user}",

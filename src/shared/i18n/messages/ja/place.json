@@ -1,8 +1,10 @@
 {
   "placeAs": " {user} として",
   "placeHere": "ここで",
+  "placeNoComputerTakesWork": "待機中: 作業を引き受けるコンピューターがありません。「設定 → デバイス」で、どれかの「作業を引き受けられる」をオンにしてください。",
   "placeOn": " {computer} で",
   "placeOnOther": "別のコンピューターで",
+  "placeOnlyHomeTakesNoWork": "待機中: このタスクを実行できるのは一等航海士を実行しているコンピューターだけですが、今は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。",
   "placeOther": "別のコンピューター",
   "placePremiumModelWait": "待機中: このタスクに指定されたモデル {model} が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。",
   "placeRunningAs": "{user} として実行",

@@ -106,6 +106,10 @@ Turning a switch off asks first, and turning off a computer's last switch asks t
 A switch a computer cannot use stays off and says why: a phone only controls, for one.
 Every computer you add can do both until you change it.
 
+The computer where your first mate lives always controls it, and you can turn its **Can take work** off too, so your work runs only on your other computers.
+Its projects then go to Automatic, a project that exists only there waits until you turn the switch back on, and your first mate's own workspace stays there.
+Turning off or removing the last computer that takes work is allowed: it says first that new tasks wait until a computer takes work again.
+
 ## A computer that runs work
 
 Any computer you add can run a project's work, with no window open there.

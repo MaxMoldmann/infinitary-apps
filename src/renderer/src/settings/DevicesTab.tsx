@@ -34,7 +34,7 @@ import { thisDesktop } from "../design/core/desktop";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { isView, updateThereWords } from "../devices/viewWords";
 import { ControllingTab } from "./ControllingTab";
-import { DeviceAbilities, HOME_ABILITIES } from "./DeviceAbilities";
+import { DeviceAbilities } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
 import {
@@ -58,6 +58,7 @@ import { HomeMoveQuestion, useHomeMove } from "./HomeMove";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
+import { useHomeAbilities } from "./useHomeAbilities";
 import "./devices.css";
 import {
   type Busy,
@@ -1267,6 +1268,7 @@ export function DevicesTabView(
     );
   }, [devices]);
   const [ownNames, readOwnNames] = useOwnComputerNames(devices);
+  const homeAbilities = useHomeAbilities();
   const home = here(HERE.This);
   const localUsers = devices.filter((device) => deviceRunsWork(device.kind) && device.onThisMac);
   const peers = devices.filter((device) => !localUsers.includes(device));
@@ -1456,7 +1458,7 @@ export function DevicesTabView(
                 </div>
               )}
               {renaming !== THIS_ROW && (
-                <DeviceAbilities abilities={HOME_ABILITIES} homeLabel={home} />
+                <DeviceAbilities abilities={homeAbilities} homeLabel={home} />
               )}
               <WaysSection {...props} />
               {firewall && !panelForAnotherComputer(props.panel) && (

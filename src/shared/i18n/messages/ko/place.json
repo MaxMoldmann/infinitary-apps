@@ -1,8 +1,10 @@
 {
   "placeAs": "{user}(으)로",
   "placeHere": "여기에서",
+  "placeNoComputerTakesWork": "대기 중: 작업을 맡는 컴퓨터가 없어요. 설정 → 기기에서 한 컴퓨터의 작업을 맡을 수 있음을 켜세요.",
   "placeOn": "{computer}에서",
   "placeOnOther": "다른 컴퓨터에서",
+  "placeOnlyHomeTakesNoWork": "대기 중: 이 작업은 일등항해사를 실행하는 컴퓨터에서만 실행할 수 있는데, 그 컴퓨터는 지금 작업을 맡지 않아요. 설정 → 기기에서 작업을 맡을 수 있음을 켜세요.",
   "placeOther": "다른 컴퓨터",
   "placePremiumModelWait": "대기 중: 이 작업에 지정된 모델 {model}이(가) 지금 프리미엄에 있지만, 프리미엄은 요청되지 않았어요. 기존 작업은 시작한 곳에 그대로 있어요.",
   "placeRunningAs": "{user}(으)로 실행",

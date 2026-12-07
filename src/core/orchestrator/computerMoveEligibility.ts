@@ -195,7 +195,10 @@ export class ComputerMoveEligibility {
         to === RUNS_ON_THIS_MAC ? null : to,
         name,
       );
-    if (to === RUNS_ON_THIS_MAC) return eligible();
+    if (to === RUNS_ON_THIS_MAC)
+      return this.options.homeTakesWork?.() === false
+        ? { text: takesNoNewWorkWords(HERE.This) }
+        : eligible();
     const machines = this.options.machines;
     if (!machines?.computers().includes(to))
       return { text: "No computer that runs work has that deviceId. Look with app_state." };

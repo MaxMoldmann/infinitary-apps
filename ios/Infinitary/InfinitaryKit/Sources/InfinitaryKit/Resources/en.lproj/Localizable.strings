@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "Tabs";
 "placeAs" = "as %1$@";
 "placeHere" = "here";
+"placeNoComputerTakesWork" = "Waiting: no computer takes work. Turn on Can take work for one in Settings → Devices.";
 "placeOn" = "on %1$@";
 "placeOnOther" = "on the other computer";
+"placeOnlyHomeTakesNoWork" = "Waiting: only the computer that runs your first mate can run this task, and it takes no work now. Turn on Can take work for it in Settings → Devices.";
 "placeOther" = "The other computer";
 "placePremiumModelWait" = "Waiting: %1$@, the model named for this task, is now at Premium, and premium was not asked for. Existing work stays where it started.";
 "placeRunningAs" = "Running as %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "Fix it";
 "settingsDevicesFixItNamed" = "Set up the work on %1$@ again";
 "settingsDevicesHeldLine" = "It has not reached this computer since it joined. macOS lets Infinitary on %1$@ use your local network only once someone there allows it. Added by its address, this computer reaches it with your SSH key instead.";
+"settingsDevicesHomeWorkOffAsk" = "Stop giving %1$@ work? New tasks run on your other computers.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ exists only here, so its tasks wait.";
+"settingsDevicesHomeWorkOffProjects" = "%1$@ set to run here go to Automatic.";
 "settingsDevicesIdle" = "idle";
 "settingsDevicesIntroHere" = "Your first mate lives on this computer. Its tasks and conversation stay here. From any computer you add you can control it, and any computer you add can run a project's work. Running as another user on this computer runs work, and your first mate can move there. %1$@";
 "settingsDevicesIntroThere" = "Your first mate lives on this computer. Its tasks and conversation stay there. From any computer you add you can control it, and any computer you add can run a project's work. Running as another user on this computer runs work, and your first mate can move there. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "If %1$@ comes back, it may run your first mate too. Your devices stay with this computer and refuse %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "Moving your first mate to %1$@. Your Secrets could not be sealed for %1$@, so they stay on this computer.";
 "settingsDevicesNoNewWork" = "no new work";
+"settingsDevicesNoOtherTakesWork" = "No other computer takes work. New tasks wait until one does.";
 "settingsDevicesNoSignIns" = "No sign-ins yet";
 "settingsDevicesOtherAddress" = "Other addresses";
 "settingsDevicesOwnNamePart" = "its own name %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "Its work runs on %1$@, but it has not reached this computer.";
 "settingsDevicesWorkOffAsk" = "Stop giving %1$@ work? Tasks already there finish there. No new task starts there.";
 "settingsDevicesWorkOffProjects" = "New tasks for %2$@ start on %1$@ instead.";
+"settingsDevicesWorkOffProjectsAutomatic" = "New tasks for %1$@ go to Automatic instead.";
 "settingsDevicesWorkOtherEntry" = "Its work cannot start: %1$@ already runs this work as another computer on this list. Remove that one, then press Fix it.";
 "settingsDevicesWorkOtherHome" = "Its work cannot start: %1$@ already runs another first mate's work.";
 "settingsDevicesWorkRemovalUnfinished" = "Its work cannot start yet: an earlier removal on %1$@ has not finished.";

@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "Pestañas";
 "placeAs" = "como %1$@";
 "placeHere" = "aquí";
+"placeNoComputerTakesWork" = "Esperando: ninguna computadora acepta trabajo. Activa Puede aceptar trabajo para una en Configuración → Dispositivos.";
 "placeOn" = "en %1$@";
 "placeOnOther" = "en la otra computadora";
+"placeOnlyHomeTakesNoWork" = "Esperando: solo la computadora que ejecuta a tu primer oficial puede ejecutar esta tarea, y ahora no acepta trabajo. Activa Puede aceptar trabajo para ella en Configuración → Dispositivos.";
 "placeOther" = "La otra computadora";
 "placePremiumModelWait" = "Esperando: %1$@, el modelo indicado para esta tarea, ahora está en Premium, y no se pidió Premium. El trabajo existente se queda donde empezó.";
 "placeRunningAs" = "Se ejecuta como %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "Arreglar";
 "settingsDevicesFixItNamed" = "Volver a preparar el trabajo: %1$@";
 "settingsDevicesHeldLine" = "No ha llegado a esta computadora desde que se unió. macOS deja que Infinitary en %1$@ use tu red local solo cuando alguien allí lo permite. Si agregas %1$@ por su dirección, esta computadora se conecta con tu clave SSH.";
+"settingsDevicesHomeWorkOffAsk" = "¿Dejar de darle trabajo a %1$@? Las tareas nuevas se ejecutan en tus otras computadoras.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ solo existe aquí, así que sus tareas esperan.";
+"settingsDevicesHomeWorkOffProjects" = "%1$@, configurados para ejecutarse aquí, pasan a Automatic.";
 "settingsDevicesIdle" = "sin actividad";
 "settingsDevicesIntroHere" = "Tu primer oficial vive en esta computadora. Sus tareas y su conversación se quedan aquí. Desde cualquier computadora que agregues puedes controlarlo, y cualquier computadora que agregues puede ejecutar el trabajo de un proyecto. Otro usuario en esta computadora ejecuta trabajo, y tu primer oficial puede mudarse allí. %1$@";
 "settingsDevicesIntroThere" = "Tu primer oficial vive en esta computadora. Sus tareas y su conversación se quedan allí. Desde cualquier computadora que agregues puedes controlarlo, y cualquier computadora que agregues puede ejecutar el trabajo de un proyecto. Otro usuario en esta computadora ejecuta trabajo, y tu primer oficial puede mudarse allí. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "Si %1$@ vuelve, puede que también ejecute tu primer oficial. Tus dispositivos se quedan con esta computadora y rechazan %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "Mudando tu primer oficial a %1$@. Tus Secretos no se pudieron sellar para %1$@, así que se quedan en esta computadora.";
 "settingsDevicesNoNewWork" = "sin trabajo nuevo";
+"settingsDevicesNoOtherTakesWork" = "Ninguna otra computadora acepta trabajo. Las tareas nuevas esperan hasta que una lo haga.";
 "settingsDevicesNoSignIns" = "Todavía sin inicios de sesión";
 "settingsDevicesOtherAddress" = "Otras direcciones";
 "settingsDevicesOwnNamePart" = "su propio nombre %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "Su trabajo está en marcha en %1$@, pero no ha llegado a esta computadora.";
 "settingsDevicesWorkOffAsk" = "¿Dejar de darle trabajo a %1$@? Las tareas que ya están allí terminan allí. No empieza ninguna tarea nueva allí.";
 "settingsDevicesWorkOffProjects" = "Las tareas nuevas de %2$@ empiezan en %1$@ en su lugar.";
+"settingsDevicesWorkOffProjectsAutomatic" = "Las tareas nuevas de %1$@ pasan a Automatic en su lugar.";
 "settingsDevicesWorkOtherEntry" = "Su trabajo no puede empezar: %1$@ ya hace este trabajo como otra computadora de esta lista. Quita esa y luego presiona Arreglar.";
 "settingsDevicesWorkOtherHome" = "Su trabajo no puede empezar: %1$@ ya hace el trabajo de otro primer oficial.";
 "settingsDevicesWorkRemovalUnfinished" = "Su trabajo todavía no puede empezar: una eliminación anterior en %1$@ no ha terminado.";

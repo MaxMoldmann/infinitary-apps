@@ -397,6 +397,8 @@ export type SetupExtras = {
   machines?: CrewMachines;
   /** Whether a computer takes no new work until it is updated (`Computers.takesNoWorkUntilUpdated`). */
   takesNoWorkUntilUpdated?: CrewSupervisorOptions["takesNoWorkUntilUpdated"];
+  /** Whether the first mate's own computer takes work (`DevicePairing.homeTakesWork`); absent, it does. */
+  homeTakesWork?: CrewSupervisorOptions["homeTakesWork"];
   /** A task began waiting for a computer's update: its Update card returns. */
   recallUpdateCard?: CrewSupervisorOptions["recallUpdateCard"];
   /** The process a program's script runs in (docs/programs.md). */
@@ -664,6 +666,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
         }
       : {}),
     ...(extras.summaryPoint ? { summaryPoint: extras.summaryPoint } : {}),
+    ...(extras.homeTakesWork ? { homeTakesWork: extras.homeTakesWork } : {}),
     ...(extras.takesNoWorkUntilUpdated
       ? { takesNoWorkUntilUpdated: extras.takesNoWorkUntilUpdated }
       : {}),

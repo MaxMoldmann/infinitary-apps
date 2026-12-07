@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "分頁";
 "placeAs" = "以 %1$@ 身分";
 "placeHere" = "在這裡";
+"placeNoComputerTakesWork" = "等待中：沒有電腦接工作。請在設定 → 裝置中為其中一台開啟「可以接工作」。";
 "placeOn" = "在 %1$@ 上";
 "placeOnOther" = "在另一台電腦上";
+"placeOnlyHomeTakesNoWork" = "等待中：只有執行你的大副的電腦能執行這個任務，而它現在不接工作。請在設定 → 裝置中為它開啟「可以接工作」。";
 "placeOther" = "另一台電腦";
 "placePremiumModelWait" = "等待中：為此任務指定的模型 %1$@ 現在位於頂級，但沒有要求頂級。現有的工作留在開始的地方。";
 "placeRunningAs" = "以 %1$@ 身分執行";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "修正";
 "settingsDevicesFixItNamed" = "重新設定工作：%1$@";
 "settingsDevicesHeldLine" = "它加入後還沒有連上過這台電腦。必須有人在 %1$@ 上允許，macOS 才會讓那裡的 Infinitary 使用你的區域網路。如果用位址加入，這台電腦會改用你的 SSH 金鑰連絡它。";
+"settingsDevicesHomeWorkOffAsk" = "不再給 %1$@ 工作？新任務會在你的其他電腦上執行。";
+"settingsDevicesHomeWorkOffKept" = "%1$@ 只在這裡，所以它的任務會等待。";
+"settingsDevicesHomeWorkOffProjects" = "設為在這裡執行的 %1$@ 改為 Automatic。";
 "settingsDevicesIdle" = "閒置";
 "settingsDevicesIntroHere" = "你的大副在這台電腦上。它的任務和對話都留在這裡。你可以從任何加入的電腦控制它，任何加入的電腦也都能執行專案的工作。在這台電腦上以另一位使用者身分執行時會執行工作，你的大副也可以搬到那裡。%1$@";
 "settingsDevicesIntroThere" = "你的大副在這台電腦上。它的任務和對話都留在那裡。你可以從任何加入的電腦控制它，任何加入的電腦也都能執行專案的工作。在這台電腦上以另一位使用者身分執行時會執行工作，你的大副也可以搬到那裡。%1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "如果 %1$@ 回來，它也可能執行你的大副。你的裝置會留在這台電腦上並拒絕 %1$@。";
 "settingsDevicesMoveStartedSecretsStay" = "正在把你的大副搬到 %1$@。你的機密無法為 %1$@ 密封，所以會留在這台電腦上。";
 "settingsDevicesNoNewWork" = "不接新工作";
+"settingsDevicesNoOtherTakesWork" = "沒有其他電腦接工作。新任務會等到有一台接工作為止。";
 "settingsDevicesNoSignIns" = "還沒有登入";
 "settingsDevicesOtherAddress" = "其他位址";
 "settingsDevicesOwnNamePart" = "自身名稱 %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "它的工作正在 %1$@ 上執行，但還沒有連上這台電腦。";
 "settingsDevicesWorkOffAsk" = "不再給 %1$@ 工作？已在那裡的任務會在那裡完成。不會有新任務在那裡開始。";
 "settingsDevicesWorkOffProjects" = "%2$@ 的新任務改為在 %1$@ 上開始。";
+"settingsDevicesWorkOffProjectsAutomatic" = "%1$@ 的新任務改為 Automatic。";
 "settingsDevicesWorkOtherEntry" = "它的工作無法開始：%1$@ 已經以這個列表上的另一台電腦執行這項工作。請移除那一台，然後按「修正」。";
 "settingsDevicesWorkOtherHome" = "它的工作無法開始：%1$@ 已經在執行另一位大副的工作。";
 "settingsDevicesWorkRemovalUnfinished" = "它的工作暫時無法開始：%1$@ 上先前的一次移除還沒有完成。";

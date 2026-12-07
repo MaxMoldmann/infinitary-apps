@@ -14,6 +14,7 @@ import {
 import {
   type AbilityAnswer,
   abilityChange,
+  type DeviceAbilities,
   type DeviceAbility,
   kindHasControl,
   kindHasWork,
@@ -67,6 +68,7 @@ import type { Locality } from "./locality";
 import type { OwnKey } from "./ownKey";
 import { PairingAbilities } from "./pairingAbilities";
 import { PairingAddresses } from "./pairingAddresses";
+import { PairingHomeWork } from "./pairingHomeWork";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
 import type { DevicePairingOptions, Link } from "./pairingOptions";
@@ -195,6 +197,8 @@ export class DevicePairing implements PairedDevices {
   readonly names: PairingNames;
   /** What the captain allows each device (docs/devices.md, "What a computer can do"). */
   private readonly abilities: PairingAbilities;
+  /** Whether this computer, which runs the first mate, takes work itself. */
+  private readonly homeWork: PairingHomeWork;
   /** null when the saved list cannot be read: then nobody is admitted and nothing is written. */
   private unreadable: string | null = null;
   private readonly links = new Map<string, Link>();
@@ -228,6 +232,7 @@ export class DevicePairing implements PairedDevices {
     );
     this.names = new PairingNames(this.dir, write, problem);
     this.abilities = new PairingAbilities(this.dir, write, problem);
+    this.homeWork = new PairingHomeWork(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
     this.whereFound = new PairingAddresses({
       port: this.port,
@@ -1259,6 +1264,28 @@ export class DevicePairing implements PairedDevices {
     return { ok: true };
   }
 
+  /**
+   * Whether this computer, which runs the first mate, takes new work itself
+   * (docs/devices.md, "The first mate's own computer"): Automatic, Runs on
+   * and Move to read it.
+   */
+  homeTakesWork(): boolean {
+    return this.homeWork.takesWork();
+  }
+
+  /** This computer's two switches as its row shows them (`inf:devices:home-abilities`). */
+  homeAbilities(): DeviceAbilities {
+    return this.homeWork.shown();
+  }
+
+  /** Turns this computer's Can take work (`inf:devices:set-ability` for `"this"`). */
+  setHomeWork(on: boolean): AbilityAnswer {
+    const was = this.homeWork.takesWork();
+    const answer = this.homeWork.set(on);
+    if (answer.ok && was !== on) this.changed();
+    return answer;
+  }
+
   identity(): KeyIdentity {
     this.home ??= loadOrCreateHomeIdentity(this.dir);
     return this.home;
@@ -1404,6 +1431,7 @@ export class DevicePairing implements PairedDevices {
 
   private load(): void {
     this.abilities.load();
+    this.homeWork.load();
     const path = join(this.dir, LIST_FILE);
     if (!existsSync(path)) return;
     try {

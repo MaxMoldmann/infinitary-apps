@@ -12,6 +12,13 @@ import { z } from "zod";
 /** The kinds, as `deviceKindSchema` names them (`src/shared/devices.ts`). */
 type Kind = "mac" | "work" | "view";
 
+/**
+ * How `inf:devices:set-ability` names the computer that runs the first mate,
+ * which is on no list (docs/devices.md, "The first mate's own computer"): only
+ * its Can take work turns, and its Can control stays on.
+ */
+export const FIRST_MATES_COMPUTER = "this";
+
 /** The two switches: Can control your first mate, and Can take work. */
 export const deviceAbilitySchema = z.enum(["control", "work"]);
 export type DeviceAbility = z.infer<typeof deviceAbilitySchema>;
@@ -31,7 +38,8 @@ export type DeviceAbility = z.infer<typeof deviceAbilitySchema>;
  * - `joined-before`: it joined before a computer could both control and take
  *   work, so it lacks the other part until it is added again.
  * - `runs-first-mate`: the first mate's own computer always controls it.
- * - `runner-work`: the first mate's own computer always takes work.
+ * - `runner-work`: the first mate's own computer as a home without the
+ *   `home-takes-work` change shows it, which always takes work.
  */
 export const abilityFixedSchema = z.enum([
   "phone",

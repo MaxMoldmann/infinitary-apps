@@ -265,6 +265,23 @@ export function placementUseOnWait(project: string): PlacementWait {
   const fact = saidPart("placeUseOnWait", { project });
   return { kind: "model", words: englishOf(fact), said: fact };
 }
+/**
+ * Every computer compared takes no work: the first mate's own computer has its
+ * Can take work off and no other computer has it on (docs/devices.md, "The
+ * first mate's own computer"). Saved as a fact beside its English.
+ */
+export function placementNoTakerWait(): PlacementWait {
+  const fact = saidPart("placeNoComputerTakesWork");
+  return { kind: "other", words: englishOf(fact), said: fact };
+}
+/**
+ * A task only the first mate's own computer can run, such as one of a project
+ * kept only there, while that computer takes no work: it waits there.
+ */
+export function placementHomeOnlyWait(): PlacementWait {
+  const fact = saidPart("placeOnlyHomeTakesNoWork");
+  return { kind: "other", words: englishOf(fact), said: fact };
+}
 export const PLACEMENT_HELD_WAIT = `Waiting for room set aside for other tasks that are starting. ${STAYS}`;
 
 /**
@@ -359,6 +376,9 @@ export function placementWait(
   named?: string,
 ): PlacementWait {
   const rejections = rows.map((row) => row.rejections);
+  // Only a computer whose Can take work is off is compared and refused for it.
+  if (rows.length > 0 && rejections.every((row) => row.includes("work-disabled")))
+    return placementNoTakerWait();
   if (onlyFor(rejections, MODEL_REJECTIONS) && !onlyFor(rejections, ROOM_REJECTIONS))
     return {
       kind: "model",

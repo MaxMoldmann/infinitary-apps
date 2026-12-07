@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "タブ";
 "placeAs" = " %1$@ として";
 "placeHere" = "ここで";
+"placeNoComputerTakesWork" = "待機中: 作業を引き受けるコンピューターがありません。「設定 → デバイス」で、どれかの「作業を引き受けられる」をオンにしてください。";
 "placeOn" = " %1$@ で";
 "placeOnOther" = "別のコンピューターで";
+"placeOnlyHomeTakesNoWork" = "待機中: このタスクを実行できるのは一等航海士を実行しているコンピューターだけですが、今は作業を引き受けません。「設定 → デバイス」で「作業を引き受けられる」をオンにしてください。";
 "placeOther" = "別のコンピューター";
 "placePremiumModelWait" = "待機中: このタスクに指定されたモデル %1$@ が今はプレミアムに置かれていますが、プレミアムは頼まれていません。既存の作業は始まった場所に残ります。";
 "placeRunningAs" = "%1$@ として実行";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "修正";
 "settingsDevicesFixItNamed" = "作業をもう一度設定：%1$@";
 "settingsDevicesHeldLine" = "参加してから一度もこのコンピューターに接続していません。macOS では、%1$@ 側で誰かが許可するまで、そちらの Infinitary はローカルネットワークを使えません。アドレスで追加すると、このコンピューターが代わりに SSH キーで接続します。";
+"settingsDevicesHomeWorkOffAsk" = "%1$@ に作業を渡すのをやめますか？新しいタスクはほかのコンピューターで実行されます。";
+"settingsDevicesHomeWorkOffKept" = "%1$@ はここにしかないため、そのタスクは待機します。";
+"settingsDevicesHomeWorkOffProjects" = "ここで実行するよう設定された %1$@ は Automatic になります。";
 "settingsDevicesIdle" = "待機中";
 "settingsDevicesIntroHere" = "一等航海士はこのコンピューターにいます。タスクと会話はここに残ります。追加したどのコンピューターからでも一等航海士を操作でき、追加したどのコンピューターでもプロジェクトの作業を実行できます。このコンピューターで別のユーザーとして実行する場合は作業を実行し、一等航海士をそこへ移すこともできます。%1$@";
 "settingsDevicesIntroThere" = "一等航海士はこのコンピューターにいます。タスクと会話はそちらに残ります。追加したどのコンピューターからでも一等航海士を操作でき、追加したどのコンピューターでもプロジェクトの作業を実行できます。このコンピューターで別のユーザーとして実行する場合は作業を実行し、一等航海士をそこへ移すこともできます。%1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "%1$@ が戻ってくると、そちらでも一等航海士が動くかもしれません。デバイスはこのコンピューターに留まり、%1$@ を拒否します。";
 "settingsDevicesMoveStartedSecretsStay" = "一等航海士を %1$@ へ移しています。シークレットを %1$@ 用に封をできなかったため、このコンピューターに残ります。";
 "settingsDevicesNoNewWork" = "新しい作業なし";
+"settingsDevicesNoOtherTakesWork" = "ほかに作業を引き受けるコンピューターはありません。引き受けるコンピューターができるまで、新しいタスクは待機します。";
 "settingsDevicesNoSignIns" = "サインインはまだありません";
 "settingsDevicesOtherAddress" = "その他のアドレス";
 "settingsDevicesOwnNamePart" = "本来の名前 %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "%1$@ で作業は実行中ですが、このコンピューターに届いていません。";
 "settingsDevicesWorkOffAsk" = "%1$@ に作業を渡すのをやめますか？すでにあるタスクはそこで完了します。新しいタスクはそこで開始しません。";
 "settingsDevicesWorkOffProjects" = "%2$@ の新しいタスクは代わりに %1$@ で開始されます。";
+"settingsDevicesWorkOffProjectsAutomatic" = "%1$@ の新しいタスクは代わりに Automatic になります。";
 "settingsDevicesWorkOtherEntry" = "作業を開始できません。%1$@ はすでにこの一覧の別のコンピューターとしてこの作業を実行しています。それを削除してから「修正」を押してください。";
 "settingsDevicesWorkOtherHome" = "作業を開始できません。%1$@ はすでに別の一等航海士の作業を実行しています。";
 "settingsDevicesWorkRemovalUnfinished" = "まだ作業を開始できません。%1$@ で以前の削除が完了していません。";

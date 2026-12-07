@@ -187,6 +187,19 @@ export const abilitiesFileSchema = z.strictObject({
   devices: z.record(z.string().min(1).max(64), abilityRecordSchema),
 });
 
+/**
+ * Whether the computer that runs the first mate takes work itself
+ * (docs/devices.md, "The first mate's own computer"): written only once the
+ * captain turns it, so no file reads on. Not a record root, so it stays
+ * with this computer and never moves with the first mate: the computer a
+ * move or a take over lands on takes work until the captain turns it there.
+ */
+export const HOME_WORK_FILE = "home-work.json";
+export const homeWorkFileSchema = z.strictObject({
+  version: z.literal(1),
+  work: z.boolean(),
+});
+
 // What the list keeps of a device: never what the home reads of it live.
 export const entrySchema = deviceViewSchema
   .pick({ id: true, kind: true, name: true, pairedAt: true, user: true, onThisMac: true })

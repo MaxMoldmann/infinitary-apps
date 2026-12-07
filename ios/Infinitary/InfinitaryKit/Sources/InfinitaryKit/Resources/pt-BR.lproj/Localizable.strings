@@ -3222,8 +3222,10 @@
 "phoneWorkspaceTabs" = "Abas";
 "placeAs" = "como %1$@";
 "placeHere" = "aqui";
+"placeNoComputerTakesWork" = "Aguardando: nenhum computador aceita trabalho. Ative Pode aceitar trabalho para um deles em Ajustes → Dispositivos.";
 "placeOn" = "em %1$@";
 "placeOnOther" = "no outro computador";
+"placeOnlyHomeTakesNoWork" = "Aguardando: só o computador que roda seu imediato pode rodar esta tarefa, e ele não aceita trabalho agora. Ative Pode aceitar trabalho para ele em Ajustes → Dispositivos.";
 "placeOther" = "O outro computador";
 "placePremiumModelWait" = "Aguardando: %1$@, o modelo indicado para esta tarefa, agora está em Premium, e Premium não foi pedido. O trabalho existente fica onde começou.";
 "placeRunningAs" = "Rodando como %1$@";
@@ -4106,6 +4108,9 @@
 "settingsDevicesFixIt" = "Corrigir";
 "settingsDevicesFixItNamed" = "Preparar de novo o trabalho: %1$@";
 "settingsDevicesHeldLine" = "Ele não alcançou este computador desde que entrou. O macOS só deixa o Infinitary em %1$@ usar sua rede local depois que alguém lá permitir. Adicionado pelo endereço, ele é alcançado por este computador com sua chave SSH.";
+"settingsDevicesHomeWorkOffAsk" = "Parar de dar trabalho a %1$@? Novas tarefas rodam nos seus outros computadores.";
+"settingsDevicesHomeWorkOffKept" = "%1$@ existe só aqui, então suas tarefas aguardam.";
+"settingsDevicesHomeWorkOffProjects" = "%1$@, definidos para rodar aqui, passam para Automatic.";
 "settingsDevicesIdle" = "ocioso";
 "settingsDevicesIntroHere" = "Seu imediato mora neste computador. As tarefas e a conversa dele ficam aqui. De qualquer computador que você adicionar, você pode controlá-lo, e qualquer computador que você adicionar pode rodar o trabalho de um projeto. Rodar como outro usuário neste computador roda trabalho, e seu imediato pode se mudar para lá. %1$@";
 "settingsDevicesIntroThere" = "Seu imediato mora neste computador. As tarefas e a conversa dele ficam lá. De qualquer computador que você adicionar, você pode controlá-lo, e qualquer computador que você adicionar pode rodar o trabalho de um projeto. Rodar como outro usuário neste computador roda trabalho, e seu imediato pode se mudar para lá. %1$@";
@@ -4173,6 +4178,7 @@
 "settingsDevicesMoveStartHereSure" = "Se %1$@ voltar, ele também pode executar seu imediato. Seus dispositivos ficam com este computador e recusam %1$@.";
 "settingsDevicesMoveStartedSecretsStay" = "Mudando seu imediato para %1$@. Não foi possível selar seus Segredos para %1$@, então eles ficam neste computador.";
 "settingsDevicesNoNewWork" = "sem trabalho novo";
+"settingsDevicesNoOtherTakesWork" = "Nenhum outro computador aceita trabalho. Novas tarefas aguardam até que um aceite.";
 "settingsDevicesNoSignIns" = "Nenhum login ainda";
 "settingsDevicesOtherAddress" = "Outros endereços";
 "settingsDevicesOwnNamePart" = "nome próprio %1$@";
@@ -4337,6 +4343,7 @@
 "settingsDevicesWorkNotReached" = "O trabalho dele está rodando em %1$@, mas não alcançou este computador.";
 "settingsDevicesWorkOffAsk" = "Parar de dar trabalho a %1$@? As tarefas que já estão lá terminam lá. Nenhuma tarefa nova começa lá.";
 "settingsDevicesWorkOffProjects" = "Novas tarefas de %2$@ começam em %1$@ no lugar.";
+"settingsDevicesWorkOffProjectsAutomatic" = "Novas tarefas de %1$@ passam para Automatic no lugar.";
 "settingsDevicesWorkOtherEntry" = "O trabalho dele não pode começar: %1$@ já faz este trabalho como outro computador desta lista. Remova esse outro e toque em Corrigir.";
 "settingsDevicesWorkOtherHome" = "O trabalho dele não pode começar: %1$@ já faz o trabalho de outro imediato.";
 "settingsDevicesWorkRemovalUnfinished" = "O trabalho dele ainda não pode começar: uma remoção anterior em %1$@ não terminou.";

@@ -43,7 +43,7 @@ import {
 import { type Rigor, rigorSchema } from "@shared/rigor";
 import { signInPlace } from "@shared/signIns";
 import { AUTONOMY_WORDS, PROJECT_DELIVERY_WORDS, RIGOR_WORDS } from "@shared/vocabulary";
-import { resolveTakingWork } from "@shared/workComputer";
+import { refuseHomeWithoutWork, resolveTakingWork } from "@shared/workComputer";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
 import { escapeCardText } from "../orchestrator/cardText";
@@ -77,6 +77,8 @@ export type ProjectSetupsOptions = {
   broadcast: (event: FmEvent) => void;
   /** The folder a relative or `~` path reads from; os.homedir() unless a test names one. */
   home?: string;
+  /** Whether this computer takes work itself, and its name: a new project's Runs on refuses it while it does not. */
+  firstMatesComputer?: () => { takesWork: boolean; name: string };
 };
 
 function specKey(spec: RepoSetupSpec): string {
@@ -342,6 +344,8 @@ export class ProjectSetups {
         `${checked.name} would be kept on ${HERE.this} only, so its tasks run there. Pass runsOn null.`,
       );
     const resolved = runsOnAsk ? resolveTakingWork(runsOnAsk, listed) : runsOnAsk;
+    const home = this.options.firstMatesComputer?.();
+    if (home && checked.origin) refuseHomeWithoutWork(resolved, home);
     const runsOn = resolved === RUNS_ON_THIS_MAC ? null : resolved;
     const item: ProjectSetupBatchItemOffer = {
       token: setupRowToken(spec),

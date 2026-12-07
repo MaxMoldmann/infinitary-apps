@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "home-takes-work",
+      "kind": "feature",
+      "area": "devices",
+      "title": "Stop giving the computer that runs your first mate work",
+      "body": "The computer where your first mate lives now has its own Can take work switch in Settings → Devices, so a computer you add can run all your projects' work while your first mate's computer only controls. Turned off, its projects go to Automatic, a project that exists only there waits until you turn the switch back on, and your first mate's own workspace stays there. Turning off or removing the last computer that takes work is allowed: the question says first that new tasks wait until one does.",
+      "picture": {
+        "dark": "home-takes-work-dark.webp",
+        "light": "home-takes-work-light.webp",
+        "alt": "This computer's row in Settings, Devices, with Can take work about to turn off and its question: Stop giving this computer work? New tasks run on your other computers, ledger and website go to Automatic, and notes exists only here, so its tasks wait"
+      },
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

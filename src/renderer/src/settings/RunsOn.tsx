@@ -6,6 +6,7 @@ import "./devices.css";
 import { awayWord, type DeviceView, deviceTakesWork } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
+import { takesWork, useHomeAbilities } from "./useHomeAbilities";
 
 /**
  * A project's Runs on (design skill `components/devices/RunsOn`;
@@ -79,6 +80,9 @@ export function RunsOnControl({
   onChoose: (deviceId: string | null) => void;
 }) {
   const place = useFirstMatePlace();
+  // The computer that runs the first mate is offered only while it takes work
+  // (docs/devices.md, "The first mate's own computer"); a project still set there keeps it shown.
+  const home = takesWork(useHomeAbilities()) || (repo.runsOn ?? null) === null;
   if (runsHereOnly(repo))
     return <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)" }}>{place.This}</span>;
   const macs = computers.filter((computer) => !computer.onThisMac);
@@ -101,7 +105,7 @@ export function RunsOnControl({
       onChange={(event) => onChoose(event.target.value || null)}
     >
       <option value={AUTOMATIC_COMPUTER}>{AUTOMATIC_WORD}</option>
-      <option value="">{place.This}</option>
+      {home && <option value="">{place.This}</option>}
       {macs.length > 0 && (
         <optgroup label={m.settingsRunsOnYourComputers()}>{macs.map(option)}</optgroup>
       )}
