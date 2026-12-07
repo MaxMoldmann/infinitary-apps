@@ -10,8 +10,8 @@ import {
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewMachines } from "../placed/crewMachines";
-import type { CrewmateSpec } from "./crewSession";
 import { seedProject } from "../workspace/seedProject";
+import type { CrewmateSpec } from "./crewSession";
 
 // Intent: INF-10079's approved plan, part 2 - a Codex crewmate searches with
 // the app's own `web_search`, which the Pi factory of the computer it runs on
