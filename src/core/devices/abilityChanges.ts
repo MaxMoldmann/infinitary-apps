@@ -1,7 +1,8 @@
 import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
-import type { RepoView } from "@shared/repos";
+import { englishOf } from "@shared/i18n/said";
+import { type RepoView, runsOnSaid } from "@shared/repos";
 import { moveProjectsHome } from "./computers";
 
 /**
@@ -31,7 +32,19 @@ export function setDeviceAbility(
   const answer = options.devices.setAbility(deviceId, ability, on);
   if (!answer.ok || !before || was === on) return answer;
   // Tasks already started there finish there; only the next task's place moves.
-  if (ability === "work" && !on) moveProjectsHome(options.repos, deviceId);
+  const moved: RepoView[] = [];
+  if (ability === "work" && !on)
+    moveProjectsHome(
+      {
+        list: () => options.repos.list(),
+        setRunsOn: (id, to) => {
+          const repo = options.repos.setRunsOn(id, to);
+          moved.push(repo);
+          return repo;
+        },
+      },
+      deviceId,
+    );
   const changedOn =
     view && view !== deviceId
       ? options.devices.list().find((device) => device.id === view)?.name
@@ -46,5 +59,18 @@ export function setDeviceAbility(
     on,
     ...(changedOn ? { changedOn } : {}),
   });
+  // Each reader of a project's Runs on - Settings, another computer's window,
+  // the phone - reads it again on this event, as for a Runs on the captain chose.
+  for (const repo of moved) {
+    const fact = runsOnSaid(repo.name, null, true);
+    options.broadcastEvent({
+      type: "repo_runs_on",
+      repoId: repo.id,
+      name: repo.name,
+      runsOn: repo.runsOn ?? null,
+      text: englishOf(fact),
+      said: fact,
+    });
+  }
   return answer;
 }
