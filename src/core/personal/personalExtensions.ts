@@ -1027,10 +1027,7 @@ export class PersonalExtensions {
     }
   }
 
-  /**
-   * Scans the sources on a clock only while no watch tells the service of a
-   * save, so a workspace at rest costs nothing while its watch holds.
-   */
+  // A workspace at rest costs nothing while its watch holds: the clock runs only without one.
   private pollWithoutWatch(): void {
     this.watcher?.close();
     this.watcher = null;

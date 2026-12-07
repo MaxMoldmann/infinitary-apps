@@ -312,7 +312,12 @@ describe("a run's reading of force stops", () => {
 async function watchingRun(
   dataDir: string,
   startedAt: string,
-  options: { removeFails?: boolean; every?: number; clockOnly?: boolean; holdAfterStop?: boolean } = {},
+  options: {
+    removeFails?: boolean;
+    every?: number;
+    clockOnly?: boolean;
+    holdAfterStop?: boolean;
+  } = {},
 ): Promise<{ run: ChildProcess; pid: number; words: string[]; logged: () => string }> {
   const program = `
     const { pathToFileURL } = await import("node:url");

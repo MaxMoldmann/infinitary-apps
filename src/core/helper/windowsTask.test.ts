@@ -390,7 +390,12 @@ describe("a stop asked of the run on Windows", () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"] });
     dropped.changes = true;
     let stops = 0;
-    const end = watchRunStop(dataDir, new Date(Date.now() - 1_000), () => (stops += 1), 60 * 60_000);
+    const end = watchRunStop(
+      dataDir,
+      new Date(Date.now() - 1_000),
+      () => (stops += 1),
+      60 * 60_000,
+    );
     try {
       requestRunStop(dataDir);
       vi.advanceTimersByTime(9_999);
