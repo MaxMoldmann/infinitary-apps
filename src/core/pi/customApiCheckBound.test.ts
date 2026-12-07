@@ -4,11 +4,14 @@
 // levels the check may test, at least one; for Find when checking, the listed
 // levels or Low, Medium and High, whichever are more.
 //
-// Bounded check: every subject below, from no level to all six, against every
-// way a gateway can run out the clock - silent from each request on, sending
-// headers and then never ending from each request on, or answering each
-// request just under or just over a minute - on a fake clock, with the real
-// check, Pi's readers and the frame guard.
+// Bounded check: every subject below - a set profile offering none to all five
+// of Low to Max, Find with none to all six listed levels - against every way a
+// gateway can run out the clock - silent from each request on, sending headers
+// and then never ending from each request on, answering each request just under
+// or just over a minute, in three quarters of a minute, or just under half a
+// minute so each level nearly fills its own minute, alone and silent from each
+// request on - on a fake clock, with
+// the real check, Pi's readers and the frame guard.
 import { CUSTOM_LISTED_LEVELS, type CustomListedLevel } from "@shared/customApi";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -30,7 +33,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-type Subject = { name: string; candidate: CustomConnectionCandidate; levels: number };
+type Subject = {
+  name: string;
+  candidate: CustomConnectionCandidate;
+  levels: number;
+  /** A set profile checks exactly its levels: two requests each, or two with none, then the picture. */
+  set?: boolean;
+};
 
 function candidate(
   protocol: CustomConnectionCandidate["protocol"],
@@ -61,14 +70,22 @@ function stated(levels: readonly CustomListedLevel[]) {
   });
 }
 
+/** The levels a set profile can offer: the reasoning selector has no Minimal. */
+const PROFILE_LEVELS = ["low", "medium", "high", "xhigh", "max"] as const;
+
 const subjects: Subject[] = [];
-for (let count = 0; count <= CUSTOM_LISTED_LEVELS.length; count++) {
-  const levels = CUSTOM_LISTED_LEVELS.slice(0, count);
+for (let count = 0; count <= PROFILE_LEVELS.length; count++)
   subjects.push({
     name: `Messages offering ${count} levels`,
-    candidate: candidate("anthropic-messages", count ? { capabilities: stated(levels) } : {}),
+    candidate: candidate(
+      "anthropic-messages",
+      count ? { capabilities: stated(PROFILE_LEVELS.slice(0, count)) } : {},
+    ),
     levels: count,
+    set: true,
   });
+for (let count = 0; count <= CUSTOM_LISTED_LEVELS.length; count++) {
+  const levels = CUSTOM_LISTED_LEVELS.slice(0, count);
   for (const protocol of ["anthropic-messages", "openai-completions"] as const)
     subjects.push({
       name: `Find on ${protocol} with ${count} listed levels`,
@@ -90,13 +107,21 @@ subjects.push({
     ),
   }),
   levels: 5,
+  set: true,
 });
 
 const gateways: [string, Omit<TimedGatewayOptions, "protocol">][] = [
   ["answers each request in just under a minute", { latencyMs: MINUTE - 1 }],
   ["answers each request in just over a minute", { latencyMs: MINUTE + 1 }],
+  ["answers each request in just under half a minute", { latencyMs: MINUTE / 2 - 1 }],
+  // A level's two requests take a minute and a half: past its own minute, inside two.
+  ["answers each request in three quarters of a minute", { latencyMs: (MINUTE * 3) / 4 }],
 ];
 for (let from = 1; from <= MOST_REQUESTS; from++) {
+  gateways.push([
+    `answers in just under half a minute, then goes silent from request ${from}`,
+    { latencyMs: MINUTE / 2 - 1, stallFrom: from },
+  ]);
   gateways.push([`goes silent from request ${from}`, { latencyMs: 1_000, stallFrom: from }]);
   gateways.push([
     `never ends its reply from request ${from}`,
@@ -126,6 +151,9 @@ describe("a model's check never runs past (levels + 1) x 60 seconds", () => {
   for (const subject of subjects)
     it(subject.name, async () => {
       const bound = (Math.max(1, subject.levels) + 1) * MINUTE;
+      if (subject.set)
+        // The subject checks as many levels as it counts, so its bound is the rule's.
+        expect((await runningTime(subject, {})).requests).toBe(2 * Math.max(1, subject.levels) + 1);
       const over: string[] = [];
       let most = 0;
       for (const [gateway, options] of gateways) {

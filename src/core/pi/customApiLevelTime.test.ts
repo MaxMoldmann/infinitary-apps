@@ -102,6 +102,20 @@ describe("#352 claim 4: each reasoning level gets its own check time", () => {
     expect(ms).toBe(4 * 6_000 + 60_000);
   });
 
+  it("gives the picture request its own minute after each level nearly filled its own", async () => {
+    // Each of the ten text requests takes just under half a minute; the picture request never answers.
+    const { gateway, run } = check(opus(), {
+      protocol: "anthropic-messages",
+      latencyMs: 29_999,
+      stallFrom: 11,
+    });
+    const { value, error, ms } = await run;
+    expect(error).toBeUndefined();
+    expect(value?.readsPictures).toBe(false);
+    expect(gateway.requests).toHaveLength(11);
+    expect(ms).toBe(10 * 29_999 + 60_000);
+  });
+
   it("gives each listed level Find checks its own time too", async () => {
     const listed = ["low", "medium", "high", "xhigh", "max"] as const;
     const { gateway, run } = check(
