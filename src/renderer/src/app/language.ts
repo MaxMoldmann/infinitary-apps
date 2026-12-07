@@ -1,6 +1,6 @@
 import { setComputerLocale, setCurrentLanguage } from "@shared/i18n/current";
 import { COMPUTER_LOCALE_ATTRIBUTE, SOURCE_LANGUAGE, textDirection } from "@shared/i18n/languages";
-import { loadLanguage } from "@shared/i18n/load";
+import { languageLoaded, loadLanguage } from "@shared/i18n/load";
 import { chosenLanguage } from "@shared/i18n/start";
 
 /**
@@ -60,14 +60,24 @@ export async function followLanguage(
   // English writes dates and times in the computer's own locale the preload marked.
   setComputerLocale(doc.documentElement.getAttribute(COMPUTER_LOCALE_ATTRIBUTE));
   const chosen = () => chosenLanguage(choice() ?? undefined, computerTag);
-  const apply = async () => {
-    const tag = chosen();
-    await loadLanguage(tag);
-    // A newer choice made while this one loaded speaks instead, once its own words load.
-    if (chosen() !== tag) return;
+  const speak = (tag: string) => {
     doc.documentElement.setAttribute("lang", tag);
     doc.documentElement.setAttribute("dir", textDirection(tag));
     setCurrentLanguage(tag);
+  };
+  // Words already here are spoken in the same turn as the choice, before
+  // React commits it, so the window is drawn again with what that change set
+  // (the picker's own tab and focus) still in place.
+  const apply = (): Promise<void> => {
+    const tag = chosen();
+    if (languageLoaded(tag)) {
+      speak(tag);
+      return Promise.resolve();
+    }
+    return loadLanguage(tag).then(() => {
+      // A newer choice made while this one loaded speaks instead, once its own words load.
+      if (chosen() === tag) speak(tag);
+    });
   };
   await apply();
   return subscribe(apply);

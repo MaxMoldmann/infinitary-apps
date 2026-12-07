@@ -12,6 +12,11 @@ import { addTranslation, translated } from "./translations.ts";
 
 const loading = new Map<string, Promise<void>>();
 
+/** Whether `tag`'s words are already here, so speaking it needs no wait. */
+export function languageLoaded(tag: string): boolean {
+  return tag === SOURCE_LANGUAGE || !TRANSLATIONS[tag] || translated(tag) !== undefined;
+}
+
 /**
  * Loads `tag`'s words, once. A language the catalog lacks, or a module that
  * fails to load, leaves the process wording English, as a message the
@@ -19,7 +24,7 @@ const loading = new Map<string, Promise<void>>();
  */
 export function loadLanguage(tag: string): Promise<void> {
   const load = TRANSLATIONS[tag];
-  if (tag === SOURCE_LANGUAGE || !load || translated(tag)) return Promise.resolve();
+  if (!load || languageLoaded(tag)) return Promise.resolve();
   let pending = loading.get(tag);
   if (!pending) {
     pending = load().then(
@@ -49,7 +54,7 @@ let asked: string | undefined;
  */
 export function speakLanguage(tag: string): Promise<void> {
   asked = tag;
-  if (tag === SOURCE_LANGUAGE || !TRANSLATIONS[tag] || translated(tag)) {
+  if (languageLoaded(tag)) {
     setCurrentLanguage(tag);
     return Promise.resolve();
   }
