@@ -1330,6 +1330,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     },
     homeNumber: () => joinedHome.homeNumber(),
     inReach: () => link.state().contact === "in-reach",
+    firstMateHere: () => homeMove.firstMateRunning(),
     arrive: (order) => homeMove.takeOver(order),
     filesOf: (move) => homeMove.filesOf(move),
     recover: (move) => homeMove.recover(move),

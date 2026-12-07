@@ -151,7 +151,7 @@ export function HomeMoveQuestion({
     let current = true;
     setReady(null);
     window.infinitary.devices.homeMove
-      .ready(device.id)
+      .ready(device.id, leave)
       .then((answer) => {
         if (current) setReady(answer);
       })
@@ -161,7 +161,7 @@ export function HomeMoveQuestion({
     return () => {
       current = false;
     };
-  }, [device.id, label, running]);
+  }, [device.id, label, running, leave]);
   const blocks = ready?.gaps.filter((gap) => gap.level === "blocks") ?? [];
   const move = () => {
     setStarting(true);

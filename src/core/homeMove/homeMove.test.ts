@@ -157,6 +157,7 @@ describe("moving the first mate to a computer that runs work", () => {
       const pairing = pairingAt(join(old.userData, "devices"));
       const to = destination();
       let movedHome = "";
+      const logged: string[] = [];
       const { outgoing, progress } = move(old, to, {
         addMovedHome: (name, destinationId) => {
           const made = pairing.addMovedHome(name, destinationId);
@@ -164,7 +165,8 @@ describe("moving the first mate to a computer that runs work", () => {
           return made;
         },
         removeMovedHome: (deviceId) => pairing.removeMovedHome(deviceId),
-        leaveBehind: (deviceId, kept) => leaveBehind(old.userData, pairing, deviceId, kept),
+        leaveBehind: (deviceId, kept) =>
+          leaveBehind(old.userData, pairing, deviceId, kept, (line) => logged.push(line)),
       });
       expect((await outgoing.start("mini", leave)).ok).toBe(true);
       expect(await finished(progress)).toMatchObject({ stage: "moved" });
@@ -181,8 +183,23 @@ describe("moving the first mate to a computer that runs work", () => {
         work: { on: true },
       });
       arrived.dispose();
+      expect(logged).toEqual([]);
     },
   );
+
+  // Review of #341 part 3: a refused Can control off is heard, not dropped.
+  it("logs a refused Can control off for the computer the move left", () => {
+    const old = oldHome();
+    const logged: string[] = [];
+    leaveBehind(
+      old.userData,
+      { setAbility: () => ({ ok: false, refused: "unreadable" }) },
+      "left",
+      { control: false, run: false },
+      (line) => logged.push(line),
+    );
+    expect(logged).toEqual(["Can control stayed on for the computer the move left: unreadable"]);
+  });
 
   it("asks the commit again when the connection goes mid-arrive, and the destination answers the arrive it is running, starting one first mate", async () => {
     const old = oldHome();

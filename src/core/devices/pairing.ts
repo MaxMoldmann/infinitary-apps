@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID, verify, X509Certificate } from "no
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import {
   CONNECTION_PORT,
   type FetchAppRefusal,
@@ -52,6 +52,7 @@ import {
 } from "../connection/addresses";
 import type { PairedDevice, PairedDevices, PairOutcome } from "../connection/connection";
 import type { ResetRemoval } from "../reset/removals";
+import { STANDBYS_FILE, standbysSchema } from "../standby/named";
 import { isTailscaleSocket, socketPeerAddress, tailscaleCallerOf } from "../tailscale/callerTag";
 import { readHomeNumber, writeHomeNumber } from "./homeNumber";
 import type { HostKey } from "./hostTrust";
@@ -1250,13 +1251,25 @@ export class DevicePairing implements PairedDevices {
     const entry = this.entries.find((each) => each.id === deviceId);
     if (!entry) return { ok: false, refused: "unknown" };
     const choice = this.abilities.choice(entry.id, entry.kind);
-    const refused = abilityChange(entry.kind, choice, ability, on);
+    const refused = abilityChange(entry.kind, choice, ability, on, this.keepsCopy(entry.id));
     if (refused) return { ok: false, refused };
     if (choice[ability] === on) return { ok: true };
     this.abilities.keep(entry.id, entry.kind, { ...choice, [ability]: on });
     this.save(this.entries);
     this.changed();
     return { ok: true };
+  }
+
+  /** Whether `deviceId` keeps a copy (its Can run your first mate), as `devices/standbys.json` names it. */
+  private keepsCopy(deviceId: string): boolean {
+    try {
+      const read = standbysSchema.safeParse(
+        JSON.parse(readFileSync(join(this.dir, basename(STANDBYS_FILE)), "utf8")),
+      );
+      return read.success && read.data.standbys.some((each) => each.deviceId === deviceId);
+    } catch {
+      return false;
+    }
   }
 
   identity(): KeyIdentity {
