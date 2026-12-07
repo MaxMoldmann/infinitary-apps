@@ -11,9 +11,7 @@
         "light": "type-at-launch-light.webp",
         "alt": "The message box at the foot of the window holds the word hi, typed right after launch with no click"
       },
-      "docsSite": [
-        "keyboard"
-      ],
+      "noDocsSite": "The keyboard page is written by a script from the app's own words, and this change updates those words to say the window opens with the cursor in the message box.",
       "provenance": {
         "origin": "change"
       }
