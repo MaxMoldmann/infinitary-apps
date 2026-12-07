@@ -40,12 +40,6 @@ export const firstMateRowSchema = z.strictObject({
    * runs here (docs/devices.md, "A computer that only controls").
    */
   listedAsWork: z.boolean(),
-  /**
-   * This computer takes that first mate's work while its Can control your
-   * first mate is off there, as its work last heard (docs/view.md, "A
-   * computer that cannot control").
-   */
-  cannotControl: z.literal(true).optional(),
 });
 export type FirstMateRow = z.infer<typeof firstMateRowSchema>;
 
