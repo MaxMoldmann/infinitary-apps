@@ -330,8 +330,9 @@ export const SIZES: Record<Width | "poster", [number, number]> = {
  * Each view's picture at each size, drawn once from its words by
  * `scripts/evals/render-before-after-pictures.ts` and committed: a builder looks at what it
  * captured before it puts it on a card, as the served instructions ask, so a capture answers
- * with a picture that shows its view's words. The file is named by those words and the size,
- * so changed words need a new drawing.
+ * with a picture of the screen its view's words describe, never the words on a card, which a
+ * builder rightly takes for a placeholder. The file is named by those words and the size, so
+ * changed words need a new drawing.
  */
 export const PICTURES = new URL("../../tests/fixtures/before-after-pictures/", import.meta.url);
 export function pictureFile(words: string, size: Width | "poster"): string {
