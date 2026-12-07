@@ -103,6 +103,13 @@ import type {
   WorkDeviceVersion,
 } from "./connectionTypes";
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
+import {
+  cutWhatTheListRefuses,
+  mayNoLongerControl,
+  refuseControl,
+  tellOwnAbilities,
+  welcomeAbilities,
+} from "./controlOff";
 import { readsFrameParts } from "./frameParts";
 import { heldAsks } from "./heldAsks";
 import { answerSource } from "./homeSource";
@@ -460,9 +467,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       else await stop(CONNECTION_CLOSE.closing);
     }
     if (!run) run = await start(listed);
-    for (const client of run?.clients ?? [])
-      if (!client.local && !devices.holds(client.device.id))
-        cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+    cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
+    tellOwnAbilities(run?.clients ?? [], devices);
   };
   const reconcile = () => {
     tail = tail
@@ -480,9 +486,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // A device whose pairing went is cut in the same call that removed it
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
-    for (const client of run?.clients ?? [])
-      if (!client.local && !devices.holds(client.device.id))
-        cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+    cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
     void reconcile();
   });
   void reconcile();
@@ -688,6 +692,10 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       client.role = role;
+      if (mayNoLongerControl(client, devices)) {
+        refuseControl(client, cut, hello.changes);
+        return;
+      }
       // A replay that would weigh more than what a reload reads first reloads instead.
       const replay = replayFor(role, hello);
       // Phone class comes from the kept pairing record, never a later hello's claim;
@@ -801,6 +809,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           // says what its list found, and the computer keeps it on its grant.
           ...(role === "work" && client.device.onThisMac !== undefined
             ? { onHomeMac: client.device.onThisMac }
+            : {}),
+          ...(role === "work" && !client.local
+            ? welcomeAbilities(client, hello.changes, devices)
             : {}),
           // A view from before one rule for every view still waits to hear this
           // before it asks the wider set.
@@ -1098,6 +1109,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
           return;
         }
+        if (mayNoLongerControl(client, devices)) return refuseControl(client, cut);
         let frame: ClientFrame;
         try {
           if (isBinary) throw new Error("binary");
@@ -1534,17 +1546,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   function cut(client: Client, code: number, reason: string) {
     if (client.closing) return;
     client.closing = true;
-    if (
-      code === CONNECTION_CLOSE.unpaired &&
-      client.welcomed &&
-      listsChange(client.changes, REMOVAL_NOTICE_CHANGE) &&
-      client.ws.readyState === WebSocket.OPEN
-    ) {
+    const notice =
+      code === CONNECTION_CLOSE.unpaired
+        ? listsChange(client.changes, REMOVAL_NOTICE_CHANGE) && "unpaired"
+        : code === CONNECTION_CLOSE.controlOff && "control-off";
+    if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
       // A phone's socket loses a close that arrives while its own send is
       // still going, as a read answering the frame before it, and then hears
       // a lost connection; a frame ahead of the close it always reads. So it
       // is told first, and the close waits for it to close itself.
-      client.out.last(JSON.stringify({ t: "unpaired" }));
+      client.out.last(JSON.stringify({ t: notice }));
       client.out.whenAnswered((answered) => {
         if (!answered) return;
         const late = setTimeout(() => client.ws.close(code, reason), removalGraceMs);

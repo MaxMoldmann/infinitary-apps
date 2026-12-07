@@ -11,6 +11,13 @@ import {
   type PairRefusal,
   pairRequestSchema,
 } from "@shared/connection";
+import {
+  type AbilityAnswer,
+  abilityChange,
+  type DeviceAbility,
+  kindHasControl,
+  kindHasWork,
+} from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import {
   buildPairingLink,
@@ -58,6 +65,7 @@ import {
 } from "./identity";
 import type { Locality } from "./locality";
 import type { OwnKey } from "./ownKey";
+import { PairingAbilities } from "./pairingAbilities";
 import { PairingAddresses } from "./pairingAddresses";
 import { PairingHostTrust } from "./pairingHostTrust";
 import { PairingNames } from "./pairingNames";
@@ -185,6 +193,8 @@ export class DevicePairing implements PairedDevices {
   private readonly phonePushRecords: PairingPushRecords;
   /** The names a person chose (docs/devices.md, "A name the person chooses"). */
   readonly names: PairingNames;
+  /** What the captain allows each device (docs/devices.md, "What a computer can do"). */
+  private readonly abilities: PairingAbilities;
   /** null when the saved list cannot be read: then nobody is admitted and nothing is written. */
   private unreadable: string | null = null;
   private readonly links = new Map<string, Link>();
@@ -217,6 +227,7 @@ export class DevicePairing implements PairedDevices {
       options.computer,
     );
     this.names = new PairingNames(this.dir, write, problem);
+    this.abilities = new PairingAbilities(this.dir, write, problem);
     this.hostTrust = new PairingHostTrust(this.dir, write, problem);
     this.whereFound = new PairingAddresses({
       port: this.port,
@@ -506,6 +517,7 @@ export class DevicePairing implements PairedDevices {
     this.tailscaleCallers.delete(deviceId);
     if (this.systems.delete(deviceId) && !this.systemsUnreadable) this.saveSystems();
     this.names.forget(deviceId);
+    this.abilities.forget(deviceId);
     this.phonePushRecords.remove(deviceId);
     this.changed();
     return view;
@@ -1000,6 +1012,8 @@ export class DevicePairing implements PairedDevices {
       throw error;
     }
     link.deviceId = entry.id;
+    if (kind === "view" && request.data.controls === true && !this.abilities.unreadable())
+      this.abilities.keep(entry.id, kind, { control: true, work: false }, true);
     this.noteReached(entry.id, reached);
     this.keepSshRecord(entry.id, link);
     // What it said it runs is kept now, so a phone is known to be one before its first hello.
@@ -1200,6 +1214,51 @@ export class DevicePairing implements PairedDevices {
     return !this.unreadable && this.entries.some((entry) => entry.id === deviceId);
   }
 
+  /**
+   * Whether a device on the list may control this first mate now
+   * (docs/devices.md, "What a computer can do"): it has the window part and
+   * its Can control is on. The connection asks it at each welcome and each
+   * request of a window.
+   */
+  controls(deviceId: string): boolean {
+    const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
+    return (
+      !!entry && kindHasControl(entry.kind) && this.abilities.choice(entry.id, entry.kind).control
+    );
+  }
+
+  /** Whether `abilities.json` could not be read, so each device reads as its saved, narrower kind. */
+  abilitiesUnreadable(): boolean {
+    return this.abilities.unreadable();
+  }
+
+  /** Whether the first mate may place a new task on a device on the list: its Can take work is on. */
+  takesWork(deviceId: string): boolean {
+    const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
+    return !!entry && kindHasWork(entry.kind) && this.abilities.choice(entry.id, entry.kind).work;
+  }
+
+  /**
+   * Turns one switch of a device (`inf:devices:set-ability`). The sibling
+   * file is written before the list, and either order cut short reads the
+   * narrower of the two (`PairingAbilities.restore`). Listeners hear it
+   * before this returns, so the connection has cut a window that may no
+   * longer control by then.
+   */
+  setAbility(deviceId: string, ability: DeviceAbility, on: boolean): AbilityAnswer {
+    if (this.unreadable || this.abilities.unreadable()) return { ok: false, refused: "unreadable" };
+    const entry = this.entries.find((each) => each.id === deviceId);
+    if (!entry) return { ok: false, refused: "unknown" };
+    const choice = this.abilities.choice(entry.id, entry.kind);
+    const refused = abilityChange(entry.kind, choice, ability, on);
+    if (refused) return { ok: false, refused };
+    if (choice[ability] === on) return { ok: true };
+    this.abilities.keep(entry.id, entry.kind, { ...choice, [ability]: on });
+    this.save(this.entries);
+    this.changed();
+    return { ok: true };
+  }
+
   identity(): KeyIdentity {
     this.home ??= loadOrCreateHomeIdentity(this.dir);
     return this.home;
@@ -1344,6 +1403,7 @@ export class DevicePairing implements PairedDevices {
   }
 
   private load(): void {
+    this.abilities.load();
     const path = join(this.dir, LIST_FILE);
     if (!existsSync(path)) return;
     try {
@@ -1356,7 +1416,29 @@ export class DevicePairing implements PairedDevices {
       this.onProblem(this.unreadable);
       return;
     }
+    this.restoreKinds();
     this.dropCarriedReturning();
+  }
+
+  /**
+   * Each device's true kind, from `abilities.json` beside the list
+   * (docs/devices.md, "The saved list"); a list whose kind is wider than its
+   * switches allow, from a write cut short, is written narrower again.
+   */
+  private restoreKinds(): void {
+    let narrower = false;
+    this.entries = this.entries.map((entry) => {
+      const { kind } = this.abilities.restore(entry.id, entry.kind);
+      if (this.abilities.savedKind(entry.id, kind) !== entry.kind) narrower = true;
+      return kind === entry.kind ? entry : { ...entry, kind };
+    });
+    try {
+      this.abilities.settle();
+      if (narrower) this.save(this.entries);
+    } catch (error) {
+      // i18n-exempt: a log line, never shown
+      this.onProblem(`could not write the list narrower again: ${(error as Error).message}`);
+    }
   }
 
   /**
@@ -1568,6 +1650,11 @@ export class DevicePairing implements PairedDevices {
       ...(said?.automaticStartup ? { automaticStartup: said.automaticStartup } : {}),
       ...(reachedOn ? { reachedOn } : {}),
       ...(tailscaleCaller ? { tailscaleCaller } : {}),
+      abilities: this.abilities.shown(entry.id, {
+        kind: entry.kind,
+        phone: isPhone({ system: said?.system }),
+        onThisMac: entry.onThisMac,
+      }),
     };
   }
 
@@ -1627,9 +1714,14 @@ export class DevicePairing implements PairedDevices {
   private save(entries: Entry[]): void {
     mkdirSync(this.dir, { recursive: true, mode: 0o700 });
     chmodSync(this.dir, 0o700);
+    // An older app reads the narrower kind, so it never admits a controller the switches refuse.
+    const saved = entries.map((entry) => {
+      const kind = this.abilities.savedKind(entry.id, entry.kind);
+      return kind === entry.kind ? entry : { ...entry, kind };
+    });
     writePrivate(
       join(this.dir, LIST_FILE),
-      `${JSON.stringify({ version: LIST_VERSION, devices: entries }, null, 2)}\n`,
+      `${JSON.stringify({ version: LIST_VERSION, devices: saved }, null, 2)}\n`,
     );
     this.entries = entries;
   }

@@ -231,6 +231,7 @@ export type HandoverOffer = {
     | { addressForm: true }
     | { update: string }
     | { tailscale: boolean }
+    | { ability: { deviceId: string; ability: "control" | "work"; on: boolean } }
     | { privateSite: string }
     | { signIn: string }
     | { signInOn: { deviceId: string; providerId: string } };
