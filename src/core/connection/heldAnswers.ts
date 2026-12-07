@@ -34,16 +34,20 @@ export function resultText(
   outcome: Outcome,
   held: string | undefined,
 ): { text: string; wholeBytes: number } {
-  const whole = () => {
+  if (held === undefined || !outcome.ok) {
     const text = JSON.stringify({ t: "result", id, ...outcome });
     return { text, wholeBytes: Buffer.byteLength(text) };
-  };
-  if (held === undefined || !outcome.ok) return whole();
+  }
   const valueText = JSON.stringify(outcome.value) as string | undefined;
-  if (valueText === undefined || answerDigest(valueText) !== held) return whole();
-  const text = JSON.stringify({ t: "result", id, ok: true, held: true });
-  // The whole frame is the held one with the value in place of `"held":true`, give or take a few bytes.
-  return { text, wholeBytes: Buffer.byteLength(text) + Buffer.byteLength(valueText) };
+  // The whole frame is built around the value's text, so a changed answer is written once.
+  const wholeText =
+    valueText === undefined
+      ? JSON.stringify({ t: "result", id, ok: true })
+      : `{"t":"result","id":${JSON.stringify(id)},"ok":true,"value":${valueText}}`;
+  const wholeBytes = Buffer.byteLength(wholeText);
+  if (valueText === undefined || answerDigest(valueText) !== held)
+    return { text: wholeText, wholeBytes };
+  return { text: JSON.stringify({ t: "result", id, ok: true, held: true }), wholeBytes };
 }
 
 /**
@@ -79,9 +83,9 @@ export class HeldAnswers {
 
   constructor(private readonly limits: { count: number; bytes: number } = HELD_LIMITS) {}
 
-  /** How many answers and how many bytes of text it keeps now. */
-  size(): { count: number; bytes: number } {
-    return { count: this.kept.size, bytes: this.bytes };
+  /** The text of each answer it keeps now. */
+  texts(): string[] {
+    return [...this.kept.values()].map((entry) => entry.text);
   }
 
   read(channel: string, args: unknown): HeldRead {

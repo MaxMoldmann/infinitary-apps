@@ -204,14 +204,16 @@ function answerFrom(next: () => number, depth = 0): unknown {
 
 describe("formal verification: a held answer gives the view exactly the value the home would have sent", () => {
   // Rule (property): for every sequence of reads over a few channels and arguments, whose
-  // answers repeat, change, go absent or outgrow the link's bounds, every value the real link
-  // resolves equals the value the home built for that read, as a whole result frame carries it.
+  // answers repeat, change, go absent or outgrow the link's bounds, and with up to four reads
+  // of the same keys in flight at once, every value the real link resolves equals the value
+  // the home built for that read, as a whole result frame carries it.
   // A property test: answers range over all of JSON, too many for a bounded check, and the rule
   // is about values, not orders across actors.
   it("resolves every read, held or whole, as the JSON the home would have sent", async () => {
     const next = seededRandom(HELD_SEED);
-    let answer: unknown;
-    const dispatch = (async () => answer) as CoreDispatch;
+    // The home answers each read in the order it heard them, the next answer in line.
+    const answers: unknown[] = [];
+    const dispatch = (async () => answers.shift()) as CoreDispatch;
     const at = await home({ dispatch });
     // Small bounds, so cases run past the count and the bytes the link keeps.
     const limits = { count: 3, bytes: 6_000 };
@@ -224,22 +226,31 @@ describe("formal verification: a held answer gives the view exactly the value th
       ["inf:tasks:board", [{ closed: false }]],
       ["inf:feed:recent", []],
     ];
-    let held = 0;
     for (let round = 0; round < HELD_CASES; round++) {
-      const answers = Array.from({ length: 3 }, () => answerFrom(next));
+      const choices = Array.from({ length: 3 }, () => answerFrom(next));
       for (let step = 0; step < READS_PER_CASE; step++) {
-        const [channel, args] = pickFrom(next, reads);
-        answer = pickFrom(next, answers);
-        const expected = JSON.parse(JSON.stringify({ value: answer })).value;
-        const before = view.results().length;
-        const got = await view.link.invoke(channel, args);
-        expect(got, `case ${round}, read ${step} of ${channel}`).toEqual(expected);
-        expect(JSON.stringify(got)).toBe(JSON.stringify(expected));
-        if (view.results()[before]?.parsed.held) held += 1;
+        // One to four reads asked together, before any is answered.
+        const batch = Array.from({ length: 1 + Math.floor(next() * 4) }, () => {
+          const [channel, args] = pickFrom(next, reads);
+          const answer = pickFrom(next, choices);
+          answers.push(answer);
+          return {
+            channel,
+            expected: JSON.parse(JSON.stringify({ value: answer })).value as unknown,
+            got: view.link.invoke(channel, args),
+          };
+        });
+        for (const [at, read] of batch.entries()) {
+          const got = await read.got;
+          const where = `case ${round}, read ${step}.${at} of ${read.channel}`;
+          expect(got, where).toEqual(read.expected);
+          expect(JSON.stringify(got), where).toBe(JSON.stringify(read.expected));
+        }
       }
     }
     // The run reached the held path, not only whole answers.
-    expect(held).toBeGreaterThan(HELD_CASES / 3);
+    const held = view.results().filter((frame) => frame.parsed.held).length;
+    expect(held).toBeGreaterThan(HELD_CASES);
   }, 60_000);
 
   it("keeps at most the answers and bytes its bounds name, whatever answers come", () => {
@@ -249,8 +260,9 @@ describe("formal verification: a held answer gives the view exactly the value th
     for (let step = 0; step < HELD_CASES * READS_PER_CASE; step++) {
       const read = kept.read("inf:tasks:detail", [String(Math.floor(next() * 6))]);
       read.answered({ value: answerFrom(next) });
-      const { count, bytes } = kept.size();
-      expect(count).toBeLessThanOrEqual(limits.count);
+      const texts = kept.texts();
+      expect(texts.length).toBeLessThanOrEqual(limits.count);
+      const bytes = texts.reduce((sum, text) => sum + Buffer.byteLength(text), 0);
       expect(bytes).toBeLessThanOrEqual(limits.bytes);
     }
   });

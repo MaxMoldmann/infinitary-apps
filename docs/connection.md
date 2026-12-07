@@ -280,7 +280,7 @@ The home builds the answer as it always does, for that view, and when the digest
 The view hands back the answer it held, parsed again from its kept text, so a held answer is exactly the value a whole one would have carried.
 The home's reload weights still count the whole answer's bytes.
 A home without the change reads no `held` field and answers whole; the phone names no digest.
-`src/core/connection/heldAnswers.test.ts` holds an unchanged record crossing in under 200 bytes, a changed one whole, no digest to a home that does not list the change, and a seeded property that every read resolves the JSON the home would have sent.
+`src/core/connection/heldAnswers.test.ts` holds an unchanged record crossing in under 200 bytes, a changed one whole, no digest to a home that does not list the change, and a seeded property, with reads of the same keys in flight together, that every read resolves the JSON the home would have sent.
 
 ### Holding for a move
 
