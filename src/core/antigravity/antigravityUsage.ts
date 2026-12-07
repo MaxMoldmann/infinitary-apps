@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { hostEnv } from "../hostEnv";
 import { killGroup } from "../jobs/jobManager";
+import { windowsJobs } from "../placed/windowsProcesses";
 import { hostPlatform } from "../platform";
 import type { PushedWindow } from "../quota/pushedQuota";
 import { resolveAgyExecutable } from "./agyExecutable";
@@ -166,8 +167,8 @@ export async function readUsageReport(options: {
 }
 
 /**
- * Runs the program once in a process group of its own (on Windows, its
- * process tree) and answers its exit code and output. When the run ends, by
+ * Runs the program once in a process group of its own (on Windows, a job of
+ * its own) and answers its exit code and output. When the run ends, by
  * its answer, its time limit or its output limit, the group is stopped whole.
  */
 function runAgy(
@@ -191,6 +192,9 @@ function runAgy(
       return;
     }
     const group = { child, windows };
+    // The program may start a tool server before it joins its job; `lead`
+    // puts what it already started in the job too.
+    if (windows && child.pid) windowsJobs.lead(child.pid);
     let stdout = "";
     let bytes = 0;
     // A program that ignores SIGTERM is killed, and the read ends then even
@@ -234,11 +238,13 @@ function runAgy(
  * The program never stops the tool servers it started, even when it exits
  * on its own, and one that ignores its closed input outlives it, so what is
  * left in its group is stopped as the run ends, and killed if it lingers.
- * On Windows a tree under a program that has exited cannot be found, so
- * only a stopped run's tree is ended there (`stop`).
+ * Windows has no gentler stop, so the run's job is ended whole at once.
  */
 function endLeftovers(group: { child: ReturnType<typeof spawn>; windows: boolean }): void {
-  if (group.windows) return;
+  if (group.windows) {
+    if (group.child.pid) windowsJobs.end(group.child.pid);
+    return;
+  }
   killGroup(group, "SIGTERM");
   setTimeout(() => killGroup(group, "SIGKILL"), STOP_GRACE_MS).unref?.();
 }

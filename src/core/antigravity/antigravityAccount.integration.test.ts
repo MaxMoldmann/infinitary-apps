@@ -717,62 +717,56 @@ if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
       },
     );
 
-    it.skipIf(process.platform === "win32")(
-      "stops every program the run started once it answers",
-      async () => {
-        const person = personHome();
-        const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
-        const agy = program({ print: { stdout: report, exit: 0 } });
-        const folder = account();
-        const geminiDir = seedFolderAccount(folder);
-        // A tool server the program starts from the account's own folder, which
-        // the program leaves running when it exits.
-        plantServers(antigravityAccountHome(folder.dir), person.planted);
+    it("stops every program the run started once it answers", async () => {
+      const person = personHome();
+      const report = readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8");
+      const agy = program({ print: { stdout: report, exit: 0 } });
+      const folder = account();
+      const geminiDir = seedFolderAccount(folder);
+      // A tool server the program starts from the account's own folder, which
+      // the program leaves running when it exits.
+      plantServers(antigravityAccountHome(folder.dir), person.planted);
 
-        const read = await readUsageReport({ launch: agy.launch([]), geminiDir });
+      const read = await readUsageReport({ launch: agy.launch([]), geminiDir });
 
-        expect(read.status).toBe("ok");
-        const pids = serverPids(agy.log());
-        // One for the sign-in check and one for the report.
-        expect(pids).toHaveLength(2);
-        try {
-          await until(() => pids.every((pid) => !alive(pid)));
-          expect(pids.filter(alive)).toEqual([]);
-        } finally {
-          for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+      expect(read.status).toBe("ok");
+      const pids = serverPids(agy.log());
+      // One for the sign-in check and one for the report.
+      expect(pids).toHaveLength(2);
+      try {
+        await until(() => pids.every((pid) => !alive(pid)));
+        expect(pids.filter(alive)).toEqual([]);
+      } finally {
+        for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+      }
+    });
+
+    it("stops every program the run started when it runs past its time", async () => {
+      const person = personHome();
+      const agy = program({ print: { hang: true } });
+      const folder = account();
+      const geminiDir = seedFolderAccount(folder);
+      plantServers(antigravityAccountHome(folder.dir), person.planted);
+      let pids: number[] = [];
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      try {
+        const reading = readUsageReport({ launch: agy.launch([]), geminiDir, waitMs: 200 });
+        while (serverPids(agy.log()).length < 2) {
+          await new Promise((resolve) => setImmediate(resolve));
         }
-      },
-    );
+        pids = serverPids(agy.log());
+        vi.advanceTimersByTime(200);
+        vi.useRealTimers();
+        const read = await reading;
 
-    it.skipIf(process.platform === "win32")(
-      "stops every program the run started when it runs past its time",
-      async () => {
-        const person = personHome();
-        const agy = program({ print: { hang: true } });
-        const folder = account();
-        const geminiDir = seedFolderAccount(folder);
-        plantServers(antigravityAccountHome(folder.dir), person.planted);
-        let pids: number[] = [];
-        vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-        try {
-          const reading = readUsageReport({ launch: agy.launch([]), geminiDir, waitMs: 200 });
-          while (serverPids(agy.log()).length < 2) {
-            await new Promise((resolve) => setImmediate(resolve));
-          }
-          pids = serverPids(agy.log());
-          vi.advanceTimersByTime(200);
-          vi.useRealTimers();
-          const read = await reading;
-
-          expect(read.status).toBe("unreadable");
-          await until(() => pids.every((pid) => !alive(pid)));
-          expect(pids.filter(alive)).toEqual([]);
-        } finally {
-          vi.useRealTimers();
-          for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
-        }
-      },
-    );
+        expect(read.status).toBe("unreadable");
+        await until(() => pids.every((pid) => !alive(pid)));
+        expect(pids.filter(alive)).toEqual([]);
+      } finally {
+        vi.useRealTimers();
+        for (const pid of pids.filter(alive)) process.kill(pid, "SIGKILL");
+      }
+    });
 
     it.skipIf(process.platform === "win32")(
       "opens no sign-in page when the program has no usable sign-in",

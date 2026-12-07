@@ -200,7 +200,7 @@ A legacy terminal account's home is `usage-home` inside the account's folder, ma
 With no account folder to read in, nothing runs.
 The program itself is found in the person's own environment (`~/.local/bin` first), never in the read's home.
 Each run starts in a process group of its own; when it ends, by its answer, its time limit or its output limit, the whole group is stopped (`SIGTERM`, then `SIGKILL` two seconds later), so no tool server it started keeps running.
-On Windows a stopped run's process tree is ended with `taskkill /T`; a server left by a run that exited on its own cannot be found there.
+On Windows each run leads a job object of its own (`WindowsJobs.lead`, `src/core/placed/windowsProcesses.ts`), which holds every program it starts even after the run has exited; a stopped run's tree is ended with `taskkill /T`, and when any run ends the app ends its job whole (`WindowsJobs.end`), so a server left by a run that exited on its own is ended too.
 A sign-in check that takes longer than fifteen seconds, or a report that takes longer than thirty, is stopped, and two seconds later it is killed and the read ends, even while a program it started still holds its output open.
 The program turns its update off only for `true`, never `1`, and a print-mode run with the update left on starts its updater, which replaces the person's installed program (its `acp` runs never start it); the account switch takes `true` too.
 Its JSON names each model group (`command.data.groups`) with its limits (`buckets`), each a `window` ("weekly"), a `remaining_fraction` and a `reset_time`.
