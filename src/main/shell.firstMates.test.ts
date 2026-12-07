@@ -12,7 +12,11 @@ import { type FirstMatesView, OWN_FIRST_MATE } from "@shared/firstMates";
 import { HOME_UPDATE_STATUS } from "@shared/homeUpdate";
 import * as m from "@shared/i18n/messages.generated";
 import { PROTOCOL_VERSION } from "@shared/ipc";
-import { DEFAULT_LAYOUT, DEFAULT_SHELL_PREFERENCES, type ShellPreferences } from "@shared/preferences";
+import {
+  DEFAULT_LAYOUT,
+  DEFAULT_SHELL_PREFERENCES,
+  type ShellPreferences,
+} from "@shared/preferences";
 import type { StandbyViews } from "@shared/standby";
 import { describe, expect, it, vi } from "vitest";
 import { ownCards } from "../../tests/helpers/firstMatesOwnWords";
