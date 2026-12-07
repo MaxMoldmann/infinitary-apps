@@ -567,10 +567,21 @@ it.each([
       "To find pages on the web, search with your `search_web` tool, and read the pages it finds from your shell. " +
       BROWSE_ONLY_TO_USE,
   },
+  // Part 2: Codex's own web search, as the app's `web_search` tool.
   {
     who: "a Codex crewmate",
     binding: fakeBinding("test-account"),
     model: { provider: "openai-codex", id: "gpt-5.5" },
+    words:
+      "To find pages on the web, search with your `web_search` tool, and read the pages it finds from your shell.",
+    browserWords:
+      "To find pages on the web, search with your `web_search` tool, and read the pages it finds from your shell. " +
+      BROWSE_ONLY_TO_USE,
+  },
+  {
+    who: "a Grok crewmate",
+    binding: fakeBinding("test-account"),
+    model: { provider: "xai", id: "grok-4" },
     words:
       "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.",
     browserWords:
