@@ -78,6 +78,7 @@ export function prepareJcodeHome(home: string): void {
   if (!existsSync(marker)) writeFileSync(marker, "");
   const config = join(home, "config.toml");
   if (!existsSync(config)) {
+    // i18n-exempt: a comment written into the daemon's own config file, never shown in the window.
     writeFileSync(
       config,
       [
