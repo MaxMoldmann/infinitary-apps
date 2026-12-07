@@ -241,7 +241,10 @@ public enum PhoneRecord {
     public static func attention(_ task: PhoneTask, now: Double, zone: TimeZone = .current) -> Attention? {
         let live = task.status != "done" && task.status != "dropped"
         var title = "", guidance = "", urgent = false, danger = false
-        if task.closedReason == "failed" || (live && task.activity == "interrupted") {
+        // As the Mac's `recordAttentionOf`: a lane held after the app stopped under
+        // its turn twice was left interrupted by the second stop, and the hold says why.
+        let crashHeld = live && task.workPosture?.crashHeld == true
+        if task.closedReason == "failed" || (live && task.activity == "interrupted" && !crashHeld) {
             title = task.closedReason == "failed" ? PhoneMessages.phoneRecordAttentionFailed() : PhoneMessages.phoneRecordAttentionInterrupted()
             guidance = task.problem ?? PhoneMessages.phoneRecordAttentionInterruptedGuidance()
             urgent = true
@@ -261,6 +264,10 @@ public enum PhoneRecord {
         } else if task.status == "open" && task.flags?.blocked == true {
             title = PhoneMessages.phoneRecordAttentionDependencyDropped()
             guidance = PhoneMessages.phoneRecordAttentionDependencyDroppedGuidance()
+        } else if crashHeld {
+            title = PhoneMessages.taskPostureCrashHeld()
+            guidance = PhoneMessages.taskRecordCrashHeldGuidance()
+            urgent = true
         } else if live && task.workPosture?.state == "active" {
             // Checks, jobs and replies still move without the captain.
         } else if live, let hold = task.hold {

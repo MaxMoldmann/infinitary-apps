@@ -174,7 +174,31 @@ It stays due one grace after its cut attempt began, so the next launch's sweep d
   Pending recovery is not proof of a running turn, and neither writing nor reading these facts sends a wake.
   So a quit is the pause an update needs: the first mate's core says so, stops no task for one and steers none after, and a kept merge approval stands across it (`docs/delivery-rigor.md`, "Ends").
 - **What it costs.**
-  A turn that itself takes the app down is replayed at every launch, since a cut never spends a try; the three tries still bound every refusal.
+  A cut never spends a try, so a quit can come as often as it likes; the three tries still bound every refusal.
+  A turn that itself takes the app down, such as one that runs it out of memory, is replayed once, then held ("A turn the app stops under twice", below).
+
+## A turn the app stops under twice
+
+A crewmate turn can be what takes the app down, such as one that runs the computer out of memory, and since a cut never spends a try, every launch would run that turn again (INF-9988, part 6).
+
+- **Each process notes whether it stopped in order** (`RunNote`, `src/core/runNote.ts`).
+  The home's process and a computer's work mode each write `run-note.json` in their own data folder as they start, before anything can deliver, and remove it as a stop in order begins: the home as its core's disposal begins, the work mode as its stop begins, so a stop that the shell's time limit cuts short still reads as a stop.
+  A start that finds the note still there knows the last run ended without stopping in order: a crash, a kill or a power loss.
+  It is a typed fact about the process, never read from a log or an error's words.
+  A quit, an update and a restart the home asked all stop in order.
+- **The count is kept on the lane's rows** (`crashes`, `stuck_crashes`, migration `addCrashCounts`).
+  The boot's `resetInFlight` is told whether the last run ended unexpectedly.
+  After an unexpected end each task lane whose turn it cut counts one more unexpected end on its cut rows, one past the most any row on that lane holds; after a run that stopped in order it starts that count again.
+  A turn on a computer that runs work counts the same way when that computer says its last run ended unexpectedly (`turn_ended` with `unexpected`, `turn_failed` with `cut` and `unexpected`; `InboxStore.releaseCut`), and a computer without that change says nothing, so its cut counts as a stop in order.
+  Any turn on the lane that ends, however it ends, but for an update's pause, starts the count again (`InboxStore.answered`), so only ends in a row with no turn answering between count.
+  The first mate's lane and the lanes the boot keeps in flight for a computer that runs work never count at the home's own end.
+- **At `CRASH_HOLD_LIMIT` (two) the lane is held** (`InboxStore.holdStuck` with the count): its rows are kept and never attempted, as a lane stuck at its provider is, and `update_task unstick` answers it the same way.
+  Its status reads "The app stopped unexpectedly twice during its turn" (`workPosture.crashHeld`, the `idle` state, on the phone too), its record opens with the same words and what happens next (`recordAttentionOf`), and the boot's carry-on line leaves it out.
+  Other lanes, including other tasks on the same computer, go on as before.
+- **The first mate is told once** (`crash-held`, once per hold by when it was held), naming the computer it ran on when it ran on another, with the ways that can work: a steer, which unsticks the lane so its kept rows go with the new words; `update_task unstick restart`, which opens a fresh conversation told why (`CrewmateRestart` `crashed`); and `update_task unstick move`, named only when the app has another model to move it to.
+  The boot tells it from the held rows themselves (`CrewRenewals.tellCrashHolds`), so a launch that ends before the wake is queued tells it at the next one; a hold on a computer that runs work is told as its cut turn ends.
+- An answer keeps the count, so an answer whose turn the app stops under again holds the lane at once and tells the first mate again.
+- A quit, an update, a restart the home asked and a computer going out of reach keep the rules of "A turn a quit or crash cut" above.
 
 ## A report a failed turn kept
 

@@ -440,6 +440,7 @@ try {
       ["paused in a batch", { ...read, workPosture: { state: "active", reason: "checks", batch: "paused" } }],
       ["retrying at its provider", { ...read, workPosture: { state: "active", reason: "guidance", atProvider: "retrying" } }],
       ["stuck at its provider", { ...read, workPosture: { state: "idle", reason: "inactive", atProvider: "stuck" } }],
+      ["held after the app stopped twice", { ...read, activity: "interrupted", workPosture: { state: "idle", reason: "inactive", crashHeld: true } }],
       ["waiting for its checks", { ...read, workPosture: { state: "active", reason: "checks" }, delivery: { ...pr, ci: "red", ciStartedAt: now - 50 * min, ciFinishedAt: now - 38 * min,
         checks: checks(["failure", "success", "success"]) } }],
       ["background work", { workPosture: { state: "active", reason: "job" } }],

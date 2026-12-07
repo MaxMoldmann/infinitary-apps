@@ -157566,6 +157566,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Changes requested`;
   }
+  function taskPostureCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止しました`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn`;
+  }
   function taskPostureMaintainers() {
     switch (currentLanguage()) {
       case "ar":
@@ -157979,6 +158008,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Waiting for a tag holding ‬${tasks}`;
     }
     return `Waiting for a tag holding ${tasks}`;
+  }
+  function taskRecordCrashHeldGuidance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قد يكون دورها هو ما أوقف التطبيق، لذا توقّف التطبيق عن تشغيله ويحتفظ برسالتها. يختار نائب القبطان الآن بين توجيهها أو إعادة تشغيلها في محادثة جديدة أو نقلها إلى نموذج آخر.`;
+      case "de":
+        return `Vielleicht hat genau dieser Zug die App zum Absturz gebracht, deshalb führt die App ihn nicht mehr aus und behält seine Nachricht. Dein erster Offizier entscheidet, ob er sie lenkt, in einem neuen Gespräch neu startet oder zu einem anderen Modell verschiebt.`;
+      case "es":
+        return `Puede que su turno sea lo que tumbó la app, así que la app dejó de ejecutarlo y conserva su mensaje. Tu primer oficial está decidiendo si guiarla, reiniciarla en una conversación nueva o moverla a otro modelo.`;
+      case "fr":
+        return `Son tour est peut-être ce qui a fait tomber l'app : l'app a donc cessé de l'exécuter et garde son message. Votre second choisit s'il faut l'orienter, la relancer dans une nouvelle conversation ou la déplacer vers un autre modèle.`;
+      case "ja":
+        return `このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。`;
+      case "ko":
+        return `이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.`;
+      case "pt-BR":
+        return `Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.`;
+      case "vi":
+        return `Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.`;
+      case "zh-Hans":
+        return `可能正是这个回合让应用停止了，所以应用不再运行它，并保留它的消息。你的大副正在选择是给它指引、在新对话中重新开始，还是换到另一个模型。`;
+      case "zh-Hant":
+        return `可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。`;
+      case "en-XA":
+        return `[Îţš ţûŕñ ɱáý ƀé ŵĥáţ ƀŕöûĝĥţ ţĥé áþþ ðöŵñ, šö ţĥé áþþ šţöþþéð ŕûññîñĝ îţ áñð ķééþš îţš ɱéššáĝé. Ýöûŕ ƒîŕšţ ɱáţé îš çĥööšîñĝ ŵĥéţĥéŕ ţö šţééŕ îţ, ŕéšţáŕţ îţ îñ á ñéŵ çöñṽéŕšáţîöñ öŕ ɱöṽé îţ ţö áñöţĥéŕ ɱöðéļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.‬`;
+    }
+    return `Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.`;
   }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
@@ -172824,6 +172882,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPinUnpin,
     taskPostureChangesRequested,
     taskPostureChangesRequestedUnnamed,
+    taskPostureCrashHeld,
     taskPostureMaintainers,
     taskPosturePutOffDate,
     taskPosturePutOffEvent,
@@ -172838,6 +172897,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
+    taskRecordCrashHeldGuidance,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerRestarting,
@@ -177948,6 +178008,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPinUnpin": [],
     "taskPostureChangesRequested": ["who"],
     "taskPostureChangesRequestedUnnamed": [],
+    "taskPostureCrashHeld": [],
     "taskPostureMaintainers": [],
     "taskPosturePutOffDate": [],
     "taskPosturePutOffEvent": ["source"],
@@ -177962,6 +178023,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
+    "taskRecordCrashHeldGuidance": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerRestarting": ["computer"],
@@ -195953,6 +196015,13 @@ ${startersHtml()}`;
      * refusal stopped the retry. Older views ignore it and keep the reason's words.
      */
     atProvider: _enum(["retrying", "stuck"]).optional(),
+    /**
+     * Beside the inactive posture: its lane is held because the app, or the
+     * computer that runs work it ran on, stopped unexpectedly twice in a row
+     * during its turn (docs/inbox.md, "A turn the app stops under twice").
+     * Older views ignore it and read no continuing work.
+     */
+    crashHeld: literal(true).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -195998,6 +196067,7 @@ ${startersHtml()}`;
     if (posture.outside) return taskPostureWaitingFor({ who: posture.outside });
     if (posture.reason === "checks" && posture.batch) return "Waiting for the batch check";
     if (posture.atProvider) return AT_PROVIDER_WORDS[posture.atProvider];
+    if (posture.crashHeld) return taskPostureCrashHeld();
     const reasons = {
       turn: "Working",
       job: "Background work continues",
@@ -196125,6 +196195,13 @@ ${startersHtml()}`;
      * the home on a conversation held on another computer (`cut-turn.md`).
      */
     cut: literal(true).optional(),
+    /**
+     * Beside `cut`: the computer stopped without its stop, a crash, a kill or
+     * a power loss, rather than a stop, quit or update (`unexpected-end.md`).
+     * Two in a row while one lane's turn runs hold that lane
+     * (`InboxStore.releaseCut`).
+     */
+    unexpected: literal(true).optional(),
     /**
      * The Firstmate's seat paused on this cut-off: its pause line and card
      * speak for the failure. Absent when the cut-off paused nothing (a
@@ -198827,7 +198904,7 @@ ${startersHtml()}`;
     }
     const waits = task.blockedBy ?? [];
     const dependency = task.workPosture?.reason === "dependency" && waits.length > 0;
-    const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider) ? task.waitChain : void 0;
+    const chain = task.status === "active" && task.waitChain && (dependency ? waits.length === 1 && waits[0] === task.waitChain.on : task.workPosture?.reason === "inactive" && !task.workPosture.atProvider && !task.workPosture.crashHeld) ? task.waitChain : void 0;
     const reason = chain ? waitChainWords(chain, now) : dependency ? dependencyWaitWords(waits) : task.workPosture ? workPostureLabel(task.workPosture) : task.activity === "running" || task.activity === "starting" ? "Working" : task.activity === "interrupted" ? "Work was interrupted" : "No continuing work";
     if (task.workPosture?.state === "active" || !task.workPosture && (task.activity === "running" || task.activity === "starting")) {
       if (away) return awayReading("working", null);

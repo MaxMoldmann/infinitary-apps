@@ -367,6 +367,8 @@ export type TaskRuntime = {
   lastTurnBypassWithheld?: true;
   /** `lastTurnError` is the stop or crash of the computer that ran the turn (`turn_failed`'s `cut`). */
   lastTurnCut?: true;
+  /** Beside `lastTurnCut`: that computer ended without its stop (`turn_failed`'s `unexpected`). */
+  lastTurnUnexpected?: true;
   /**
    * This conversation is the one fresh conversation a context-limit failure
    * opened (`CrewRenewals.recoverContext`), and no turn in it has ended clean
