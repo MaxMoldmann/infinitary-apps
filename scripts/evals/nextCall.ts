@@ -194,7 +194,12 @@ export function forkBefore(
   const kept = entries
     .slice(0, at)
     .filter((entry) => CONVERSATION.has(entry.type ?? ""))
-    .map((entry) => ({ ...entry, sessionId, ...rewriteEntry(entry, arm, rewritten) }));
+    .map((entry) => ({
+      ...entry,
+      sessionId,
+      ...rewriteEntry(entry, arm, rewritten),
+      ...(arm === "commands" ? commandsSnapshot(entry, held) : {}),
+    }));
   const owner = appCommandForTool(target.tool)!;
   const firstUse = !earlier.some((call) => appCommandForTool(call.tool)?.command === owner.command);
   const system = shape.system
@@ -352,6 +357,28 @@ export function commandsSystem(system: string, held: readonly string[]): string 
   );
   const note = appCommandsNote(held.map((name) => ({ name })));
   return note ? `${text}\n\n${note}` : text;
+}
+
+/**
+ * A `prompt_snapshot` row as the switch would have recorded it. The client resumes a session on
+ * the system prompt and tool list its snapshot recorded, not on the ones it is handed
+ * (docs/claude-client.md), so a commands fork that kept the recorded snapshot would still serve
+ * the tools prompt and offer every bridged tool. Each prompt part takes {@link commandsSystem}'s
+ * words, the last one, the app's, gains the command lines, and the bridged tools leave the list.
+ */
+export function commandsSnapshot(entry: Entry, held: readonly string[]): Pick<Entry, "attachment"> | Record<string, never> {
+  const snapshot = entry.attachment;
+  if (entry.type !== "attachment" || snapshot?.type !== "prompt_snapshot") return {};
+  const parts = snapshot.systemPrompt ?? [];
+  const note = appCommandsNote(held.map((name) => ({ name })));
+  const systemPrompt = parts.map((part, index) => {
+    const text = inForkCommandWords(part.replaceAll(TOOLS_OUTPUTS, COMMANDS_OUTPUTS).replace(TOOL_NAMES_RULE, ""));
+    return index === parts.length - 1 && note ? `${text}\n\n${note}` : text;
+  });
+  const tools = snapshot.tools?.filter(
+    (tool) => !(tool.name.startsWith(APP_PREFIX) && isBridgedAppTool(tool.name.slice(APP_PREFIX.length))),
+  );
+  return { attachment: { ...snapshot, systemPrompt, ...(tools ? { tools } : {}) } };
 }
 
 /** A recorded result's text, as the client gave it to the model. */
