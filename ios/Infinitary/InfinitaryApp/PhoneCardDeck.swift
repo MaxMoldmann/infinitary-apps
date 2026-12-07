@@ -81,6 +81,8 @@ struct PhoneCardDeckSlot: Identifiable {
     var heldCardID: String? { hold.current?.version.cardID }
     var heldEntry: PhoneSwipeHold<PhoneSwipePreparedSend>.Entry? { hold.current }
     var menuCardID: String? { menuCardVersion?.cardID }
+    /// True while the top card is dragged, flying out, or parked for its menu so the depth-1 card rises as a real pane.
+    var showsNextCard: Bool { progress > 0 || offset != 0 || offsetY != 0 || inFlight || menuOpen }
 
     func resetDrag() {
         offset = 0
@@ -113,25 +115,37 @@ struct PhoneCardDeckSlot: Identifiable {
     }
 }
 
+/// Positions a card behind the shown card in the deck (`peekPt = 8`, `peekScale = 0.97`), rising as the top card moves.
+/// Kept non-interactive and hidden from accessibility so only the shown card's controls are reachable.
+struct PhoneCardDeckBehind: ViewModifier {
+    let deck: PhoneCardDeckState
+    let depth: Int
+
+    func body(content: Content) -> some View {
+        let advance = deck.resisted ? 0 : deck.progress
+        let effective = max(0, Double(depth) - advance)
+        let scale = 1 - (1 - PhoneSwipeDecideMotion.peekScale) * effective
+        let lift = -PhoneSwipeDecideMotion.peekPt * effective
+        content
+            .scaleEffect(scale, anchor: .top)
+            .offset(y: lift)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// A peeking card behind the shown card in the deck (`peekPt = 8`, `peekScale = 0.97`).
-/// Drawn as a plain raised surface so accessibility finds only the shown card's controls.
+/// Drawn as a plain raised surface at rest so accessibility finds only the shown card's controls.
 struct PhoneCardDeckEdge: View {
     let row: PhoneCardRow
     let deck: PhoneCardDeckState
     let depth: Int
 
     var body: some View {
-        let advance = deck.resisted ? 0 : deck.progress
-        let effective = max(0, Double(depth) - advance)
-        let scale = 1 - (1 - PhoneSwipeDecideMotion.peekScale) * effective
-        let lift = -PhoneSwipeDecideMotion.peekPt * effective
         Color.clear
             .frame(maxWidth: .infinity, minHeight: 0, maxHeight: max(row.height, 1))
             .phoneCardSurface()
-            .scaleEffect(scale, anchor: .top)
-            .offset(y: lift)
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
+            .modifier(PhoneCardDeckBehind(deck: deck, depth: depth))
     }
 }
 

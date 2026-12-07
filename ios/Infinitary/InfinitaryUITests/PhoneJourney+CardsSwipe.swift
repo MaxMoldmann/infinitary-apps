@@ -33,7 +33,6 @@ extension PhoneJourney {
         let toggle = app.switches["phone-swipe-to-decide"].firstMatch
         XCTAssertTrue(toggle.waitForPresence(timeout: 10), app.debugDescription)
         XCTAssertEqual(toggle.value as? String, "0", "Swipe to decide must start off by default")
-        picture("swipe-settings-off")
         waitForSteadyTarget(phoneThemeTiles)
         // Down past Language reaches Swipe to decide; Space turns it on, Return turns it off, and tapOnPhone turns it back on.
         app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
@@ -48,6 +47,14 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10),
                        .completed, "Swipe to decide did not turn on")
         picture("swipe-settings-on")
+        // Toggle off and back on while scrolled onto the row so swipe-settings-off captures the switch itself.
+        tapOnPhone(toggle)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: toggle, timeout: 10),
+                       .completed, "Swipe to decide did not turn off")
+        picture("swipe-settings-off")
+        tapOnPhone(toggle)
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10),
+                       .completed, "Swipe to decide did not turn back on")
         closeComputerDetails()
 
         // Relaunch to verify local persistence without sending anything to the computer.
@@ -77,13 +84,12 @@ extension PhoneJourney {
         XCTAssertTrue(afterUndo.openIds.contains("swipe-direct"), "Undone card must remain open on the home after hold window")
         XCTAssertNil(afterUndo.pastActions["swipe-direct"], "Undo must send nothing to the home even after 4 seconds")
 
-        // 4. Throw left on `direct` (`not-now`) -> enters Undo hold; immediately throw left on `menu` to open its menu,
-        //    which flushes the held `swipe-direct` choice at once without waiting 4 seconds.
+        // 4. Throw left on `direct` (`not-now`) -> enters Undo hold; verify home receives `not-now` once sent.
         waitForShownBodyRevealed()
         throwCard(right: false, from: cardHeading(direct))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Direct left throw must enter Undo hold")
 
-        // 5. Multi-button card (`menu`): throw left opens popover menu (and flushes `swipe-direct`);
+        // 5. Multi-button card (`menu`): throw left opens popover menu (with next card visible beneath);
         //    tap elsewhere closes without sending `menu`; throw left again and pick `defer` -> let 4s hold expire.
         showCard(menu)
         waitForShownBodyRevealed()
@@ -91,7 +97,7 @@ extension PhoneJourney {
         let deferRow = app.buttons["swipe-menu-row-defer"].firstMatch
         let abandonRow = app.buttons["swipe-menu-row-abandon"].firstMatch
         XCTAssertTrue(deferRow.waitForPresence(timeout: 10), "Multi-button left throw must open the popover menu: \(app.debugDescription)")
-        XCTAssertFalse(undo.exists, "Opening the next card's menu must flush the held choice and dismiss the Undo capsule at once")
+        XCTAssertFalse(undo.exists, "Undo capsule must be absent once the menu opens")
         try await waitForHomeAction("swipe-direct", expectedActionID: "not-now")
         XCTAssertTrue(abandonRow.exists, "Menu must include the card's no row")
         XCTAssertLessThan(deferRow.frame.minY, abandonRow.frame.minY, "Card's no must sit lowest, nearest the thumb")
@@ -147,6 +153,7 @@ extension PhoneJourney {
         try await Task.sleep(for: .milliseconds(500))
         XCTAssertFalse(undo.exists, "Unanswered required question must resist and never open Undo")
         XCTAssertTrue(cardHeading(question).exists, "Unanswered required question card must stay on Home")
+        picture("swipe-guard-resisted")
         let afterQuestionResist = try await swipeHomeState()
         XCTAssertNil(afterQuestionResist.pastActions["swipe-question"], "Resisted required question must send nothing")
 

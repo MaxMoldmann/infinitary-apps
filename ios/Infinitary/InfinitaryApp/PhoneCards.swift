@@ -217,7 +217,26 @@ struct PhoneCards<Content: View>: View {
         return ZStack(alignment: .top) {
             ForEach(deckSlots) { place in
                 let c = place.card
-                if place.depth > 0 {
+                if place.depth == 1 && deck.showsNextCard {
+                    if let entry = c.panelEntryID, let panels {
+                        PhonePanelCardPane(entryID: entry, model: panels, shown: false, visible: false, row: row)
+                            .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
+                            .zIndex(2)
+                    } else {
+                        PhoneCardPane(card: c, session: session, bodies: c.isPast ? nil : bodies,
+                            fill: c.isPast ? c.value["answers"] : session.cardDrafts.fill(c.id),
+                            reply: Binding(get: { session.cardDrafts.words[c.id] ?? "" }, set: { session.cardDrafts.type(c.id, words: $0) }),
+                            notes: Binding(get: { session.cardDrafts.notes[c.id] ?? [] }, set: { session.cardDrafts.note(c.id, notes: $0) }),
+                            photos: Binding(get: { fieldPhotos[c.id] ?? [] }, set: { fieldPhotos[c.id] = $0 }),
+                            onSeen: {}, onRead: {}, onHide: {}, onSent: {},
+                            shown: false, visible: false,
+                            replyLeaves: !c.value["holdsPlace"].flag && visibleStack.count > 1,
+                            row: row, onTask: { _ in }, onDraft: { _ in },
+                            side: Binding(get: { sides[c.id] ?? PhoneCardSide() }, set: { sides[c.id] = $0 }))
+                            .modifier(PhoneCardDeckBehind(deck: deck, depth: 1))
+                            .zIndex(2)
+                    }
+                } else if place.depth > 0 {
                     PhoneCardDeckEdge(row: row, deck: deck, depth: place.depth)
                         .background(alignment: .top) { if place.depth == 1 { loading(c) } }
                         .zIndex(Double(3 - place.depth))
