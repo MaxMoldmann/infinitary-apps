@@ -236,8 +236,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryApp/PhoneCardFileRows.swift",
     "tests/helpers/phoneCardFiles.ts",
   ] },
-  // A panel's files.show reads and keeps its copy as a card's file's Open does.
-  { parts: ["cards-files", "panels-files"], files: ["ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardFiles.swift"] },
+  // The opening behind a card's file Open, which a task record's Files tab (task-files) also opens files through, and
+  // which a panel's files.show reads and keeps its copy with.
+  { parts: ["cards-files", "panels-files", "task-files"], files: [
+    "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCardFiles.swift",
+  ] },
   { parts: family("rest"), files: [
     "ios/Infinitary/InfinitaryApp/CharacterCatalog.swift",
     "ios/Infinitary/InfinitaryApp/CharacterCalm.swift",
