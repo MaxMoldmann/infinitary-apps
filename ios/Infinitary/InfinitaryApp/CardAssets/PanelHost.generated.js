@@ -92170,7 +92170,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Este computador não consegue confirmar que é você, então permita esta vez em ${devices}.`;
       case "ru":
-        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с телефона или Mac, который одобряет использование секретов.`;
+        return `Этот компьютер не может подтвердить, что это вы, поэтому разрешите это один раз с ${devices}.`;
       case "vi":
         return `Máy tính này không thể xác nhận đó là bạn, nên hãy cho phép lần này từ ${devices}.`;
       case "zh-Hans":
@@ -95566,6 +95566,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${home}은(는) 본인인지 확인할 수 없어요. ${devices}에서 이 사용을 허용하세요.`;
       case "pt-BR":
         return `${home} não consegue confirmar que é você, então permita este uso em ${devices}.`;
+      case "ru":
+        return `${home} не может подтвердить, что это вы, поэтому разрешите это использование на ${devices}.`;
       case "vi":
         return `${home} không thể xác nhận đó là bạn, nên hãy cho phép lần dùng này trên ${devices}.`;
       case "zh-Hans":
