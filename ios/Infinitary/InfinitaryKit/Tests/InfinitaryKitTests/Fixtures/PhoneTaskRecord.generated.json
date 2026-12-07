@@ -1,5 +1,6814 @@
 {
   "now": 1793988000000,
+  "filesBound": {
+    "pool": [
+      {
+        "kind": "files",
+        "item": {
+          "id": "t-3001-01010101010101010101010101010101",
+          "name": "landlord-letter.txt",
+          "bytes": 182,
+          "sha256": "0101010101010101010101010101010101010101010101010101010101010101",
+          "path": "/cards/t-3001/landlord-letter.txt"
+        }
+      },
+      {
+        "kind": "files",
+        "item": {
+          "id": "t-3001-03030303030303030303030303030303",
+          "name": "gauge.png",
+          "bytes": 9000,
+          "sha256": "0303030303030303030303030303030303030303030303030303030303030303",
+          "path": "/cards/t-3001/gauge.png"
+        }
+      },
+      {
+        "kind": "pictures",
+        "item": {
+          "src": "app-frame://images/t-3001-31313131313131313131313131313131.png",
+          "alt": "The gauge reading zero",
+          "width": 1280,
+          "height": 720,
+          "sha256": "0303030303030303030303030303030303030303030303030303030303030303"
+        }
+      },
+      {
+        "kind": "pictures",
+        "item": {
+          "src": "app-frame://images/t-3001-41414141414141414141414141414141.png",
+          "alt": "The gauge again",
+          "width": 1280,
+          "height": 720,
+          "sha256": "0303030303030303030303030303030303030303030303030303030303030303"
+        }
+      },
+      {
+        "kind": "pictures",
+        "item": {
+          "src": "app-frame://images/t-3001-42424242424242424242424242424242.png",
+          "alt": "The radiator valve",
+          "width": 1280,
+          "height": 720
+        }
+      },
+      {
+        "kind": "pictures",
+        "item": {
+          "src": "app-frame://images/t-3001-33333333333333333333333333333333.png",
+          "alt": "The boiler starting",
+          "width": 1280,
+          "height": 720,
+          "sha256": "0404040404040404040404040404040404040404040404040404040404040404",
+          "demo": {
+            "src": "app-frame://media/t-3001-05050505050505050505050505050505.mp4",
+            "kind": "mp4",
+            "durationMs": 6500,
+            "sha256": "0505050505050505050505050505050505050505050505050505050505050505",
+            "caption": "The boiler lights after the reset.",
+            "sound": true
+          }
+        }
+      },
+      {
+        "kind": "sounds",
+        "item": {
+          "src": "app-frame://media/t-3001-09090909090909090909090909090909.m4a",
+          "caption": "The knock before it stops",
+          "durationMs": 4000
+        }
+      }
+    ],
+    "cases": [
+      {
+        "cards": "/",
+        "files": "",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 0
+      },
+      {
+        "cards": "/0",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/0,1",
+        "files": "0o 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/0,2",
+        "files": "0o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/0,3",
+        "files": "0o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/0,4",
+        "files": "0o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/0,5",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/0,6",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/1",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/1,2",
+        "files": "1o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/1,3",
+        "files": "1o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/1,4",
+        "files": "1o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/1,5",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/1,6",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/2",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/2,3",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/2,4",
+        "files": "",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/2,5",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/2,6",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/3",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/3,4",
+        "files": "",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/3,5",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/3,6",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/4",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/4,5",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "/4,6",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/5",
+        "files": "",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "/5,6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "/6",
+        "files": "",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 1
+      },
+      {
+        "cards": "0/",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "0/0",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "0/0,1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/0,2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/0,3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/0,4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/0,5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/0,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "0/1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/1,2",
+        "files": "0n 1o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/1,3",
+        "files": "0n 1o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/1,4",
+        "files": "0n 1o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/1,5",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/1,6",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0/2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/2,3",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/2,4",
+        "files": "0n",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/2,5",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/2,6",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0/3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/3,4",
+        "files": "0n",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/3,5",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/3,6",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0/4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/4,5",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0/4,6",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0/5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0/5,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0/6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "0,1/",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,1/0",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,1/0,1",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,1/0,2",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/0,3",
+        "files": "0n 1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/0,4",
+        "files": "0n 1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/0,5",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/0,6",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,1/1",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,1/1,2",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/1,3",
+        "files": "0n 1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/1,4",
+        "files": "0n 1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/1,5",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/1,6",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,1/2",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/2,3",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/2,4",
+        "files": "0n 1n",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,1/2,5",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,1/2,6",
+        "files": "0n 1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,1/3",
+        "files": "0n 1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/3,4",
+        "files": "0n 1n",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,1/3,5",
+        "files": "0n 1n",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,1/3,6",
+        "files": "0n 1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,1/4",
+        "files": "0n 1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/4,5",
+        "files": "0n 1n",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,1/4,6",
+        "files": "0n 1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,1/5",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,1/5,6",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,1/6",
+        "files": "0n 1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,2/",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/0",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/0,1",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/0,2",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/0,3",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/0,4",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/0,5",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/0,6",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,2/1",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/1,2",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/1,3",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/1,4",
+        "files": "0n 1o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,2/1,5",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,2/1,6",
+        "files": "0n 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,2/2",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/2,3",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/2,4",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/2,5",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/2,6",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,2/3",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,2/3,4",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/3,5",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/3,6",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,2/4",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/4,5",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,2/4,6",
+        "files": "0n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,2/5",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,2/5,6",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,2/6",
+        "files": "0n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,3/",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/0",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/0,1",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/0,2",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/0,3",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/0,4",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/0,5",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/0,6",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,3/1",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/1,2",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/1,3",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/1,4",
+        "files": "0n 1o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,3/1,5",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,3/1,6",
+        "files": "0n 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,3/2",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/2,3",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/2,4",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/2,5",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/2,6",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,3/3",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,3/3,4",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/3,5",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/3,6",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,3/4",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/4,5",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,3/4,6",
+        "files": "0n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,3/5",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,3/5,6",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,3/6",
+        "files": "0n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,4/",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,4/0",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,4/0,1",
+        "files": "0n 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/0,2",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/0,3",
+        "files": "0n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/0,4",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,4/0,5",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/0,6",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,4/1",
+        "files": "0n 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/1,2",
+        "files": "0n 1o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,4/1,3",
+        "files": "0n 1o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,4/1,4",
+        "files": "0n 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/1,5",
+        "files": "0n 1o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,4/1,6",
+        "files": "0n 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,4/2",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/2,3",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/2,4",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/2,5",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,4/2,6",
+        "files": "0n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,4/3",
+        "files": "0n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/3,4",
+        "files": "0n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/3,5",
+        "files": "0n",
+        "pictures": "4n 3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,4/3,6",
+        "files": "0n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,4/4",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,4/4,5",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/4,6",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,4/5",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,4/5,6",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,4/6",
+        "files": "0n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,5/",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,5/0",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,5/0,1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/0,2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/0,3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/0,4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/0,5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,5/0,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,5/1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/1,2",
+        "files": "0n 1o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,5/1,3",
+        "files": "0n 1o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,5/1,4",
+        "files": "0n 1o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,5/1,5",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/1,6",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,5/2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/2,3",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/2,4",
+        "files": "0n",
+        "pictures": "2o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,5/2,5",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/2,6",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,5/3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/3,4",
+        "files": "0n",
+        "pictures": "3o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "0,5/3,5",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/3,6",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,5/4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/4,5",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "0,5/4,6",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "0,5/5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "0,5/5,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,5/6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "0,6/",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "0,6/0",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "0,6/0,1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/0,2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/0,3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/0,4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/0,5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/0,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "0,6/1",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/1,2",
+        "files": "0n 1o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/1,3",
+        "files": "0n 1o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/1,4",
+        "files": "0n 1o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/1,5",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/1,6",
+        "files": "0n 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/2",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/2,3",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/2,4",
+        "files": "0n",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/2,5",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/2,6",
+        "files": "0n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/3",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/3,4",
+        "files": "0n",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/3,5",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/3,6",
+        "files": "0n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/4",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/4,5",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "0,6/4,6",
+        "files": "0n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/5",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/5,6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "0,6/6",
+        "files": "0n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "1/",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "1/0",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/0,1",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/0,2",
+        "files": "1n 0o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/0,3",
+        "files": "1n 0o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/0,4",
+        "files": "1n 0o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/0,5",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/0,6",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1/1",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "1/1,2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/1,3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/1,4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/1,5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/1,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "1/2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/2,3",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/2,4",
+        "files": "1n",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/2,5",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/2,6",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1/3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/3,4",
+        "files": "1n",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/3,5",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/3,6",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1/4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/4,5",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1/4,6",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1/5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1/5,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1/6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "1,2/",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/0",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/0,1",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/0,2",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/0,3",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/0,4",
+        "files": "1n 0o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,2/0,5",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,2/0,6",
+        "files": "1n 0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,2/1",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/1,2",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/1,3",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/1,4",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/1,5",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/1,6",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,2/2",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/2,3",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/2,4",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/2,5",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/2,6",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,2/3",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,2/3,4",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/3,5",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/3,6",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,2/4",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/4,5",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,2/4,6",
+        "files": "1n",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,2/5",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,2/5,6",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,2/6",
+        "files": "1n",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,3/",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/0",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/0,1",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/0,2",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/0,3",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/0,4",
+        "files": "1n 0o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,3/0,5",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,3/0,6",
+        "files": "1n 0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,3/1",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/1,2",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/1,3",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/1,4",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/1,5",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/1,6",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,3/2",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/2,3",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/2,4",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/2,5",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/2,6",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,3/3",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,3/3,4",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/3,5",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/3,6",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,3/4",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/4,5",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,3/4,6",
+        "files": "1n",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,3/5",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,3/5,6",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,3/6",
+        "files": "1n",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,4/",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,4/0",
+        "files": "1n 0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/0,1",
+        "files": "1n 0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/0,2",
+        "files": "1n 0o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,4/0,3",
+        "files": "1n 0o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,4/0,4",
+        "files": "1n 0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/0,5",
+        "files": "1n 0o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,4/0,6",
+        "files": "1n 0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,4/1",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,4/1,2",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/1,3",
+        "files": "1n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/1,4",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,4/1,5",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/1,6",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,4/2",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/2,3",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/2,4",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/2,5",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,4/2,6",
+        "files": "1n",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,4/3",
+        "files": "1n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/3,4",
+        "files": "1n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/3,5",
+        "files": "1n",
+        "pictures": "4n 3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,4/3,6",
+        "files": "1n",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,4/4",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,4/4,5",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/4,6",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,4/5",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,4/5,6",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,4/6",
+        "files": "1n",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,5/",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,5/0",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/0,1",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/0,2",
+        "files": "1n 0o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,5/0,3",
+        "files": "1n 0o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,5/0,4",
+        "files": "1n 0o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,5/0,5",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/0,6",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,5/1",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,5/1,2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/1,3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/1,4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/1,5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,5/1,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,5/2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/2,3",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/2,4",
+        "files": "1n",
+        "pictures": "2o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,5/2,5",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/2,6",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,5/3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/3,4",
+        "files": "1n",
+        "pictures": "3o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "1,5/3,5",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/3,6",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,5/4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/4,5",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "1,5/4,6",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "1,5/5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "1,5/5,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,5/6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "1,6/",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "1,6/0",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/0,1",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/0,2",
+        "files": "1n 0o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/0,3",
+        "files": "1n 0o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/0,4",
+        "files": "1n 0o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/0,5",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/0,6",
+        "files": "1n 0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/1",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "1,6/1,2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/1,3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/1,4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/1,5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/1,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "1,6/2",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/2,3",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/2,4",
+        "files": "1n",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/2,5",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/2,6",
+        "files": "1n",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/3",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/3,4",
+        "files": "1n",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/3,5",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/3,6",
+        "files": "1n",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/4",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/4,5",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "1,6/4,6",
+        "files": "1n",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/5",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/5,6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "1,6/6",
+        "files": "1n",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2/",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2/0",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/0,1",
+        "files": "0o 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/0,2",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/0,3",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/0,4",
+        "files": "0o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/0,5",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/0,6",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2/1",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/1,2",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/1,3",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/1,4",
+        "files": "1o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/1,5",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/1,6",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2/2",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2/2,3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2/2,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/2,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/2,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2/3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2/3,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/3,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/3,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2/4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/4,5",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2/4,6",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2/5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2/5,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2/6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2,3/",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2,3/0",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/0,1",
+        "files": "0o 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/0,2",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/0,3",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/0,4",
+        "files": "0o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/0,5",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/0,6",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,3/1",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/1,2",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/1,3",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/1,4",
+        "files": "1o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/1,5",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/1,6",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,3/2",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2,3/2,3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2,3/2,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/2,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/2,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2,3/3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "2,3/3,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/3,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/3,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2,3/4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/4,5",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,3/4,6",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,3/5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,3/5,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,3/6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "2,4/",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/0",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/0,1",
+        "files": "0o 1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,4/0,2",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/0,3",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/0,4",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/0,5",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,4/0,6",
+        "files": "0o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,4/1",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/1,2",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/1,3",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/1,4",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/1,5",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,4/1,6",
+        "files": "1o",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,4/2",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/2,3",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/2,4",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/2,5",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/2,6",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,4/3",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/3,4",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/3,5",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/3,6",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,4/4",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,4/4,5",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/4,6",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,4/5",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,4/5,6",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,4/6",
+        "files": "",
+        "pictures": "2n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,5/",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/0",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/0,1",
+        "files": "0o 1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,5/0,2",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/0,3",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/0,4",
+        "files": "0o",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,5/0,5",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/0,6",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,5/1",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/1,2",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/1,3",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/1,4",
+        "files": "1o",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "2,5/1,5",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/1,6",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,5/2",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/2,3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/2,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/2,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/2,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,5/3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/3,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/3,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/3,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,5/4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/4,5",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "2,5/4,6",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "2,5/5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "2,5/5,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,5/6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "2,6/",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/0",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/0,1",
+        "files": "0o 1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/0,2",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/0,3",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/0,4",
+        "files": "0o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/0,5",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/0,6",
+        "files": "0o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/1",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/1,2",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/1,3",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/1,4",
+        "files": "1o",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/1,5",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/1,6",
+        "files": "1o",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/2",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/2,3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/2,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/2,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/2,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/3",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/3,4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/3,5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/3,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "2,6/4",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/4,5",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "2,6/4,6",
+        "files": "",
+        "pictures": "2n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/5",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/5,6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "2,6/6",
+        "files": "",
+        "pictures": "2n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3/",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "3/0",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/0,1",
+        "files": "0o 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/0,2",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/0,3",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/0,4",
+        "files": "0o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/0,5",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/0,6",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3/1",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/1,2",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/1,3",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/1,4",
+        "files": "1o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/1,5",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/1,6",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3/2",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "3/2,3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "3/2,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/2,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/2,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "3/3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "3/3,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/3,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/3,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "3/4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/4,5",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3/4,6",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3/5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3/5,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3/6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "3,4/",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/0",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/0,1",
+        "files": "0o 1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,4/0,2",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/0,3",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/0,4",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/0,5",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,4/0,6",
+        "files": "0o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,4/1",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/1,2",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/1,3",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/1,4",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/1,5",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,4/1,6",
+        "files": "1o",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,4/2",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/2,3",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/2,4",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/2,5",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/2,6",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,4/3",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/3,4",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/3,5",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/3,6",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,4/4",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,4/4,5",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/4,6",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,4/5",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,4/5,6",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,4/6",
+        "files": "",
+        "pictures": "3n 4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,5/",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/0",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/0,1",
+        "files": "0o 1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,5/0,2",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/0,3",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/0,4",
+        "files": "0o",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,5/0,5",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/0,6",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,5/1",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/1,2",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/1,3",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/1,4",
+        "files": "1o",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "3,5/1,5",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/1,6",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,5/2",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/2,3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/2,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/2,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/2,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,5/3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/3,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/3,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/3,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,5/4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/4,5",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "3,5/4,6",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "3,5/5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "3,5/5,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,5/6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "3,6/",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/0",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/0,1",
+        "files": "0o 1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/0,2",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/0,3",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/0,4",
+        "files": "0o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/0,5",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/0,6",
+        "files": "0o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/1",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/1,2",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/1,3",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/1,4",
+        "files": "1o",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/1,5",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/1,6",
+        "files": "1o",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/2",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/2,3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/2,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/2,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/2,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/3",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/3,4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/3,5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/3,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "3,6/4",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/4,5",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "3,6/4,6",
+        "files": "",
+        "pictures": "3n 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/5",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/5,6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "3,6/6",
+        "files": "",
+        "pictures": "3n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "4/",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "4/0",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/0,1",
+        "files": "0o 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/0,2",
+        "files": "0o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/0,3",
+        "files": "0o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/0,4",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/0,5",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/0,6",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4/1",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/1,2",
+        "files": "1o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/1,3",
+        "files": "1o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/1,4",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/1,5",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/1,6",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4/2",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/2,3",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/2,4",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/2,5",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/2,6",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4/3",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/3,4",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/3,5",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4/3,6",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4/4",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "4/4,5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/4,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "4/5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4/5,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4/6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "4,5/",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4,5/0",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/0,1",
+        "files": "0o 1o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "4,5/0,2",
+        "files": "0o",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "4,5/0,3",
+        "files": "0o",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "4,5/0,4",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/0,5",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/0,6",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "4,5/1",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/1,2",
+        "files": "1o",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "4,5/1,3",
+        "files": "1o",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 4
+      },
+      {
+        "cards": "4,5/1,4",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/1,5",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/1,6",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "4,5/2",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/2,3",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/2,4",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/2,5",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/2,6",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "4,5/3",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/3,4",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/3,5",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "4,5/3,6",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 4
+      },
+      {
+        "cards": "4,5/4",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4,5/4,5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4,5/4,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4,5/5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "4,5/5,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4,5/6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "4,6/",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "4,6/0",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/0,1",
+        "files": "0o 1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/0,2",
+        "files": "0o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/0,3",
+        "files": "0o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/0,4",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/0,5",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/0,6",
+        "files": "0o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/1",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/1,2",
+        "files": "1o",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/1,3",
+        "files": "1o",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/1,4",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/1,5",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/1,6",
+        "files": "1o",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/2",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/2,3",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/2,4",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/2,5",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/2,6",
+        "files": "",
+        "pictures": "4n 2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/3",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/3,4",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/3,5",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "4,6/3,6",
+        "files": "",
+        "pictures": "4n 3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/4",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "4,6/4,5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/4,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "4,6/5",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/5,6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "4,6/6",
+        "files": "",
+        "pictures": "4n",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "5/",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "5/0",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/0,1",
+        "files": "0o 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/0,2",
+        "files": "0o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/0,3",
+        "files": "0o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/0,4",
+        "files": "0o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/0,5",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/0,6",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "5/1",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/1,2",
+        "files": "1o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/1,3",
+        "files": "1o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/1,4",
+        "files": "1o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/1,5",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/1,6",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "5/2",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/2,3",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/2,4",
+        "files": "",
+        "pictures": "2o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/2,5",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/2,6",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "5/3",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/3,4",
+        "files": "",
+        "pictures": "3o 4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 3
+      },
+      {
+        "cards": "5/3,5",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/3,6",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "5/4",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/4,5",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 2
+      },
+      {
+        "cards": "5/4,6",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 3
+      },
+      {
+        "cards": "5/5",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "",
+        "count": 1
+      },
+      {
+        "cards": "5/5,6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "5/6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6o",
+        "count": 2
+      },
+      {
+        "cards": "5,6/",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "5,6/0",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/0,1",
+        "files": "0o 1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/0,2",
+        "files": "0o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/0,3",
+        "files": "0o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/0,4",
+        "files": "0o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/0,5",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/0,6",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/1",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/1,2",
+        "files": "1o",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/1,3",
+        "files": "1o",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/1,4",
+        "files": "1o",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/1,5",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/1,6",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/2",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/2,3",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/2,4",
+        "files": "",
+        "pictures": "2o 4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/2,5",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/2,6",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/3",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/3,4",
+        "files": "",
+        "pictures": "3o 4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 4
+      },
+      {
+        "cards": "5,6/3,5",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/3,6",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/4",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/4,5",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/4,6",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "5,6/5",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "5,6/5,6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "5,6/6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5n",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/",
+        "files": "",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 1
+      },
+      {
+        "cards": "6/0",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/0,1",
+        "files": "0o 1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/0,2",
+        "files": "0o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/0,3",
+        "files": "0o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/0,4",
+        "files": "0o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/0,5",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/0,6",
+        "files": "0o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/1",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/1,2",
+        "files": "1o",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/1,3",
+        "files": "1o",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/1,4",
+        "files": "1o",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/1,5",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/1,6",
+        "files": "1o",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/2",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/2,3",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/2,4",
+        "files": "",
+        "pictures": "2o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/2,5",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/2,6",
+        "files": "",
+        "pictures": "2o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/3",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/3,4",
+        "files": "",
+        "pictures": "3o 4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/3,5",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/3,6",
+        "files": "",
+        "pictures": "3o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/4",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/4,5",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 3
+      },
+      {
+        "cards": "6/4,6",
+        "files": "",
+        "pictures": "4o",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/5",
+        "files": "",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/5,6",
+        "files": "",
+        "pictures": "",
+        "recordings": "5o",
+        "sounds": "6n",
+        "count": 2
+      },
+      {
+        "cards": "6/6",
+        "files": "",
+        "pictures": "",
+        "recordings": "",
+        "sounds": "6n",
+        "count": 1
+      }
+    ]
+  },
   "cases": [
     {
       "name": "working with its cards and activity",

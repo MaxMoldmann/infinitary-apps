@@ -905,7 +905,44 @@ try {
         skippedPlanBecause: "A one-line fix.", intent: null, asks: [ask("a-3", 50, "go ahead")] }, null],
       ["a first mate's own operation", { kind: "operation", intent: null }, null],
     ];
-    return { now, cases: cases.map(([name, patch, live]) => {
+    // The Files tab's bound: every way two cards can each hold at most two items of a small pool that has each way two
+    // items can be the same content - a file on both cards, a file and a picture of the same bytes, two copies of one
+    // picture by digest, a picture with no digest by its copy, a recording by its recording's digest and a clip by its
+    // copy. A card holds its items in the pool's order.
+    const pool = [
+      { kind: "files", item: kept(1, "landlord-letter.txt", 182) },
+      { kind: "files", item: kept(3, "gauge.png", 9_000) },
+      { kind: "pictures", item: shot(3, 0x31, "The gauge reading zero") },
+      { kind: "pictures", item: shot(3, 0x41, "The gauge again") },
+      { kind: "pictures", item: shot(7, 0x42, "The radiator valve", false) },
+      { kind: "pictures", item: { ...shot(4, 0x33, "The boiler starting"), demo: { src: `app-frame://media/t-3001-${digest(5).slice(0, 32)}.mp4`,
+        kind: "mp4", durationMs: 6_500, sha256: digest(5), caption: "The boiler lights after the reset.", sound: true } } },
+      { kind: "sounds", item: knock },
+    ];
+    const holdings = [[] as number[]];
+    for (let a = 0; a < pool.length; a++) {
+      holdings.push([a]);
+      for (let b = a + 1; b < pool.length; b++) holdings.push([a, b]);
+    }
+    const boundCard = (id: string, at: number, held: number[]) => {
+      const card: Record<string, unknown> = { id, kind: "note", title: id, state: "open", at };
+      for (const index of held) {
+        const { kind, item } = pool[index];
+        card[kind] = [...((card[kind] as unknown[] | undefined) ?? []), item];
+      }
+      return card;
+    };
+    // Each case and its reading in short words, which keep the fixture small: a card's pool places as "0,2", and each item
+    // `taskFilesOf` lists as its pool place and its card, "2n" for the newer card's and "2o" for the older's.
+    const named = (identity: string | undefined) => pool.findIndex(({ item }) => ("id" in item ? item.id : item.src) === identity);
+    const words = (items: { id?: string; src?: string; card: string }[]) =>
+      items.map((entry) => `${named(entry.id ?? entry.src)}${entry.card === "card-n" ? "n" : "o"}`).join(" ");
+    const filesBound = { pool, cases: holdings.flatMap((newer) => holdings.map((older) => {
+      const read = filesReading({ cards: [boundCard("card-n", now - min, newer), boundCard("card-o", now - 60 * min, older)] } as unknown as TaskDetail);
+      return { cards: `${newer.join(",")}/${older.join(",")}`, files: words(read.files), pictures: words(read.pictures),
+        recordings: words(read.recordings), sounds: words(read.sounds), count: read.count };
+    })) };
+    return { now, filesBound, cases: cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
       // The host's own fact on a parent: its open parts' most pressing word (`settlePartsStatus`).
       const partsStatus = given.parts ? partsStatusOf(given, given.parts) : undefined;

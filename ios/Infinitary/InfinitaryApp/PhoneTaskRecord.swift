@@ -22,6 +22,8 @@ struct PhoneTaskRecord: View {
     @State private var crewUnreadable = false
     @State private var live: PhoneCrewLive?
     @State private var tab = "info"
+    /// The Files tab's thumbnails by served name, kept here so a return to the tab draws them without reading again.
+    @State private var fileThumbnails: [String: UIImage] = [:]
     @State private var draft = ""
     /// The photos waiting in the steer box, sent with its line to a home that takes a Crewmate tab line's pictures.
     @State private var steerPhotos: [PhonePhoto] = []
@@ -66,7 +68,7 @@ struct PhoneTaskRecord: View {
                     if let readProblem { Text(readProblem).foregroundStyle(PhoneTheme.warning) }
                     switch shown {
                     case "cards": cardsContent
-                    case "files": PhoneTaskFilesView(task: task, session: session) { id in
+                    case "files": PhoneTaskFilesView(task: task, session: session, thumbnails: $fileThumbnails) { id in
                         if let card = task.cards?.first(where: { $0.id == id }) { show(card) }
                     }
                     case "activity": activityContent
@@ -131,7 +133,7 @@ struct PhoneTaskRecord: View {
         }
     }
 
-    // Five or six tabs outgrow a phone's width: the strip scrolls sideways and keeps the shown
+    // Up to five tabs with their counts outgrow a phone's width: the strip scrolls sideways and keeps the shown
     // tab in view, so no label breaks inside a word.
     private func tabStrip(_ tabs: [PhoneRecord.Tab], shown: String) -> some View {
         ScrollViewReader { strip in

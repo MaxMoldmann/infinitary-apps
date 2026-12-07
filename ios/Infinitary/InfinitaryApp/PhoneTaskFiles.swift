@@ -10,10 +10,11 @@ import SwiftUI
 struct PhoneTaskFilesView: View {
     let task: PhoneTask
     let session: ReadOnlySession
+    /// Held by the record, so they outlast this view while another tab shows.
+    @Binding var thumbnails: [String: UIImage]
     let openCard: (String) -> Void
     /// The viewer's picture or recording, as a card's body asks for one (`CardMediaView`).
     @State private var presentation: PhoneJSON?
-    @State private var thumbnails: [String: UIImage] = [:]
 
     /// The clips of one record share one sound place, apart from any card's.
     private var soundKey: String { "task-files \(task.id)" }
