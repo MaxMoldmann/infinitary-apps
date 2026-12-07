@@ -493,7 +493,16 @@ export function useCardFindStage(entryKey: string | undefined): void {
   useEffect(
     () =>
       useCardFind.subscribe((state, previous) => {
-        if (state.open !== previous.open || state.words !== previous.words) void run(false, true);
+        if (state.open && !previous.open) {
+          // A long list draws every row only once it has drawn again for the
+          // open field (docs/renderer.md, "Long lists"): finding before then
+          // counts the rows on screen alone and brings the wrong match into sight.
+          const from = generation;
+          requestAnimationFrame(() => {
+            if (from === generation && useCardFind.getState().open) void run(false, true);
+          });
+        } else if (state.open !== previous.open || state.words !== previous.words)
+          void run(false, true);
       }),
     [],
   );

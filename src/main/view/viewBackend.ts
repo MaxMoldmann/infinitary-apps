@@ -74,6 +74,7 @@ import { BrowserWatches, isBrowserWatchChannel } from "./browserWatches";
 import { skippedAnswersFor } from "./cardAnswerSkipped";
 import { noteWordsUnheard, pressInputFor } from "./cardPressInput";
 import { crewmateFilesUnheard, crewmateLineTooLong } from "./crewmateTabFiles";
+import { crewTranscriptArgsFor } from "./crewTranscriptHeld";
 import { signInRequestForHome } from "./legacySignInChannels";
 import { MacApprover, type MacApproverHost } from "./macApprover";
 import { namedCards, namedHere, namedHereError } from "./namedHere";
@@ -912,9 +913,13 @@ export class ViewBackend {
           }),
           name,
         ) as InvokeResponse<C>;
-      const args = skippedAnswersFor(
+      const args = crewTranscriptArgsFor(
         channel,
-        pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+        skippedAnswersFor(
+          channel,
+          pressInputFor(channel, previewArgsFor(channel, forwarded, homeChanges), homeChanges),
+          homeChanges,
+        ),
         homeChanges,
       );
       const signedRemovals = listsChange(homeChanges, SIGNED_SECRET_REMOVALS);
