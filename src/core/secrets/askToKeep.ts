@@ -69,7 +69,7 @@ export type AskHost = {
   options: {
     open?: (initialize: boolean) => Promise<ProtectedSecrets>;
     unlock?: () => Promise<boolean>;
-    screen?: boolean;
+    screen?: () => Promise<boolean>;
     homeName?: () => string | undefined;
     raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
     withdraw: (id: string, reason: string) => void;
@@ -175,7 +175,7 @@ export class SecretAsks {
       already,
     };
     this.asks.put(ask);
-    this.raiseAsk(ask, await standing(owner ?? undefined));
+    await this.raiseAsk(ask, await standing(owner ?? undefined));
     this.host.options.changed();
     return { ask: copied.id, state: "waiting" };
   }
@@ -222,7 +222,7 @@ export class SecretAsks {
     const owner = await this.host.ready().catch(() => undefined);
     const now = await standing(owner);
     const current = this.asks.get(ask.key);
-    if (current) this.raiseAsk(current, now);
+    if (current) await this.raiseAsk(current, now);
   }
 
   /**
@@ -240,7 +240,7 @@ export class SecretAsks {
    * a Save's own is `answered`: Save's answer already says it in the window
    * or phone that pressed it, so the body does not say it again.
    */
-  private raiseAsk(ask: WaitingSecretAsk, trouble?: Trouble, answered = false) {
+  private async raiseAsk(ask: WaitingSecretAsk, trouble?: Trouble, answered = false) {
     const group = `ask-${ask.key}`;
     for (const [id, offer] of this.host.offers)
       if (offer.group === group) this.host.offers.delete(id);
@@ -255,7 +255,9 @@ export class SecretAsks {
     const setup = setupOf(trouble);
     const locked = trouble === "locked" || trouble === "stillLocked";
     // Where the store's prompt has no screen, the card opens none: it says so instead.
-    const noScreen = this.host.options.screen === false && (locked || setup === "no-keyring");
+    const screen = this.host.options.screen;
+    const noScreen =
+      (locked || setup === "no-keyring") && screen !== undefined && !(await screen());
     const unlock =
       (locked || setup) && this.host.options.unlock && !noScreen ? randomUUID() : undefined;
     if (unlock)
@@ -279,7 +281,7 @@ export class SecretAsks {
               : now && now === setup
                 ? (`still-${now}` as const)
                 : now;
-          this.raiseAsk(current, still);
+          await this.raiseAsk(current, still);
         },
       });
     const keep = unlock ? undefined : randomUUID();
@@ -393,7 +395,7 @@ export class SecretAsks {
     }
     const next = { ...ask, fields };
     this.asks.put(next);
-    this.raiseAsk(next, fields.length === ask.fields.length ? undefined : "stale");
+    await this.raiseAsk(next, fields.length === ask.fields.length ? undefined : "stale");
   }
 
   /**
@@ -529,7 +531,7 @@ export class SecretAsks {
       already: [...ask.already, ...kept],
     };
     this.asks.put(next);
-    this.raiseAsk(next, trouble, true);
+    await this.raiseAsk(next, trouble, true);
     this.host.options.changed();
     return {
       kept: false,

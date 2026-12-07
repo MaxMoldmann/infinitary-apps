@@ -122,7 +122,7 @@ export function startSecrets(options: {
             }),
           ...(host.unlock ? { unlock: host.unlock } : {}),
           ...(host.keyringPassword ? { keyringPassword: host.keyringPassword } : {}),
-          ...(host.screen === false ? { screen: false } : {}),
+          ...(host.screen ? { screen: host.screen } : {}),
           ...(host.recovery ? { recovery: host.recovery } : {}),
           ...(host.clipboard ? { clipboard: host.clipboard } : {}),
         }

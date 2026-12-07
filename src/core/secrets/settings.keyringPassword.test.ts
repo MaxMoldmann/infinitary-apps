@@ -43,7 +43,7 @@ function fixture(options: { screen?: boolean } = {}) {
       }),
     unlock: prompt,
     keyringPassword: keyring,
-    ...(options.screen === false ? { screen: false } : {}),
+    ...(options.screen === undefined ? {} : { screen: async () => options.screen === true }),
     raise: () => {},
     withdraw: () => {},
     changed: () => {},
@@ -146,5 +146,15 @@ describe("Unlock with the keyring password from a window on another computer", (
     expect(other.message).toBe(SECRETS_KEYRING_WORDS.noScreen(false));
     expect(f.prompt).not.toHaveBeenCalled();
     expect(other.availability).toBe("locked");
+  });
+
+  it("keeps its own Unlock's prompt where the desktop session has a screen", async () => {
+    const f = fixture({ screen: true });
+    await f.settings.put(INPUT);
+    f.custody.state = "locked";
+    const own = await f.settings.action({ kind: "unlock" });
+    expect(f.prompt).toHaveBeenCalledTimes(1);
+    expect(own.message).toBeNull();
+    expect(own.availability).toBe("available");
   });
 });

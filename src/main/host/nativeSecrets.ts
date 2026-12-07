@@ -149,12 +149,8 @@ export type DarwinSecretsHost = {
 };
 
 export type LinuxSecretsHost = {
-  /**
-   * Whether this run started with a desktop display (`DISPLAY` or
-   * `WAYLAND_DISPLAY`), read before a run starts a display of its own: the
-   * store's prompt shows on the desktop session's screen, never on that one.
-   */
-  screen: boolean;
+  /** Whether this user's desktop session can show the store's prompt now (./sessionScreen.ts). */
+  screen: () => Promise<boolean>;
 };
 
 export type WindowsSecretsHost = {
@@ -175,8 +171,8 @@ export function nativeSecrets(
     choice: UserDataChoice;
     keychainFile: KeychainFile;
     window?: () => WindowHandle | undefined;
-    /** Linux only: whether this run started with a desktop display (`LinuxSecretsHost`). */
-    screen?: boolean;
+    /** Linux only: whether the desktop session can show the store's prompt (`LinuxSecretsHost`). */
+    screen?: () => Promise<boolean>;
   },
   platforms: NativeSecretsPlatforms = NATIVE_SECRETS,
 ): HostSecrets | undefined {
@@ -184,7 +180,8 @@ export function nativeSecrets(
   const name = SECRETS_CUSTODY_NAMES[input.choice.flavor];
   if (input.platform === "darwin")
     return platforms.darwin(name, { keychainFile: input.keychainFile });
-  if (input.platform === "linux") return platforms.linux(name, { screen: input.screen ?? true });
+  if (input.platform === "linux")
+    return platforms.linux(name, { screen: input.screen ?? (async () => true) });
   if (input.platform === "win32") return platforms.win32(name, { window: input.window });
   return undefined;
 }
@@ -271,7 +268,7 @@ export const NATIVE_SECRETS: NativeSecretsPlatforms = {
       ...(authentication ? { authentication } : {}),
       unlock: () => custody.unlock(),
       keyringPassword: custody.keyringPassword,
-      ...(host.screen ? {} : { screen: false }),
+      screen: host.screen,
     };
   },
   // Credential Manager opens with the person's Windows session and has no

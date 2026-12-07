@@ -30,7 +30,7 @@ export async function keyringPasswordHere(
  * never runs it, and neither does a computer with no screen to show it on.
  */
 export async function unlockWithoutPrompt(
-  host: { screen?: boolean; keyringPassword?: KeyringPassword },
+  host: { screen?: () => Promise<boolean>; keyringPassword?: KeyringPassword },
   asked: { remote: string | undefined; lacking: CustodySetup | undefined; there: string },
   onlyThere: () => string,
 ): Promise<string | undefined> {
@@ -38,7 +38,7 @@ export async function unlockWithoutPrompt(
     return asked.lacking === "no-store"
       ? onlyThere()
       : SECRETS_KEYRING_WORDS.screenThere(asked.there);
-  if (host.screen === false && asked.lacking !== "no-store")
+  if (asked.lacking !== "no-store" && host.screen && !(await host.screen()))
     return SECRETS_KEYRING_WORDS.noScreen((await host.keyringPassword?.offered()) === true);
   return undefined;
 }

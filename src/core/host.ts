@@ -676,11 +676,11 @@ export type HostCapabilities = {
      */
     keyringPassword?: import("./secrets/custody").KeyringPassword;
     /**
-     * False where the store's prompt has no screen to show on: a Linux run
-     * that started with no desktop display, on a display of its own or none.
-     * Absent where there is one.
+     * Whether the store's prompt has a screen to show on now, asked at each
+     * Unlock and ask card: on Linux, whether this user's desktop session has
+     * a display. Absent where there always is one.
      */
-    screen?: boolean;
+    screen?: () => Promise<boolean>;
     recovery?: HostSecretsRecovery;
     /**
      * The private clipboard writer Copy value uses (docs/secrets.md, "Copying

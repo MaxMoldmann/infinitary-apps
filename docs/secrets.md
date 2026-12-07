@@ -88,11 +88,12 @@ It refuses libsecret's file backend.
 With no store on the session bus it keeps nothing, so the Ubuntu and Fedora packages recommend one, GNOME Keyring first, and the Arch recipe lists them as optional ([Linux packages](linux-packages.md), "A secret store").
 Reads search for unlocked and locked paths separately: a locked match returns `locked`, without calling Unlock or Prompt.
 Writes check the collection before creating an item, never run a returned creation prompt, and replace existing items through SetSecret, which cannot request an unlock.
-Only the explicit `LinuxSecretCustody.unlock()` capability may invoke the service's unlock flow; it checks the resulting lock state rather than treating a dismissed prompt as success.
+Only two explicit capabilities may unlock: `LinuxSecretCustody.unlock()` invokes the service's unlock flow and its prompt, and `keyringPassword.open` sends a password typed in a window to GNOME Keyring's own password methods ("Opening GNOME Keyring with its password"); each checks the resulting lock state rather than treating a dismissed prompt or a sent password as success.
 The same gesture makes the default keyring when the store has none ("When the store needs setting up").
 Potentially blocking service calls run in Koffi's native worker pool; local memory allocation, decoding and release do not make service calls.
 Each operation owns a fresh service proxy, rather than keeping a process-wide encrypted session whose daemon may have restarted.
 The fake-store tests cover locked reads and writes, racing locks, explicit and refused unlocks, native-item replacement and buffer lifetime; a separate native-thread test checks worker identity without opening a credential store.
+The native probe (`linuxSecretCustody.test.ts`) drives a real gnome-keyring on a private session bus: a locked login keyring opened by its password and left locked by a wrong one, and a login keyring made with a typed password where the store had none, with no prompt process started.
 Live locked-store verification requires the prepared disposable Linux desktop, a private session bus and a scratch keyring; it never uses the person's store.
 The [Secret Service specification](https://specifications.freedesktop.org/secret-service/latest/ch10.html) does not require per-program access control; implementations may add it, and its [unlocking contract](https://specifications.freedesktop.org/secret-service/latest/unlocking.html) allows either per-client or shared unlocking.
 The GNOME Keyring backend used by the Linux proof trusts the user's session: while the collection is unlocked, another same-user program can read these items, an agent's ordinary shell included.
@@ -136,7 +137,9 @@ The password crosses the bus as a Secret Service secret, encoded by libsecret fo
 The store's own lock state, read afterwards as Unlock reads it, is the answer: a wrong password leaves the keyring locked, which reads `still-locked`.
 It never makes a second keyring: where one already exists it answers `changed`, as it does for an unlock where no keyring is left.
 
-A first mate's computer with no screen (no `DISPLAY` or `WAYLAND_DISPLAY` when the app starts, `HostCapabilities["secrets"].screen`) shows no store prompt, since nobody would see it.
+A first mate's computer with no screen shows no store prompt, since nobody would see it (`HostCapabilities["secrets"].screen`, `src/main/host/sessionScreen.ts`).
+It reads the screen at each Unlock and each ask: a yes when the app started with `DISPLAY` or `WAYLAND_DISPLAY`, otherwise whether the person's desktop session names one in `systemctl --user show-environment`, since a desktop start by systemd hands the app neither, and a no where no user manager answers.
+The display a run starts for itself is never a screen, because no one sees it.
 Its own Unlock and Set up keyring answer with a line saying so, naming a window on another computer where the store is GNOME Keyring, and the ask card draws no Unlock or Set up keyring, saying the same.
 
 The root opens once per owner start and is read again at every use, so a locked or replaced root stops a use that was already approved.

@@ -104,8 +104,8 @@ export type SecretsSettingsOptions = {
   unlock?: () => Promise<boolean>;
   /** GNOME Keyring's password methods, for a password typed in another window (./keyringFromAWindow.ts). */
   keyringPassword?: KeyringPassword;
-  /** False where the store's prompt has no screen to show on (`HostCapabilities["secrets"].screen`). */
-  screen?: boolean;
+  /** Whether the store's prompt has a screen to show on now (`HostCapabilities["secrets"].screen`). */
+  screen?: () => Promise<boolean>;
   recovery?: HostSecretsRecovery;
   /** The host's private clipboard writer; absent, no row offers Copy value. */
   clipboard?: SecretClipboard;

@@ -63,6 +63,8 @@ export type SecretsJourney = {
   finishForgetReply?: () => void;
   /** GNOME Keyring's password methods' stand-in, where the launch named a keyring password. */
   keyring?: StandInKeyring;
+  /** Whether the store's prompt has a screen now, where the launch named one; a test may change it. */
+  screen?: boolean;
 };
 export type SecretsJourneyGlobal = typeof globalThis & { secretsJourney: SecretsJourney };
 
@@ -79,6 +81,7 @@ export async function launchSecrets({
   standbyLock,
   approver,
   keyringPassword,
+  screen,
   ...options
 }: Omit<LaunchOptions, "entry" | "packaged"> & {
   leftCustody?: ReadonlyMap<CustodySlot, Buffer>;
@@ -102,12 +105,18 @@ export async function launchSecrets({
    * another computer").
    */
   keyringPassword?: string;
+  /**
+   * Whether the first mate's computer has a screen for its store's prompt
+   * (docs/secrets.md, "Opening GNOME Keyring with its password"); unnamed, the launch keeps the host's own reading.
+   */
+  screen?: boolean;
 } = {}) {
   const entry = await secretsEntry({
     leftCustody,
     ...(standbyLock ? { standbyLock } : {}),
     ...(approver ? { approver } : {}),
     ...(keyringPassword ? { keyringPassword } : {}),
+    ...(screen !== undefined ? { screen } : {}),
   });
   return launchApp({ ...options, entry, withMockProvider: options.withMockProvider ?? true });
 }
@@ -127,6 +136,7 @@ export async function secretsEntry(
     standbyLock?: ReadonlyMap<CustodySlot, Buffer>;
     approver?: Buffer;
     keyringPassword?: string;
+    screen?: boolean;
   } = {},
 ): Promise<string> {
   const left = [...(options.leftCustody ?? [])].map(([slot, bytes]) => [
@@ -169,6 +179,8 @@ export async function secretsEntry(
         if (approver) approver.slots.set('root', Buffer.from(approverKey, 'base64'));
         const keyringPassword = ${JSON.stringify(options.keyringPassword ?? null)};
         if (keyringPassword) fixture.keyring = standInKeyring(fixture.custody, keyringPassword);
+        const screen = ${JSON.stringify(options.screen ?? null)};
+        if (screen !== null) fixture.screen = screen;
         globalThis.secretsJourney = fixture;
         await startApp(${JSON.stringify(resolve(root, "out/main"))}, ${options.run ? "{ args: [] }" : "null"}, {
           secrets: {
@@ -193,7 +205,8 @@ export async function secretsEntry(
             },
             ...(standbyLock ? { standbyLock } : {}),
             ...(approver ? { approver } : {}),
-            ...(fixture.keyring ? { keyringPassword: fixture.keyring } : {})
+            ...(fixture.keyring ? { keyringPassword: fixture.keyring } : {}),
+            ...(screen !== null ? { screen: async () => fixture.screen } : {})
           },
           started: core => { fixture.core = core; }
         });

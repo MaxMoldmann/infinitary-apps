@@ -92,6 +92,7 @@ import {
   nativeStandbyLock,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
+import { sessionScreen } from "./host/sessionScreen";
 import { broadcast, registerIpc } from "./ipc";
 import { followWindowCommands, moveCommands, shellCommands } from "./keyboard";
 import { KeyReminderStore } from "./keyReminders";
@@ -494,8 +495,7 @@ export async function startApp(
   const hideWindow =
     Boolean(isolatedUserDataDir) || (isDev && settingFrom(process.env, "HIDE_WINDOW") === "1");
 
-  // Read before a run gets a display of its own, where no store prompt is seen.
-  const desktopScreen = Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
+  const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
   if (windowless) {
     // On Linux a run draws its hidden pages - a task's browser, a card's

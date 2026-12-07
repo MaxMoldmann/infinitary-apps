@@ -73,7 +73,9 @@ function fixture(
       taskTitle: () => "Wire up the checkout",
       ...(options.asksFile ? { asksFile: options.asksFile } : {}),
       ...(options.taskOpen ? { taskOpen: options.taskOpen } : {}),
-      ...(options.screen === false ? { screen: false, homeName: () => "Lab server" } : {}),
+      ...(options.screen === undefined
+        ? {}
+        : { screen: async () => options.screen === true, homeName: () => "Lab server" }),
       now: () => 1000,
     });
   const settings = make();
@@ -634,5 +636,22 @@ describe("an ask on a first mate's computer with no screen", () => {
     expect(labels(noneCard)).not.toContain(SECRET_ASK_CARD_WORDS.setup("no-keyring", false).button);
     expect(noneCard?.body).toContain(escapeCardText(SECRET_ASK_CARD_WORDS.noScreen("Lab server")));
     expect(locked.unlocks() + none.unlocks()).toBe(0);
+  });
+
+  it("keeps Unlock on the card where the desktop session has a screen", async () => {
+    const f = fixture({ screen: true });
+    await f.settings.put({
+      ref: "webhook",
+      label: "Webhook secret",
+      value: "whsec_invented",
+      expectedVersion: 0,
+      expectedRevision: null,
+      environment: "",
+    });
+    f.custody.state = "locked";
+    await f.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    expect(labels(f.cards.at(-1))).toContain(SECRET_ASK_CARD_WORDS.unlock);
+    await f.press(SECRET_ASK_CARD_WORDS.unlock);
+    expect(f.unlocks()).toBe(1);
   });
 });
