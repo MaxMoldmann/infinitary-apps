@@ -874,7 +874,14 @@ export class Reviews {
       ) {
         this.options.tasks.delivery.recordChangeEvidence(task.id, { passedHead: sha });
         await this.deliverToBuilder(builder, {
-          facts: { kind: "review-handoff", from: task.key, head: sha, stage: "proof", excerpt },
+          facts: {
+            kind: "review-handoff",
+            from: task.key,
+            head: sha,
+            stage: "proof",
+            excerpt,
+            round: this.roundsOf(builder),
+          },
           once: `review-proof:${task.id}:${sha}:${typed.revision}`,
         });
         return;
@@ -900,7 +907,14 @@ export class Reviews {
         }
       }
       await this.deliverToBuilder(builder, {
-        facts: { kind: "review-handoff", from: task.key, head: sha, stage: "ship", excerpt },
+        facts: {
+          kind: "review-handoff",
+          from: task.key,
+          head: sha,
+          stage: "ship",
+          excerpt,
+          round: this.roundsOf(builder),
+        },
         once: `review-pass:${task.id}:${sha}:${typed.revision}`,
       });
       return;
@@ -939,6 +953,7 @@ export class Reviews {
           excerpt,
           findings: fixes,
           history,
+          round: this.roundsOf(builder),
         },
         once: `review-fix:${task.id}:${sha}:${typed.revision}`,
       });
@@ -962,6 +977,7 @@ export class Reviews {
           excerpt: `Your review of "${builder.title}" holds ${asks.length === 1 ? "a finding" : `${asks.length} findings`} for the captain.${goal ? ` The builder's goal: ${JSON.stringify(goal)}` : ""}`,
           findings: asks,
           history,
+          round: this.roundsOf(builder),
         },
         once: `review-card:${task.id}:${sha}:${typed.revision}`,
       });
@@ -1016,6 +1032,18 @@ export class Reviews {
       revision: kept ? kept.revision : (assigned?.revision ?? 0),
       stateRevision: kept ? (kept.stateRevision ?? 0) : (assigned?.stateRevision ?? 0),
     };
+  }
+
+  /**
+   * How many review verdicts the change's record holds (`reviewHistory`'s
+   * rounds): the round a handoff's record line names, for reading only.
+   * Nothing holds, caps or routes by it, and it is not the retired
+   * `reviewRounds` count.
+   */
+  private roundsOf(builder: TaskRecord): number {
+    return reviewHistory(this.options.tasks, this.options.tasks.get(builder.id) ?? builder).filter(
+      (entry) => entry.kind === "round",
+    ).length;
   }
 
   /** A failed delivery is a decision for the first mate, never a lost verdict. */
@@ -1139,6 +1167,8 @@ export class Reviews {
         head: facts.headSha,
         stage: "reread",
         excerpt,
+        // The round this read makes: one past the verdicts already recorded.
+        round: this.roundsOf(builder) + 1,
       },
       once,
     });

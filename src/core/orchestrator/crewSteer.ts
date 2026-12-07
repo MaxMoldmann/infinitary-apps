@@ -47,6 +47,7 @@ import {
   handoverHost,
   type PictureHandoverHost,
 } from "./pictureHandover";
+import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
 import { toldInCrewmateTabLine } from "./threadWords";
 import {
@@ -708,9 +709,11 @@ export class CrewSteer {
       (body.facts.kind === "crewmate-tab-line" || body.facts.kind === "thread-reply")
         ? body.facts.files
         : undefined;
+    const handoff = typeof body !== "string" ? reviewHandoffOf(body.facts) : undefined;
     const source: SteerSource = {
       ...given,
       ...(words ? { words } : {}),
+      ...(handoff ? { handoff } : {}),
       ...(captainText !== undefined ? { captainText } : {}),
       ...(attachments?.length ? { pictures: attachments } : {}),
       ...(filesBlock ? { filesBlock } : {}),
@@ -1290,6 +1293,7 @@ export class CrewSteer {
         ...(source.captainText !== undefined ? { captainText: source.captainText } : {}),
         ...(source.pictures?.length ? { pictures: [...source.pictures] } : {}),
         ...(source.files?.length ? { files: [...source.files] } : {}),
+        ...(source.handoff ? { handoff: source.handoff } : {}),
       });
     } catch (caught) {
       console.warn("[crew] steer capture failed:", caught);
