@@ -467,11 +467,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     }
     if (!run) run = await start(listed);
     cutWhatTheListRefuses(run?.clients ?? [], devices, cut);
-    tellOwnAbilities(run?.clients ?? [], devices, (client, channel, payload) =>
-      client.out.send(
-        JSON.stringify({ t: "live", channel: channelIn(channel, client.spelling), payload }),
-      ),
-    );
+    tellOwnAbilities(run?.clients ?? [], devices);
   };
   const reconcile = () => {
     tail = tail
