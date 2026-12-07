@@ -529,6 +529,9 @@ export class FirstmateSeat {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
     }
+    // The seat's Jcode conversation keeps its own pointer once that step lands;
+    // a seat never opens on it yet, so it resumes from nothing.
+    if (backend === "jcode") return undefined;
     const sessionFile = settings.getFirstmateSessionFile();
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }

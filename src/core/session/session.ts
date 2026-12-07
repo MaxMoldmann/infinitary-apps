@@ -28,7 +28,7 @@ import type { BoundTool, CrewmateToolDelegate } from "./tools";
 /** This Mac, where every session runs unless its task names another computer. */
 export const LOCAL_MACHINE_ID = "local";
 
-export type SessionBackend = "pi" | "claude" | "antigravity";
+export type SessionBackend = "pi" | "claude" | "antigravity" | "jcode";
 
 /**
  * What a backend can honestly deliver on the control plane. Steer is the
@@ -87,7 +87,19 @@ export type SessionBinding =
   | { backend: "pi"; accountId?: string; runtime: ModelRuntime; local?: boolean }
   | { backend: "claude"; accountId: string }
   /** Antigravity holds its own Google sign-in, as Claude's client holds its own (`src/core/antigravity/`). */
-  | { backend: "antigravity"; accountId: string };
+  | { backend: "antigravity"; accountId: string }
+  /**
+   * A Jcode instance's own home, which holds the conversations it serves
+   * (`src/core/jcode/`). No provider row and no account owns it yet: the plan
+   * the captain approved on INA-9's card admits the backend behind a dev
+   * switch first, and an account's home is its next step.
+   */
+  /**
+   * A private instance of its own, and no account behind it: the account step
+   * gives it the home Jcode signs in under, and until then this field can hold
+   * nothing.
+   */
+  | { backend: "jcode"; home: string; accountId?: never };
 
 /** An image riding a prompt or steer (base64, no data: prefix). */
 export type SessionImage = { mimeType: string; data: string };
@@ -128,7 +140,8 @@ export function openingReasoning<T extends string>(
 export type SessionResume =
   | { backend: "pi"; sessionFile: string }
   | { backend: "claude"; sessionId: string }
-  | { backend: "antigravity"; sessionId: string };
+  | { backend: "antigravity"; sessionId: string }
+  | { backend: "jcode"; sessionId: string };
 
 /**
  * How an Antigravity conversation's resume token starts: the program names
@@ -138,13 +151,21 @@ export type SessionResume =
 export const ANTIGRAVITY_TOKEN = "antigravity:";
 
 /**
+ * How a Jcode conversation's resume token starts: the daemon names its own
+ * sessions, so the prefix keeps one from reading as a Claude session id or a
+ * Pi session file (`crewmateResume`, src/core/orchestrator/crewSession.ts).
+ */
+export const JCODE_TOKEN = "jcode:";
+
+/**
  * The name a resume token's record takes in a task's sessions folder
  * (`<name>.jsonl`): a Claude session's id, or an Antigravity conversation's
  * id without its prefix, the name `AntigravityRecord` writes. A Pi token is
  * its own file's path and keeps it.
  */
 export function recordNameOf(token: string): string {
-  return token.startsWith(ANTIGRAVITY_TOKEN) ? token.slice(ANTIGRAVITY_TOKEN.length) : token;
+  if (token.startsWith(ANTIGRAVITY_TOKEN)) return token.slice(ANTIGRAVITY_TOKEN.length);
+  return token.startsWith(JCODE_TOKEN) ? token.slice(JCODE_TOKEN.length) : token;
 }
 
 /**
@@ -520,6 +541,8 @@ export type SessionFactories = {
   pi: SessionFactory;
   claude?: SessionFactory;
   antigravity?: SessionFactory;
+  /** A dev checkout's Jcode backend, absent unless its switch admits it (`src/core/jcode/`). */
+  jcode?: SessionFactory;
 };
 
 /** Generic admission: a role's needs against a backend's profile, with no role names. */

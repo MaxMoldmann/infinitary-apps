@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-crewmate-session-fence",
+      "reason": "A crewmate's session can now run on a second agent runtime, Jcode, but only in a dev checkout that sets INFINITARY_JCODE=1. No release build sets it, no provider, account or routing reaches it, and nothing a person sees changes."
+    }
+  ]
+}

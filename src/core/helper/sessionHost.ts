@@ -162,7 +162,11 @@ type Held = {
    * message (`summary-point.md`); unset keeps the app's own rule.
    */
   compaction?: SessionCompaction | undefined;
-  backend: SessionBackend | null;
+  /**
+   * The backend the computer opened this conversation on. A computer offers the
+   * three backends it can run there; Jcode runs on the home's own computer only.
+   */
+  backend: PlacedState["backend"] | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
@@ -754,6 +758,11 @@ export class SessionHost {
     let state: PlacedState | undefined;
     const opening = (async () => {
       const binding = await this.options.bind(spec.binding, spec.model);
+      // A Jcode instance runs on the home's own computer under its dev switch,
+      // so no computer's spec opens one and its state names the three backends
+      // a computer runs.
+      if (binding.backend === "jcode")
+        throw new Error("A Jcode conversation runs on its own computer only.");
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))

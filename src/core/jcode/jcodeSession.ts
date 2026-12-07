@@ -1,0 +1,795 @@
+import { createHash } from "node:crypto";
+import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
+import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { projectInstructions } from "../session/projectResources";
+import {
+  admits,
+  type ControlProfile,
+  JCODE_TOKEN,
+  LOCAL_MACHINE_ID,
+  type ModelSession,
+  SAFE_STOP_BLOCKED_TEXT,
+  type SafeStopOptions,
+  type SafeStopOutcome,
+  type SessionEvent,
+  type SessionFactory,
+  type SessionImage,
+  type SessionRenewal,
+  type SessionResume,
+  type SessionSpec,
+  StoppedBeforeStartError,
+  type ThinkingLevel,
+} from "../session/session";
+import {
+  type JcodeInstance,
+  jcodeEnabled,
+  startJcodeInstance,
+  stopJcodeInstance,
+} from "./jcodeInstance";
+import { JcodeRecord } from "./jcodeRecord";
+import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
+
+/**
+ * The Jcode backend's factory and session: task 1 of the plan the captain
+ * approved on the INA-7 card (2026-12-07). It serves the crewmate's rolling
+ * coding session and nothing else yet; the question's one-shot and the first
+ * mate's seat are later steps and are refused here rather than half-served.
+ *
+ * One private instance per session (`jcodeInstance.ts`), one Jcode session
+ * in it, and the app's own record beside it (`jcodeRecord.ts`): a steer is a
+ * soft interrupt the model reads at its next safe point, a stop is the
+ * daemon's cancel, and the app's tools are Jcode custom tools inside the
+ * 60-second callback deadline (`jcodeTools.ts`).
+ */
+
+/**
+ * What Jcode can honestly deliver on the control plane: native mid-turn
+ * steer through soft interrupts, a turn-granular cancel, no quota event, and
+ * the daemon's own background work, which the host sees but cannot prove
+ * stopped. A failure is the daemon's prose (`turn_stopped`), which the one
+ * prose classifier reads; the harness protocol carries no provider status as
+ * a typed field (`docs/jcode-client.md`).
+ */
+export const JCODE_CONTROL_PROFILE: ControlProfile = {
+  steer: "native",
+  interruptGranularity: "turn",
+  quotaEvents: false,
+  backgroundWork: "client",
+  failureSignals: "text",
+};
+
+export { JCODE_TOKEN };
+
+export type JcodeSessionDeps = {
+  /** The private instance's own home; its Jcode sessions live there. */
+  home: string;
+  /** The dev switch, read at every open. */
+  enabled?: () => boolean;
+  log?: (line: string) => void;
+};
+
+type Stop = {
+  asked: true;
+  /** Calls the model has asked for whose result has not arrived. */
+  asked_calls: Set<string>;
+  settled: Promise<void>;
+  settle: () => void;
+  withdrawn: boolean;
+};
+
+type RunningTurn = {
+  kind: "running";
+  text: string;
+  usage: { input: number; output: number } | undefined;
+  /** The daemon's own words for a failure; the app's own cut adds its words on top. */
+  failure: string | undefined;
+  abort: { failure?: string } | undefined;
+  ended: Promise<void>;
+  close: () => void;
+  stop: Stop | undefined;
+};
+
+type IdleTurn = { kind: "idle" };
+
+/** One prompt or steer the daemon read, waiting for the record row that shows it. */
+type PendingRead = { text: string; order?: string; sha: string };
+
+/** One steer the app holds for a turn that never came. */
+type HeldSteer = { text: string; images?: SessionImage[]; order?: string };
+
+export class JcodeSession implements ModelSession {
+  get controlProfile(): ControlProfile {
+    return JCODE_CONTROL_PROFILE;
+  }
+
+  private client: JcodeClient | undefined;
+  private attaching: Promise<void> | undefined;
+  private instance: JcodeInstance | undefined;
+  private id: string | undefined;
+  /** The conversation the task's token names, so a detach reattaches the same one. */
+  private conversation: string | undefined;
+  private turn: RunningTurn | IdleTurn = { kind: "idle" };
+  private life: "open" | "disposed" = "open";
+  private readonly listeners = new Set<(event: SessionEvent) => void>();
+  private readonly held: HeldSteer[] = [];
+  private readonly steers = new Map<string, { text: string; order?: string; delivered: boolean }>();
+  private readonly reads: PendingRead[] = [];
+  private record: JcodeRecord | undefined;
+  private model: { provider: string; id: string } | undefined;
+  private thinking: ThinkingLevel | "off";
+  private served: ServedInstructions | undefined;
+  /** The served instruction text the current conversation was created with. */
+  private openedServed: string | undefined;
+  private renewed: SessionRenewal | undefined;
+  /** A stop that met a prompt before its turn started: nothing of it runs. */
+  private stopAtStart = false;
+  private starting = false;
+  private iterator: AsyncIterator<ApiEvent> | undefined;
+  private readonly toolArgs = new Map<string, { name: string; args: string }>();
+  private readonly toolNames = new Map<string, string>();
+  private lettingGo: Promise<void> | undefined;
+  private readonly stopHooks = new Map<string, () => void>();
+  private readonly closedPromise: Promise<void>;
+
+  private constructor(
+    private readonly spec: SessionSpec,
+    private readonly deps: JcodeSessionDeps,
+  ) {
+    this.thinking = spec.thinking.level;
+    this.served = spec.instructions.served;
+    this.conversation = this.resumeId();
+    this.closedPromise = new Promise<void>((resolve) => {
+      this.onStopped = resolve;
+    });
+  }
+
+  static async open(spec: SessionSpec, deps: JcodeSessionDeps): Promise<JcodeSession> {
+    const session = new JcodeSession(spec, deps);
+    await session.attach();
+    return session;
+  }
+
+  get sessionId(): string {
+    return this.id ?? "";
+  }
+
+  resume(): SessionResume | undefined {
+    if (this.spec.shape.turns !== "rolling") return undefined;
+    return this.id ? { backend: "jcode", sessionId: this.id } : undefined;
+  }
+
+  recordPath(): string | undefined;
+  recordPath(options: { refresh?: boolean }): string | undefined | Promise<string | undefined>;
+  recordPath(options?: { refresh?: boolean }): string | undefined | Promise<string | undefined> {
+    if (!this.record) return undefined;
+    if (!options?.refresh) return this.record.path;
+    return this.refreshRecord().then(() => this.record?.path);
+  }
+
+  modelRef(): { provider: string; id: string } | undefined {
+    return this.model;
+  }
+
+  modelLabel(): string | undefined {
+    return this.model?.id;
+  }
+
+  isStreaming(): boolean {
+    return this.turn.kind === "running";
+  }
+
+  subscribe(listener: (event: SessionEvent) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
+    if (this.life === "disposed") throw new Error("This Jcode session was disposed.");
+    this.starting = true;
+    try {
+      await this.attach();
+      if (this.stopAtStart) {
+        this.stopAtStart = false;
+        throw new StoppedBeforeStartError();
+      }
+      if (this.turn.kind === "running")
+        throw new Error("A Jcode session takes one prompt at a time.");
+      await this.renewIfInstructionsChanged();
+      const client = this.requireClient();
+      const turn = this.startTurn();
+      this.reads.push({ text, order, sha: sha256(text) });
+      try {
+        await client.sendMessage(this.id ?? "", text, toJcodeImages(images), {
+          waitForAccept: true,
+        });
+      } catch (error) {
+        // The daemon never took the words: the owner sends them again.
+        turn.failure = error instanceof Error ? error.message : String(error);
+        this.turn = { kind: "idle" };
+        turn.close();
+        throw error;
+      }
+      await turn.ended;
+    } finally {
+      this.starting = false;
+    }
+  }
+
+  async steer(text: string, images?: SessionImage[], order?: string): Promise<void> {
+    if (this.life === "disposed") throw new Error("This Jcode session was disposed.");
+    await this.attach();
+    const turn = this.turn;
+    if (turn.kind !== "running" || turn.stop?.asked === true) {
+      this.held.push({ text, images, order });
+      return;
+    }
+    const clientId = `steer-${this.steers.size + 1}-${sha256(`${text}\u0000${order ?? ""}`).slice(0, 8)}`;
+    this.steers.set(clientId, { text, order, delivered: false });
+    const jcodeImages = toJcodeImages(images);
+    await this.requireClient().softInterruptWithId(this.id ?? "", text, {
+      clientId,
+      ...(jcodeImages ? { images: jcodeImages } : {}),
+    });
+  }
+
+  takeUndeliveredSteers(): string[] {
+    return this.held.splice(0).map((steer) => steer.text);
+  }
+
+  setThinkingLevel(level: ThinkingLevel): void {
+    this.thinking = level;
+    if (this.id) void this.applyThinking();
+  }
+
+  reasoning(): undefined {
+    return undefined;
+  }
+
+  serveInstructions(instructions: ServedInstructions): void {
+    if (this.served?.text === instructions.text && this.served.sha === instructions.sha) return;
+    this.served = instructions;
+  }
+
+  takeRenewal(): SessionRenewal | undefined {
+    const renewal = this.renewed;
+    this.renewed = undefined;
+    return renewal;
+  }
+
+  /**
+   * The seat's own handle on what it served - the session file, the prompt and
+   * the steers - which a crewmate never reads. A changed instruction starts a
+   * new conversation here, so there is nothing for a renewed seat to name; the
+   * seat step fills this in with its own.
+   */
+  servedState(): ServedState | undefined {
+    return undefined;
+  }
+
+  async abort(failure?: string): Promise<void> {
+    if (this.life === "disposed") return;
+    const turn = this.turn;
+    if (turn.kind !== "running") return;
+    turn.abort = { failure };
+    this.cut();
+    await turn.ended;
+  }
+
+  async stopSafely(options?: SafeStopOptions): Promise<SafeStopOutcome> {
+    if (this.life === "disposed") return "stopped";
+    const turn = this.turn;
+    if (turn.kind !== "running") {
+      // A prompt still opening has not reached its model: nothing of it runs.
+      if (this.starting) this.stopAtStart = true;
+      options?.waiting?.([]);
+      return "stopped";
+    }
+    if (options?.signal?.aborted) return "withdrawn";
+    let stop = turn.stop;
+    if (!stop) {
+      let settle: () => void = () => {};
+      stop = {
+        asked: true,
+        asked_calls: new Set(),
+        settled: new Promise<void>((resolve) => {
+          settle = resolve;
+        }),
+        settle,
+        withdrawn: false,
+      };
+      turn.stop = stop;
+      for (const callId of this.toolNames.keys()) stop.asked_calls.add(callId);
+    }
+    const current = stop;
+    options?.waiting?.(this.runningCalls());
+    if (current.asked_calls.size === 0) current.settle();
+    let withdraw: () => void = () => {};
+    const withdrawn = new Promise<"withdrawn">((resolve) => {
+      withdraw = () => {
+        current.withdrawn = true;
+        resolve("withdrawn");
+      };
+      options?.signal?.addEventListener("abort", withdraw, { once: true });
+    });
+    const outcome = await Promise.race([
+      current.settled.then(async (): Promise<SafeStopOutcome> => {
+        if (current.withdrawn) return "withdrawn";
+        options?.waiting?.([]);
+        turn.abort = {};
+        this.cut();
+        await turn.ended;
+        return "stopped";
+      }),
+      withdrawn,
+    ]);
+    options?.signal?.removeEventListener("abort", withdraw);
+    if (outcome === "withdrawn") {
+      options?.waiting?.(this.runningCalls());
+      return "withdrawn";
+    }
+    return outcome;
+  }
+
+  async detach(): Promise<void> {
+    if (this.turn.kind === "running") throw new Error("A Jcode session detaches only at idle.");
+    await this.letGo();
+  }
+
+  dispose(): void {
+    if (this.life === "disposed") return;
+    this.life = "disposed";
+    void this.letGo();
+  }
+
+  closed(): Promise<void> {
+    return this.closedPromise;
+  }
+
+  private onStopped: () => void = () => {};
+
+  // ---- the instance and its one session ------------------------------------
+
+  private requireClient(): JcodeClient {
+    if (!this.client) throw new Error("The Jcode instance is not running.");
+    return this.client;
+  }
+
+  private resumeId(): string | undefined {
+    if (this.spec.shape.turns !== "rolling") return undefined;
+    const resume = this.spec.shape.record.resume;
+    return resume?.backend === "jcode" ? resume.sessionId : undefined;
+  }
+
+  private async attach(): Promise<void> {
+    if (this.client && this.id) return;
+    if (this.life === "disposed") throw new Error("This Jcode session was disposed.");
+    this.attaching ??= this.openInstance().finally(() => {
+      this.attaching = undefined;
+    });
+    await this.attaching;
+  }
+
+  private async openInstance(): Promise<void> {
+    const instance = await startJcodeInstance({ home: this.deps.home, workingDir: this.spec.cwd });
+    this.instance = instance;
+    try {
+      this.client = instance.client;
+      // The SDK's own "error" channel carries transport faults, and an
+      // unlistened one is fatal to the process; the session holds it as the
+      // running turn's failure instead.
+      instance.client.on("error", (error: Error) => this.failTurn(error.message));
+      const resumed = this.conversation
+        ? await instance.client.attachSession(this.conversation).catch(() => undefined)
+        : undefined;
+      if (resumed) {
+        this.id = resumed.session_id;
+        this.openedServed = this.served?.text;
+      } else {
+        const created = await instance.client.createSession({
+          workingDir: this.spec.cwd,
+          systemPrompt: this.instructions(),
+          tools: { enabled: [...JCODE_CODING_TOOLS], custom: this.customTools() },
+        });
+        this.id = created.session_id;
+        this.conversation = created.session_id;
+        this.openedServed = this.served?.text;
+      }
+      // A routed model is named by the app; a provider that has no dial for
+      // it is the daemon's refusal, not a session that silently keeps another.
+      const before = await instance.client.getRuntimeInfo(this.id);
+      if (this.spec.model && before.model !== this.spec.model.id) {
+        await instance.client.setModel(this.id, this.spec.model.id);
+      }
+      if (this.thinking !== "off") await this.applyThinking();
+      this.startListening();
+      const runtime = await instance.client.getRuntimeInfo(this.id);
+      this.model =
+        runtime.provider && runtime.model
+          ? { provider: runtime.provider, id: runtime.model }
+          : this.spec.model;
+      if (this.spec.shape.turns === "rolling") {
+        this.record = new JcodeRecord(
+          JcodeRecord.pathIn(this.spec.shape.record.dir, this.id),
+          this.id,
+          this.spec.cwd,
+        );
+        this.record.stamp(this.spec.shape.record.stamp);
+        await this.refreshRecord();
+      }
+    } catch (error) {
+      await stopJcodeInstance(instance).catch(() => {});
+      this.instance = undefined;
+      this.client = undefined;
+      throw error;
+    }
+  }
+
+  /** Every prompt the daemon serves: the app's own, then the working copy's instructions. */
+  private instructions(): string {
+    const project = projectInstructions(this.spec.cwd);
+    const projectText = project
+      ? `\n\nThe working copy's own instructions are at ${project.path}:\n\n${project.content}`
+      : "";
+    const served = this.served ? `\n\n${this.served.text}` : "";
+    return this.spec.instructions.base + projectText + served;
+  }
+
+  /**
+   * A changed served instruction starts a new conversation, as Claude's does:
+   * Jcode fixes a session's system prompt when it is created and persists it
+   * for its resume. The earlier conversation's record stays where it is, and
+   * the next open stamps the contract it serves (`takeRenewal`).
+   */
+  private async renewIfInstructionsChanged(): Promise<void> {
+    if (!this.served || !this.id) return;
+    if (this.served.text === (this.openedServed ?? "")) return;
+    const from = this.id;
+    await this.letGoSession();
+    this.renewed = { from, changed: ["prompt", "instructions"] };
+    await this.attach();
+  }
+
+  private async applyThinking(): Promise<void> {
+    if (!this.client || !this.id || this.thinking === "off") return;
+    // Jcode's effort set is per-provider and it reports what the provider
+    // says; a provider with no dial is not a failed open.
+    await this.client.setReasoningEffort(this.id, this.thinking).catch(() => {});
+  }
+
+  /** Cut the running turn through the daemon's cancel, if there is one to cut. */
+  private cut(): void {
+    if (!this.client || !this.id) {
+      this.turn.kind === "running" && this.endTurn();
+      return;
+    }
+    const sessionId = this.id;
+    const client = this.client;
+    void client.cancel(sessionId).catch((error: unknown) => {
+      this.deps.log?.(`a Jcode cancel did not take: ${String(error)}`);
+      this.turn.kind === "running" && this.endTurn();
+    });
+  }
+
+  // ---- the daemon's events -------------------------------------------------
+
+  private startListening(): void {
+    const client = this.requireClient();
+    const iterator = client.events(this.id);
+    this.iterator = iterator;
+    void (async () => {
+      try {
+        for (;;) {
+          const next = await iterator.next();
+          if (next.done) break;
+          this.handle(next.value);
+        }
+      } catch {
+        // Closing the client ends this iterator; the close path reports it.
+      }
+    })();
+  }
+
+  private handle(event: ApiEvent): void {
+    switch (event.ev) {
+      case "connection_phase":
+        if (event.phase === "sending request") this.emit({ type: "request_started" });
+        return;
+      case "tool_start": {
+        this.toolNames.set(event.call_id, event.name);
+        this.toolArgs.set(event.call_id, { name: event.name, args: "" });
+        if (this.turn.kind === "running") this.turn.stop?.asked_calls.add(event.call_id);
+        this.emit({
+          type: "tool_start",
+          taskId: this.spec.owner,
+          callId: event.call_id,
+          toolName: event.name,
+        });
+        return;
+      }
+      case "tool_input_delta": {
+        const held = this.toolArgs.get(event.call_id);
+        if (held) held.args += event.delta;
+        return;
+      }
+      case "tool_done": {
+        const name = this.toolNames.get(event.call_id) ?? event.name;
+        const held = this.toolArgs.get(event.call_id);
+        this.toolNames.delete(event.call_id);
+        this.toolArgs.delete(event.call_id);
+        this.recordToolCall(event.call_id, name, held?.args ?? "", event.output, event.error);
+        if (this.turn.kind === "running") {
+          this.turn.stop?.asked_calls.delete(event.call_id);
+          this.turn.stop?.settle();
+        }
+        this.stopHooks.delete(event.call_id);
+        this.emit({
+          type: "tool_end",
+          taskId: this.spec.owner,
+          callId: event.call_id,
+          toolName: name,
+          isError: event.error !== undefined,
+        });
+        return;
+      }
+      case "token_usage": {
+        const turn = this.turn;
+        if (turn.kind !== "running") return;
+        turn.usage = {
+          input: (turn.usage?.input ?? 0) + event.input,
+          output: (turn.usage?.output ?? 0) + event.output,
+        };
+        return;
+      }
+      case "text_delta": {
+        const turn = this.turn;
+        if (turn.kind === "running") turn.text += event.text;
+        return;
+      }
+      case "soft_interrupt_injected": {
+        for (const clientId of event.client_ids) {
+          const steer = this.steers.get(clientId);
+          if (!steer) continue;
+          steer.delivered = true;
+          this.reads.push({ text: steer.text, order: steer.order, sha: sha256(steer.text) });
+        }
+        return;
+      }
+      case "turn_stopped": {
+        const turn = this.turn;
+        if (turn.kind !== "running") return;
+        // An interrupt is the app's own cut, whose words (if any) are the app's.
+        if (event.reason !== "interrupted") turn.failure ??= event.message;
+        return;
+      }
+      case "error": {
+        const turn = this.turn;
+        if (turn.kind === "running") turn.failure ??= event.message;
+        return;
+      }
+      case "turn_done": {
+        if (this.turn.kind === "running") this.endTurn();
+        return;
+      }
+      case "model_info": {
+        if (event.provider && event.model) {
+          this.model = { provider: event.provider, id: event.model };
+        }
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  private failTurn(message: string): void {
+    const turn = this.turn;
+    if (turn.kind === "running") turn.failure ??= message;
+  }
+
+  // ---- one turn's life -----------------------------------------------------
+
+  private startTurn(): RunningTurn {
+    let close: () => void = () => {};
+    const ended = new Promise<void>((resolve) => {
+      close = resolve;
+    });
+    const turn: RunningTurn = {
+      kind: "running",
+      text: "",
+      usage: undefined,
+      failure: undefined,
+      abort: undefined,
+      ended,
+      close,
+      stop: undefined,
+    };
+    this.turn = turn;
+    return turn;
+  }
+
+  /**
+   * Close the turn the daemon ended: its history becomes the record, each
+   * input it read is named by the row that holds it, and its owner hears the
+   * answer, the failure, or nothing when the cut was the app's own.
+   */
+  private endTurn(): void {
+    const turn = this.turn;
+    if (turn.kind !== "running") return;
+    this.turn = { kind: "idle" };
+    void (async () => {
+      await this.refreshRecord();
+      this.nameReads();
+      const usage = turn.usage;
+      this.emit({
+        type: "turn_end",
+        taskId: this.spec.owner,
+        ...(usage ? { usage: { input: usage.input, output: usage.output } } : {}),
+      });
+      const failure = turn.abort?.failure ?? turn.failure;
+      if (failure !== undefined) {
+        this.emit({ type: "turn_failed", taskId: this.spec.owner, error: failure });
+        this.emit({ type: "turn_closed" });
+      } else {
+        this.emit({ type: "turn_closed", ...(turn.text ? { text: turn.text } : {}) });
+      }
+      for (const [clientId, steer] of this.steers) {
+        if (!steer.delivered) this.held.push({ text: steer.text, order: steer.order });
+        this.steers.delete(clientId);
+      }
+      turn.close();
+    })();
+  }
+
+  private emit(event: SessionEvent): void {
+    for (const listener of this.listeners) listener(event);
+  }
+
+  private runningCalls(): { callId: string; toolName: string }[] {
+    return [...this.toolNames].map(([callId, toolName]) => ({ callId, toolName }));
+  }
+
+  // ---- the app's own tools, as Jcode custom tools --------------------------
+
+  private customTools(): SdkTool[] {
+    return jcodeToolsOf(this.spec.tools, {
+      beforeRun: (callId) => this.beforeToolRun(callId),
+      afterRun: (callId) => this.afterToolRun(callId),
+    });
+  }
+
+  /**
+   * A call the model asks for while a stop stands never runs, and the model
+   * reads why when its turn carries on: the blocked words are the result the
+   * next request carries (INF-2223's approved plan).
+   */
+  private beforeToolRun(callId: string): string | undefined {
+    const turn = this.turn;
+    if (turn.kind !== "running" || !turn.stop?.asked) return undefined;
+    this.stopHooks.set(callId, () => {});
+    return SAFE_STOP_BLOCKED_TEXT;
+  }
+
+  private afterToolRun(callId: string): void {
+    this.stopHooks.delete(callId);
+    const turn = this.turn;
+    if (turn.kind !== "running" || !turn.stop?.asked) return;
+    turn.stop.asked_calls.delete(callId);
+    turn.stop.settle();
+  }
+
+  private recordToolCall(
+    callId: string,
+    name: string,
+    rawArgs: string,
+    output: string,
+    error: string | undefined,
+  ): void {
+    if (!this.record) return;
+    let args: Record<string, unknown> = {};
+    try {
+      const parsed: unknown = rawArgs ? JSON.parse(rawArgs) : {};
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        args = parsed as Record<string, unknown>;
+      }
+    } catch {
+      // A torn or non-JSON fragment is recorded as no arguments, not as a failure.
+    }
+    this.record.toolCall(callId, name, args);
+    this.record.toolResult(callId, name, error ?? output, error !== undefined);
+  }
+
+  // ---- the record ----------------------------------------------------------
+
+  private async refreshRecord(): Promise<void> {
+    if (!this.record || !this.client || !this.id) return;
+    const history: HistoryMessage[] = await this.client.getHistory(this.id).catch(() => []);
+    this.record.sync(history);
+  }
+
+  /** Each prompt and steer the daemon read, by the record row that holds it. */
+  private nameReads(): void {
+    if (!this.record) {
+      this.reads.length = 0;
+      return;
+    }
+    for (const read of this.reads.splice(0)) {
+      const entry = this.record.entryOf(read.text);
+      this.emit({
+        type: "input_read",
+        textSha256: read.sha,
+        ...(entry ? { entry: `id:${this.id}/${entry}` } : {}),
+        ...(read.order ? { order: read.order } : {}),
+      });
+    }
+  }
+
+  // ---- letting go ----------------------------------------------------------
+
+  private async letGoSession(): Promise<void> {
+    const iterator = this.iterator;
+    this.iterator = undefined;
+    await iterator?.return?.();
+    this.id = undefined;
+    this.client = undefined;
+  }
+
+  private async letGo(): Promise<void> {
+    this.lettingGo ??= (async () => {
+      await this.letGoSession();
+      const instance = this.instance;
+      this.instance = undefined;
+      if (instance) {
+        await stopJcodeInstance(instance).catch((error: unknown) =>
+          this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
+        );
+      }
+    })().finally(() => this.onStopped());
+    await this.lettingGo;
+  }
+}
+
+function sha256(text: string): string {
+  return createHash("sha256").update(text).digest("hex");
+}
+
+function toJcodeImages(images?: SessionImage[]): [string, string][] | undefined {
+  return images?.map((image) => [image.mimeType, image.data] as [string, string]);
+}
+
+/** The factory: one backend, its profile, and the specs this step refuses. */
+export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactory {
+  const enabled = deps.enabled ?? (() => jcodeEnabled());
+  return {
+    backend: "jcode",
+    controlProfile: JCODE_CONTROL_PROFILE,
+    async open(spec: SessionSpec): Promise<ModelSession> {
+      if (!enabled()) {
+        throw new Error(
+          "The Jcode backend runs only in a dev checkout; set INFINITARY_JCODE=1 to admit it.",
+        );
+      }
+      if (spec.binding.backend !== "jcode") {
+        throw new Error(`A Jcode session cannot serve a ${spec.binding.backend} binding.`);
+      }
+      if (spec.machine !== LOCAL_MACHINE_ID) {
+        throw new Error(`A Jcode session cannot run on machine ${spec.machine}.`);
+      }
+      if (spec.shape.turns === "one") {
+        throw new Error(
+          spec.builtins === "coding"
+            ? "A Jcode session serves the coding built-ins on a rolling session only."
+            : "A Jcode session serves a crewmate's rolling session only.",
+        );
+      }
+      if (spec.builtins !== "coding") {
+        throw new Error(
+          "A Jcode session serves a crewmate's coding session only; the first mate's seat is a later step.",
+        );
+      }
+      if (!admits(JCODE_CONTROL_PROFILE, spec.needs)) {
+        throw new Error("A Jcode session cannot steer the way this session needs.");
+      }
+      return await JcodeSession.open(spec, deps);
+    },
+  };
+}

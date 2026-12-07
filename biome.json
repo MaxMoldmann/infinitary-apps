@@ -41,6 +41,10 @@
               {
                 "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                 "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
+              },
+              {
+                "group": ["@1jehuang/jcode-sdk"],
+                "message": "Jcode's SDK is reachable only through the adapter seam in src/core/jcode/ (the Jcode plan the captain approved on the INA-7 card)."
               }
             ]
           }
@@ -109,6 +113,10 @@
                     "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
                   },
                   {
+                    "group": ["@1jehuang/jcode-sdk"],
+                    "message": "Jcode's SDK is reachable only through the adapter seam in src/core/jcode/ (the Jcode plan the captain approved on the INA-7 card)."
+                  },
+                  {
                     "group": [
                       "./decisions/jev/**",
                       "../decisions/jev/**",
@@ -162,6 +170,10 @@
                   {
                     "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                     "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
+                  },
+                  {
+                    "group": ["@1jehuang/jcode-sdk"],
+                    "message": "Jcode's SDK is reachable only through the adapter seam in src/core/jcode/ (the Jcode plan the captain approved on the INA-7 card)."
                   },
                   {
                     "group": [
@@ -256,6 +268,44 @@
       }
     },
     {
+      "includes": ["src/core/jcode/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["electron", "electron/*", "electron/**"],
+                    "message": "src/core/ is the Electron-free application core (daemon study D1): it must run under any host. Reach the desktop shell through HostCapabilities (src/core/host.ts) instead."
+                  },
+                  {
+                    "group": [
+                      "../main/**",
+                      "../../main/**",
+                      "../../../main/**",
+                      "../../../../main/**"
+                    ],
+                    "message": "src/core/ may not import the host tree (src/main/): the dependency runs host -> core, never back."
+                  },
+                  {
+                    "group": [
+                      "./forge/providers/**",
+                      "../forge/providers/**",
+                      "../../forge/providers/**",
+                      "../../../forge/providers/**"
+                    ],
+                    "message": "A forge provider file is reachable only through src/core/forge/index.ts (git integration PR 1.1): only src/core/forge/ may import one, its home wiring (src/core/forge/homeForges.ts) among them."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/core/forge/**"],
       "linter": {
         "rules": {
@@ -284,6 +334,10 @@
                   {
                     "group": ["@anthropic-ai/claude-agent-sdk", "@anthropic-ai/sdk"],
                     "message": "Claude's client is reachable only through the adapter seam in src/core/claude/ (account-broker phase 7)."
+                  },
+                  {
+                    "group": ["@1jehuang/jcode-sdk"],
+                    "message": "Jcode's SDK is reachable only through the adapter seam in src/core/jcode/ (the Jcode plan the captain approved on the INA-7 card)."
                   },
                   {
                     "group": [
@@ -346,6 +400,7 @@
         "!src/core/claude/claudeLoginMissing.integration.test.ts",
         "!src/core/claude/claudeSession.contract.integration.test.ts",
         "!src/core/claude/claudeRollingSession.integration.test.ts",
+        "!src/core/jcode/jcodeSession.contract.integration.test.ts",
         "!src/core/antigravity/antigravityAccount.integration.test.ts",
         "!src/core/antigravity/antigravityThinking.integration.test.ts",
         "!src/core/antigravity/antigravityHelper.integration.test.ts",

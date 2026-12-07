@@ -91,6 +91,7 @@ Markdown in `docs/`, `primitives/` and the design skill is one sentence per line
 - `model-lists.md`: lean model lists and what each provider's catalog becomes in the app.
 - `custom-api.md`: custom API connections.
 - `claude-client.md`: the Claude client the person installed, and how it is found, checked and run.
+- `jcode-client.md`: the Jcode runtime behind its dev switch, its private instance, tools, record and the 60-second tool deadline.
 - `claude-model-probe.md`: the live Claude model-catalog probe.
 - `claude-renew-probe.md`: Claude's idle renewal through the client's own usage read.
 - `antigravity-client.md`: crewmates and the first mate on a Google AI plan through the Antigravity program the person installed: its sign-in, Google's terms, models and allowance.

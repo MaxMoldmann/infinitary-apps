@@ -842,7 +842,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    const profile = this.options.profiles[backend];
+    // A computer offers the three backends it can run there, so a backend
+    // another home admitted opens nothing here.
+    const profiles: Partial<Record<SessionBackend, ControlProfile>> = this.options.profiles;
+    const profile = profiles[backend];
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.
