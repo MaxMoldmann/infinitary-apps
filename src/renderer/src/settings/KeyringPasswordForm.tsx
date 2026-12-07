@@ -67,6 +67,11 @@ export function KeyringPasswordForm({
           <SecretField id={`${prefix}-again`} value={again} disabled={busy} onValue={setAgain} />
         </label>
       )}
+      {differ && (
+        <p className="fm-secrets-muted" data-secrets-keyring-differ="">
+          {SECRETS_KEYRING_WORDS.differ}
+        </p>
+      )}
       <div className="fm-secrets-actions">
         <Button
           type="submit"

@@ -662,6 +662,9 @@ test("a window on another computer sets up and unlocks a GNOME Keyring there wit
       await again.fill(`${CHOSEN}-typo`);
       await expect(setUp).toHaveAttribute("aria-disabled", "true");
       await expect(setUp).toHaveAttribute("aria-description", SECRETS_KEYRING_WORDS.differ);
+      await expect(form.locator("[data-secrets-keyring-differ]")).toHaveText(
+        SECRETS_KEYRING_WORDS.differ,
+      );
       await again.fill(CHOSEN);
       await expect(setUp).not.toHaveAttribute("aria-disabled", "true");
       await pressKey(setUp, "Enter");
