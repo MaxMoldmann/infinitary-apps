@@ -22,11 +22,14 @@ export const JCODE_CODING_TOOLS = ["read", "bash", "edit", "write"] as const;
  */
 export const JCODE_TOOL_DEADLINE_MS = 60_000;
 
-/** What one custom tool's callback asks the session before and after it runs. */
+/**
+ * What one custom tool's callback asks the session before it runs. A call's
+ * end is the daemon's own report, never the callback's answer: a stop that cut
+ * the turn then would record a finished call as an error.
+ */
 export type JcodeToolHooks = {
   /** The blocked words a stop answers with, or undefined to run the call. */
   beforeRun?: (callId: string, name: string) => string | undefined;
-  afterRun?: (callId: string) => void;
 };
 
 /**
@@ -49,8 +52,6 @@ export function jcodeToolsOf(tools: readonly BoundTool[], hooks?: JcodeToolHooks
         return { output: output.text };
       } catch (error) {
         return { output: "", error: error instanceof Error ? error.message : String(error) };
-      } finally {
-        hooks?.afterRun?.(context.callId);
       }
     },
   }));
