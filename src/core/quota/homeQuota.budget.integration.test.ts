@@ -200,6 +200,9 @@ describe("a spending budget on one of two OpenRouter accounts", () => {
       homeQuota.quota.latest()?.providers.find((row) => row.accountId === work.id)?.windows,
     ).toMatchObject([{ id: "budget", percentRemaining: 100 }]);
     expect(openRouterRows()).toEqual([]);
+    // A rebuild with no new reading (a model list landed) keeps the rule too.
+    homeQuota.quota.recatalog();
+    expect(openRouterRows()).toEqual([]);
 
     await homeQuota.setBudget(personal.id, { usd: 5, period: "week" });
     expect(openRouterRows().length).toBeGreaterThan(0);
