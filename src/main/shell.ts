@@ -1016,7 +1016,7 @@ export class Shell {
       (id) => kept.find((each) => each.id === id)?.record.grant.kind ?? null,
     );
     for (const { id, record } of kept) {
-      const cannotControl = this.workGrant.controlOffThere(record.grant.homeKey);
+      const cannotControl = this.workGrant.controlOffThere(record.grant.deviceId);
       const runsWork = cannotControl || working.includes(id);
       rows.push({
         id,
