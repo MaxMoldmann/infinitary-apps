@@ -37,6 +37,7 @@ import type { OpenReads } from "../session/openReads";
 import {
   ANTIGRAVITY_TOKEN,
   type ContractStamp,
+  JCODE_TOKEN,
   LOCAL_MACHINE_ID,
   type RenewalParts,
   type SessionBackend,
@@ -209,6 +210,10 @@ export function crewmateResume(
       : "";
     return sessionId ? { backend: "antigravity", sessionId } : undefined;
   }
+  if (backend === "jcode") {
+    const sessionId = token.startsWith(JCODE_TOKEN) ? token.slice(JCODE_TOKEN.length) : "";
+    return sessionId ? { backend: "jcode", sessionId } : undefined;
+  }
   return CLAUDE_SESSION_ID.test(token) ? { backend: "claude", sessionId: token } : undefined;
 }
 
@@ -228,6 +233,7 @@ export function crewmateCopiesFiles(
 export function crewmateResumeToken(resume: SessionResume | undefined): string | undefined {
   if (!resume) return undefined;
   if (resume.backend === "antigravity") return `${ANTIGRAVITY_TOKEN}${resume.sessionId}`;
+  if (resume.backend === "jcode") return `${JCODE_TOKEN}${resume.sessionId}`;
   return resume.backend === "pi" ? resume.sessionFile : resume.sessionId;
 }
 

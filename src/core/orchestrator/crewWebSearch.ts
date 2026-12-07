@@ -33,7 +33,9 @@ export function crewWebSearch(
   | "onWebSearchService"
 > {
   const service = options.webSearch;
-  if (!service || crewmate.fenced) return {};
+  // A Jcode crewmate has no provider row of its own and the app's search
+  // rows name shipped backends, so it is served no web search here.
+  if (!service || crewmate.fenced || binding.backend === "jcode") return {};
   const here = crewmate.machineId === LOCAL_MACHINE_ID;
   if (!here && !options.machines?.listsChange?.(crewmate.machineId, WEB_SEARCH_LIST)) return {};
   const model = crewmate.model;
