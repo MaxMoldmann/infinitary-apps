@@ -30032,6 +30032,17 @@
               "add": {
                 "type": "string"
               },
+              "addressForm": {
+                "type": "boolean",
+                "const": true
+              },
+              "addFormCan": {
+                "type": "string",
+                "enum": [
+                  "control",
+                  "work"
+                ]
+              },
               "update": {
                 "type": "string"
               },
