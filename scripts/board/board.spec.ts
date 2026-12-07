@@ -272,6 +272,13 @@ async function inFront(app: ElectronApplication): Promise<void> {
  * not, leaves the page visible, so the cover is a plain opaque window drawn
  * through osascript.
  */
+/**
+ * The cover ends itself after this long, so a board stopped before it could
+ * end the cover never leaves a grey screen behind: longer than the reading
+ * at rest it covers.
+ */
+const COVER_LIMIT_S = Math.ceil((SETTLE_MS + REST_MS) / 1000) + 60;
+
 function coverWindow(): { stop: () => void } {
   const script = `ObjC.import("Cocoa");
 const ns = $.NSApplication.sharedApplication;
@@ -283,7 +290,7 @@ cover.backgroundColor = $.NSColor.grayColor;
 cover.level = $.NSFloatingWindowLevel;
 cover.makeKeyAndOrderFront(null);
 ns.activateIgnoringOtherApps(true);
-for (;;) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));`;
+for (let s = 0; s < ${COVER_LIMIT_S}; s++) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));`;
   const child = spawn("/usr/bin/osascript", ["-l", "JavaScript", "-e", script], {
     stdio: "ignore",
   });
