@@ -31,4 +31,25 @@ describe("the journeys the change requests", () => {
   it("drops a proof that never held a journey listed now", () => {
     expect(proofHolds([panel, merge], [panel, crewmate], [])).toBe(false);
   });
+
+  // Bounded check of the rule, every case over four journeys: each of the
+  // listed, proved and reached-since sets is any of the 16 subsets, 4,096
+  // cases. The proof holds exactly when no journey is listed but unproved and
+  // no proved journey is reached since.
+  it("decides every case over four journeys by the rule", () => {
+    const four = [panel, crewmate, merge, "tests/e2e/card-drafts.spec.ts"];
+    const subset = (bits: number) => four.filter((_, at) => bits & (1 << at));
+    for (let listed = 0; listed < 16; listed++)
+      for (let proved = 0; proved < 16; proved++)
+        for (let since = 0; since < 16; since++) {
+          const expected = four.every(
+            (_, at) =>
+              !(listed & (1 << at) && !(proved & (1 << at))) && !(proved & since & (1 << at)),
+          );
+          expect(
+            proofHolds(subset(listed), subset(proved), subset(since)),
+            `${listed} ${proved} ${since}`,
+          ).toBe(expected);
+        }
+  });
 });
