@@ -288,6 +288,7 @@ If a module's full plan passes either ceiling, the largest allowance gives up on
 This is the first fitting plan in that reduction order, not a promise that no reduced case could regain a cheaper call.
 The planner never refills allowances after it reaches that plan.
 
+A tool's answer reaches the model whole while it fits what is left of its request's tool-result allowance (`toolResultBytes`, 16 KB unless the module sets it); past it, the part that fits arrives with a last line saying how many of its bytes were shown, within the same allowance (`boundedToolText`), so a cut answer never reads as whole.
 A tool's pictures reach the model as the app serves them while they fit the request's tool-result allowance, each counted as its width times height over 750 (`imageCost`); a picture past it is left out.
 A call the app's own tool refuses by throwing, as the card tool refuses a card, goes back to the model as the app's runtimes serve it: the tool's own words as an error result, within the bytes the call may return.
 The turn goes on within the case's approved calls, as it would in the app, so the model can answer the refusal; the call keeps `refused` and its words in the record, and the case's scorer decides what a refused call costs.
@@ -589,6 +590,8 @@ The runner prepares each case's host inside its arm, and the shared isolated hos
 Once the module's host is ready, the runner serves it in its arm (`servedInArm` in `scripts/evals/toolArm.ts`): in the commands arm every bridged tool the builder holds, the shared host's and the module's alike, moves into the shell stand-in below, the prompt's command lines name exactly those, and the module's own words name them as commands.
 A first mate keeps its tools in both arms, and so does an unsafe data reader, which has no shell: outside intake prepares its reader in the tools arm's words and marks it `fenced`.
 In the commands arm a builder case's call allowance then grows by one help read per task command its tools belong to (`firstUseReads`), the extra request at a command's first use that the command form costs, and the sheet's ceilings grow by what that adds; the row records the reads it carries.
+The plan counts that cost by command, never by verb: the six programs each get one request of help at first use, and a request spent on a further verb's help counts against the command form, though the switch's prompt line asks for a verb's help before its first use.
+A tools seat reads every tool's description whole in its prompt, so a commands seat reads help whole too: each request's tool-result allowance carries the bytes of every help its task commands print, the command's own and each verb's it holds (`commandHelpBytes`), on top of the module's, and the row's reservation and the sheet's ceilings grow by them (`helpBytes`).
 The runner refuses a host whose builder seat still does not serve its arm (`armMismatch`) rather than run the tools arm twice under the commands arm's name.
 Before-and-after pictures, outside intake and the modules on the shared host run in either arm this way, and the careful behavior packet below takes `--arm` for its words; the whole-task restart serves the client's own coding tools, so the runner refuses it in the commands arm, and the next call (below) is how real sessions are measured instead.
 

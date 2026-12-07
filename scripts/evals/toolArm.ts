@@ -124,6 +124,34 @@ export function firstUseReads(arm: ToolArm, role: "firstmate" | "builder", host:
 }
 
 /**
+ * The bytes of every help a seat's task commands print: each command's own (`<command> --help`) and
+ * each verb's it holds (`<command> <verb> --help`), read through the seat's served shell, in the
+ * commands arm only. The tools arm reads every tool's description whole in its prompt, so the runner
+ * serves help reads whole too: each request's tool-result allowance carries these bytes on top of
+ * its module's (docs/account-evaluation.md, "Tools or commands").
+ */
+export async function commandHelpBytes(
+  arm: ToolArm,
+  role: "firstmate" | "builder",
+  host: ArmSeat,
+  served: ArmSeat,
+): Promise<number> {
+  if (arm === "tools" || role === "firstmate" || host.fenced) return 0;
+  const shell = served.spec.tools.find((tool) => tool.name === SHELL_STAND_IN);
+  if (!shell) return 0;
+  const verbs = new Map<string, string[]>();
+  for (const tool of host.spec.tools) {
+    const owner = isBridgedAppTool(tool.name) ? appCommandForTool(tool.name) : undefined;
+    if (owner) verbs.set(owner.command, [...(verbs.get(owner.command) ?? []), owner.verb]);
+  }
+  let bytes = 0;
+  for (const [command, held] of verbs)
+    for (const line of [`${command} --help`, ...held.map((verb) => `${command} ${verb} --help`)])
+      bytes += Buffer.byteLength((await shell.run({ command: line })).text);
+  return bytes;
+}
+
+/**
  * A builder seat as `arm` serves it, after its module added and wrapped its own tools: in the
  * commands arm every bridged tool the seat holds, the shared host's and the module's alike, moves
  * into the shell stand-in, the commands note names exactly those, and the module's own words name
