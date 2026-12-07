@@ -17,6 +17,7 @@ import {
   deviceFoldText,
   deviceLabel,
   deviceRunsWork,
+  deviceTakesWork,
   installedThere,
   installItThereWords,
   ownNameOf,
@@ -720,7 +721,7 @@ export class Computers {
     const carry = this.options.carryTask;
     if (!carry) throw new Error(`${HERE.This} cannot move tasks between computers.`);
     const target = devices.find((device) => device.id === to);
-    if (to === from || (to !== RUNS_ON_THIS_MAC && (!target || !deviceRunsWork(target.kind))))
+    if (to === from || (to !== RUNS_ON_THIS_MAC && (!target || !deviceTakesWork(target))))
       throw new Error("Choose another computer that runs work, or this one.");
     if (target && !work.inReach(to)) throw new Error(`${deviceLabel(target)} is out of reach.`);
     const toName = target ? deviceLabel(target) : HERE.this;

@@ -1,4 +1,5 @@
 import { appFollowLine } from "@shared/appFollow";
+import type { DeviceAbility } from "@shared/deviceAbilities";
 import {
   offersAddressChange,
   offersHomeMove,
@@ -31,6 +32,7 @@ import { Button, GroupedPills, Input, RowMenu, type RowMenuItem } from "../desig
 import { sshMustBeOn } from "../devices/NearbyList";
 import { useHereAs } from "../devices/useFirstMatePlace";
 import { TailscaleWayRow } from "./DevicesLinks";
+import { abilitiesLead, DeviceAbilities } from "./DeviceAbilities";
 import type { CarryAsk, DevicesTabViewProps } from "./devicesState";
 import {
   addingWords,
@@ -106,8 +108,11 @@ export function DeviceRow({
   onToggleDeviceTailscale,
   onLogoutDeviceTailscale,
   onOpenExternal,
+  askAbility,
 }: DevicesTabViewProps & {
   device: DeviceView;
+  /** A card's button arrived to turn this switch off: its question opens on the row. */
+  askAbility?: DeviceAbility | undefined;
   /** Opens Rename's question in place of the row; absent where the home cannot rename. */
   onAskRename?: (deviceId: string) => void;
   /** Opens the Ready list for moving the first mate there; absent in a window of another computer. */
@@ -305,6 +310,8 @@ export function DeviceRow({
                   : deviceSummary(device, own),
       )
     : deviceSummary(device, undefined);
+  const lead = abilitiesLead(device.abilities);
+  const shownSummary = lead ? [lead, summary].filter(Boolean).join(" · ") : summary;
   return (
     <div
       className="fm-devices-row fm-devices-entry"
@@ -350,9 +357,9 @@ export function DeviceRow({
         <span className="fm-devices-detail" data-device-identity="">
           <DetailParts text={here(deviceIdentity(device, now))} />
         </span>
-        {summary && (
+        {shownSummary && (
           <span className="fm-devices-summary" role={settling ? "status" : undefined}>
-            {summary}
+            {shownSummary}
           </span>
         )}
         {!saving && workLine && (
@@ -368,6 +375,14 @@ export function DeviceRow({
         {standby && <StandbyLine view={standby} now={now} />}
         {approvesSecretUses(device) && <PhoneApprovals paired={device.id} name={label} />}
       </div>
+      {device.abilities && (
+        <DeviceAbilities
+          device={device}
+          abilities={device.abilities}
+          askFirst={askAbility}
+          onAskRemove={onAskRemove}
+        />
+      )}
       {works && onRestart && offersRestart(device, settling) && (
         <div className="fm-devices-row-acts">
           <Button

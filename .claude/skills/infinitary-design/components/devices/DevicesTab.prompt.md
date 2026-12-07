@@ -93,6 +93,30 @@ On a computer that controls the first mate, that computer's own row draws "Tails
 It shows wherever this computer's row shows, and so waits with the rest of the list while the first mate's computer is too old to answer it.
 While the first mate's computer cannot answer the list at all, such as while it is out of reach, this computer's row stands alone under the first mate's ways, named "This computer" with the mono line "Your other devices show once MacBook Pro answers.", and "Tailscale on this computer" under it, since built-in Tailscale is how this computer reaches the first mate from another network (the captain's pick on INF-10169's review).
 
+**What it can do** (the captain's ask: "every connected machine to toggle a few independent settings: can control first mate ... can take work"; their pick "in-view": the switches sit in view on the selected row, with the question asked in place).
+Under the facts of every device's row, This computer's included, the micro label "What it can do" (`--text-xs --fg-3`) over two rows, each the switch's name in `--text-sm --fg-1`, one `--text-sm --fg-2` line under it, and the core `Switch` on the right, named for a screen reader as "Mac mini can control your first mate":
+- "Can control your first mate", with "Infinitary open there shows your first mate and its cards."
+- "Can take work", with "New tasks can start there."
+  A switch the device lacks the part for stays a Tab stop, `off`, with its reason in place of its line and as the switch's note: "A phone only controls.", "Infinitary opened as Builder is Builder's own.", "It runs a first mate of its own, so it only controls this one.", "Joined before computers could do both.
+  Add it again to change this."; This computer's two read "It runs your first mate, so it always controls it." and "The computer that runs your first mate always takes work."
+  No switch waits on the other.
+  Turning one on happens at once and asks nothing.
+  Turning one off opens one question in place under that switch, `RemoveProject`'s shape, with a small ghost "Keep it on" focused, so Enter never turns it off, and a small danger "Turn off":
+- "Stop Mac mini controlling your first mate?
+  Infinitary open there stops showing your first mate at once.
+  It keeps taking work.", adding "It also stops approving secret uses." for a Mac and "You are using it now." while its window is connected.
+- "Stop giving Mac mini work?
+  Tasks already there finish there.
+  No new task starts there.", adding "New tasks for website and api start on Kun's MacBook Pro instead." when projects run there.
+  Turning off the last one on asks instead "Mac mini would have nothing left to do.
+  Remove it?" with a ghost "Keep it", focused, and a danger "Remove", which opens Remove's own question.
+  Escape closes the question and gives focus back to its switch.
+  A refusal stands under the switches in `--warn`, such as "What each computer may do cannot be read right now, so nothing changed."
+  A row with one switch turned off leads its summary with "Takes work only" or "Controls only"; a switch off only for a missing part leads with nothing.
+  A card from the first mate opens this tab on that row: one to turn a switch on turns it, and one to turn a switch off arrives with its question asked.
+  Activity says each change, naming the window it was changed on when that was another computer's: "Mac mini can no longer control your first mate.
+  Changed on MacBook Air.", "Mac mini takes no new work.", "Mac mini can take work again."
+
 **Approving secret uses** (INF-1690 piece 4, captain's pick: "In Devices, as a switch on the paired iPhone"; INF-4207 decision 8 adds a Mac "set up once on the home, like a phone").
 While Secrets are set up and open on this computer, the row of each phone, and of each Mac that controls this computer, adds, under its summary, the core `Switch` with its label "Approves secret uses" after it, then one `--text-sm --fg-2` line that says where it stands.
 A build without protected storage, or storage that is not open, draws no switch.

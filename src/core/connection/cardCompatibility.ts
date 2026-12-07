@@ -9,6 +9,7 @@ import {
   decisionsViewBeforeChecks,
   decisionsViewBeforeProviders,
 } from "@shared/decisions";
+import { type DeviceAbilities, narrowedKind } from "@shared/deviceAbilities";
 import {
   FSEVENTSD_AUTO_OFF_OP,
   FSEVENTSD_AUTO_RESTART_OP,
@@ -95,6 +96,7 @@ const DEVICE_FIELDS = [
   "updateLetGo",
   "ownName",
   "tailscaleCaller",
+  "abilities",
 ];
 
 /** A skipped question's answer marked as a skip (`card-answer-skipped.md`). */
@@ -322,7 +324,11 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
             ...(unread.includes("updateLetGo") ? ["continues"] : []),
           ]
         : [];
-    const drop = (device: unknown) => without(device, [...fields, ...asked]);
+    const drop = (device: unknown) =>
+      without(unread.includes("abilities") ? withNarrowedKind(device) : device, [
+        ...fields,
+        ...asked,
+      ]);
     return Array.isArray(value) ? value.map(drop) : drop(value);
   }
   if (channel === "inf:plugins:personal:list" || channel === "inf:plugins:personal") {
@@ -360,6 +366,22 @@ function panelsWithoutSettingsRead(value: object): unknown {
     ...snapshot,
     ...(snapshot.extensions ? { extensions: snapshot.extensions.filter(keep) } : {}),
     ...(snapshot.drafts ? { drafts: snapshot.drafts.filter(keep) } : {}),
+  };
+}
+
+/**
+ * A device as an older view reads it, which knows no switches: the narrower
+ * kind the saved list keeps (`narrowedKind`), so it never offers a computer
+ * whose control is off as one that controls, nor one whose take work is off
+ * as one that runs work.
+ */
+function withNarrowedKind(device: unknown): unknown {
+  if (!device || typeof device !== "object" || !("abilities" in device)) return device;
+  const { kind, abilities } = device as { kind?: unknown; abilities?: DeviceAbilities };
+  if ((kind !== "mac" && kind !== "work" && kind !== "view") || !abilities) return device;
+  return {
+    ...device,
+    kind: narrowedKind(kind, { control: abilities.control.on, work: abilities.work.on }),
   };
 }
 

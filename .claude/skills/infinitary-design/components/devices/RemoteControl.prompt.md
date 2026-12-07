@@ -70,6 +70,12 @@ Command search lists each as "Show your first mate on MacBook Pro" under the gro
 Every first mate not shown, this computer's own included, posts its new cards as notifications under its own Notifications switch, with the window in front too, each with its first mate's name as the subtitle; a click shows that first mate and opens the card.
 The window never switches by itself.
 
+**A computer that cannot control** (the captain's ask: "can control first mate" as a switch per computer).
+While Can control your first mate is off for this computer on MacBook Pro's list, the window shows no cards of that first mate; the one pill reads "This computer takes work for your first mate on MacBook Pro.
+It cannot control it.
+To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here".
+Its work keeps running, and the window opens again by itself once the switch is back on.
+
 **Live, catching up or out of reach.**
 The top line says how fresh what this window shows is.
 Live: an `ok` dot and "Controlling your first mate on MacBook Pro · live", once every change there is shown here.

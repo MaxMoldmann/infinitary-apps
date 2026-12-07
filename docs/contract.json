@@ -100,6 +100,7 @@
     "close": {
       "protocol": 4400,
       "unpaired": 4401,
+      "controlOff": 4403,
       "behind": 4408,
       "closing": 1001
     },
@@ -536,6 +537,21 @@
             "onHomeMac": {
               "type": "boolean"
             },
+            "abilities": {
+              "type": "object",
+              "properties": {
+                "control": {
+                  "type": "boolean"
+                },
+                "work": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "control",
+                "work"
+              ]
+            },
             "startedByCommand": {
               "type": "boolean",
               "const": true
@@ -642,6 +658,18 @@
             "t": {
               "type": "string",
               "const": "unpaired"
+            }
+          },
+          "required": [
+            "t"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "string",
+              "const": "control-off"
             }
           },
           "required": [
@@ -14149,6 +14177,59 @@
               "minimum": 0,
               "maximum": 9007199254740991
             },
+            "abilities": {
+              "type": "object",
+              "properties": {
+                "control": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "another-user",
+                        "own-first-mate",
+                        "joined-before",
+                        "runs-first-mate",
+                        "runner-work"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ]
+                },
+                "work": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "another-user",
+                        "own-first-mate",
+                        "joined-before",
+                        "runs-first-mate",
+                        "runner-work"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ]
+                }
+              },
+              "required": [
+                "control",
+                "work"
+              ]
+            },
             "user": {
               "type": "string",
               "minLength": 1,
@@ -14717,6 +14798,59 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "abilities": {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  },
+                  "work": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  }
+                },
+                "required": [
+                  "control",
+                  "work"
+                ]
               },
               "user": {
                 "type": "string",
@@ -15787,6 +15921,59 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "abilities": {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  },
+                  "work": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  }
+                },
+                "required": [
+                  "control",
+                  "work"
+                ]
               },
               "user": {
                 "type": "string",
@@ -17078,6 +17265,71 @@
         ]
       }
     },
+    "inf:devices:set-ability": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          {
+            "type": "string",
+            "enum": [
+              "control",
+              "work"
+            ]
+          },
+          {
+            "type": "boolean"
+          }
+        ],
+        "items": false,
+        "minItems": 3,
+        "maxItems": 3
+      },
+      "response": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean",
+                "const": false
+              },
+              "refused": {
+                "type": "string",
+                "enum": [
+                  "last",
+                  "fixed",
+                  "unknown",
+                  "unreadable"
+                ]
+              }
+            },
+            "required": [
+              "ok",
+              "refused"
+            ]
+          }
+        ]
+      }
+    },
     "inf:devices:own-name": {
       "effect": "read",
       "reach": "views",
@@ -17767,6 +18019,59 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "abilities": {
+            "type": "object",
+            "properties": {
+              "control": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              },
+              "work": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              }
+            },
+            "required": [
+              "control",
+              "work"
+            ]
+          },
           "user": {
             "type": "string",
             "minLength": 1,
@@ -18300,6 +18605,59 @@
             "minimum": 0,
             "maximum": 9007199254740991
           },
+          "abilities": {
+            "type": "object",
+            "properties": {
+              "control": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              },
+              "work": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              }
+            },
+            "required": [
+              "control",
+              "work"
+            ]
+          },
           "user": {
             "type": "string",
             "minLength": 1,
@@ -18791,6 +19149,59 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "abilities": {
+            "type": "object",
+            "properties": {
+              "control": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              },
+              "work": {
+                "type": "object",
+                "properties": {
+                  "on": {
+                    "type": "boolean"
+                  },
+                  "fixed": {
+                    "type": "string",
+                    "enum": [
+                      "phone",
+                      "another-user",
+                      "own-first-mate",
+                      "joined-before",
+                      "runs-first-mate",
+                      "runner-work"
+                    ]
+                  }
+                },
+                "required": [
+                  "on"
+                ]
+              }
+            },
+            "required": [
+              "control",
+              "work"
+            ]
           },
           "user": {
             "type": "string",
@@ -19635,6 +20046,59 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "abilities": {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  },
+                  "work": {
+                    "type": "object",
+                    "properties": {
+                      "on": {
+                        "type": "boolean"
+                      },
+                      "fixed": {
+                        "type": "string",
+                        "enum": [
+                          "phone",
+                          "another-user",
+                          "own-first-mate",
+                          "joined-before",
+                          "runs-first-mate",
+                          "runner-work"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "on"
+                    ]
+                  }
+                },
+                "required": [
+                  "control",
+                  "work"
+                ]
               },
               "user": {
                 "type": "string",
@@ -28479,6 +28943,31 @@
                             "minLength": 1,
                             "maxLength": 64
                           },
+                          "ability": {
+                            "type": "object",
+                            "properties": {
+                              "deviceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "ability": {
+                                "type": "string",
+                                "enum": [
+                                  "control",
+                                  "work"
+                                ]
+                              },
+                              "on": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "deviceId",
+                              "ability",
+                              "on"
+                            ]
+                          },
                           "updateNow": {
                             "type": "string",
                             "minLength": 1,
@@ -30071,6 +30560,31 @@
                               "type": "string",
                               "minLength": 1,
                               "maxLength": 64
+                            },
+                            "ability": {
+                              "type": "object",
+                              "properties": {
+                                "deviceId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                },
+                                "ability": {
+                                  "type": "string",
+                                  "enum": [
+                                    "control",
+                                    "work"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "deviceId",
+                                "ability",
+                                "on"
+                              ]
                             },
                             "updateNow": {
                               "type": "string",
@@ -122220,6 +122734,32 @@
                                   "minLength": 1,
                                   "maxLength": 64
                                 },
+                                "ability": {
+                                  "type": "object",
+                                  "properties": {
+                                    "deviceId": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    },
+                                    "ability": {
+                                      "type": "string",
+                                      "enum": [
+                                        "control",
+                                        "work"
+                                      ]
+                                    },
+                                    "on": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "deviceId",
+                                    "ability",
+                                    "on"
+                                  ],
+                                  "additionalProperties": false
+                                },
                                 "updateNow": {
                                   "type": "string",
                                   "minLength": 1,
@@ -133451,6 +133991,41 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "device_ability"
+                                },
+                                "deviceId": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "ability": {
+                                  "type": "string",
+                                  "enum": [
+                                    "control",
+                                    "work"
+                                  ]
+                                },
+                                "on": {
+                                  "type": "boolean"
+                                },
+                                "changedOn": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "deviceId",
+                                "name",
+                                "ability",
+                                "on"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "device_reset_removal"
                                 },
                                 "deviceId": {
@@ -139511,6 +140086,41 @@
             "properties": {
               "type": {
                 "type": "string",
+                "const": "device_ability"
+              },
+              "deviceId": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "ability": {
+                "type": "string",
+                "enum": [
+                  "control",
+                  "work"
+                ]
+              },
+              "on": {
+                "type": "boolean"
+              },
+              "changedOn": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "deviceId",
+              "name",
+              "ability",
+              "on"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
                 "const": "device_reset_removal"
               },
               "deviceId": {
@@ -140844,6 +141454,31 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 64
+                          },
+                          "ability": {
+                            "type": "object",
+                            "properties": {
+                              "deviceId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "ability": {
+                                "type": "string",
+                                "enum": [
+                                  "control",
+                                  "work"
+                                ]
+                              },
+                              "on": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "deviceId",
+                              "ability",
+                              "on"
+                            ]
                           },
                           "updateNow": {
                             "type": "string",
@@ -152410,6 +153045,59 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 9007199254740991
+            },
+            "abilities": {
+              "type": "object",
+              "properties": {
+                "control": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "another-user",
+                        "own-first-mate",
+                        "joined-before",
+                        "runs-first-mate",
+                        "runner-work"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ]
+                },
+                "work": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    },
+                    "fixed": {
+                      "type": "string",
+                      "enum": [
+                        "phone",
+                        "another-user",
+                        "own-first-mate",
+                        "joined-before",
+                        "runs-first-mate",
+                        "runner-work"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ]
+                }
+              },
+              "required": [
+                "control",
+                "work"
+              ]
             },
             "user": {
               "type": "string",

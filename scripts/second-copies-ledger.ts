@@ -294,6 +294,8 @@ export const LEDGER: Ledger = {
     "src/renderer/src/settings/devicesWords.ts deviceSummary": "words summing up a computer; knowledge's summary reads an entry's",
     "src/shared/deviceSetup.ts deviceSetupCardId": "the setup card of a computer; setupCardId is a project's setup card",
     "src/shared/devices.ts deviceLabel": "a computer's label; the scheduler's label names a schedule",
+    "src/shared/devices.ts deviceTakesWork":
+      "whether a computer's Can take work switch is on; contractFeatures' takesWork reads whether a version can run work",
     "src/shared/devices.ts deviceNamed": "finds a computer by name; knowledge's named finds an entry",
   },
 };

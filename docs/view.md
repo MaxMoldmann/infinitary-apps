@@ -215,6 +215,16 @@ A Mac (`mac`, `docs/devices.md`) both controls that Mac's first mate from its wi
 - **Removed as the entry its window holds** while its work runs for the same home as another entry, the window takes the work's grant at once and carries on, with its windows open as they are (`Shell.removedThere`); `thisMac`'s `carriedOn` makes Settings -> Devices say so (`docs/devices.md`, "One computer, one entry").
 - **On the list twice**, the window asks the home to fold its own entry into the one its work keeps once it is in reach (`foldProof`, `ViewBackend`), then carries on as above.
 
+### A computer that cannot control
+
+The captain can turn off Can control your first mate for a Mac that runs work (`docs/devices.md`, "What a computer can do").
+The home then cuts its window at once with a `control-off` frame and `controlOff` (4403), and refuses each later window at its hello, while its work keeps running.
+The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it stops showing the home's cards, says so on `thisMac` (`controlOff`), and dials again only at its slowest wait, so the window opens again by itself once control is back on.
+Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
+Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.
+It cannot control it.
+To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
+
 ### Setting its work up again
 
 The window checks its work half and sets it up again by itself (`setUpWork`, `src/core/helper/workSetup.ts`; `Shell.checkWork`), with no new link, at every connection to the home, the first of each launch included, as its window comes back to the front while its work could not start (`Shell.windowFront`), on the notice's Try again (`inf:devices:set-up-work`) and on the home's Fix it (below).
