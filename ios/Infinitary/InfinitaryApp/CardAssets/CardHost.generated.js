@@ -184134,7 +184134,11 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
-      document.documentElement.toggleAttribute("data-inf-maximized", data.maximized === true);
+      if (data.maximized === "reading" || data.maximized === "preview") {
+        document.documentElement.setAttribute("data-inf-maximized", data.maximized);
+      } else {
+        document.documentElement.removeAttribute("data-inf-maximized");
+      }
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -184490,7 +184494,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-MTKwv/0fowOwcOckjvBgD0sPXalqQH3R7FhVUfoIMBk=";
+  const FRAME_BRIDGE_SHA256 = "sha256-bviB9sM79MnxmLlje+LqTrIpcWkvxSVh9ToljH3SAuE=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -191009,27 +191013,42 @@ a:hover {
 `;
   const MAXIMIZED_WIDEST_PX = 2400;
   const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
-  const READING = "html[data-inf-maximized] body:not(:has(style, canvas, script:not(figure script)))";
+  const READING = 'html[data-inf-maximized="reading"] body';
+  const FLOW = `html[data-inf-maximized="reading"] :is(body, section, article)`;
   const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
   const CARD_MAXIMIZED_STYLE = `
   html[data-inf-maximized] body {
-    position: relative; max-width: ${MAXIMIZED_WIDEST_PX}px; margin-inline: auto;
+    position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
   }
   ${READING} {
     max-width: calc(66ch + 2 * var(--space-1));
     --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
   }
-  ${READING} :is(table, pre) {
+  ${READING}:has([data-inf-bars]) {
+    max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
+    translate: -${CHANGE_GUTTER_PX / 2}px 0;
+  }
+  ${FLOW} > :is(table, pre) {
     width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
   }
-  ${READING} table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
-  ${READING} .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${FLOW} > table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${FLOW} > table:is([style*="table-layout:fixed"], [style*="table-layout: fixed"]) {
+    width: var(--inf-breakout);
+  }
+  ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
   ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
-  ${READING} .inf-pictures > img:first-of-type { max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; }
-  ${READING} img:not(.inf-pictures > img, :is(a, button, summary, label, p, li, td, th) img) {
+  ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
+    max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > img {
     max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
   }
-  ${READING} svg[width="100%"]:not(svg svg) { width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT} }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > svg[width="100%"] {
+    width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
+  }
+  ${READING} [data-inf-bar] {
+    left: min(calc(var(--space-1) - 2px), calc(anchor(left) - ${CHANGE_GUTTER_PX + 2}px));
+  }
   ${READING} [data-inf-inset] {
     width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
   }

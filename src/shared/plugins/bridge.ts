@@ -734,11 +734,17 @@ export type HostMessage =
   /** The card is shown: a held page releases its scripts and animations. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "activate" }
   /**
-   * The card's shown size; `maximized` while the card is maximized, where the
-   * card stylesheet centers the body in the window (docs/renderer.md,
+   * The card's shown size; `maximized` while the card is maximized, saying
+   * whether the host reads its body as prose or as a preview (`isPreviewBody`),
+   * where the card stylesheet centers the body in the window (docs/renderer.md,
    * "Maximized cards").
    */
-  | { fm: typeof FRAME_BRIDGE_VERSION; type: "width"; width: CardWidth; maximized?: true }
+  | {
+      fm: typeof FRAME_BRIDGE_VERSION;
+      type: "width";
+      width: CardWidth;
+      maximized?: "reading" | "preview";
+    }
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
   /**

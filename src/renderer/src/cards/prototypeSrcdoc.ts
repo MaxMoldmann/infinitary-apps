@@ -105,8 +105,8 @@ export const CARD_MEASURE_STYLE = `
 `;
 
 /**
- * The widest a maximized card lets a picture group, a table, code or a
- * preview grow (INF-10197's approved plan, question 4, Widen).
+ * The widest a maximized card lets a picture group, a table or code grow
+ * (INF-10197's approved plan, question 4, Widen).
  */
 export const MAXIMIZED_WIDEST_PX = 2_400;
 
@@ -121,45 +121,70 @@ export const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
 /**
  * A maximized card in a wide window (INF-10197's approved plan, question 4,
  * Widen; docs/renderer.md, "Maximized cards"). The document carries
- * `data-inf-maximized` while its card is maximized; nothing scales, so type
- * keeps the size the display setting and the app's Size give it.
+ * `data-inf-maximized` while its card is maximized: `reading`, or `preview`
+ * where the host reads the body as a preview (`isPreviewBody`, the body as
+ * written, before the app adds its change bars' style block). Nothing scales,
+ * so type keeps the size the display setting and the app's Size give it.
  *
- * A reading body is a column of the prose measure centered in the window:
- * prose, questions, panels and folded sections stay in it. Tables, code,
- * picture groups and lone pictures break out to their own width up to
- * MAXIMIZED_WIDEST_PX, a table never narrower than a Full card, so it reads
- * no narrower than on the stage, and a drawing to the width `capFigures` gives it,
- * each centered on the column. Breakouts move by `left` and `translate`
- * from the centre of the box holding them, so one inside a folded section
- * centers too. A preview body (a style sheet, a canvas or a script outside
- * every figure, as `isPreviewBody` reads it) lays out its own measure, so
- * it takes the window up to MAXIMIZED_WIDEST_PX, centered.
+ * A preview, prose beside it included, keeps the layout its author wrote for
+ * a Full card: the body is centered at that width (the review's answer to F5).
+ *
+ * A reading body is a column of the prose measure centered in the window. A
+ * table, code, a picture group, a lone picture or a drawing breaks out of it
+ * only where its parent is a block of the reading flow (FLOW): one inside a
+ * folded section, a panel, a grid, a row, a list item, a table cell or a
+ * control keeps to its box at the column's width, as on the stage (the
+ * review's answer to F3). Tables, code and pictures take their own width up
+ * to MAXIMIZED_WIDEST_PX, a table never narrower than a Full card so it reads
+ * no narrower than on the stage, and a drawing the width `capFigures` gives
+ * it, each centered on the column. A table with a fixed layout, such as a
+ * story's Before and After, needs a definite width to keep its columns even,
+ * so it takes the whole room; a picture in any table cell stands as tall as
+ * one on its own.
  *
  * The body is positioned so the change bars, placed absolutely, stay beside
- * its text; the risk chart's spacer takes only the part of the chart's box
- * that reaches over the column.
+ * its text; a body with bars is wider by their gutter and moved left by half
+ * of it, so its text keeps its width and stays centered. A bar stays in the
+ * bars' column, or moves left beside a part that breaks out past it (an
+ * anchor follows its part's translate). The risk chart's spacer takes only
+ * the part of the chart's box that reaches over the column.
  */
-const READING = "html[data-inf-maximized] body:not(:has(style, canvas, script:not(figure script)))";
+const READING = 'html[data-inf-maximized="reading"] body';
+const FLOW = `html[data-inf-maximized="reading"] :is(body, section, article)`;
 const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
 export const CARD_MAXIMIZED_STYLE = `
   html[data-inf-maximized] body {
-    position: relative; max-width: ${MAXIMIZED_WIDEST_PX}px; margin-inline: auto;
+    position: relative; max-width: ${CARD_SIZES.full}px; margin-inline: auto;
   }
   ${READING} {
     max-width: calc(66ch + 2 * var(--space-1));
     --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
   }
-  ${READING} :is(table, pre) {
+  ${READING}:has([data-inf-bars]) {
+    max-width: calc(66ch + 2 * var(--space-1) + ${CHANGE_GUTTER_PX}px);
+    translate: -${CHANGE_GUTTER_PX / 2}px 0;
+  }
+  ${FLOW} > :is(table, pre) {
     width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
   }
-  ${READING} table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
-  ${READING} .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${FLOW} > table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${FLOW} > table:is([style*="table-layout:fixed"], [style*="table-layout: fixed"]) {
+    width: var(--inf-breakout);
+  }
+  ${FLOW} > .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
   ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
-  ${READING} .inf-pictures > img:first-of-type { max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; }
-  ${READING} img:not(.inf-pictures > img, :is(a, button, summary, label, p, li, td, th) img) {
+  ${READING} :is(.inf-pictures > img:first-of-type, td img, th img) {
+    max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px;
+  }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > img {
     max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
   }
-  ${READING} svg[width="100%"]:not(svg svg) { width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT} }
+  :is(${FLOW}, ${FLOW} > figure:not(.inf-pictures)) > svg[width="100%"] {
+    width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT}
+  }
+  ${READING} [data-inf-bar] {
+    left: min(calc(var(--space-1) - 2px), calc(anchor(left) - ${CHANGE_GUTTER_PX + 2}px));
+  }
   ${READING} [data-inf-inset] {
     width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
   }

@@ -298,7 +298,7 @@ export function useFrameController(
   }, [spec.state]);
 
   useEffect(() => {
-    controllerRef.current?.setWidth(spec.width, spec.maximized === true);
+    controllerRef.current?.setWidth(spec.width, spec.maximized);
   }, [spec.width, spec.maximized]);
 
   const insetWidth = spec.inset?.width;

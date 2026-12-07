@@ -1,7 +1,6 @@
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CARD_SIZES } from "../../src/renderer/src/cards/cardGeometry";
-import { MAXIMIZED_WIDEST_PX } from "../../src/renderer/src/cards/prototypeSrcdoc";
 import { MAXIMIZE_LABEL, RESTORE_LABEL } from "../../src/renderer/src/design/cards/cardSizeWords";
 import { fakeBridge } from "./bridge";
 import { seededHome } from "./freshHome";
@@ -10,10 +9,12 @@ import { openWindow } from "./window";
 
 // INF-10197's approved plan, question 4 (Widen): a maximized card in a wide
 // window no longer reads in its top left corner. Prose keeps its 66ch measure
-// and a drawing its own width, both centred; tables, code and pictures take
-// more room, up to a limit, centred; a preview takes the window up to that
-// limit. The captain's rule beside it: nothing scales the card, so type keeps
-// the size the display setting and the app's Size give it.
+// and a drawing its own width, both centred; tables, code and pictures in the
+// reading flow take more room, up to a limit, centred. The captain's answers
+// to the review: one in a folded section or a panel stays in its box, and a
+// preview keeps the Full card's 1,040 px, centred. The captain's rule beside
+// it all: nothing scales the card, so type keeps the size the display setting
+// and the app's Size give it.
 
 const READING = "Compare the two release plans";
 const PREVIEW = "Preview of the release page";
@@ -22,19 +23,37 @@ const PICTURE = 1_600;
 const PICTURE_SRC = `data:image/svg+xml,${encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" width="${PICTURE}" height="400"><rect width="100%" height="100%" fill="teal"/></svg>`,
 )}`;
+const TALL_SRC = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${PICTURE}" height="${PICTURE}"><rect width="100%" height="100%" fill="olive"/></svg>`,
+)}`;
+const SMALL_SRC = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="200"><rect width="100%" height="100%" fill="navy"/></svg>`,
+)}`;
 const READING_BODY =
   `<p>I recommend the second plan: it keeps billing and login in one release, so people sign in once and see one set of changes.</p>` +
   `<figure aria-label="Two plans"><svg viewBox="0 0 ${DRAWING} 120" width="100%"><rect x="0" y="20" width="340" height="80"/></svg></figure>` +
   `<table><tr><th>Plan</th><th>Ships</th></tr><tr><td>One</td><td>Tuesday</td></tr></table>` +
   `<pre>pnpm release --plan two</pre>` +
-  `<img src="${PICTURE_SRC}" alt="The release calendar" width="${PICTURE}" height="400">`;
+  `<img src="${PICTURE_SRC}" alt="The release calendar" width="${PICTURE}" height="400">` +
+  `<div class="inf-row"><img data-in-row src="${PICTURE_SRC}" alt="The calendar beside its note" width="${PICTURE}" height="400"><p>Billing moves to Tuesday.</p></div>` +
+  `<table data-fixed style="table-layout:fixed"><thead><tr><th>Before</th><th>After</th></tr></thead><tbody><tr>` +
+  `<td><figure style="margin:0"><img data-in-cell src="${TALL_SRC}" alt="The calendar before" width="${PICTURE}" height="${PICTURE}"></figure></td>` +
+  `<td><figure style="margin:0"><img src="${SMALL_SRC}" alt="The calendar after" width="800" height="200"></figure></td>` +
+  `</tr></tbody></table>` +
+  `<details open><summary>Evidence</summary><table data-folded><tr><th>Plan</th><th>Ships</th></tr><tr><td>Two</td><td>Tuesday</td></tr></table></details>` +
+  `<div class="inf-panel"><pre data-paneled>${"pnpm release --plan two ".repeat(12)}</pre></div>`;
+// The first mate's revision after the captain saw the card: a new paragraph and a
+// new table, each drawn with a change bar.
+const REVISED_BODY = `${READING_BODY}<p data-new>Login ships with billing.</p><table data-new><tr><td>Login</td><td>Tuesday</td></tr></table>`;
 const PREVIEW_BODY = `<style>.page { display: grid; grid-template-columns: 200px 1fr; }</style><div class="page"><nav>Releases</nav><p>Release page</p></div>`;
 
 /** An element's box across the frame: its left edge, its width, and how far its centre is from the frame's. */
 type Across = { left: number; width: number; offCentre: number };
 type Read = {
   boxes: Record<string, Across>;
-  marked: boolean;
+  marked: string | null;
+  /** Each change bar's right edge less its new part's left edge: at most 0 when the bar sits beside it. */
+  barOverlap: number[];
   size: string;
   zoom: string;
 };
@@ -53,7 +72,14 @@ function readBody(selectors: string[]): Read {
   }
   return {
     boxes,
-    marked: document.documentElement.hasAttribute("data-inf-maximized"),
+    marked: document.documentElement.getAttribute("data-inf-maximized"),
+    barOverlap: [...document.querySelectorAll<HTMLElement>("[data-inf-bar]")].map((bar) => {
+      const anchor = bar.style.getPropertyValue("position-anchor");
+      const part = [...document.querySelectorAll("[data-inf-changed]")].find(
+        (changed) => getComputedStyle(changed).getPropertyValue("anchor-name") === anchor,
+      ) as Element;
+      return bar.getBoundingClientRect().right - part.getBoundingClientRect().left;
+    }),
     size: getComputedStyle(document.querySelector("p") as Element).fontSize,
     zoom: getComputedStyle(document.documentElement).zoom,
   };
@@ -88,7 +114,7 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   const bridge = fakeBridge(
     await seededHome({
       cards: [
-        { title: READING, body: READING_BODY },
+        { title: READING, body: READING_BODY, revised: REVISED_BODY },
         { title: PREVIEW, body: PREVIEW_BODY },
       ],
     }),
@@ -101,13 +127,30 @@ test("a maximized card in a wide window centres its text and drawing and widens 
 
   const stage = await read(READING, "p", "svg");
   // On the stage the body still starts at its left edge.
-  expect(stage.marked).toBe(false);
+  expect(stage.marked).toBe(null);
+  expect(stage.barOverlap).toHaveLength(2);
   expect(stage.boxes.svg?.left).toBe(stage.boxes.p?.left);
 
   await maximize();
-  await expect.poll(async () => (await read(READING)).marked).toBe(true);
+  // The change bars' own style block does not make the revised card a preview.
+  await expect.poll(async () => (await read(READING)).marked).toBe("reading");
   await expect.poll(async () => (await box(READING, "p")).offCentre).toBeLessThanOrEqual(1);
-  const wide = await read(READING, "p", "svg", "table", "pre", "img");
+  const wide = await read(
+    READING,
+    "p",
+    "svg",
+    "table",
+    "pre",
+    "img",
+    "[data-in-row]",
+    "table[data-fixed]",
+    "table[data-fixed] td",
+    "table[data-fixed] td + td",
+    "details",
+    "table[data-folded]",
+    ".inf-panel",
+    "pre[data-paneled]",
+  );
   const {
     p: text,
     svg: drawing,
@@ -123,18 +166,49 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   expect(code?.offCentre).toBeLessThanOrEqual(1);
   expect(picture?.width).toBe(PICTURE);
   expect(picture?.offCentre).toBeLessThanOrEqual(1);
+  // A picture in a row stays in the row, inside the text's column.
+  const inRow = wide.boxes["[data-in-row]"] as Across;
+  expect(inRow.left).toBeGreaterThanOrEqual((text?.left ?? 0) - 1);
+  expect(inRow.left + inRow.width).toBeLessThanOrEqual((text?.left ?? 0) + (text?.width ?? 0) + 1);
+  // A Before and After table keeps its columns even across the whole room, and
+  // its pictures stand as tall as a picture on its own.
+  const fixed = wide.boxes["table[data-fixed]"] as Across;
+  expect(fixed.width).toBeGreaterThan(CARD_SIZES.full);
+  expect(fixed.offCentre).toBeLessThanOrEqual(1);
+  expect(wide.boxes["table[data-fixed] td"]?.width).toBe(
+    wide.boxes["table[data-fixed] td + td"]?.width,
+  );
+  const inCell = await inCardBody(
+    READING,
+    () => (document.querySelector("[data-in-cell]") as Element).getBoundingClientRect().height,
+    [],
+  );
+  expect(inCell).toBe(720);
+  // A table in a folded section and code in a panel stay inside their box.
+  for (const [inner, outer] of [
+    ["table[data-folded]", "details"],
+    ["pre[data-paneled]", ".inf-panel"],
+  ] as const) {
+    const { left, width } = wide.boxes[inner] as Across;
+    const box = wide.boxes[outer] as Across;
+    expect(left).toBeGreaterThanOrEqual(box.left);
+    expect(left + width).toBeLessThanOrEqual(box.left + box.width);
+  }
+  // Each change bar sits beside its new part, the table that breaks out of the column too.
+  expect(wide.barOverlap).toHaveLength(2);
+  for (const overlap of wide.barOverlap) expect(overlap).toBeLessThanOrEqual(0);
   expect(wide.size).toBe(stage.size);
   expect(wide.zoom).toBe(stage.zoom);
 
   await restore();
-  await expect.poll(async () => (await read(READING)).marked).toBe(false);
+  await expect.poll(async () => (await read(READING)).marked).toBe(null);
   await expect.poll(async () => (await box(READING, "p")).left).toBe(stage.boxes.p?.left);
 
-  // A preview lays out its own measure: it takes the window up to the limit, centred.
+  // A preview keeps the layout its author wrote for a Full card, centred.
   await showCard(PREVIEW);
   await bodyDrawn(PREVIEW);
   await maximize();
-  await expect.poll(async () => (await read(PREVIEW)).marked).toBe(true);
-  await expect.poll(async () => (await box(PREVIEW, "body")).width).toBe(MAXIMIZED_WIDEST_PX);
+  await expect.poll(async () => (await read(PREVIEW)).marked).toBe("preview");
+  await expect.poll(async () => (await box(PREVIEW, "body")).width).toBe(1_040);
   expect((await box(PREVIEW, "body")).offCentre).toBeLessThanOrEqual(1);
 });
