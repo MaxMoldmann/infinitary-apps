@@ -79,7 +79,8 @@ public enum PhoneRecord {
             : mark == "starting" ? .starting
             : !work ? nil
             : startable ? (task.startNotice != nil ? .tryAgain : .start)
-            : mark == "interrupted" ? .continue : nil
+            // A held turn crashed the app twice: Continue would replay it, as the Mac's `recordBarOf` says.
+            : mark == "interrupted" && task.workPosture?.crashHeld != true ? .continue : nil
         return Bar(end: mark == "starting" ? nil : end, next: next,
                    blocked: next == .starting || ((next == .start || next == .tryAgain) && blocked))
     }

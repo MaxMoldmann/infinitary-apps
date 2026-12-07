@@ -122,7 +122,9 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
             ? task.startNotice
               ? "try-again"
               : "start"
-            : mark === "interrupted"
+            : // A held turn crashed the app twice: Continue would replay it, and the
+              // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
+              mark === "interrupted" && !task.workPosture?.crashHeld
               ? "continue"
               : null;
   return {
