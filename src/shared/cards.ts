@@ -1051,10 +1051,11 @@ export const cardSchema = z.strictObject({
   /**
    * The projects a first mate card is about (#311), which its head draws as
    * project parts before "first mate": the project of the task its buttons
-   * act on, then those of the tasks it named as related, in that order, one
-   * each, with the task that brought each project in. Host-computed on the
-   * stage's snapshot (`firstmateCardProjects`), never stored on the row and
-   * never an author's; absent on every other card and on one about no task.
+   * act on, then those of the tasks its newest emit named as related, in
+   * that order, one each, with the task that brought each project in.
+   * Host-computed on the stage's snapshot (`firstmateCardProjects`), never
+   * stored on the row and never an author's; absent on every other card and
+   * on one about no task.
    */
   projects: z
     .array(z.strictObject({ projectId: z.string(), key: z.string(), taskId: z.string() }))

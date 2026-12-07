@@ -1108,8 +1108,7 @@ test("a task key in a choice's label opens its task and leaves the choice as it 
 
 /**
  * Two projects with a task each, and a first mate decision whose buttons act
- * on the desktop task and which named the website task in `related`, kept
- * as the related link `emit_card` writes from the card's record.
+ * on the desktop task and which named the website task in `related`.
  */
 function seedFirstmateCard(userDataDir: string) {
   const db = openDatabase(userDataDir);
@@ -1135,6 +1134,14 @@ function seedFirstmateCard(userDataDir: string) {
       title: "Refresh the website copy",
       repoId: "WEB",
       ...unstarted,
+    });
+    // What emit_card writes for a decision on a task naming another: the
+    // filing line carrying the named task, and the related link.
+    tasks.capture.recordCardRaised(release.id, {
+      cardId: "fm-card-release",
+      kind: "decision",
+      title: FIRSTMATE_CARD,
+      related: [copy.id],
     });
     tasks.graph.link(release.id, copy.id, "related", "firstmate");
     new CardStore(db).upsert({
