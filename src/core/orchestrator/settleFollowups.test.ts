@@ -88,6 +88,10 @@ describe("the follow-up rows on a merge card", () => {
     expect(titles["SCR-2"]).toBe(
       "It waits for your word to start. It does not hold this merge up. Your first mate’s verdict: Worth a look after the meter rewrite.",
     );
+    // A when-ready filing has no filing state, so its hover adds nothing.
+    expect(titles["SCR-6"]).toBe(
+      "It waits for this to merge, then starts. It does not hold this merge up.",
+    );
     expect(body).toContain("Flaky meter test");
     // A card with no settle action says nothing: this is a landing decision.
     supervisor.addFirstmateCard({

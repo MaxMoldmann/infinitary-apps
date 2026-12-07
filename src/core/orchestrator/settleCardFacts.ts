@@ -308,7 +308,8 @@ export function emittedSettleFacts(
 
 type FollowupState = "hold" | "after" | "deferred" | "working" | "queued" | "backlog";
 /**
- * Row order on a settle card, and each state's word and hover sentence. The
+ * Row order on a settle card, and each state's word and hover sentence,
+ * except `deferred`, whose words are catalog messages (`followupNotice`). The
  * last three are the Tasks panel's own group words (src/shared/nowPanel.ts).
  */
 const FOLLOWUP_STATES: FollowupState[] = [
