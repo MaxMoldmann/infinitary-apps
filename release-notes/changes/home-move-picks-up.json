@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "devices",
       "title": "Moving your first mate waits for a computer that drops out, and picks up where it stopped",
-      "body": "When the computer your first mate moves to goes out of reach during the copy, the move now waits for it and carries on once it is back, instead of failing. A move that stopped part way leaves what arrived there, so the next move sends only what is missing. A move that arrives or that you cancel removes what earlier moves left there.",
+      "body": "When the computer your first mate moves to goes out of reach during the copy, the move now waits for it and carries on once it is back, instead of failing. From this version on, a move that stopped part way leaves what arrived there, so the next move sends only what is missing; what a move of an earlier version left is copied again. A move that arrives or that you cancel removes what earlier moves left there.",
       "picture": {
         "dark": "home-move-picks-up-dark.webp",
         "light": "home-move-picks-up-light.webp",

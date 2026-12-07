@@ -896,7 +896,7 @@ The sheet waits for the whole list, saying Checking, about a second for every 10
 The record arrives once: each file waits in `home-arriving/` and is renamed into the data folder, copied only across disks.
 Each project is counted at the size git gives its objects, packed and loose, within 10 seconds or as nothing, and counts twice, since its bundle stands beside its clone until the arrival ends.
 The database counts once more, for its rewrite in place, and 20 GB stays free after the move (`MOVE_RESERVE_BYTES`), which also covers the started tasks that move first, whose size is unknown until they are packed.
-What earlier unfinished moves left in `home-arriving/` counts as free room on that disk, as that computer answers it (`leftBytes`, contract change `home-move-resume`; below, "What an earlier move left"): the move takes what still matches and the rest goes once it arrives.
+What earlier unfinished moves left in `home-arriving/`, by the lists of what arrived whole they kept, counts as free room on that disk, as that computer answers it (`leftBytes`, contract change `home-move-resume`; below, "What an earlier move left"): the move takes what still matches and the rest goes once it arrives.
 On one disk the destination needs the record, twice the projects, the database and the 20 GB.
 When `home-arriving/` is on another disk than the data folder, the computer answers that disk's free space too (`holdingFreeBytes`, contract change `home-move-holding-space`): that disk needs the record and the projects, the data folder's disk the record, the projects, the database and the 20 GB, and the line names the disk furthest short, with its free space, what the move needs there and how much to free (`devicesMoveSpace`).
 A computer without the change is counted on one disk.
@@ -938,7 +938,7 @@ The stop and everything after it keep their own rules (below, "The stop"): out o
 
 A move that fails before the stop leaves what arrived on that computer for the next move to take, where it speaks `home-move-resume`; to a computer without it the old home sends the abandon as before.
 A move whose old home quit or crashed part way leaves it the same way.
-A new move to that computer reads what earlier moves left there in its Ready list (`leftBytes`), and when they left anything it asks, before each file crosses, whether that computer holds it (`inf:home:holds`): up to `STANDBY_FILES_PER_ORDER` files with their path, size and SHA-256, answered with the places in the list of those it lacks, as a kept copy's `inf:standby:lacks` answers.
+A new move to that computer reads what earlier moves left there in its Ready list (`leftBytes`, the sizes in each earlier move's list of what arrived whole), and when they left anything it asks, before each file crosses, whether that computer holds it (`inf:home:holds`): up to `STANDBY_FILES_PER_ORDER` files with their path, size and SHA-256, answered with the places in the list of those it lacks, as a kept copy's `inf:standby:lacks` answers.
 The destination takes a file an earlier move left with the same path, size and SHA-256 into the new move's folder by a rename, and removes a copy of that path with other bytes; only what it lacks crosses.
 A small file is hashed from the bytes already read for its pack; a larger one is hashed from its copy in `home-moving/` before it is asked; a database's copy is taken new, so it always crosses.
 The last pass at the stop asks nothing, since what changed then crosses anyway.
@@ -946,6 +946,7 @@ A holds order that fails for another reason than out of reach or a Cancel counts
 An earlier move here is one whose folder holds neither the arrival, nor `arriving.json`, nor the move's list of files, with no order of its being answered and no takeover laying out its files there (`IncomingHomeMove.filesOf` to the end of its arrive): a move that reached the stop is left for its own old home, since only this computer's answer to it decides where the first mate runs.
 Once a move arrives, or its old home sends its abandon with `cancelled` because the captain cancelled it, the destination removes every earlier move's folder, off the event loop's thread.
 A lock an earlier move made stays: it is this computer's lock from then on, which a later move or the copy kept here may have sealed Secrets to.
+A folder a move of an app version before `home-move-resume` left holds no list of what arrived whole: the Ready list counts none of it as room, a later move asks nothing on its account and copies those files again, and the destination removes it with the other earlier moves' folders once a move arrives or is cancelled.
 
 ### The stop
 
