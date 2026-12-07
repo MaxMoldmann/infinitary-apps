@@ -282,7 +282,8 @@ export class DiskVolumeReader {
 
   private readOwn(path: string, expected: Placed): Promise<void> {
     this.reading.add(path);
-    return volumeThread.read(path)
+    return volumeThread
+      .read(path)
       .catch(() => undefined)
       .then((result) => {
         this.reading.delete(path);
