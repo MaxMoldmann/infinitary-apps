@@ -65,6 +65,12 @@ export function finishAnthropicStream(
 }
 
 export function writeAnthropicText(res: ServerResponse, index: number, text: string): void {
+  writeAnthropicTextStart(res, index, text);
+  writeAnthropicTextEnd(res, index, "");
+}
+
+/** A text block opened with its first words, left open for `writeAnthropicTextEnd`. */
+export function writeAnthropicTextStart(res: ServerResponse, index: number, text: string): void {
   writeAnthropicEvent(res, "content_block_start", {
     type: "content_block_start",
     index,
@@ -75,6 +81,16 @@ export function writeAnthropicText(res: ServerResponse, index: number, text: str
     index,
     delta: { type: "text_delta", text },
   });
+}
+
+/** The rest of an open text block's words, and its close. */
+export function writeAnthropicTextEnd(res: ServerResponse, index: number, text: string): void {
+  if (text)
+    writeAnthropicEvent(res, "content_block_delta", {
+      type: "content_block_delta",
+      index,
+      delta: { type: "text_delta", text },
+    });
   writeAnthropicEvent(res, "content_block_stop", { type: "content_block_stop", index });
 }
 
@@ -131,6 +147,8 @@ export type Reply = (request: StubRequest, res: ServerResponse) => void;
 export type StubApi = {
   url: string;
   requests: StubRequest[];
+  /** The client's own requests (`isApp` false), answered at once and kept only to be counted. */
+  housekeeping: StubRequest["body"][];
   answer: (reply: Reply) => void;
   /** The next of the app's requests, once it arrives. */
   nextRequest: () => Promise<StubRequest>;
@@ -147,12 +165,13 @@ function carriesAppTools(body: StubRequest["body"]): boolean {
 /**
  * A local Anthropic API. `isApp` tells the app's own requests - kept and
  * answered by the test's script - from a client's housekeeping, which is
- * answered at once and kept nowhere.
+ * answered at once and kept apart.
  */
 export async function startStubApi(
   isApp: (body: StubRequest["body"]) => boolean = carriesAppTools,
 ): Promise<StubApi> {
   const requests: StubRequest[] = [];
+  const housekeeping: StubRequest["body"][] = [];
   let reply: Reply = (request, res) => answerText(request, res, "Aye.");
   let waiting: ((request: StubRequest) => void)[] = [];
   const open = new Set<ServerResponse>();
@@ -173,6 +192,7 @@ export async function startStubApi(
         // Not a messages request.
       }
       if (!req.url?.includes("/messages") || !isApp(body)) {
+        if (req.url?.includes("/messages")) housekeeping.push(body);
         answerText({ n: 0 }, res, "ok");
         return;
       }
@@ -200,6 +220,7 @@ export async function startStubApi(
   return {
     url: `http://127.0.0.1:${port}`,
     requests,
+    housekeeping,
     answer: (next) => {
       reply = next;
     },
