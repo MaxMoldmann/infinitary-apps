@@ -102,6 +102,25 @@ export function withoutWordsMarks(text: string): string {
 }
 
 /**
+ * A saved user entry's content as the text the host served, whichever backend kept it: Pi and
+ * Antigravity keep the one served string with its words marks, the Claude client the text blocks
+ * the marks cut it into (`servedTextBlocks`), so its text parts join with nothing between them and
+ * the marks drop. Every part that is not text, such as a picture, reads as nothing.
+ */
+export function userTextOf(content: unknown): string {
+  const parts = Array.isArray(content) ? content : [content];
+  return withoutWordsMarks(
+    parts
+      .map((part) => {
+        if (typeof part === "string") return part;
+        const typed = part as { type?: unknown; text?: unknown } | null;
+        return typed && typed.type === "text" && typeof typed.text === "string" ? typed.text : "";
+      })
+      .join(""),
+  );
+}
+
+/**
  * A served text as the model's text blocks, cut at every words mark with
  * the marks dropped: the blocks joined are `withoutWordsMarks(text)`. A
  * piece holding only white space joins the block before it (the one after,

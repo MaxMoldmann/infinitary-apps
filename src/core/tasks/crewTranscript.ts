@@ -19,7 +19,7 @@ import {
   type CrewTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
-import { withoutWordsMarks } from "@shared/servedFrame";
+import { userTextOf, withoutWordsMarks } from "@shared/servedFrame";
 import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
@@ -943,18 +943,6 @@ function textOf(content: unknown): string {
     )
     .filter(Boolean)
     .join("\n");
-}
-
-/**
- * A user entry's words as the host served them, whichever backend kept it: Pi and Antigravity keep
- * the one served string with its words marks, the Claude client keeps the text blocks the marks cut
- * it into (`servedTextBlocks`), so the blocks join with nothing between them and the marks drop.
- */
-function userTextOf(content: unknown): string {
-  const parts = Array.isArray(content) ? content : [content];
-  return withoutWordsMarks(
-    parts.map((part) => (typeof part === "string" ? part : textOf([part]))).join(""),
-  );
 }
 
 function timeOf(entry: JsonRecord): number | null {
