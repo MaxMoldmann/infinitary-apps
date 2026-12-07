@@ -438,8 +438,7 @@ describe("where a task runs", () => {
   // Intent: outside request #341 and docs/devices.md, "What a computer can
   // do": a computer whose Can take work is off is offered no new task. The
   // first mate's Runs on is refused with the way to turn it on, and a task
-  // whose own Runs on names it, a review following its builder there
-  // included, starts on this Mac instead.
+  // whose own Runs on names it starts on this Mac instead.
   it("places no new task on a computer whose Can take work is off", () => {
     const machines = {
       ...oneComputer().machines,

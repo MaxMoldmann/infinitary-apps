@@ -363,8 +363,9 @@ export class TaskPlacement {
   private runsOnFor(record: PlacementRecord): string | null {
     const own = this.ownRunsOn(record);
     const target = own ? own.deviceId : this.runsOnOf(record);
-    // A computer whose Can take work is off starts no new task, a review
-    // following its builder included: it starts on this Mac instead.
+    // A computer whose Can take work is off starts no new task: it starts on
+    // this Mac instead. A review never reaches here, as it runs with its
+    // builder (`placementOf`), finishing work already there.
     return target && target !== AUTOMATIC_COMPUTER && !this.takesNewWork(target) ? null : target;
   }
 
