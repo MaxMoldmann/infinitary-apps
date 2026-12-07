@@ -187,8 +187,8 @@ export function placeCustomApiFailure(
               ? m.accountsCustomApiTestSlowAtLevel({
                   model,
                   level: reasoningWord({ level: context.timedOutAt.level }),
-                  reached: String(context.timedOutAt.reached),
-                  levels: String(context.timedOutAt.levels),
+                  reached: formatNumber(context.timedOutAt.reached),
+                  levels: formatNumber(context.timedOutAt.levels),
                 })
               : m.accountsCustomApiTestSlow({ model }),
           }
