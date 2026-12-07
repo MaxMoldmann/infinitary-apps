@@ -746,6 +746,7 @@ export const THREAD_APP_CARD_PREAMBLE = appCardThreadPreamble(THIS_CARD_RELAY);
  */
 export function threadEndedCard(messageId: number | undefined): string {
   const named = messageId !== undefined ? ` ${messageId}` : "";
+  // i18n-exempt: a wake served to the crewmate, never shown to a person
   return `This card had already ended when the captain wrote, so it takes no revision, and ${appTool("emit_card")} under its id would show it to them again. Answer in its thread with ${appTool("reply")} on this card_id naming answers_message${named}: the line answers them, dated after the card ended. Anything new they must decide goes on a new card of its own.`;
 }
 
