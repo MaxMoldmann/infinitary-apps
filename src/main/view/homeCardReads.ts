@@ -3,19 +3,21 @@ import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { homeTakesChoiceAttachments } from "@shared/choiceCarried";
 import { hasSince16, readsSeenUpdate } from "@shared/contractFeatures";
+import type { ThisMac } from "@shared/devices";
 import { CREWMATE_TAB_FILES } from "./crewmateTabFiles";
 
 const CARD_DRAFTS_CHANGE = contractChange(CARD_DRAFTS);
 
 /** What a view's cards ask of the first mate there, as `ThisMac` carries it (docs/view.md, "What the cards there read"). */
-export type HomeCardReads = {
-  cardAnnotations?: true;
-  notePlaces?: true;
-  choiceAttachments?: true;
-  crewmateFiles?: true;
-  seenUpdates?: true;
-  cardDrafts?: true;
-};
+export type HomeCardReads = Pick<
+  Extract<ThisMac, { role: "view" }>,
+  | "cardAnnotations"
+  | "notePlaces"
+  | "choiceAttachments"
+  | "crewmateFiles"
+  | "seenUpdates"
+  | "cardDrafts"
+>;
 
 /**
  * The card requests the first mate there takes, read from its latest welcome:
