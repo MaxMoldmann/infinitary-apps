@@ -16,6 +16,7 @@ import {
 } from "@core/helper/runAgent";
 import { userUnitsDir } from "@core/helper/serviceLifecycle";
 import { type RunInstance, windowsAccount } from "@core/helper/windowsTask";
+import type { HostPresence } from "@core/host";
 import { hostPlatform } from "@core/platform";
 import { runLabelOf } from "@shared/codeNames";
 import { settingFrom } from "@shared/envSettings";
@@ -181,4 +182,24 @@ export function commandStarter(options: {
       }
     },
   };
+}
+
+/**
+ * Start at login starts the command where the window starts it, never the
+ * window: a login item the window had moves to the command once the service
+ * manager took it, since a window whose start failed runs its first mate
+ * itself and keeps its own.
+ */
+export async function moveLoginToCommand(
+  starter: CommandStarter,
+  presence: Pick<HostPresence, "getStartAtLogin" | "setStartAtLogin">,
+  started: Promise<boolean>,
+): Promise<void> {
+  if (!(await started) || !presence.getStartAtLogin()) return;
+  try {
+    starter.atLogin.set(true);
+    presence.setStartAtLogin(false);
+  } catch (error) {
+    console.warn(`[run] Start at login stays the window's: ${(error as Error).message}`);
+  }
 }

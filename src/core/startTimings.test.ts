@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { StartTimings } from "./startTimings";
+import { LaunchMarks, StartTimings } from "./startTimings";
 
 // INF-9443 / INF-9464: write each core start step's duration to run.log
 // via `[start] <step>: <ms> ms` and `[start] total: <ms> ms`.
@@ -37,5 +37,39 @@ describe("StartTimings", () => {
     expect(timings.mark("shell path")).toBe(0);
     expect(timings.finish()).toBe(0);
     expect(lines).toEqual(["[start] shell path: 0 ms", "[start] total: 0 ms"]);
+  });
+});
+
+// The approved plan's window-first part: the window's process records when its launch reached
+// each moment, from the process's start, beside the core's start steps.
+describe("LaunchMarks", () => {
+  it("logs each moment once, in milliseconds from the process's start", () => {
+    const ticks = [412.4, 530.6, 811.2, 1290.5];
+    let index = 0;
+    const lines: string[] = [];
+    const marks = new LaunchMarks(
+      (line) => lines.push(line),
+      () => ticks[index++] ?? 9_999,
+    );
+
+    expect(marks.mark("appReady")).toBe(412.4);
+    expect(marks.mark("windowCreated")).toBe(530.6);
+    expect(marks.mark("firstFrame")).toBe(811.2);
+    expect(marks.mark("firstMateConnected")).toBe(1290.5);
+    // A first mate that welcomes the window again is not the launch.
+    expect(marks.mark("firstMateConnected")).toBe(1290.5);
+
+    expect(lines).toEqual([
+      "[launch] app ready: 412 ms",
+      "[launch] window created: 531 ms",
+      "[launch] first frame: 811 ms",
+      "[launch] first mate connected: 1291 ms",
+    ]);
+    expect(marks.read()).toEqual({
+      appReady: 412.4,
+      windowCreated: 530.6,
+      firstFrame: 811.2,
+      firstMateConnected: 1290.5,
+    });
   });
 });
