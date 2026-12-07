@@ -14,19 +14,12 @@ import {
   jcodeEnabled,
 } from "./jcodeInstance";
 import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession";
-import {
-  JCODE_CODING_TOOLS,
-  JCODE_TOOL_DEADLINE_MS,
-  type JcodeToolHooks,
-  jcodeToolsOf,
-} from "./jcodeTools";
+import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTools";
 
 const HOME = "/tmp/jcode-unit-home";
 const MODEL = { provider: "infinitary-stub", id: "stub-1" };
 
-function crewmateSpec(
-  binding: SessionSpec["binding"] = { backend: "jcode", home: HOME },
-): SessionSpec {
+function crewmateSpec(binding: SessionSpec["binding"] = { backend: "jcode" }): SessionSpec {
   const spec = crewmateSessionSpec(
     appPathsFor(join(HOME, "app")),
     { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: HOME, model: MODEL },
@@ -107,7 +100,7 @@ describe("the app's tools, as Jcode custom tools", () => {
     expect(tool.name).toBe("look_up");
     expect(tool.description).toBe("Read a named thing.");
     expect(tool.parameters).toEqual(lookUp.parameters);
-    expect(tool.timeoutMs).toBe(JCODE_TOOL_DEADLINE_MS);
+    expect(tool.timeoutMs).toBe(60_000);
     expect(JCODE_CODING_TOOLS).toEqual(["read", "bash", "edit", "write"]);
   });
 
