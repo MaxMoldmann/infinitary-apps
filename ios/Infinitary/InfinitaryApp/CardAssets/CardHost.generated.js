@@ -46860,6 +46860,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Answers now`;
   }
+  function devicesFirstMatesCannotControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنه التحكم فيه`;
+      case "de":
+        return `Kann ihn nicht steuern`;
+      case "es":
+        return `No puede controlarlo`;
+      case "fr":
+        return `Ne peut pas le contrôler`;
+      case "ja":
+        return `操作できません`;
+      case "ko":
+        return `제어할 수 없어요`;
+      case "pt-BR":
+        return `Não pode controlá-lo`;
+      case "vi":
+        return `Không thể điều khiển`;
+      case "zh-Hans":
+        return `无法控制它`;
+      case "zh-Hant":
+        return `無法控制它`;
+      case "en-XA":
+        return `[Çáññöţ çöñţŕöļ îţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot control it‬`;
+    }
+    return `Cannot control it`;
+  }
   function devicesFirstMatesChecking() {
     switch (currentLanguage()) {
       case "ar":
@@ -82845,6 +82874,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Every project is shown‬`;
     }
     return `Every project is shown`;
+  }
+  function refuseFirstMateCannotControl() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن لهذا الكمبيوتر التحكم فيه`;
+      case "de":
+        return `Dieser Computer kann ihn nicht steuern`;
+      case "es":
+        return `Este ordenador no puede controlarlo`;
+      case "fr":
+        return `Cet ordinateur ne peut pas le contrôler`;
+      case "ja":
+        return `このコンピュータからは操作できません`;
+      case "ko":
+        return `이 컴퓨터에서는 제어할 수 없어요`;
+      case "pt-BR":
+        return `Este computador não pode controlá-lo`;
+      case "vi":
+        return `Máy tính này không thể điều khiển nó`;
+      case "zh-Hans":
+        return `这台电脑无法控制它`;
+      case "zh-Hant":
+        return `這台電腦無法控制它`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñţŕöļ îţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot control it‬`;
+    }
+    return `This computer cannot control it`;
   }
   function refuseFirstMateShownNow() {
     switch (currentLanguage()) {
@@ -170742,6 +170800,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesCarryStayed,
     devicesFirstMatesAdd,
     devicesFirstMatesAnswers,
+    devicesFirstMatesCannotControl,
     devicesFirstMatesChecking,
     devicesFirstMatesLineOwn,
     devicesFirstMatesLineOwnNamed,
@@ -171859,6 +171918,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     refuseDevicesOn,
     refuseEachNewCardWasAlreadyShown,
     refuseEveryProjectIsShown,
+    refuseFirstMateCannotControl,
     refuseFirstMateShownNow,
     refuseInfinitaryCouldNotConfirmHowThisCopy,
     refuseNoCardIsShown,
@@ -175915,6 +175975,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesCarryStayed": ["count", "from"],
     "devicesFirstMatesAdd": [],
     "devicesFirstMatesAnswers": [],
+    "devicesFirstMatesCannotControl": [],
     "devicesFirstMatesChecking": [],
     "devicesFirstMatesLineOwn": [],
     "devicesFirstMatesLineOwnNamed": ["name"],
@@ -177032,6 +177093,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "refuseDevicesOn": ["home"],
     "refuseEachNewCardWasAlreadyShown": [],
     "refuseEveryProjectIsShown": [],
+    "refuseFirstMateCannotControl": [],
     "refuseFirstMateShownNow": [],
     "refuseInfinitaryCouldNotConfirmHowThisCopy": [],
     "refuseNoCardIsShown": [],

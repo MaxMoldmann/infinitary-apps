@@ -42,7 +42,7 @@ const FIRST_MATES: FirstMatesView = {
 test("a first mate that cut this computer's control reads Cannot control it, with no switch to it", async () => {
   const bridge = fakeBridge(freshHome());
   bridge.answer("inf:devices:first-mates", FIRST_MATES);
-  bridge.answer("inf:devices:show-first-mate", true);
+  bridge.answer("inf:devices:show-first-mate", { shown: true });
   bridge.answer("inf:devices:list", []);
   bridge.answer("inf:devices:addresses", ADDRESSES);
   bridge.answer("inf:devices:sign-ins", []);
