@@ -98,7 +98,7 @@ With no recorder, which is every build but an alpha, a step only runs; with one,
 
 Each stall's line, started or completed, carries `step` when the main thread was inside a step or a step's promised work was outstanding:
 
-- `running`: the step whose synchronous work the main thread was in when the stall began, with `triggers` naming what set off a `presentation-refresh` or `board-push` run (such as the task event kind, `inbox`, `tick`, `crew-counts`, or `presentation-republish`, annotated with `@<step>` when scheduled inside another timed step).
+- `running`: the step whose synchronous work the main thread was in when the stall began, with `triggers` naming what set off a `presentation-refresh` or `board-push` run (such as the task event kind, `inbox`, `tick`, `crew-counts`, `presentation-republish`, or `presentation-invalidate:<source>` with who invalidated the presentation: `computer-loads`, `load-line`, `cards` or `projects`), annotated with `@<step>` when scheduled inside another timed step.
 - `unsettled`: the steps whose promises had not settled yet.
 
 The main thread tells the watchdog each time the running step or the unsettled set changes, as a message apart from the heartbeat, so the tag is what the main thread said just before it stopped.
@@ -142,8 +142,13 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
 - `settle-facts` and `held-recheck`: the check watch's work once its reads came back, and `evidence-record`, a check reading's record writes (`ChangeChecks.readWatched`).
 - `card-broadcast` and `card-presentation`: the card stack's broadcast timer and its presentation check.
+- `load-reading`, `load-line` and `resource-feed`, tallied: keeping each reading of a work computer's declared runs (`ComputerLoads`), this computer's heavy-run line's watch, and the resource feed's rounds and pushes.
+- `standby-rescan` and `standby-look-over`: the standby stream's rescan, and, tallied, each turn of its look over the record and what it does with what it found.
+- `quota-reading` and `quota-snapshot`: keeping an allowance reading as it lands, and each snapshot's push to the rest of the app.
+- `catalog-refresh` and `account-liveness`: the model lists' refresh and the daily sign-in sweep.
 
-Other timers, such as the personal workspace's poll, the load line's refresh and the standby stream's rescan, run in no step, and a stall's `ran` shows how much time that leaves.
+INF-10149 found half of an alpha run's stall time in no step and its most frequent board push traced only by elimination, which is why these timers run as steps and each presentation invalidation names its source.
+Other timers, such as the personal workspace's poll and the resource feed's idle disk reading, run in no step, and a stall's `ran` shows how much time that leaves.
 
 ## The system's memory
 
