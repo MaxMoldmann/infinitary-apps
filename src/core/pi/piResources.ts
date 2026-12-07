@@ -442,22 +442,26 @@ export const CREWMATE_BROWSER_LINE = crewmateBrowserLine();
  * How a crewmate finds pages on the web (INF-10079's approved plan, part 1):
  * with its provider's search tool, reading a found page from its shell, so no
  * browser window shows on the person's desktop and no search engine's human
- * check stops it. The task's browser is for using a page. With no search tool
- * it works from addresses it knows and reports what it could not find.
+ * check stops it. The task's browser is for using a page. A crewmate with no
+ * search tool still searches in its task's browser, since nothing else finds a
+ * page it does not know, and moves to another search engine at a check.
  */
 export function crewmateSearchLine(search: CrewSearch | null, browser: boolean): string {
-  // i18n-exempt: served to a crewmate model, not shown to a person
-  const loads = search?.loadsBy ? `, which ${search.loadsBy} loads by name` : "";
-  // i18n-exempt: served to a crewmate model, not shown to a person
-  const withTool = `To find pages on the web, search with your \`${search?.tool}\` tool${loads}, and read the pages it finds from your shell.`;
-  const withNone =
+  if (search) {
     // i18n-exempt: served to a crewmate model, not shown to a person
-    "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
-  const useOnly =
+    const loads = search.loadsBy ? `, which ${search.loadsBy} loads by name` : "";
     // i18n-exempt: served to a crewmate model, not shown to a person
-    "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
-  const find = search ? withTool : withNone;
-  return browser ? `${find} ${useOnly}` : find;
+    const find = `To find pages on the web, search with your \`${search.tool}\` tool${loads}, and read the pages it finds from your shell.`;
+    const useOnly =
+      // i18n-exempt: served to a crewmate model, not shown to a person
+      "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
+    return browser ? `${find} ${useOnly}` : find;
+  }
+  if (!browser)
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    return "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  return "You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.";
 }
 
 /**

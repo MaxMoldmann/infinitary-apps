@@ -207,7 +207,7 @@ describe('a frame on the page (docs/task-browser.md, "Frames")', () => {
     ] as const) {
       // A search engine's check sends the crewmate to its search tool, a needed page's to the captain (INF-10079).
       expect((await browser.act(input)).text).toBe(
-        'checkbox "Verify you are human" [g1:e4] is in a human check from challenges.cloudflare.com, which only the captain answers. On a search engine\'s page, ask no one: find pages with your web search tool instead, or, with none, from addresses you know. On a page your task needs, ask the captain on a card with emit_card browser_handoff.',
+        'checkbox "Verify you are human" [g1:e4] is in a human check from challenges.cloudflare.com, which only the captain answers. On a search engine\'s page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with emit_card browser_handoff.',
       );
     }
     expect(page.effects).toEqual(before);
