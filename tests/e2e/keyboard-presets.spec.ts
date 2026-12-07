@@ -24,6 +24,7 @@ import {
   runFromSearch,
   startPrefixRecording,
   startRecording,
+  typeInto,
 } from "./windowKeys";
 
 /**
@@ -124,6 +125,18 @@ test("Vim: a new profile starts on it, with no Legacy, and moves by its plain ke
   const keyboard = keyboardSettings(page);
   const prompt = promptInput(page);
   try {
+    // The window opens ready to type (docs/keyboard.md, "Where focus lands"):
+    // the main message is enabled and holds the keys from launch, with no
+    // click, so under Vim the letters g and s are words, never Go to Settings.
+    await test.step("letters typed at launch go into the main message", async () => {
+      await expect(prompt).toBeEnabled();
+      await expect(prompt).toBeFocused();
+      await typeInto(prompt, "gs");
+      await expect(prompt).toHaveValue("gs");
+      await expect(settingsOpen(page)).toHaveCount(0);
+      await prompt.fill("");
+    });
+
     await test.step("the Preset row offers Vim, chosen, and no Legacy", async () => {
       await runFromSearch(app, page, "settings.keyboard");
       await expect(keyboard.preset("vim")).toBeChecked();
