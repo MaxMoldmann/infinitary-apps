@@ -4,6 +4,8 @@ source:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
+  "#how-it-finds-pages":
+    "e0270ecc39a19dd8"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -55,6 +57,14 @@ Khi một trang cần đăng nhập, mã hoặc thanh toán, thủy thủ sẽ h
 
 Trình duyệt dừng khi thủy thủ đóng nó, khi bạn nhấn **Dừng trình duyệt**, khi tác vụ của nó đóng, sau 30 phút không dùng trong lúc không ai theo dõi, hoặc khi Infinitary thoát.
 Một máy tính chạy tối đa bốn trình duyệt tác vụ cùng lúc.
+
+## Cách thủy thủ tìm trang {#how-it-finds-pages}
+
+Thủy thủ tìm trang trên web bằng một công cụ tìm kiếm, không bằng trình duyệt của mình, nên việc tìm kiếm không bao giờ mở cửa sổ trình duyệt và không bị chặn lại bởi bước kiểm tra người thật của công cụ tìm kiếm.
+Thủy thủ trên Claude và Antigravity tìm kiếm bằng công cụ tìm kiếm của riêng mình.
+Các thủy thủ khác chưa có công cụ tìm kiếm: họ mở những địa chỉ đã biết, và ghi trong báo cáo những gì họ không tìm được.
+Thủy thủ đọc trang đã tìm thấy mà không dùng trình duyệt khi có thể, và chỉ mở trình duyệt để dùng một trang, chẳng hạn để đăng nhập, nhấp hoặc điền biểu mẫu.
+Khi một công cụ tìm kiếm hỏi có phải người thật không, thủy thủ sẽ tìm bằng công cụ tìm kiếm thay vào đó; khi một trang mà tác vụ cần hỏi, thủy thủ sẽ hỏi bạn ([bên dưới](#when-a-page-needs-you)).
 
 ## Theo dõi trình duyệt làm việc {#watch-it-work}
 

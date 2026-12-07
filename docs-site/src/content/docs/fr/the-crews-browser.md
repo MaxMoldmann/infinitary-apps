@@ -4,6 +4,8 @@ source:
     "0c94c7b0c508c877"
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
+  "#how-it-finds-pages":
+    "e0270ecc39a19dd8"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":
@@ -55,6 +57,14 @@ Quand une page a besoin d’une connexion, d’un code ou d’un paiement, l’�
 
 Le navigateur s’arrête quand l’équipier le ferme, quand vous appuyez sur **Arrêter le navigateur**, quand sa tâche se ferme, après 30 minutes sans usage pendant que personne ne regarde, ou quand Infinitary quitte.
 Un ordinateur fait tourner au plus quatre navigateurs de tâche à la fois.
+
+## Comment il trouve des pages {#how-it-finds-pages}
+
+Un équipier trouve des pages sur le web avec un outil de recherche, pas avec son navigateur : une recherche n’ouvre donc jamais de fenêtre de navigateur, et aucune vérification d’un moteur de recherche demandant s’il est une personne ne le bloque.
+Les équipiers sur Claude et Antigravity cherchent avec leur propre outil de recherche.
+Les autres équipiers n’ont pas encore d’outil de recherche : ils ouvrent des adresses qu’ils connaissent déjà, et disent dans leur compte rendu ce qu’ils n’ont pas pu trouver.
+Un équipier lit une page qu’il a trouvée sans son navigateur quand il le peut, et n’ouvre le navigateur que pour utiliser une page, par exemple pour se connecter, cliquer ou remplir un formulaire.
+Quand un moteur de recherche demande s’il est une personne, l’équipier cherche plutôt avec son outil de recherche ; quand une page dont la tâche a besoin le demande, l’équipier vous le demande ([voir plus bas](#when-a-page-needs-you)).
 
 ## Le regarder travailler {#watch-it-work}
 

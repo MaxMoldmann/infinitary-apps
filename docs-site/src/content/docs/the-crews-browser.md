@@ -33,6 +33,14 @@ When a page needs a sign-in, a code or a payment, the crewmate asks you ([below]
 The browser stops when the crewmate closes it, when you press **Stop browser**, when its task closes, after 30 minutes unused while nobody watches, or when Infinitary quits.
 A computer runs at most four task browsers at once.
 
+## How it finds pages
+
+A crewmate finds pages on the web with a search tool, not with its browser, so a search never opens a browser window and no search engine's check for people holds it up.
+Claude and Antigravity crewmates search with their own search tool.
+Other crewmates have no search tool yet: they open addresses they already know, and say in their report what they could not find.
+A crewmate reads a page it found without its browser where it can, and opens the browser only to use a page, such as to sign in, click or fill in a form.
+When a search engine asks whether it is a person, the crewmate searches with its search tool instead; when a page the task needs asks, the crewmate asks you ([below](#when-a-page-needs-you)).
+
 ## Watch it work
 
 Open the task's card and choose its **Browser** tab, which reads **Browser** and the page's title.
