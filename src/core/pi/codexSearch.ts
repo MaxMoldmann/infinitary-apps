@@ -104,17 +104,30 @@ function plainWords(text: string): string {
 /**
  * The answer's words a citation stands for, its link marks dropped: the
  * sentence it closes, when it follows that sentence's end, as OpenAI's
- * search answers write "Sentence. ([site](url))"; its sentence up to it,
+ * search answers write "Sentence. ([site](url))", alone or after another
+ * citation of that sentence; its sentence up to it,
  * when it stands in brackets; otherwise its sentence through it, since a
  * bare link's words are the sentence's own. A line break ends a sentence too.
  */
 function excerptAround(text: string, start: unknown, end: unknown): string {
   if (typeof start !== "number" || typeof end !== "number" || !text) return "";
   const head = text.slice(0, start);
-  const before = head.replace(/[\s(]*$/, "");
+  // Back over what stands between this citation and its sentence: spaces,
+  // brackets, commas and the citations before it for the same sentence.
+  // A link's own closing bracket goes with the link, never one character at a time.
+  const LINK_AT_END = /\[[^\]]*\]\([^)]*\)$/;
+  let before = head;
+  for (;;) {
+    const shorter = LINK_AT_END.test(before)
+      ? before.replace(LINK_AT_END, "")
+      : before.replace(/[\s(),]$/, "");
+    if (shorter === before) break;
+    before = shorter;
+  }
   let from = 0;
   for (const bound of before.matchAll(/[.!?]\s+|\n+/g)) from = bound.index + bound[0].length;
-  const noted = /[.!?]$/.test(before) || head.slice(before.length).includes("(");
+  const between = plainWords(head.slice(before.length));
+  const noted = /[.!?]$/.test(before) || between.includes("(");
   return plainWords(noted ? before.slice(from) : text.slice(from, end));
 }
 

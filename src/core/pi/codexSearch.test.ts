@@ -45,27 +45,31 @@ afterEach(async () => {
 const QUERY = "electron browserwindow showInactive";
 const ELECTRON = "https://www.electronjs.org/docs/latest/api/browser-window?utm_source=openai";
 const GITHUB = "https://github.com/electron/electron/blob/main/docs/api/browser-window.md";
+const API = "https://www.electronjs.org/docs/latest/tutorial/window-customization";
 const STACK = "https://stackoverflow.com/questions/12345/electron-show-inactive?utm_source=openai";
+const FORUM = "https://discuss.example.org/t/show-a-window-without-focus/42";
 /** Pages the search listed that the answer never cited: more than a search answers with. */
 const LISTED = Array.from({ length: 10 }, (_, n) => `https://example.org/electron/page-${n + 1}`);
 /**
  * An answer in the shapes OpenAI's search writes citations: a link inside
- * its sentence, a link in brackets after its sentence's end, and one in
- * brackets inside a sentence after a line break.
+ * its sentence, two links in brackets after its sentence's end, and two in
+ * one bracket inside a sentence after a line break.
  */
 const ANSWER =
   "Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it " +
   `[BrowserWindow | Electron](${ELECTRON}). The method is listed in the API docs. ` +
-  `([github.com](${GITHUB})) A window shown this way keeps focus on the app that had it.\n\n` +
-  `On macOS it does not raise the app either ([stackoverflow.com](${STACK})).`;
+  `([github.com](${GITHUB})) ([electronjs.org](${API})) A window shown this way keeps focus on the app that had it.\n\n` +
+  `On macOS it does not raise the app either ([stackoverflow.com](${STACK}), [discuss.example.org](${FORUM})).`;
 const CITED = [
   { url: ELECTRON, title: "BrowserWindow | Electron", link: "[BrowserWindow" },
   { url: GITHUB, title: "electron/docs/api/browser-window.md", link: "[github.com" },
+  { url: API, title: "Window Customization | Electron", link: "[electronjs.org" },
   {
     url: STACK,
     title: "How to show a window without focus - Stack Overflow",
     link: "[stackoverflow",
   },
+  { url: FORUM, title: "Show a window without focus - Electron forum", link: "[discuss" },
 ];
 
 function isSearch(request: Request): boolean {
@@ -323,16 +327,20 @@ describe("a Codex crewmate's web_search", () => {
       "2. electron/docs/api/browser-window.md",
       "   https://github.com/electron/electron/blob/main/docs/api/browser-window.md",
       "   The method is listed in the API docs.",
-      "3. How to show a window without focus - Stack Overflow",
+      "3. Window Customization | Electron",
+      "   https://www.electronjs.org/docs/latest/tutorial/window-customization",
+      "   The method is listed in the API docs.",
+      "4. How to show a window without focus - Stack Overflow",
       "   https://stackoverflow.com/questions/12345/electron-show-inactive",
       "   On macOS it does not raise the app either",
-      "4. https://example.org/electron/page-1",
-      "5. https://example.org/electron/page-2",
-      "6. https://example.org/electron/page-3",
-      "7. https://example.org/electron/page-4",
-      "8. https://example.org/electron/page-5",
-      "9. https://example.org/electron/page-6",
-      "10. https://example.org/electron/page-7",
+      "5. Show a window without focus - Electron forum",
+      "   https://discuss.example.org/t/show-a-window-without-focus/42",
+      "   On macOS it does not raise the app either",
+      "6. https://example.org/electron/page-1",
+      "7. https://example.org/electron/page-2",
+      "8. https://example.org/electron/page-3",
+      "9. https://example.org/electron/page-4",
+      "10. https://example.org/electron/page-5",
     ]);
     expect(answered).toContain('web_search "electron browserwindow showInactive": 10 pages.');
 
