@@ -1,0 +1,129 @@
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import type { JcodeClient } from "@1jehuang/jcode-sdk";
+
+/**
+ * The Jcode daemon Infinitary runs for itself: one private instance under a
+ * home this app owns, never the person's own `~/.jcode` and never the
+ * `connect()` path that would attach to a running one. The plan the captain
+ * approved on the INA-7 card (2026-12-07) admits it as a second agent
+ * runtime behind a dev switch, so nothing here is reached by a packaged
+ * build's routing, and the app's own providers, quota reads and accounts
+ * stay on Pi (`docs/jcode-client.md`).
+ *
+ * The runtime comes from the SDK's own optional platform package. Step 5 of
+ * that plan ships the binary as an extra resource; until it does, a checkout
+ * resolves the package `@1jehuang/jcode-sdk` installs for this machine, and
+ * `INFINITARY_JCODE_BINARY` names one elsewhere.
+ */
+
+/** The one environment variable a dev checkout sets to admit this runtime. */
+export const JCODE_SWITCH_ENV = "INFINITARY_JCODE";
+
+/** Where a developer names the binary themselves, instead of the installed package's. */
+export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
+
+/** The dev switch: one value, read at the factories' start and at every session open. */
+export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env[JCODE_SWITCH_ENV] === "1";
+}
+
+/**
+ * The home a crewmate's dev instance keeps its sessions in, under the app's
+ * own `userData`: 0700, and one folder for every role session's conversation
+ * lives inside Jcode's own store there. Step 2 gives an account its own home
+ * instead; this one belongs to the dev switch alone.
+ */
+export function jcodeDevHome(userData: string): string {
+  return join(userData, "dev", "jcode");
+}
+
+/** The SDK, loaded only once the switch has admitted the work (`open` never imports it earlier). */
+export type JcodeSdk = typeof import("@1jehuang/jcode-sdk");
+
+export async function loadJcodeSdk(): Promise<JcodeSdk> {
+  return await import("@1jehuang/jcode-sdk");
+}
+
+/** The executable this instance runs: the checkout's own word, else the SDK's platform package. */
+export function jcodeBinary(
+  sdk: JcodeSdk,
+  env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  const named = env[JCODE_BINARY_ENV];
+  if (named) return isAbsolute(named) ? named : undefined;
+  return sdk.bundledJcodeBinary();
+}
+
+/**
+ * Prepare a home the daemon may start in: owner-only, telemetry off by both
+ * means the runtime reads (the environment and its marker file), and no
+ * automatic tool handoff.
+ *
+ * The 3-second handoff would take a call the app's own tools run - a
+ * browser action, a workflow log read - away from the turn and let the model
+ * carry on without its result, so this instance turns it off and a call ends
+ * where the app's callback does. `config.toml` is written only when the home
+ * has none: a test's provider profile and, later, an account's own file
+ * already speak for their home.
+ */
+export function prepareJcodeHome(home: string): void {
+  mkdirSync(home, { recursive: true, mode: 0o700 });
+  chmodSync(home, 0o700);
+  const marker = join(home, "no_telemetry");
+  if (!existsSync(marker)) writeFileSync(marker, "");
+  const config = join(home, "config.toml");
+  if (!existsSync(config)) {
+    writeFileSync(
+      config,
+      [
+        "# Written by Infinitary for its own private instance; edited only by the app.",
+        "[tools]",
+        "auto_background_timeout_ms = 0",
+        "",
+      ].join("\n"),
+    );
+  }
+}
+
+export type JcodeInstance = {
+  client: JcodeClient;
+  home: string;
+};
+
+export type JcodeInstanceOptions = {
+  home: string;
+  /** The working copy a session starts in. */
+  workingDir: string;
+  env?: NodeJS.ProcessEnv;
+};
+
+/**
+ * Start the private instance and hand back its connected client. Provider
+ * logins are never inherited: an instance that inherited the person's own
+ * sign-ins would spend them from a second runtime the app does not account
+ * for, which is step 2's account to give on purpose.
+ *
+ * Wakes are `external`, so nothing in the instance decides on its own to
+ * start a turn; the app owns every turn a crewmate runs.
+ */
+export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
+  const sdk = await loadJcodeSdk();
+  prepareJcodeHome(options.home);
+  const client = await sdk.JcodeClient.launch({
+    jcodeHome: options.home,
+    workingDir: options.workingDir,
+    inheritLogins: false,
+    inheritStderr: false,
+    startupTimeoutMs: 30_000,
+    wakeMode: "external",
+    ...(jcodeBinary(sdk, options.env) ? { binary: jcodeBinary(sdk, options.env) } : {}),
+    env: { JCODE_NO_TELEMETRY: "1" },
+  });
+  return { client, home: options.home };
+}
+
+/** Stop the instance and wait for its daemon to be gone. */
+export async function stopJcodeInstance(instance: JcodeInstance): Promise<void> {
+  await instance.client.close();
+}
