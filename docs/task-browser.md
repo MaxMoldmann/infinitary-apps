@@ -163,7 +163,7 @@ The frame's line names it and its site, as `frame "Card payment" from pay.exampl
 A frame's title names the frame, never the lines inside it.
 Inside a frame, a field's value is hidden by the same rules as on the page ("A signed-in page"), and a link drops its query on a page that may show the captain's account.
 
-A frame from a known issuer of human checks - Cloudflare's challenges, hCaptcha, reCAPTCHA, Arkose Labs and DataDome (`HUMAN_CHECKS`, `src/core/browser/outline.ts`) - says it is a human check, which only the captain answers.
+A frame from a known issuer of human checks - Cloudflare's challenges, hCaptcha, reCAPTCHA, Arkose Labs and DataDome (`HUMAN_CHECKS`, `src/core/browser/outline.ts`) - says it is a human check, which only the captain answers, and that on a search engine's page the crewmate searches another way instead.
 Its controls still carry refs, and each ref carries the check's site (`RefEntry.check`): a click, hover, drag, typing or fill that names one is refused in words, before anything reaches the page.
 The refusal names both ways on, since only the crewmate can tell whose page it is: on a search engine's page it asks no one and finds pages with its web search tool instead, or, when it has none, with another search engine or from addresses it knows; on a page its task needs it asks the captain with `browser_handoff`.
 The list is a floor, never a claim that nothing else is a check: a check drawn in the page itself, or from another issuer, reads as an ordinary control, and the crewmate's guidance still keeps it to the captain.

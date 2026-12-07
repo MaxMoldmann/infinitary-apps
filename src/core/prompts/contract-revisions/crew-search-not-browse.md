@@ -12,6 +12,7 @@ The words name only tool names its own session's tool list holds, so they speak 
 This changes no first mate fixed context and adds about 45 tokens to a crewmate, about 70 when its task has a browser.
 
 The browser's refusal of an action on a human check's control (`src/core/browser/pageActions.ts`), the home of what a crewmate does at a check, now names both ways on: on a search engine's page it asks no one and finds pages with its search tool, or with none with another search engine or from addresses it knows; on a page its task needs it asks the captain with `browser_handoff`, as before.
+The line a crewmate reads on a human check's frame (`HUMAN_CHECK_WORDS`, `src/core/browser/outline.ts`) says the same before any action: on a search engine's page it searches another way instead.
 
 ## Served sentence ledger
 
@@ -20,5 +21,6 @@ The browser's refusal of an action on a human check's control (`src/core/browser
 - Added (crewmate prompt, with none and a browser): You have no web search tool: to find pages on the web, search with a search engine in this task's browser, and read the pages you find from your shell. When a search engine asks whether you are a person, try another search engine; when none answers, use addresses you know and say in your report what you could not find.
 - Added (crewmate prompt, with a search tool and a browser): Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.
 - Altered (browser refusal): "... which only the captain answers: ask the captain on a card with emit_card browser_handoff." now reads "... which only the captain answers. On a search engine's page, ask no one: find pages with your web search tool instead, or, with none, with another search engine or from addresses you know. On a page your task needs, ask the captain on a card with emit_card browser_handoff."
+- Altered (a human check's frame line): "a human check, which only the captain answers" now reads "a human check, which only the captain answers; on a search engine's page, search another way instead".
 
 `node scripts/served-sentences.ts` lists no prompt sentence removed or altered.
