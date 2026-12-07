@@ -1,5 +1,14 @@
 import { execFile } from "node:child_process";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, rmSync } from "node:fs";
+import {
+  closeSync,
+  existsSync,
+  type FSWatcher,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  watch,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
@@ -481,12 +490,17 @@ export function requestRunStop(
   }
 }
 
-/** How often a run reads whether a stop was asked of it through its folder. */
+/**
+ * How often a run reads whether a stop was asked of it through its folder
+ * where the system cannot tell it of a change there.
+ */
 export const RUN_STOP_READ_MS = 1_000;
 
 /**
- * A run reads whether a stop was asked of it through its folder once a
- * second and stops once one written after its own start is there: with
+ * A run reads whether a stop was asked of it through its folder as it
+ * starts and at each change the system tells it of there, or once a second
+ * (`every`) while the system cannot tell it, and stops once one written
+ * after its own start is there: with
  * `anyRun`, on Windows, where no signal asks it, one for whichever
  * runs here (`RUN_STOP_FILE`), and everywhere one naming this run, `run`, by
  * its process and start (`RUN_STOP_FOR_FILE`). On a Mac or Linux a signal
@@ -539,11 +553,47 @@ export function watchRunStop(
     stop();
     return () => {};
   }
-  const timer = setInterval(() => {
-    if (!asked()) return;
+  let ended = false;
+  let watcher: FSWatcher | null = null;
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const end = () => {
+    ended = true;
+    watcher?.close();
     clearInterval(timer);
+  };
+  const read = () => {
+    if (ended || !asked()) return;
+    end();
     stop();
-  }, every);
-  timer.unref?.();
-  return () => clearInterval(timer);
+  };
+  // A run at rest wakes for nothing: the folder's changes are told to it, and
+  // only where the system cannot tell them is the folder read on a clock.
+  const poll = () => {
+    watcher?.close();
+    watcher = null;
+    if (ended || timer) return;
+    timer = setInterval(read, every);
+    timer.unref?.();
+  };
+  const names = anyRun ? [RUN_STOP_FILE, RUN_STOP_FOR_FILE] : [RUN_STOP_FOR_FILE];
+  try {
+    // A request is written beside the folder's other files under a passing
+    // name and then renamed (`writePrivate`), and a system may tell either
+    // name, or none, so any of them is read as a possible request.
+    watcher = watch(dataDir, { persistent: false }, (_event, name) => {
+      if (name === null || names.some((stopName) => String(name).startsWith(stopName))) read();
+    });
+    watcher.on("error", poll);
+  } catch {
+    poll();
+  }
+  // A Mac tells a watch only of changes from a moment after it is made, so a
+  // request written meanwhile is read once more when that moment is surely past.
+  read();
+  const settle = setTimeout(read, every);
+  settle.unref?.();
+  return () => {
+    clearTimeout(settle);
+    end();
+  };
 }

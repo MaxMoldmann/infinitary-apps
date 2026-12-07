@@ -1017,17 +1017,27 @@ export class PersonalExtensions {
       });
       this.watcher.on("error", (error) => {
         this.log(`personal workspace: watcher stopped: ${errorText(error)}`);
+        this.pollWithoutWatch();
       });
     } catch (error) {
       this.log(
         `personal workspace: cannot watch ${this.options.workspaceDir}: ${errorText(error)}`,
       );
+      this.pollWithoutWatch();
     }
+  }
+
+  /**
+   * Scans the sources on a clock only while no watch tells the service of a
+   * save, so a workspace at rest costs nothing while its watch holds.
+   */
+  private pollWithoutWatch(): void {
+    this.watcher?.close();
+    this.watcher = null;
     const pollMs = this.options.pollMs ?? POLL_MS;
-    if (pollMs > 0) {
-      this.poll = setInterval(() => void this.pollWorkspace(), pollMs);
-      this.poll.unref?.();
-    }
+    if (this.poll || pollMs <= 0 || this.disposed) return;
+    this.poll = setInterval(() => void this.pollWorkspace(), pollMs);
+    this.poll.unref?.();
   }
 
   private scheduleRefresh(): void {
