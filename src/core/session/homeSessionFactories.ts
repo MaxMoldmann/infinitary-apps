@@ -9,6 +9,8 @@ import {
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { jcodeDevHome, jcodeEnabled } from "../jcode/jcodeInstance";
+import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
@@ -44,7 +46,7 @@ export function startHomeSessionFactories({
   addBypassCard,
   resolveWorkSettings,
 }: {
-  paths: Pick<AppPaths, "piAgentDir">;
+  paths: Pick<AppPaths, "piAgentDir" | "userData">;
   version: string;
   clock: SessionClock;
   jobs: Pick<JobManager, "run">;
@@ -97,5 +99,12 @@ export function startHomeSessionFactories({
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
     antigravity: bounds.factory(antigravity.sessions(version, served)),
+    // A dev checkout's Jcode session, behind the switch that admits it and
+    // admitting no role in a packaged build (docs/jcode-client.md).
+    ...(jcodeEnabled()
+      ? {
+          jcode: bounds.factory(createJcodeSessionFactory({ home: jcodeDevHome(paths.userData) })),
+        }
+      : {}),
   };
 }
