@@ -57,8 +57,8 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
-import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
+import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { speedRuntime } from "./crewSpeed";
 import { customCacheRetention, customCompaction } from "./customCompaction";
 import { customPictureContext } from "./customPictureContext";

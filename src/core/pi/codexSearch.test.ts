@@ -113,10 +113,17 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
           action: {
             type: "search",
             query: answer.query ?? QUERY,
-            sources: [...PAGES.map((page) => ({ type: "url", url: page.url })), { type: "url", url: LISTED }],
+            sources: [
+              ...PAGES.map((page) => ({ type: "url", url: page.url })),
+              { type: "url", url: LISTED },
+            ],
           },
         };
-        send({ type: "response.output_item.added", output_index: 0, item: { ...call, status: "in_progress" } });
+        send({
+          type: "response.output_item.added",
+          output_index: 0,
+          item: { ...call, status: "in_progress" },
+        });
         send({ type: "response.web_search_call.in_progress", output_index: 0, item_id: call.id });
         send({ type: "response.web_search_call.searching", output_index: 0, item_id: call.id });
         send({ type: "response.web_search_call.completed", output_index: 0, item_id: call.id });
@@ -124,13 +131,23 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
         output.push(call);
       }
       if (answer.kind !== "call") {
-        const text = answer.kind === "search" ? ANSWER : answer.kind === "silent" ? "I know this one." : "Done.";
+        const text =
+          answer.kind === "search"
+            ? ANSWER
+            : answer.kind === "silent"
+              ? "I know this one."
+              : "Done.";
         const first = ANSWER.indexOf("[BrowserWindow");
         const second = ANSWER.indexOf("(electron/docs");
         const annotations =
           answer.kind === "search"
             ? [
-                { type: "url_citation", start_index: first, end_index: ANSWER.indexOf(")", first) + 1, ...PAGES[0] },
+                {
+                  type: "url_citation",
+                  start_index: first,
+                  end_index: ANSWER.indexOf(")", first) + 1,
+                  ...PAGES[0],
+                },
                 { type: "url_citation", start_index: second, end_index: second + 37, ...PAGES[1] },
               ]
             : [];
@@ -142,8 +159,18 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
           content: [{ type: "output_text", text, annotations }],
         };
         const at = output.length;
-        send({ type: "response.output_item.added", output_index: at, item: { ...message, content: [] } });
-        send({ type: "response.output_text.delta", output_index: at, item_id: message.id, content_index: 0, delta: text });
+        send({
+          type: "response.output_item.added",
+          output_index: at,
+          item: { ...message, content: [] },
+        });
+        send({
+          type: "response.output_text.delta",
+          output_index: at,
+          item_id: message.id,
+          content_index: 0,
+          delta: text,
+        });
         send({ type: "response.output_item.done", output_index: at, item: message });
         output.push(message);
       }
@@ -242,7 +269,10 @@ describe("a Codex crewmate's web_search", () => {
     expect(textOf(first.input)).toContain('"name":"web_search"');
     // The search session's request: the hosted search, required, its sources streamed, nothing stored.
     expect(search.tools).toEqual([{ type: "web_search" }]);
-    expect(search.include).toEqual(["reasoning.encrypted_content", "web_search_call.action.sources"]);
+    expect(search.include).toEqual([
+      "reasoning.encrypted_content",
+      "web_search_call.action.sources",
+    ]);
     expect(search.store).toBe(false);
     expect(search.previous_response_id).toBeUndefined();
     const searchInput = search.input as { role: string; content: unknown }[];
@@ -364,9 +394,14 @@ describe("what a search request carries", () => {
     const random = seeded(SEED);
     const pick = () => PIECES[Math.floor(random() * PIECES.length)] ?? "";
     const { requests, runtime } = await codexBackend(() => ({ kind: "search" }));
-    const open = createPiSessionFactory({ agentDir: join(scratchDir("codex-search-agent-"), "pi") }).open;
+    const open = createPiSessionFactory({
+      agentDir: join(scratchDir("codex-search-agent-"), "pi"),
+    }).open;
     for (let n = 0; n < CASES; n++) {
-      const query = Array.from({ length: 1 + Math.floor(random() * 5) }, pick).join(" ").trim() || "x";
+      const query =
+        Array.from({ length: 1 + Math.floor(random() * 5) }, pick)
+          .join(" ")
+          .trim() || "x";
       const cwd = `/Users/person-${n}/work/${pick().replace(/\//g, "_")}-${n}/repo`;
       const outcome = await runCodexSearch(
         { open, runtime, machine: LOCAL_MACHINE_ID, owner: `task-${n}`, model: CODEX, cwd },

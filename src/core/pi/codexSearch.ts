@@ -259,10 +259,7 @@ export type CodexSearchSession = {
 };
 
 /** The search session: one turn, no tools of its own, the query its only input. */
-export function codexSearchSpec(
-  input: CodexSearchSession,
-  capture: SearchCapture,
-): SessionSpec {
+export function codexSearchSpec(input: CodexSearchSession, capture: SearchCapture): SessionSpec {
   return {
     machine: input.machine,
     owner: input.owner,
