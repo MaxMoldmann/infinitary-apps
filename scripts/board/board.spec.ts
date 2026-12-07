@@ -366,6 +366,9 @@ async function launchAndRest() {
         reuseMockProvider: provider,
         // The keys a new profile starts on, as a person's first launch has them.
         keys: "new-profile",
+        // Focus emulated in a card's frame keeps the page visible, so a
+        // minimized or covered window would still draw.
+        frameFocus: false,
         env: { ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" },
       });
   };
