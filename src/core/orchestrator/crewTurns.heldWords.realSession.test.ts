@@ -1,13 +1,18 @@
 /**
- * Issue #703 as it happened: a crewmate on a model its provider refuses to
- * serve to the account ("The '<model>' model is not supported when using
- * Codex with a ChatGPT account.", an answer the honest retry reads as an
- * outage) failed every turn, and each retry appended the same handoff to its
- * saved conversation again. The expected behavior is the approved fix's
- * (docs/inbox.md, "The honest retry"): however often the provider fails the
- * turn, the conversation keeps one copy of the words and no request carries
- * two. A real CrewSupervisor (tests/helpers/crewHarness.ts) runs a real Pi
- * coding session against a loopback provider that keeps every request.
+ * Issue #703: a crewmate whose provider failed every turn, which the honest
+ * retry repeats, appended the same handoff to its saved conversation on each
+ * retry. The expected behavior is the approved fix's (docs/inbox.md, "The
+ * honest retry"): however often the provider fails the turn, the conversation
+ * keeps one copy of the words and no request carries two. A real
+ * CrewSupervisor (tests/helpers/crewHarness.ts) runs a real Pi coding session
+ * against a loopback provider that keeps every request.
+ *
+ * The failure is an outage, Anthropic's own 529 Overloaded, since the honest
+ * retry repeats an outage forever while it stops a refusal after three
+ * identical answers (docs/inbox.md, "Stuck at its provider"). The provider is
+ * a custom API one (`isCustomApiProvider`), whose sessions turn Pi's own retry
+ * off, so each failure ends its turn at once instead of waiting out Pi's
+ * backoff.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,7 +38,7 @@ import { PROVIDER_FAILED_RETRY_LINE } from "./wakes";
 
 fakeCrewTimersEachTest();
 
-const MODEL = { provider: "fm-held", id: "stub-1" };
+const MODEL = { provider: "fm-custom-0123456789abcdef", id: "stub-1" };
 const GOAL = "read every deploy log part and report what failed";
 /** Ten failures in a row, then the provider answers. */
 const FAILURES = 10;
@@ -59,10 +64,7 @@ it("keeps one copy of a crewmate's words in its saved conversation through ten p
   stub.answer((request, res) => {
     turns += 1;
     if (turns <= FAILURES)
-      writeAnthropicError(res, 404, {
-        type: "not_found_error",
-        message: `The '${MODEL.id}' model is not supported when using Codex with a ChatGPT account.`,
-      });
+      writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" });
     else answerText(request, res, "Read them all; the third part failed.");
   });
   const root = scratchDir("infinitary-held-words-");
@@ -130,4 +132,6 @@ it("keeps one copy of a crewmate's words in its saved conversation through ten p
   const record = opened.at(-1)?.recordPath();
   expect(record).toBeTruthy();
   expect(count(readFileSync(record as string, "utf8"), `Goal: ${GOAL}`)).toBe(1);
-});
+  // Eleven real Pi turns over loopback: well under a second each here, but past the 5 s
+  // default on a loaded runner. Each wait above is bounded by its own timeout.
+}, 60_000);
