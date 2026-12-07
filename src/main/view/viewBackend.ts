@@ -699,7 +699,6 @@ export class ViewBackend {
       address: this.homeAddress(),
       joinedAt: this.record.joinedAt,
       contact: state.contact,
-      deviceId: this.record.grant.deviceId,
       ...(state.controlOff ? { controlOff: true as const } : {}),
       readOnly: readOnly(state),
       ...(readOnly(state) !== null &&

@@ -49,6 +49,22 @@ export function refuseControl<C extends Pick<Client, "changes">>(
   cut(client, code, "control-off");
 }
 
+/**
+ * After the list changed: cuts each connection of a computer no longer on it
+ * as `unpaired`, and refuses each window whose Can control your first mate
+ * went off. The local door is the captain's own and is never cut.
+ */
+export function cutWhatTheListRefuses<C extends Client>(
+  clients: readonly C[],
+  devices: Pick<PairedDevices, "holds" | "controls">,
+  cut: (client: C, code: number, reason: string) => void,
+): void {
+  for (const client of clients)
+    if (!client.local && !devices.holds(client.device.id))
+      cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+    else if (mayNoLongerControl(client, devices)) refuseControl(client, cut);
+}
+
 /** A computer's own switches, as its work hears them. */
 export function ownAbilities(
   devices: Pick<PairedDevices, "controls" | "takesWork">,
