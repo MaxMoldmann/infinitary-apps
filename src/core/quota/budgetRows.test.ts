@@ -128,6 +128,25 @@ describe("a home budget laid on a computer's copies", () => {
     ]);
   });
 
+  it("holds the copy until the day ends once the home's budget is spent, as placed work reads the copy's cut-off", () => {
+    const spent = budgetRow(
+      account({ usd: 10, period: "day" }),
+      ledger([{ accountId: HOME_ID, cost: 12, records: 5, unpriced: 0, uncounted: 0 }]),
+      NOW,
+    ) as QuotaProviderView;
+    const laid = withBudgetRows(mini(null), () => spent, NOW);
+    expect(laid?.accounts.find((entry) => entry.id === COPY_ID)?.cutOff).toEqual({
+      class: "no_headroom",
+      since: NOW,
+      resetsAt: new Date(2026, 10, 19).getTime(),
+    });
+    // Budget left: the copy stays unheld.
+    expect(
+      withBudgetRows(mini(null), () => homeRow, NOW)?.accounts.find((entry) => entry.id === COPY_ID)
+        ?.cutOff,
+    ).toBeUndefined();
+  });
+
   it("keeps a reading the computer took itself for the copy", () => {
     const own: QuotaProviderView = {
       provider: "fm-custom-team-gateway-mini",

@@ -1,3 +1,4 @@
+import type { AccountView } from "@shared/accounts";
 import {
   type AccountBudget,
   type BudgetPeriod,
@@ -105,7 +106,10 @@ export function budgetCopiesOf(signIns: ComputerSignIns | null | undefined): Bud
  * What a computer said, with the home's budget rows laid on its copies of
  * the home's connections, so routing there weighs a copy by the one budget
  * its home connection holds. A row the computer read itself for that
- * account, an allowance reader's there, wins.
+ * account, an allowance reader's there, wins. A spent budget also lays the
+ * home's no_headroom hold on the copy's account until the period ends, since
+ * placed work reads the copy's cut-off, not the home's (docs/quota.md, "A
+ * spending budget").
  */
 export function withBudgetRows(
   signIns: ComputerSignIns | null,
@@ -119,11 +123,19 @@ export function withBudgetRows(
     ),
   );
   const laid: QuotaProviderView[] = [];
+  const held = new Map<string, NonNullable<AccountView["cutOff"]>>();
   for (const copy of budgetCopiesOf(signIns)) {
     if (read.has(copy.accountId)) continue;
     const account = signIns.accounts.find((entry) => entry.id === copy.accountId);
     const row = rowOf(copy.home);
     if (!account || !row) continue;
+    const window = row.windows[0];
+    if (!account.cutOff && window?.percentRemaining === 0 && (window.resetsAtMs ?? 0) > now)
+      held.set(account.id, {
+        class: "no_headroom",
+        since: row.measuredAt ?? now,
+        ...(window.resetsAtMs !== undefined ? { resetsAt: window.resetsAtMs } : {}),
+      });
     laid.push({
       ...row,
       provider: account.providerId,
@@ -141,6 +153,10 @@ export function withBudgetRows(
   };
   return {
     ...signIns,
+    accounts: signIns.accounts.map((account) => {
+      const cutOff = held.get(account.id);
+      return cutOff ? { ...account, cutOff } : account;
+    }),
     quota: {
       ...quota,
       providers: [
