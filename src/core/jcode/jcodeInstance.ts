@@ -70,6 +70,10 @@ export function jcodeBinary(
 export function prepareJcodeHome(home: string): void {
   mkdirSync(home, { recursive: true, mode: 0o700 });
   chmodSync(home, 0o700);
+  // The daemon's own temporary files - its background-task folder and whatever
+  // else it writes - stay in its home, so they go when the instance does and
+  // never land in the computer's shared temp directory.
+  mkdirSync(join(home, "tmp"), { recursive: true, mode: 0o700 });
   const marker = join(home, "no_telemetry");
   if (!existsSync(marker)) writeFileSync(marker, "");
   const config = join(home, "config.toml");
@@ -118,7 +122,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     startupTimeoutMs: 30_000,
     wakeMode: "external",
     ...(jcodeBinary(sdk, options.env) ? { binary: jcodeBinary(sdk, options.env) } : {}),
-    env: { JCODE_NO_TELEMETRY: "1" },
+    env: { JCODE_NO_TELEMETRY: "1", TMPDIR: join(options.home, "tmp") },
   });
   return { client, home: options.home };
 }

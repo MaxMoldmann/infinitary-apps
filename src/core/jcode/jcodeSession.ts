@@ -128,7 +128,6 @@ export class JcodeSession implements ModelSession {
   private readonly toolArgs = new Map<string, { name: string; args: string }>();
   private readonly toolNames = new Map<string, string>();
   private lettingGo: Promise<void> | undefined;
-  private readonly stopHooks = new Map<string, () => void>();
   private readonly closedPromise: Promise<void>;
 
   private constructor(
@@ -301,7 +300,9 @@ export class JcodeSession implements ModelSession {
       for (const callId of this.toolNames.keys()) stop.asked_calls.add(callId);
     }
     const current = stop;
-    options?.waiting?.(this.runningCalls());
+    const running = this.runningCalls();
+    options?.waiting?.(running);
+    const held = running.length > 0;
     if (current.asked_calls.size === 0) current.settle();
     let withdraw: () => void = () => {};
     const withdrawn = new Promise<"withdrawn">((resolve) => {
@@ -314,7 +315,9 @@ export class JcodeSession implements ModelSession {
     const outcome = await Promise.race([
       current.settled.then(async (): Promise<SafeStopOutcome> => {
         if (current.withdrawn) return "withdrawn";
-        options?.waiting?.([]);
+        // One report per change: the first call named the calls, and this one
+        // says they are done, only when there were any.
+        if (held) options?.waiting?.([]);
         turn.abort = {};
         this.cut();
         await turn.ended;
@@ -445,6 +448,9 @@ export class JcodeSession implements ModelSession {
     if (this.served.text === (this.openedServed ?? "")) return;
     const from = this.id;
     await this.letGoSession();
+    // A system prompt is fixed when a session is created, so the next open
+    // creates one; the previous conversation stays named in the renewal.
+    this.conversation = undefined;
     this.renewed = { from, changed: ["prompt", "instructions"] };
     await this.attach();
   }
@@ -521,7 +527,6 @@ export class JcodeSession implements ModelSession {
           this.turn.stop?.asked_calls.delete(event.call_id);
           this.turn.stop?.settle();
         }
-        this.stopHooks.delete(event.call_id);
         this.emit({
           type: "tool_end",
           taskId: this.spec.owner,
@@ -652,8 +657,7 @@ export class JcodeSession implements ModelSession {
 
   private customTools(): SdkTool[] {
     return jcodeToolsOf(this.spec.tools, {
-      beforeRun: (callId) => this.beforeToolRun(callId),
-      afterRun: (callId) => this.afterToolRun(callId),
+      beforeRun: () => this.beforeToolRun(),
     });
   }
 
@@ -662,19 +666,10 @@ export class JcodeSession implements ModelSession {
    * reads why when its turn carries on: the blocked words are the result the
    * next request carries (INF-2223's approved plan).
    */
-  private beforeToolRun(callId: string): string | undefined {
+  private beforeToolRun(): string | undefined {
     const turn = this.turn;
     if (turn.kind !== "running" || !turn.stop?.asked) return undefined;
-    this.stopHooks.set(callId, () => {});
     return SAFE_STOP_BLOCKED_TEXT;
-  }
-
-  private afterToolRun(callId: string): void {
-    this.stopHooks.delete(callId);
-    const turn = this.turn;
-    if (turn.kind !== "running" || !turn.stop?.asked) return;
-    turn.stop.asked_calls.delete(callId);
-    turn.stop.settle();
   }
 
   private recordToolCall(
@@ -725,11 +720,16 @@ export class JcodeSession implements ModelSession {
 
   // ---- letting go ----------------------------------------------------------
 
+  /**
+   * Let the client and its iterator go, and keep the conversation's name: a
+   * disposed session still answers `resume`, `sessionId` and `recordPath` with
+   * the session it served, so its task keeps the token and the file after the
+   * last turn. A renewal clears the conversation itself, beside this call.
+   */
   private async letGoSession(): Promise<void> {
     const iterator = this.iterator;
     this.iterator = undefined;
     await iterator?.return?.();
-    this.id = undefined;
     this.client = undefined;
   }
 
