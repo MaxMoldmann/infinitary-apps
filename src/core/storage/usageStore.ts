@@ -272,7 +272,15 @@ export class UsageStore {
    */
   monthlySpend(now: number): AccountSpend[] {
     const date = new Date(now);
-    const first = new Date(date.getFullYear(), date.getMonth(), 1).getTime();
+    return this.spendBetween(new Date(date.getFullYear(), date.getMonth(), 1).getTime(), now);
+  }
+
+  /**
+   * Each account's spend from `first` to `now`, both included, read as
+   * `monthlySpend` reads its month: a spending budget's period
+   * (docs/quota.md, "A spending budget").
+   */
+  spendBetween(first: number, now: number): AccountSpend[] {
     const uncounted = ["input", "output", "cache_read", "cache_write"]
       .map((column) => `${column} IS NULL`)
       .join(" AND ");
