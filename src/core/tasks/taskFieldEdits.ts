@@ -158,6 +158,12 @@ export function updateTaskFields(
       record = writer.mustGet(id);
     }
     const unmoved = record;
+    // into is checked against the repository the task is in when the call is made (`checkTaskInto`).
+    if (patch.into?.trim() && (patch.project !== undefined || patch.repository !== undefined))
+      // i18n-exempt: a tool answer served to the first mate, not shown to a person
+      throw new TaskGraphRefusal(
+        "into is checked in the repository the task is in, so it cannot be set in the same update as a move; move the task first, then set into.",
+      );
     const project =
       patch.project !== undefined
         ? (projects.byKey(patch.project) ?? projects.get(patch.project))

@@ -63,7 +63,7 @@ Rules and settings from a repository's own `.infinitary` files are still read fr
 The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the start, take `into`: the branch one task starts from and its change goes into, kept with the task's other asks.
 The call refuses, in words naming why, a branch that is not where the project lives (on origin, or in the folder of a project kept on this computer), one under `infinitary-batch/`, the task's own branch, a task with no project, and any task on the personal workspace; a refused call files and changes nothing.
 A branch that is already the project's own keeps nothing, so the task follows its project.
-Without a checker wired to the tool, `into` is refused rather than kept unchecked, and a task naming one cannot move to another repository of its project until `into` is cleared, since it was checked only where it was.
+Without a checker wired to the tool, `into` is refused rather than kept unchecked, and an unstarted task naming one cannot move to another repository or project until `into` is cleared, nor set `into` in the same update as such a move, since `into` is checked only in the repository the task is in; started work that names one keeps its repository.
 `branch_from` still sets only where the work starts.
 
 One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in `src/shared/workingBranch.ts`): the task's `into`, else the project's working branch, else the host's default branch.

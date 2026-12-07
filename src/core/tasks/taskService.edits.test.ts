@@ -297,4 +297,48 @@ describe("moving work that names its own branch", () => {
     tasks.updateFields("hotfix", { repository: "harbor-ledger-api" }, "firstmate");
     expect(tasks.get("hotfix")?.repoId).toBe("r-api");
   });
+
+  // Review INF-10247, G1: a move to another project, and into named with a move, are refused too.
+  it("refuses another project until into is cleared, and into set in the same update as a move", () => {
+    const { db, tasks } = setup();
+    seedProject(db, {
+      id: "r-app",
+      name: "harbor-ledger",
+      path: "/fleet/harbor-ledger",
+      key: "HBL",
+      addedAt: 2,
+    });
+    seedProject(db, {
+      id: "r-api",
+      name: "harbor-ledger-api",
+      path: "/fleet/harbor-ledger-api",
+      project: "proj-r-app",
+      addedAt: 3,
+    });
+    seedProject(db, {
+      id: "r-web",
+      name: "harbor-web",
+      path: "/fleet/harbor-web",
+      key: "WEB",
+      addedAt: 4,
+    });
+    tasks.create({ id: "hotfix", title: "HOTFIX", prompt: "p", repoId: "r-app" });
+    tasks.updateFields("hotfix", { into: "release-2" }, "firstmate");
+    const named = tasks.get("hotfix");
+
+    expect(() => tasks.updateFields("hotfix", { project: "WEB" }, "firstmate")).toThrow(
+      "Refused: HBL-1 goes into the branch release-2 of its own repository, so it cannot move to the harbor-web project; clear its into first.",
+    );
+    expect(tasks.get("hotfix")).toEqual(named);
+
+    tasks.updateFields("hotfix", { into: "" }, "firstmate");
+    const cleared = tasks.get("hotfix");
+    for (const move of [{ repository: "harbor-ledger-api" }, { project: "WEB" }])
+      expect(() =>
+        tasks.updateFields("hotfix", { ...move, into: "release-2" }, "firstmate"),
+      ).toThrow(
+        "into is checked in the repository the task is in, so it cannot be set in the same update as a move; move the task first, then set into.",
+      );
+    expect(tasks.get("hotfix")).toEqual(cleared);
+  });
 });
