@@ -32,7 +32,7 @@ function platforms() {
     };
   const stand: NativeSecretsPlatforms = {
     darwin: compose("darwin"),
-    linux: compose("linux"),
+    linux: (name) => compose("linux")(name),
     win32: (name) => compose("win32")(name),
   };
   return { stand, composed, hosts };

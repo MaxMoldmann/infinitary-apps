@@ -3791,6 +3791,7 @@ public enum PhoneMessages {
     public static func `secretsAskLockedTitle`() -> String { PhoneWords.format("secretsAskLockedTitle", []) }
     public static func `secretsAskNoKeyringHow`() -> String { PhoneWords.format("secretsAskNoKeyringHow", []) }
     public static func `secretsAskNoKeyringTitle`() -> String { PhoneWords.format("secretsAskNoKeyringTitle", []) }
+    public static func `secretsAskNoScreen`(`computer`: String) -> String { PhoneWords.format("secretsAskNoScreen", [`computer`]) }
     public static func `secretsAskNoStoreHow`() -> String { PhoneWords.format("secretsAskNoStoreHow", []) }
     public static func `secretsAskNoStoreTitle`() -> String { PhoneWords.format("secretsAskNoStoreTitle", []) }
     public static func `secretsAskNotSaved`() -> String { PhoneWords.format("secretsAskNotSaved", []) }
@@ -5217,6 +5218,14 @@ public enum PhoneMessages {
     public static func `settingsSecretsKeptLeftOver`() -> String { PhoneWords.format("settingsSecretsKeptLeftOver", []) }
     public static func `settingsSecretsKeptSignIn`() -> String { PhoneWords.format("settingsSecretsKeptSignIn", []) }
     public static func `settingsSecretsKeptUsageReport`() -> String { PhoneWords.format("settingsSecretsKeptUsageReport", []) }
+    public static func `settingsSecretsKeyringChanged`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringChanged", [`mac`]) }
+    public static func `settingsSecretsKeyringDiffer`() -> String { PhoneWords.format("settingsSecretsKeyringDiffer", []) }
+    public static func `settingsSecretsKeyringPassword`() -> String { PhoneWords.format("settingsSecretsKeyringPassword", []) }
+    public static func `settingsSecretsKeyringPasswordAgain`() -> String { PhoneWords.format("settingsSecretsKeyringPasswordAgain", []) }
+    public static func `settingsSecretsKeyringSetUpHow`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringSetUpHow", [`mac`]) }
+    public static func `settingsSecretsKeyringUnanswered`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringUnanswered", [`mac`]) }
+    public static func `settingsSecretsKeyringUnlockHow`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringUnlockHow", [`mac`]) }
+    public static func `settingsSecretsKeyringWrong`(`mac`: String) -> String { PhoneWords.format("settingsSecretsKeyringWrong", [`mac`]) }
     public static func `settingsSecretsManageInIntegrations`() -> String { PhoneWords.format("settingsSecretsManageInIntegrations", []) }
     public static func `settingsSecretsManageInIntelligence`() -> String { PhoneWords.format("settingsSecretsManageInIntelligence", []) }
     public static func `settingsSecretsManagement`() -> String { PhoneWords.format("settingsSecretsManagement", []) }
@@ -5227,6 +5236,8 @@ public enum PhoneMessages {
     public static func `settingsSecretsNoExport`() -> String { PhoneWords.format("settingsSecretsNoExport", []) }
     public static func `settingsSecretsNoHistory`() -> String { PhoneWords.format("settingsSecretsNoHistory", []) }
     public static func `settingsSecretsNoReveal`() -> String { PhoneWords.format("settingsSecretsNoReveal", []) }
+    public static func `settingsSecretsNoScreen`() -> String { PhoneWords.format("settingsSecretsNoScreen", []) }
+    public static func `settingsSecretsNoScreenKeyring`() -> String { PhoneWords.format("settingsSecretsNoScreenKeyring", []) }
     public static func `settingsSecretsNoneYet`() -> String { PhoneWords.format("settingsSecretsNoneYet", []) }
     public static func `settingsSecretsNotRequested`() -> String { PhoneWords.format("settingsSecretsNotRequested", []) }
     public static func `settingsSecretsOnlyThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsOnlyThere", [`mac`]) }
@@ -5259,6 +5270,7 @@ public enum PhoneMessages {
     public static func `settingsSecretsTitle`() -> String { PhoneWords.format("settingsSecretsTitle", []) }
     public static func `settingsSecretsUnlockAgain`() -> String { PhoneWords.format("settingsSecretsUnlockAgain", []) }
     public static func `settingsSecretsUnlockBeforeRestore`() -> String { PhoneWords.format("settingsSecretsUnlockBeforeRestore", []) }
+    public static func `settingsSecretsUnlockScreenThere`(`mac`: String) -> String { PhoneWords.format("settingsSecretsUnlockScreenThere", [`mac`]) }
     public static func `settingsSecretsUnlockToUse`() -> String { PhoneWords.format("settingsSecretsUnlockToUse", []) }
     public static func `settingsSecretsWaitForChange`() -> String { PhoneWords.format("settingsSecretsWaitForChange", []) }
     public static func `settingsSecretsWaitForSaving`() -> String { PhoneWords.format("settingsSecretsWaitForSaving", []) }
@@ -10154,6 +10166,7 @@ extension PhoneWords {
         "secretsAskLockedTitle": [],
         "secretsAskNoKeyringHow": [],
         "secretsAskNoKeyringTitle": [],
+        "secretsAskNoScreen": ["computer"],
         "secretsAskNoStoreHow": [],
         "secretsAskNoStoreTitle": [],
         "secretsAskNotSaved": [],
@@ -11580,6 +11593,14 @@ extension PhoneWords {
         "settingsSecretsKeptLeftOver": [],
         "settingsSecretsKeptSignIn": [],
         "settingsSecretsKeptUsageReport": [],
+        "settingsSecretsKeyringChanged": ["mac"],
+        "settingsSecretsKeyringDiffer": [],
+        "settingsSecretsKeyringPassword": [],
+        "settingsSecretsKeyringPasswordAgain": [],
+        "settingsSecretsKeyringSetUpHow": ["mac"],
+        "settingsSecretsKeyringUnanswered": ["mac"],
+        "settingsSecretsKeyringUnlockHow": ["mac"],
+        "settingsSecretsKeyringWrong": ["mac"],
         "settingsSecretsManageInIntegrations": [],
         "settingsSecretsManageInIntelligence": [],
         "settingsSecretsManagement": [],
@@ -11590,6 +11611,8 @@ extension PhoneWords {
         "settingsSecretsNoExport": [],
         "settingsSecretsNoHistory": [],
         "settingsSecretsNoReveal": [],
+        "settingsSecretsNoScreen": [],
+        "settingsSecretsNoScreenKeyring": [],
         "settingsSecretsNoneYet": [],
         "settingsSecretsNotRequested": [],
         "settingsSecretsOnlyThere": ["mac"],
@@ -11622,6 +11645,7 @@ extension PhoneWords {
         "settingsSecretsTitle": [],
         "settingsSecretsUnlockAgain": [],
         "settingsSecretsUnlockBeforeRestore": [],
+        "settingsSecretsUnlockScreenThere": ["mac"],
         "settingsSecretsUnlockToUse": [],
         "settingsSecretsWaitForChange": [],
         "settingsSecretsWaitForSaving": [],

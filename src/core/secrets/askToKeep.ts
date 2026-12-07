@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
+import { HOME } from "@shared/deviceNames";
 import {
   SECRET_ASK_CARD_WORDS,
   type SecretKeep,
@@ -68,6 +69,8 @@ export type AskHost = {
   options: {
     open?: (initialize: boolean) => Promise<ProtectedSecrets>;
     unlock?: () => Promise<boolean>;
+    screen?: boolean;
+    homeName?: () => string | undefined;
     raise: (card: Omit<Card, "author" | "priority" | "status" | "createdAt">) => void;
     withdraw: (id: string, reason: string) => void;
     changed: () => void;
@@ -251,7 +254,10 @@ export class SecretAsks {
     });
     const setup = setupOf(trouble);
     const locked = trouble === "locked" || trouble === "stillLocked";
-    const unlock = (locked || setup) && this.host.options.unlock ? randomUUID() : undefined;
+    // Where the store's prompt has no screen, the card opens none: it says so instead.
+    const noScreen = this.host.options.screen === false && (locked || setup === "no-keyring");
+    const unlock =
+      (locked || setup) && this.host.options.unlock && !noScreen ? randomUUID() : undefined;
     if (unlock)
       this.host.offers.set(unlock, {
         group,
@@ -300,6 +306,7 @@ export class SecretAsks {
       if (!unlock && !answered) notice = lock.title;
     } else if (trouble && !answered)
       notice = words[trouble as "recovery" | "unavailable" | "stale"];
+    if (noScreen) notice = words.noScreen(this.host.options.homeName?.() ?? HOME.The);
     const taskTitle = ask.task ? (this.host.options.taskTitle?.(ask.task) ?? null) : null;
     // Whoever asked answers a reply under the card, and its head names them:
     // a crewmate's ask heads with its task, the first mate's with the first mate.

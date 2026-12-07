@@ -24,7 +24,9 @@ import { SecretsSettings } from "./settings";
 const VALUE = "sk_test_invented_ask_value_4239";
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 
-function fixture(options: { asksFile?: string; taskOpen?: (task: string) => boolean } = {}) {
+function fixture(
+  options: { asksFile?: string; taskOpen?: (task: string) => boolean; screen?: boolean } = {},
+) {
   const custody = disposableCustody();
   const dir = scratchDir("secret-asks-");
   const cards: Raised[] = [];
@@ -71,6 +73,7 @@ function fixture(options: { asksFile?: string; taskOpen?: (task: string) => bool
       taskTitle: () => "Wire up the checkout",
       ...(options.asksFile ? { asksFile: options.asksFile } : {}),
       ...(options.taskOpen ? { taskOpen: options.taskOpen } : {}),
+      ...(options.screen === false ? { screen: false, homeName: () => "Lab server" } : {}),
       now: () => 1000,
     });
   const settings = make();
@@ -597,5 +600,39 @@ describe("a store that lacks what a first key needs", () => {
     const checked = await none.settings.action({ kind: "unlock" });
     expect(none.unlocks()).toBe(0);
     expect(checked.message).toBe(SECRET_ASK_CARD_WORDS.setup("no-store", true).title);
+  });
+});
+
+// Intent: the approved plan for a first mate's computer with no screen (part 4,
+// keyring-from-window): where the store's prompt has nowhere to show, an ask
+// card opens no prompt nobody sees; it says so and names that computer.
+describe("an ask on a first mate's computer with no screen", () => {
+  const labels = (card: Raised | undefined) => card?.actions.map((action) => action.label);
+
+  it("offers no Unlock or Set up keyring and says that computer's screen is missing", async () => {
+    const locked = fixture({ screen: false });
+    await locked.settings.put({
+      ref: "webhook",
+      label: "Webhook secret",
+      value: "whsec_invented",
+      expectedVersion: 0,
+      expectedRevision: null,
+      environment: "",
+    });
+    locked.custody.state = "locked";
+    await locked.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    const lockedCard = locked.cards.at(-1);
+    expect(labels(lockedCard)).not.toContain(SECRET_ASK_CARD_WORDS.unlock);
+    expect(lockedCard?.body).toContain(
+      escapeCardText(SECRET_ASK_CARD_WORDS.noScreen("Lab server")),
+    );
+
+    const none = fixture({ screen: false });
+    none.custody.lacks = "no-keyring";
+    await none.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    const noneCard = none.cards.at(-1);
+    expect(labels(noneCard)).not.toContain(SECRET_ASK_CARD_WORDS.setup("no-keyring", false).button);
+    expect(noneCard?.body).toContain(escapeCardText(SECRET_ASK_CARD_WORDS.noScreen("Lab server")));
+    expect(locked.unlocks() + none.unlocks()).toBe(0);
   });
 });

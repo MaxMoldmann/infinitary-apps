@@ -494,6 +494,8 @@ export async function startApp(
   const hideWindow =
     Boolean(isolatedUserDataDir) || (isDev && settingFrom(process.env, "HIDE_WINDOW") === "1");
 
+  // Read before a run gets a display of its own, where no store prompt is seen.
+  const desktopScreen = Boolean(process.env.DISPLAY || process.env.WAYLAND_DISPLAY);
   let ownDisplay = false;
   if (windowless) {
     // On Linux a run draws its hidden pages - a task's browser, a card's
@@ -1096,6 +1098,7 @@ export async function startApp(
         // macOS's unlock dialog (./host/nativeSecrets.ts).
         keychainFile: createElectronKeychainFile(join(mainDir, "keychainProcessMain.js")),
         window: confirmationWindow,
+        screen: desktopScreen,
       });
       // This computer's own lock, should the first mate start here from a
       // copy it kept (docs/devices.md, "Secrets on a computer that keeps a copy").
