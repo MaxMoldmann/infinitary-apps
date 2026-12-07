@@ -10,7 +10,8 @@ import { TailscaleWayRow } from "./DevicesLinks";
  * reads and sets this computer's helper through the local
  * `inf:devices:local-tailscale:*` channels, never the first mate's computer:
  * one `userData/tailscale` state belongs to each computer, whichever first
- * mate it controls, so it answers here even while that computer is away.
+ * mate it controls. It stands only on this computer's row in the list that
+ * computer answers, so it shows only while that list does.
  */
 export function LocalTailscaleRow() {
   const [status, setStatus] = useState<TailscaleStatus | null>(null);

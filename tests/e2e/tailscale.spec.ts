@@ -181,12 +181,14 @@ test("controlling computer shows this computer's Tailscale on its own row and si
     // This computer's Tailscale sits on its own row in Your devices, never under Controlling
     // (the captain's ask: "the tailscale section doesn't feel belong under the 'controlling' one").
     await expect(page.locator("[data-controlling-row]")).toBeVisible();
-    await expect(page.locator("[data-local-tailscale]")).toHaveCount(0);
     const ownRow = await selectDevice(page, grant.deviceId);
 
     // Distinct row and switch label for this controlling computer vs the home computer.
     const localBox = ownRow.locator("[data-local-tailscale]");
     await expect(localBox).toBeVisible();
+    // Read once this computer's status has drawn its box, so a second box anywhere else,
+    // such as under Controlling, fails every time rather than by timing.
+    await expect(page.locator("[data-local-tailscale]")).toHaveCount(1);
     await expect(localBox).toContainText(m.settingsDevicesTailscaleThisComputerTitle());
     const localToggle = localBox.getByRole("switch", {
       name: m.settingsDevicesTailscaleThisComputerSwitch(),

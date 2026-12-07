@@ -89,7 +89,7 @@ This computer's row keeps "This computer" in its own window, and once renamed it
 **Built-in Tailscale on a row** (INF-9862's approved plan, captain's pick: on this computer's own row in Your devices).
 On the first mate's computer, its own built-in Tailscale is a row of Ways to reach, titled "Tailscale".
 Every other connected desktop computer's row adds, under its facts and above a `--line-1` rule, the same row titled "Tailscale on MacBook Air", with its switch, sign-in link, status and Sign out, set on that computer through the first mate's computer.
-On a computer that controls the first mate, that computer's own row draws "Tailscale on this computer" in its place, read and set on this computer itself, so it answers while the first mate's computer is away; it never stands under `CONTROLLING`, which holds only what happens on the other computer.
+On a computer that controls the first mate, that computer's own row draws "Tailscale on this computer" in its place, read and set on this computer itself; it never stands under `CONTROLLING`, which holds only what happens on the other computer.
 It shows wherever this computer's row shows, and so waits with the rest of the list while the first mate's computer is too old to answer it.
 
 **Approving secret uses** (INF-1690 piece 4, captain's pick: "In Devices, as a switch on the paired iPhone"; INF-4207 decision 8 adds a Mac "set up once on the home, like a phone").
