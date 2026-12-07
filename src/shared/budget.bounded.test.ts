@@ -30,6 +30,13 @@ describe("a budget's reading", () => {
   const BUDGETS = [0.01, 1, 10, 1_000_000];
   // The priced records' costs a ledger can sum: a Free model's zero, cents, the budget and past it.
   const COSTS = [0, 0.004, 0.5, 9.99, 10, 25];
+  /** The percent left for each budget at each cost, worked out by hand, in COSTS' order. */
+  const LEFT: Record<number, number[]> = {
+    0.01: [100, 60, 0, 0, 0, 0],
+    1: [100, 99.6, 50, 0, 0, 0],
+    10: [100, 99.96, 95, 0.1, 0, 0],
+    1_000_000: [100, 99.9999996, 99.99995, 99.999001, 99.999, 99.9975],
+  };
   const MAX_RECORDS = 4;
 
   it("is no reading for unpriced records, partial beside priced ones, and nothing spent only with no records", () => {
@@ -50,12 +57,13 @@ describe("a budget's reading", () => {
                   expect(reading, label).toBeUndefined();
                   continue;
                 }
-                const spent = cost ?? 0;
-                expect(reading, label).toEqual({
-                  leftPercent: Math.min(100, Math.max(0, (100 * (usd - spent)) / usd)),
-                  spent,
+                // No records at all is the one way to nothing spent: the whole budget left.
+                const left = cost === null ? 100 : (LEFT[usd]?.[COSTS.indexOf(cost)] as number);
+                expect(reading, label).toMatchObject({
+                  spent: cost ?? 0,
                   partial: unpriced + uncounted > 0,
                 });
+                expect(reading?.leftPercent, label).toBeCloseTo(left, 9);
               }
             }
       }
