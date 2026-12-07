@@ -261,7 +261,7 @@ export const standbyOrders = {
    * its offset. `deflated` says the bytes are compressed with zlib's deflate.
    * The copy keeps each file as a blob by its hash only once its bytes match
    * its size and hash, and refuses the whole order otherwise; asked again, it
-   * writes the same again. Answers how many blobs it made whole.
+   * changes nothing. Answers how many blobs it made whole.
    */
   [STANDBY_PACK_ORDER]: {
     effect: "change",
