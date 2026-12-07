@@ -112,8 +112,8 @@ type Computer = {
   failing?: boolean;
   /** Its version is from before `standby-copy-packs`. */
   older?: boolean;
-  /** How long each order takes to cross there and back, standing in for the network. */
-  delayMs?: number;
+  /** The first order is answered only once another is on its way, which only a window of several orders sends. */
+  holdFirst?: boolean;
   /** Each order as the computer heard it. */
   orders: { channel: string; args: unknown }[];
   /** Orders on their way there now, and the most at once. */
@@ -172,7 +172,14 @@ function stream(
         there.mostInFlight = Math.max(there.mostInFlight, there.inFlight);
         let answer: unknown;
         try {
-          if (there.delayMs) await new Promise((resolve) => setTimeout(resolve, there.delayMs));
+          if (
+            there.holdFirst &&
+            channel !== STANDBY_HELLO_ORDER &&
+            channel !== STANDBY_LACKS_ORDER
+          ) {
+            there.holdFirst = false;
+            while (there.inFlight < 2) await new Promise((resolve) => setTimeout(resolve, 5));
+          }
           answer = await there.keeper.answer(channel as StandbyOrderChannel, order);
         } finally {
           there.inFlight -= 1;
@@ -646,8 +653,7 @@ describe("a full copy's files in packs", () => {
     const long = join(at.userData, "crewmates", "task-0", "long.jsonl");
     writeFileSync(long, '{"type":"assistant","text":"a long answer"}\n'.repeat(250_000));
     const one = computer("one");
-    // Longer than reading a pack's files here, as a round trip between two computers is.
-    one.delayMs = 200;
+    one.holdFirst = true;
     const { s, state } = stream(at, [one]);
     s.start();
     s.name("one", true);
