@@ -7,7 +7,7 @@
 
 import { decode } from "@toon-format/toon";
 import { basename } from "node:path";
-import { parseServedInput, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
+import { parseServedInput, userTextOf, withoutWordsMarks } from "../../src/shared/servedFrame.ts";
 import { cardWordOf } from "./cards.ts";
 
 // --------------------------------------------------------------------------
@@ -294,7 +294,8 @@ export function extractTurnsFromJsonl(
         at,
         model,
         contract,
-        text: textFromContent(msg.content),
+        // A user message's text blocks are one served text cut at the words marks.
+        text: userTextOf(msg.content),
       });
       turns.push(current);
       pendingCalls.clear();
