@@ -1605,9 +1605,12 @@ export async function startPhoneHome(
         case "POST asked-card":
           result = raiseAskedCard(core);
           break;
-        case "POST asked-origin-cards":
+        case "POST asked-origin-cards": {
+          const before = firstmateTurnsEnded;
           result = await raiseAskedOriginCards(core);
+          await until(() => !firstmateBusy && firstmateTurnsEnded > before);
           break;
+        }
         // INF-1524: a crewmate's merge card as the Mac draws it - its task's key, model and place, its risk, the
         // host's fact strip, what to do after merging, a revision and a thread - for the phone's card head and foot.
         case "POST merge-card": {
