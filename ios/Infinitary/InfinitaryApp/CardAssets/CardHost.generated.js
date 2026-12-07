@@ -149904,6 +149904,123 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Discarding once its crewmate finishes what it is doing`;
   }
+  function settleFollowupDeferred() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعد دمج هذا، تنتظر أن تضغط على بدء`;
+      case "de":
+        return `nach dem Zusammenführen wartet sie auf dein Starten`;
+      case "es":
+        return `tras esta fusión, espera a que pulses Iniciar`;
+      case "fr":
+        return `après cette fusion, attend que vous appuyiez sur Démarrer`;
+      case "ja":
+        return `このマージ後、あなたが開始を押すのを待ちます`;
+      case "ko":
+        return `이 병합 후 시작을 누르기를 기다려요`;
+      case "pt-BR":
+        return `depois desta mesclagem, aguarda você pressionar Iniciar`;
+      case "vi":
+        return `sau khi gộp, chờ bạn nhấn Bắt đầu`;
+      case "zh-Hans":
+        return `合并后，等待你按下开始`;
+      case "zh-Hant":
+        return `合併後，等待你按下開始`;
+      case "en-XA":
+        return `[áƒţéŕ ţĥîš ɱéŕĝéš, ŵáîţš ƒöŕ ýöûŕ Šţáŕţ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮after this merges, waits for your Start‬`;
+    }
+    return `after this merges, waits for your Start`;
+  }
+  function settleFollowupDeferredSentence() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تنتظر دمج هذا، ثم تنتظر أن تضغط على بدء. لا تؤخر هذا الدمج.`;
+      case "de":
+        return `Sie wartet, bis dies zusammengeführt ist, danach auf dein Starten. Sie hält dieses Zusammenführen nicht auf.`;
+      case "es":
+        return `Espera a que esto se fusione y luego a que pulses Iniciar. No retrasa esta fusión.`;
+      case "fr":
+        return `Elle attend cette fusion, puis que vous appuyiez sur Démarrer. Elle ne retarde pas cette fusion.`;
+      case "ja":
+        return `このマージを待ち、その後あなたが開始を押すのを待ちます。このマージを止めません。`;
+      case "ko":
+        return `이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.`;
+      case "pt-BR":
+        return `Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.`;
+      case "vi":
+        return `Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.`;
+      case "zh-Hans":
+        return `等待这次合并，然后等待你按下开始。它不会拖住这次合并。`;
+      case "zh-Hant":
+        return `等待這次合併，然後等待你按下開始。它不會拖住這次合併。`;
+      case "en-XA":
+        return `[Îţ ŵáîţš ƒöŕ ţĥîš ţö ɱéŕĝé, ţĥéñ ƒöŕ ýöûŕ Šţáŕţ. Îţ ðöéš ñöţ ĥöļð ţĥîš ɱéŕĝé ûþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It waits for this to merge, then for your Start. It does not hold this merge up.‬`;
+    }
+    return `It waits for this to merge, then for your Start. It does not hold this merge up.`;
+  }
+  function settleFollowupFilingUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يطّلع عليها نائب القبطان بعد.`;
+      case "de":
+        return `Dein erster Offizier hat sie sich noch nicht angesehen.`;
+      case "es":
+        return `Tu primer oficial aún no la ha revisado.`;
+      case "fr":
+        return `Votre second ne l’a pas encore examinée.`;
+      case "ja":
+        return `一等航海士はまだ確認していません。`;
+      case "ko":
+        return `일등항해사가 아직 살펴보지 않았어요.`;
+      case "pt-BR":
+        return `Seu imediato ainda não olhou.`;
+      case "vi":
+        return `Thuyền phó của bạn chưa xem qua.`;
+      case "zh-Hans":
+        return `你的大副还没有看过。`;
+      case "zh-Hant":
+        return `你的大副還沒看過。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ĥáš ñöţ ļööķéð áţ îţ ýéţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate has not looked at it yet.‬`;
+    }
+    return `Your first mate has not looked at it yet.`;
+  }
+  function settleFollowupFilingVerdict(input2) {
+    const verdict = input2.verdict;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حكم نائب القبطان: ${verdict}`;
+      case "de":
+        return `Urteil deines ersten Offiziers: ${verdict}`;
+      case "es":
+        return `Veredicto de tu primer oficial: ${verdict}`;
+      case "fr":
+        return `Avis de votre second : ${verdict}`;
+      case "ja":
+        return `一等航海士の判断: ${verdict}`;
+      case "ko":
+        return `일등항해사의 판단: ${verdict}`;
+      case "pt-BR":
+        return `Parecer do seu imediato: ${verdict}`;
+      case "vi":
+        return `Nhận định của thuyền phó: ${verdict}`;
+      case "zh-Hans":
+        return `大副的判断：${verdict}`;
+      case "zh-Hant":
+        return `大副的判斷：${verdict}`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé’š ṽéŕðîçţ: ${verdict} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate’s verdict: ‬${verdict}`;
+    }
+    return `Your first mate’s verdict: ${verdict}`;
+  }
   function settleMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -171834,6 +171951,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleDiscardedPullOpenThen,
     settleDiscarding,
     settleDiscardingAfterTurn,
+    settleFollowupDeferred,
+    settleFollowupDeferredSentence,
+    settleFollowupFilingUnread,
+    settleFollowupFilingVerdict,
     settleMerging,
     settleMergingAfterTurn,
     settleMergingChange,
@@ -176940,6 +177061,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleDiscardedPullOpenThen": ["followup", "problem"],
     "settleDiscarding": [],
     "settleDiscardingAfterTurn": [],
+    "settleFollowupDeferred": [],
+    "settleFollowupDeferredSentence": [],
+    "settleFollowupFilingUnread": [],
+    "settleFollowupFilingVerdict": ["verdict"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
     "settleMergingChange": ["change"],
