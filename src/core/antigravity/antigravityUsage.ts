@@ -191,10 +191,14 @@ function runAgy(
       resolve(caught as Error);
       return;
     }
-    const group = { child, windows };
     // The program may start a tool server before it joins its job; `lead`
-    // puts what it already started in the job too.
-    if (windows && child.pid) windowsJobs.lead(child.pid);
+    // puts what it already started in the job too. Its answer, the birth of
+    // the program that leads the job, ties every later stop to this run.
+    const group: RunGroup = {
+      child,
+      windows,
+      led: windows && child.pid ? windowsJobs.lead(child.pid) : undefined,
+    };
     let stdout = "";
     let bytes = 0;
     // A program that ignores SIGTERM is killed, and the read ends then even
@@ -202,9 +206,9 @@ function runAgy(
     // for every holder of the pipe, so the pipe is let go here.
     let hard: NodeJS.Timeout | undefined;
     const stop = () => {
-      killGroup(group, "SIGTERM");
+      stopGroup(group, "SIGTERM");
       hard ??= setTimeout(() => {
-        killGroup(group, "SIGKILL");
+        stopGroup(group, "SIGKILL");
         child.stdout?.destroy();
         resolve({ code: null, stdout });
       }, STOP_GRACE_MS);
@@ -234,15 +238,42 @@ function runAgy(
   });
 }
 
+type RunGroup = {
+  child: ReturnType<typeof spawn>;
+  windows: boolean;
+  /** On Windows, the birth `WindowsJobs.lead` answered: the run leads a job of its own. */
+  led: string | undefined;
+};
+
+/**
+ * Stops the run's group. On Windows it ends the job this run leads, by the
+ * leader's birth, since Windows may already have given an exited program's
+ * number to another program or another owner's job; with no job of its own,
+ * or one Windows would not end, only a program that has not exited is ended,
+ * with its tree.
+ */
+function stopGroup(group: RunGroup, signal: NodeJS.Signals): void {
+  if (!group.windows) {
+    killGroup(group, signal);
+    return;
+  }
+  const pid = group.child.pid;
+  if (pid && group.led !== undefined && windowsJobs.end(pid, group.led)) return;
+  if (group.child.exitCode === null && group.child.signalCode === null) {
+    killGroup(group, signal);
+  }
+}
+
 /**
  * The program never stops the tool servers it started, even when it exits
  * on its own, and one that ignores its closed input outlives it, so what is
  * left in its group is stopped as the run ends, and killed if it lingers.
- * Windows has no gentler stop, so the run's job is ended whole at once.
+ * Windows has no gentler stop, so the run's own job is ended whole at once.
  */
-function endLeftovers(group: { child: ReturnType<typeof spawn>; windows: boolean }): void {
+function endLeftovers(group: RunGroup): void {
   if (group.windows) {
-    if (group.child.pid) windowsJobs.end(group.child.pid);
+    const pid = group.child.pid;
+    if (pid && group.led !== undefined) windowsJobs.end(pid, group.led);
     return;
   }
   killGroup(group, "SIGTERM");

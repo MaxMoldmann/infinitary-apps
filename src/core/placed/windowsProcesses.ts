@@ -612,15 +612,16 @@ export class WindowsJobs {
   }
 
   /**
-   * End every program still in the job kept under `pid`, by force, and let
-   * the job go: what a job's leader started is found here even after the
-   * leader has ended, where `taskkill /T` no longer reaches it. False when
-   * no job is kept under `pid` or Windows would not end it; a job it would
-   * not end stays kept.
+   * End every program still in the job kept under `pid` whose leader had the
+   * birth `started`, by force, and let the job go: what a job's leader
+   * started is found here even after the leader has ended, where `taskkill
+   * /T` no longer reaches it. A job under that number with another birth is
+   * another owner's, and is left alone. False when no such job is kept or
+   * Windows would not end it; a job it would not end stays kept.
    */
-  end(pid: number): boolean {
+  end(pid: number, started: string): boolean {
     const held = this.jobs.get(pid);
-    if (!held) return false;
+    if (!held || held.started !== started) return false;
     try {
       const { terminateJob, closeHandle } = system();
       if (terminateJob(held.handle, 1) === 0) return false;

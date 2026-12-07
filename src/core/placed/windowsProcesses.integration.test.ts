@@ -276,7 +276,8 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     expect(await first).toBe("ready");
     const leader = child.pid ?? 0;
     const jobs = new WindowsJobs();
-    expect(jobs.lead(leader)).toMatch(/^win:\d+$/);
+    const started = jobs.lead(leader) ?? "";
+    expect(started).toMatch(/^win:\d+$/);
     const leftover = new Promise<number>((resolve) =>
       child.stdout?.on("data", (chunk) => {
         const pid = Number(chunk.toString().trim());
@@ -288,12 +289,17 @@ describe.skipIf(!windows)("the Windows reading of programs", () => {
     await once(child, "exit");
     try {
       expect(alive(grandchild)).toBe(true);
+      // Windows may give the leader's number to another program: a job kept
+      // under it for another birth is another owner's, and stays.
+      expect(jobs.end(leader, "win:1")).toBe(false);
+      expect(alive(grandchild)).toBe(true);
+      expect(jobs.exists(leader)).toBe(true);
 
-      expect(jobs.end(leader)).toBe(true);
+      expect(jobs.end(leader, started)).toBe(true);
 
       await expect.poll(() => alive(grandchild)).toBe(false);
       expect(jobs.exists(leader)).toBe(false);
-      expect(jobs.end(leader)).toBe(false);
+      expect(jobs.end(leader, started)).toBe(false);
     } finally {
       if (alive(grandchild)) process.kill(grandchild);
     }
