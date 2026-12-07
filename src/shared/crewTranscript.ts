@@ -174,6 +174,27 @@ export const crewTranscriptSchema = z.object({
 });
 export type CrewTranscript = z.infer<typeof crewTranscriptSchema>;
 
+/**
+ * The answer to a read that named the revision its reader already holds,
+ * when the transcript has not moved since: no lines cross, so a reader that
+ * re-reads each second while the tab shows carries only this
+ * (`crewmate-transcript-held.md`).
+ */
+export const crewTranscriptHeldSchema = z.object({
+  taskId: z.string(),
+  revision: z.string(),
+  unchanged: z.literal(true),
+});
+export type CrewTranscriptHeld = z.infer<typeof crewTranscriptHeldSchema>;
+
+/** What the Crewmate tab's read answers: the whole transcript, or that the held one still stands. */
+export const crewTranscriptReadSchema = z.union([crewTranscriptSchema, crewTranscriptHeldSchema]);
+export type CrewTranscriptRead = z.infer<typeof crewTranscriptReadSchema>;
+
+/** Whether a read answered that the transcript its reader holds still stands. */
+export const transcriptHeld = (read: unknown): read is CrewTranscriptHeld =>
+  typeof read === "object" && read !== null && (read as { unchanged?: unknown }).unchanged === true;
+
 /** The transcript of a task no crewmate has a session for yet. */
 export const emptyTranscript = (taskId: string): CrewTranscript => ({
   taskId,

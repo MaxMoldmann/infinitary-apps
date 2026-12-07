@@ -538,6 +538,8 @@ public struct PhoneCrew: Decodable, Sendable {
     public let taskId: String
     public let earlier: Int
     public let lines: [Line]
+    /// Moves whenever the lines do; a later read names it so an unmoved transcript comes back without lines.
+    public var revision: String? = nil
     public struct Line: Decodable, Identifiable, Sendable {
         public let id: String
         public let kind: String
@@ -568,6 +570,21 @@ public struct PhoneCrew: Decodable, Sendable {
             public let preview: String
             public let lines: Int
         }
+    }
+}
+
+/// The Crewmate tab's read: the whole transcript, or, to a read naming the revision it holds, that it still stands
+/// (`crewmate-transcript-held`).
+public enum PhoneCrewRead: Decodable, Sendable {
+    case crew(PhoneCrew)
+    case unchanged
+
+    private enum CodingKeys: String, CodingKey { case unchanged }
+
+    public init(from decoder: Decoder) throws {
+        let keys = try decoder.container(keyedBy: CodingKeys.self)
+        if try keys.decodeIfPresent(Bool.self, forKey: .unchanged) == true { self = .unchanged; return }
+        self = .crew(try PhoneCrew(from: decoder))
     }
 }
 
