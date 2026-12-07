@@ -94,28 +94,34 @@ const arriving = (to: To) => join(to.homeData, "work", HOME_ARRIVING_DIR);
 /**
  * A first move that lands part of the record and then is gone with no word,
  * as when the old home's app is quit or crashes in the middle of the copy:
- * every order after `landing` pack orders never answers. Answers the record
- * paths that landed.
+ * once `landing` pack orders went out, no order of any kind answers again.
+ * Answers the record paths that landed.
  */
 async function interruptedMove(old: Old, to: To, landing: number): Promise<Map<string, number>> {
   const landed = new Map<string, number>();
   let packs = 0;
+  let atDestination = 0;
   const { outgoing, progress } = move(old, to, {
     speaksResume: () => true,
     ask: async (_id, channel, args) => {
-      if (channel === HOME_PACK_ORDER) {
-        if (packs >= landing) return new Promise(() => {});
-        packs += 1;
-        const answered = await answer(to, channel, args);
-        for (const { path, size } of deliveredFiles(args)) landed.set(path, size);
-        return answered;
+      if (packs >= landing) return new Promise(() => {});
+      if (channel === HOME_PACK_ORDER) packs += 1;
+      atDestination += 1;
+      try {
+        const reply = await answer(to, channel, args);
+        if (channel === HOME_PACK_ORDER)
+          for (const { path, size } of deliveredFiles(args)) landed.set(path, size);
+        return reply;
+      } finally {
+        atDestination -= 1;
       }
-      return answer(to, channel, args);
     },
   });
   await outgoing.start("mini");
   await vi.waitFor(() => expect(packs).toBe(landing));
-  // The orders on their way when it stopped never land.
+  // Orders already at the destination finish landing before the caller reads
+  // what was left there.
+  await vi.waitFor(() => expect(atDestination).toBe(0));
   await vi.waitFor(() => expect(progress.at(-1)?.done).toBeGreaterThan(0));
   return landed;
 }
