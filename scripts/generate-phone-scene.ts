@@ -932,10 +932,9 @@ try {
     }
     const boundCard = (id: string, at: number, held: number[]) => {
       const card: Record<string, unknown> = { id, kind: "note", title: id, state: "open", at };
-      for (const index of held) {
-        const { kind, item } = pool[index];
-        card[kind] = [...((card[kind] as unknown[] | undefined) ?? []), item];
-      }
+      pool.forEach(({ kind, item }, index) => {
+        if (held.includes(index)) card[kind] = [...((card[kind] as unknown[] | undefined) ?? []), item];
+      });
       return card;
     };
     // Each case and its reading on one line, which keeps the fixture small: "newer/older|files|pictures|recordings|sounds|
