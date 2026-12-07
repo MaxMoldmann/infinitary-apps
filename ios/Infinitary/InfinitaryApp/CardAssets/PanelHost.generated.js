@@ -150193,35 +150193,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It waits for this to merge, then for your Start. It does not hold this merge up.`;
   }
-  function settleFollowupFilingUnread() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يطّلع عليها نائب القبطان بعد.`;
-      case "de":
-        return `Dein erster Offizier hat sie sich noch nicht angesehen.`;
-      case "es":
-        return `Tu primer oficial aún no la ha revisado.`;
-      case "fr":
-        return `Votre second ne l’a pas encore examinée.`;
-      case "ja":
-        return `一等航海士はまだ確認していません。`;
-      case "ko":
-        return `일등항해사가 아직 살펴보지 않았어요.`;
-      case "pt-BR":
-        return `Seu imediato ainda não olhou.`;
-      case "vi":
-        return `Thuyền phó của bạn chưa xem qua.`;
-      case "zh-Hans":
-        return `你的大副还没有看过。`;
-      case "zh-Hant":
-        return `你的大副還沒看過。`;
-      case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé ĥáš ñöţ ļööķéð áţ îţ ýéţ. ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Your first mate has not looked at it yet.‬`;
-    }
-    return `Your first mate has not looked at it yet.`;
-  }
   function settleFollowupFilingVerdict(input2) {
     const verdict = input2.verdict;
     switch (currentLanguage()) {
@@ -172184,7 +172155,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleDiscardingAfterTurn,
     settleFollowupDeferred,
     settleFollowupDeferredSentence,
-    settleFollowupFilingUnread,
     settleFollowupFilingVerdict,
     settleMerging,
     settleMergingAfterTurn,
@@ -177294,7 +177264,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleDiscardingAfterTurn": [],
     "settleFollowupDeferred": [],
     "settleFollowupDeferredSentence": [],
-    "settleFollowupFilingUnread": [],
     "settleFollowupFilingVerdict": ["verdict"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],

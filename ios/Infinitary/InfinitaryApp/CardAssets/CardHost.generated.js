@@ -149962,35 +149962,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It waits for this to merge, then for your Start. It does not hold this merge up.`;
   }
-  function settleFollowupFilingUnread() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يطّلع عليها نائب القبطان بعد.`;
-      case "de":
-        return `Dein erster Offizier hat sie sich noch nicht angesehen.`;
-      case "es":
-        return `Tu primer oficial aún no la ha revisado.`;
-      case "fr":
-        return `Votre second ne l’a pas encore examinée.`;
-      case "ja":
-        return `一等航海士はまだ確認していません。`;
-      case "ko":
-        return `일등항해사가 아직 살펴보지 않았어요.`;
-      case "pt-BR":
-        return `Seu imediato ainda não olhou.`;
-      case "vi":
-        return `Thuyền phó của bạn chưa xem qua.`;
-      case "zh-Hans":
-        return `你的大副还没有看过。`;
-      case "zh-Hant":
-        return `你的大副還沒看過。`;
-      case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé ĥáš ñöţ ļööķéð áţ îţ ýéţ. ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Your first mate has not looked at it yet.‬`;
-    }
-    return `Your first mate has not looked at it yet.`;
-  }
   function settleFollowupFilingVerdict(input2) {
     const verdict = input2.verdict;
     switch (currentLanguage()) {
@@ -171953,7 +171924,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleDiscardingAfterTurn,
     settleFollowupDeferred,
     settleFollowupDeferredSentence,
-    settleFollowupFilingUnread,
     settleFollowupFilingVerdict,
     settleMerging,
     settleMergingAfterTurn,
@@ -177063,7 +177033,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleDiscardingAfterTurn": [],
     "settleFollowupDeferred": [],
     "settleFollowupDeferredSentence": [],
-    "settleFollowupFilingUnread": [],
     "settleFollowupFilingVerdict": ["verdict"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
@@ -189963,10 +189932,14 @@ a:hover {
   .inf-foot-needs > .inf-check-outside { min-width: 0; margin: -2px 0 0 13px; font-size: var(--text-sm); color: var(--fg-2); max-width: 76ch; overflow-wrap: anywhere; }
   .inf-followups { margin: var(--space-3) 0 0; }
   .inf-followups-k { font-size: var(--text-xs); color: var(--fg-3); letter-spacing: var(--tracking-label); text-transform: uppercase; margin-bottom: 2px; }
-  .inf-followup { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; column-gap: var(--space-2); font-size: var(--text-sm); line-height: 1.8; }
-  .inf-followup-key { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
-  .inf-followup-title { color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .inf-followup-word { color: var(--fg-3); white-space: nowrap; }
+  /* A row stays one line while the title keeps at least 8em beside the word;
+     on a narrower card, such as a phone's, only the word moves to a line of
+     its own under the title, at the row's end, since the longest words run
+     past 300 px in some languages. */
+  .inf-followup { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space-2); font-size: var(--text-sm); line-height: 1.8; }
+  .inf-followup-key { flex: none; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); }
+  .inf-followup-title { flex: 1 1 0; min-width: 8em; color: var(--fg-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inf-followup-word { margin-inline-start: auto; text-align: end; color: var(--fg-3); }
   .inf-followup[data-followup="hold"] .inf-followup-word { color: var(--warn); }
   /* When each part and step of a plan starts, drawn by the host as a chart after the plan's own words (planPartsStrip):
      each row's words beside a track, a bar where it starts, and each wait a dashed line drawn row by row, so the rows
