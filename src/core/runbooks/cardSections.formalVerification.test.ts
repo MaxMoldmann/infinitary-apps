@@ -71,6 +71,10 @@ const FIXED = [
   "A retry after a restart shipped an order whose payment had failed.",
   "A reading in gallons loaded back in liters.",
 ];
+const ALSO_COVERS = [
+  "A refunded order could ship from the retry queue.",
+  "A reading saved twice kept only the first unit.",
+];
 const TESTS = ["src/meter/readings.test.ts", "src/bills/split.test.ts"];
 
 type Rule = Record<string, string | number | string[]> & { method: string };
@@ -108,6 +112,7 @@ function listedRule(next: () => number): Rule {
   };
   if (next() < 0.5) rule.conditions = some(next, CONDITIONS, 2);
   if (next() < 0.5) rule.fixed = some(next, FIXED, 1);
+  if (next() < 0.5) rule.alsoCovers = some(next, ALSO_COVERS, 1);
   if (next() < 0.5) rule.test = pickFrom(next, TESTS);
   if (method === "property") {
     rule.cases = 1 + Math.floor(next() * 100_000);
@@ -290,6 +295,72 @@ describe("the Formal verification runbook's card sections", () => {
     );
   });
 
+  // INF-10192's approved fix: fixed lists only a bug the check's own run found first, and a bug a
+  // review, another test or the brief named first goes in alsoCovers, drawn as Now also covers and
+  // never as found. Only the fixed list reads found and fixed, on the card and the pull request.
+  it("say found and fixed only for the fixed list, and now also covers for the rest", () => {
+    const shown = story({
+      id: "formal-verification",
+      data: {
+        rules: [
+          {
+            rule: RULES[2] as string,
+            method: "bounded",
+            bound: "3 orders, 2 retries and a restart",
+            breaks: ["Moving the ship step before the payment check"],
+            fixed: [FIXED[0] as string],
+            alsoCovers: [ALSO_COVERS[0] as string],
+            unknown: ["A payment service that answers twice."],
+          },
+          {
+            rule: RULES[1] as string,
+            method: "bounded",
+            bound: "lists of up to 6 items",
+            breaks: ["Rounding each part down"],
+            alsoCovers: ALSO_COVERS,
+            unknown: ["Bills in currencies with three decimal places."],
+          },
+        ],
+      },
+    });
+    const markdown = presentationMarkdown(shown, new Map(), "passed");
+    expect(markdown).toContain(
+      `* **Bounded check** (every case up to 3 orders, 2 retries and a restart · found and fixed 1 bug · now also covers 1 bug): An order is never shipped before it is paid, across retries and restarts\\.
+  - Found: The rule held in every case up to 3 orders, 2 retries and a restart, run on the real code. A larger case could still break it.
+  - Caught a bug added on purpose to test the check: Moving the ship step before the payment check
+  - Found in this change and fixed: A retry after a restart shipped an order whose payment had failed\\.
+  - Now also covers, named first by a review, another test or the brief: A refunded order could ship from the retry queue\\.
+`,
+    );
+    expect(markdown).toContain(
+      `* **Bounded check** (every case up to lists of up to 6 items · now also covers 2 bugs): The parts of a split bill always sum to the total, to the cent\\.
+  - Found: The rule held in every case up to lists of up to 6 items, run on the real code. A larger case could still break it.
+  - Caught a bug added on purpose to test the check: Rounding each part down
+  - Now also covers, named first by a review, another test or the brief: A refunded order could ship from the retry queue\\.
+  - Now also covers, named first by a review, another test or the brief: A reading saved twice kept only the first unit\\.
+`,
+    );
+    const [first = "", second = ""] = presentationCardBody(shown)
+      .split("<div data-formal-rule")
+      .slice(1);
+    const summary = (row: string) => row.slice(row.indexOf("<summary"), row.indexOf("</summary>"));
+    expect(summary(first)).toContain(" · found and fixed 1 bug · now also covers 1 bug");
+    expect(first).toContain(
+      "The check's own run found 1 bug in this change before anything else named it. It was fixed before this card.",
+    );
+    expect(first).toContain(">Covers</span>");
+    expect(first).toContain(
+      "Now also covers 1 bug that a review, another test or the brief named first. The check fails if it comes back.",
+    );
+    expect(first).toContain(`<li>${ALSO_COVERS[0]}</li>`);
+    // A rule with nothing its own run found first never says found and fixed, anywhere.
+    expect(second).not.toMatch(/found and fixed|>Fixed<\/span>/);
+    expect(summary(second)).toContain(" · now also covers 2 bugs");
+    expect(second).toContain(
+      "Now also covers 2 bugs that a review, another test or the brief named first. The check fails if one comes back.",
+    );
+  });
+
   it("draw a rule in the earlier sentence shape in the same rows", () => {
     const shown = story({ id: "formal-verification", data: TWO_RULES });
     expect(
@@ -415,6 +486,9 @@ Ran the meter's unit tests three times\\.`);
       [[{ ...listed, method: "property", cases: 2000, seed: "1" }], "rules[0]"],
       [[{ ...listed, method: "proof", unchecked: words.unchecked }], "rules[0]"],
       [[{ ...listed, method: "proof", breaks: [] }], "rules[0]"],
+      // INF-10192: alsoCovers is a list-shape field that names at least one bug.
+      [[{ ...listed, method: "proof", breaks: [words.breakCheck], alsoCovers: [] }], "rules[0]"],
+      [[{ ...words, method: "proof", alsoCovers: [ALSO_COVERS[0] as string] }], "rules[0]"],
     ] satisfies [Rule[], string][]) {
       expect(() =>
         filledSections([{ id: "formal-verification", data: { rules } }], lookup),
