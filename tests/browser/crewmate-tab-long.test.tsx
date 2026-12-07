@@ -60,7 +60,7 @@ function longSession(): CrewLine[] {
   return lines;
 }
 
-test("a 2,000-line Crewmate tab opens at its newest line, draws a screenful, and keeps its brief", async () => {
+test("a 2,000-line Crewmate tab opens at its newest line, draws a screenful, finds in lines not drawn, and keeps its brief", async () => {
   const bridge = fakeBridge(subscribed(await seededHome()));
   const lines = longSession();
   expect(lines).toHaveLength(LINES);
@@ -93,6 +93,21 @@ test("a 2,000-line Crewmate tab opens at its newest line, draws a screenful, and
   expect(drawn()).toBeGreaterThan(5);
   expect(drawn(), "lines drawn of 2,000").toBeLessThan(200);
   expect(log()?.querySelector(".fm-crew-earlier")).toBeNull();
+
+  // Find in this card finds words in a line far above the box, as it did when every line drew,
+  // and brings that line into sight; closed, the tab draws only the lines near it again.
+  const find = await import("../../src/renderer/src/cards/cardFind");
+  find.openCardFind(false);
+  await new Promise((done) => requestAnimationFrame(() => done(undefined)));
+  find.setCardFindWords("reading 500 is in");
+  await expect.poll(() => find.useCardFind.getState().total).toBe(1);
+  await expect.poll(() => inBox("l500")).toBe(true);
+  // The reader closes the field a moment after the match comes into sight, once the lines it drew are measured.
+  for (let n = 0; n < 2; n += 1)
+    await new Promise((done) => requestAnimationFrame(() => done(undefined)));
+  find.closeCardFind();
+  await expect.poll(drawn).toBeLessThan(200);
+  expect(inBox("l500")).toBe(true);
 
   // Scrolled to the top, the brief draws in the box, and the newest line is let go.
   const scroller = log();

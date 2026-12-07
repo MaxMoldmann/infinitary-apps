@@ -356,11 +356,13 @@ When the list returns because its open entry left, the shell already holds the n
 
 ## Long lists
 
-A list that can grow to thousands of rows draws only the rows near its scroller's visible box: `useWindowedRows` (`src/renderer/src/design/core/windowedRows.ts`) gives the rows to draw and the space the rows above and below take, and the list stands that space above and below its drawn rows.
+A list that can grow to thousands of rows draws only the rows near its scroller's visible box: `useWindowedRows` (`src/renderer/src/design/core/windowedRows.ts`) gives the rows to draw and the space the rows above and below take, and the list stands that space as an empty row of its own above and below its drawn rows, never as its padding, which would turn scroll anchoring off.
 The Crewmate tab's transcript and the conversation's Everything view use it (`CrewmateLines.tsx`, `ConversationCard.tsx`).
 `rowsInView` picks the rows whose box touches the visible box widened by 600 px on each side, so a scroll lands on rows already drawn; `windowedRows.test.ts` checks every case up to five rows that these are exactly the rows drawn and that the spaces and drawn rows add up to the whole list.
 Each drawn row is measured by a `ResizeObserver` as it lays out, before any transform, and keeps its height by its key, so rows read in above (an older page) or appended below keep theirs; a row not drawn yet counts at the list's estimate.
-A list that opens at its end, as both do, reads its box as the list's end while the reader stands there (`follow`), so its first draw lays out only the newest screenful, and stays at the end as rows are measured and arrive.
+The conversation keeps its heights with its visit (`conversationVisit.ts`), so coming back from a card restores the kept place onto the same round.
+While Find in this card is open, both lists draw every row they hold (`all`), so it finds in all of them; closing it reads the scroller before the next paint, so the rows drawn are the ones around the match it brought into sight.
+A list that opens at its end, as both do, reads its box as the list's end while the reader stands there (`follow`), so its first draw lays out only the newest screenful, and stays at the end as rows are measured and arrive, unless the scroller moved up since it was last read, whose scroll event comes a frame later; a list with no rows, such as the conversation's Cards view, follows nothing.
 A row taken from the list's place (the conversation's pressed round) is brought into the drawn rows by `reveal`, then centred once it draws; code that moves the scroller calls `sync` so the drawn rows follow before the frame paints.
 Chromium's scroll anchoring keeps a reader's place when rows above them are measured taller or shorter than their estimate.
 

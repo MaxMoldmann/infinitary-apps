@@ -13,6 +13,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "../design";
 import { FactDot, PlanMark } from "../design/core/TaskFacts";
 import { useWindowedRows } from "../design/core/windowedRows";
+import { useCardFind } from "./cardFind";
 import { cardOfBlock } from "./crewmateState";
 import { SentRows } from "./SentRows";
 
@@ -358,12 +359,15 @@ export function CrewmateLines({
 }) {
   const list = useRef<HTMLDivElement | null>(null);
   const keys = useMemo(() => lines.map((line) => line.id), [lines]);
+  // Find in this card reads every line the tab holds, so all are drawn while its field is open.
+  const finding = useCardFind((state) => state.open);
   const rows = useWindowedRows({
     scroller: log,
     list,
     keys,
     estimate: LINE_ESTIMATE_PX,
     follow: atEnd,
+    all: finding,
   });
   return (
     <>

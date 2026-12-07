@@ -81,6 +81,12 @@ const heightOf = (entry: ResizeObserverEntry) =>
  * row keeps its measured height by its key, so a list that grows, or reads
  * older rows in above, keeps what it measured.
  *
+ * `all` draws every row while it holds, for a reader that walks the whole
+ * list's words, such as Find in this card. `measured` is a caller's own
+ * store of the heights read, for a list drawn again where it was left: a
+ * place kept in pixels lands on the same row only if the rows above it
+ * count at the heights they had.
+ *
  * `rowRef(key)` goes on each drawn row's element; `sync()` reads the
  * scroller again after code moved it, so the rows drawn follow before the
  * frame paints; `reveal(key)` scrolls a row not drawn yet into the box.
@@ -92,6 +98,8 @@ export function useWindowedRows({
   estimate,
   gap = 0,
   follow,
+  all = false,
+  measured: kept,
 }: {
   scroller: React.RefObject<HTMLElement | null>;
   list: React.RefObject<HTMLElement | null>;
@@ -99,14 +107,20 @@ export function useWindowedRows({
   estimate: number;
   gap?: number;
   follow: () => boolean;
+  all?: boolean;
+  measured?: Map<string, number>;
 }) {
-  const measured = useRef(new Map<string, number>());
+  const ownHeights = useRef(new Map<string, number>());
+  const measured = useRef(ownHeights.current);
+  measured.current = kept ?? ownHeights.current;
   const [, setMeasures] = useState(0);
   const [view, setView] = useState<{ top: number; height: number }>({ top: 0, height: 0 });
   const elements = useRef(new Map<Element, string>());
   const refs = useRef(new Map<string, (element: HTMLElement | null) => void>());
   const followed = useRef(follow);
   followed.current = follow;
+  /** Where the scroller stood when last read or moved here. */
+  const seenTop = useRef<number | null>(null);
 
   const observer = useMemo(
     () =>
@@ -136,6 +150,7 @@ export function useWindowedRows({
     const listTop = rows
       ? rows.getBoundingClientRect().top - node.getBoundingClientRect().top + node.scrollTop
       : 0;
+    seenTop.current = node.scrollTop;
     const top = node.scrollTop - listTop;
     const height = node.clientHeight;
     setView((was) => (was.top === top && was.height === height ? was : { top, height }));
@@ -154,6 +169,13 @@ export function useWindowedRows({
     };
   }, [scroller, sync]);
 
+  // Leaving `all` reads the scroller before the frame paints: a scroll made
+  // while every row drew, such as Find bringing a match into sight, reaches
+  // the scroll listener only a frame later.
+  useLayoutEffect(() => {
+    if (!all) sync();
+  }, [all, sync]);
+
   useLayoutEffect(() => () => observer?.disconnect(), [observer]);
 
   const heights = keys.map((key) => measured.current.get(key) ?? estimate);
@@ -161,20 +183,34 @@ export function useWindowedRows({
     view.height ||
     scroller.current?.clientHeight ||
     (typeof window === "undefined" ? 0 : window.innerHeight);
-  const range = rowsInView({
-    heights,
-    gap,
-    top: view.top,
-    height: boxHeight,
-    overscan: OVERSCAN_PX,
-    fromEnd: follow(),
-  });
+  const range = all
+    ? { start: 0, end: keys.length, before: 0, after: 0 }
+    : rowsInView({
+        heights,
+        gap,
+        top: view.top,
+        height: boxHeight,
+        overscan: OVERSCAN_PX,
+        fromEnd: follow(),
+      });
 
-  // A reader at the end stays there as rows are measured and the list grows.
+  // A reader at the end stays there as rows are measured and the list grows;
+  // a list with no rows, such as one its owner shows another view of, holds no end to follow.
+  // A scroller moved up since it was last read, such as by Find bringing a
+  // match into sight, has left the end though its scroll event, and so
+  // `follow`, comes a frame later: rows measured in between leave it there.
   useLayoutEffect(() => {
     const node = scroller.current;
-    if (node && followed.current() && node.scrollTop + node.clientHeight < node.scrollHeight)
+    if (
+      node &&
+      keys.length > 0 &&
+      followed.current() &&
+      !(seenTop.current !== null && node.scrollTop < seenTop.current - 1) &&
+      node.scrollTop + node.clientHeight < node.scrollHeight
+    ) {
       node.scrollTop = node.scrollHeight;
+      seenTop.current = node.scrollTop;
+    }
   });
 
   // Rows no longer drawn are let go, and so are the keys the list no longer holds.
