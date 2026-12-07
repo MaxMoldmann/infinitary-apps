@@ -764,7 +764,7 @@ struct PhoneTaskRecord: View {
             if crewmate && next.startedAt != nil {
                 do {
                     // Each second's read names the transcript the record draws, so an unmoved one comes back without lines.
-                    let read = try await session.readCrew(initial.id, holding: crew?.taskId == initial.id ? crew?.revision : nil)
+                    let read = try await session.readCrew(initial.id, holding: crew)
                     let running: PhoneCrewLive = try await session.request(.live, args: [initial.id])
                     guard !Task.isCancelled else { return }
                     if let read { crew = read }

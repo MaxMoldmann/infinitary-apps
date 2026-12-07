@@ -752,13 +752,14 @@ import Observation
         return task
     }
 
-    /// The Crewmate tab's transcript; nil when `holding`, the revision the record already draws, still stands. Only a
-    /// home that lists `crewmate-transcript-held` is told it, since an older one refuses a second argument.
-    public func readCrew(_ id: String, holding: String? = nil) async throws -> PhoneCrew? {
-        let args: [Any] = if let holding, homeHoldsTranscripts { [id, holding] } else { [id] }
+    /// The Crewmate tab's transcript; nil when `holding`, the transcript the record already draws, still stands. Only a
+    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument.
+    public func readCrew(_ id: String, holding: PhoneCrew? = nil) async throws -> PhoneCrew? {
+        let held = holding?.taskId == id ? holding : nil
+        let args: [Any] = if let revision = held?.revision, homeHoldsTranscripts { [id, revision] } else { [id] }
         let read: PhoneCrewRead = try await request(.crew, args: args)
+        if let standing = read.standing(holding: held) { saw(.crew(standing)) }
         guard case .crew(let crew) = read else { return nil }
-        saw(.crew(crew))
         return crew
     }
 

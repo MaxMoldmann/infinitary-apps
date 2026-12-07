@@ -586,6 +586,15 @@ public enum PhoneCrewRead: Decodable, Sendable {
         if try keys.decodeIfPresent(Bool.self, forKey: .unchanged) == true { self = .unchanged; return }
         self = .crew(try PhoneCrew(from: decoder))
     }
+
+    /// The transcript this answer stands for: the one read, or for an unchanged answer the one `holding`, so intents
+    /// that wait on the transcript, such as a steer lost to a dropped connection, still settle on every read.
+    public func standing(holding: PhoneCrew?) -> PhoneCrew? {
+        switch self {
+        case .crew(let crew): crew
+        case .unchanged: holding
+        }
+    }
 }
 
 public struct PhoneCrewLive: Decodable, Sendable {
