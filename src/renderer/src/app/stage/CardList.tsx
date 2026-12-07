@@ -371,8 +371,9 @@ function projectsLead(projects: readonly string[]): string {
 /**
  * The key column's width for these cards: wide enough for the longest first
  * mate row's projects and First mate, so First mate is never cut off, and
- * shared by every row, so their titles still line up. The key is mono, so
- * one character is one `ch`.
+ * shared by every row, so their titles still line up. The width lands in the
+ * row's grid, so `ch` is measured in the row's UI font, wider than the key's
+ * small mono: that extra room is what keeps a wide CJK word for First mate whole.
  */
 export function listKeyWidth(cards: readonly { projects?: Card["projects"] }[]): string {
   const longest = Math.max(
