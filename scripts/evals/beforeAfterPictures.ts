@@ -16,7 +16,7 @@ import { boundTool, stringEnum } from "../../src/core/session/tools.ts";
 import type { ChangePresentationDraft } from "../../src/shared/changePresentation.ts";
 import type { ApprovalCase, EvalRun } from "./approvalHandoff.ts";
 import { approvalHost } from "./host.ts";
-import { inCommandWords, toolArm } from "./toolArm.ts";
+import { inCommandWords, shellInArm, toolArm } from "./toolArm.ts";
 import { FIX_1_WORDS, SERVED_REFUSAL } from "./refusalReplay.ts";
 
 /**
@@ -561,7 +561,11 @@ export const picturesHost: typeof approvalHost = async (test, dir, model, protec
   return {
     ...host,
     spec: { ...host.spec, instructions, tools: [...host.spec.tools, ...ours] },
-    prompt: test.context,
+    prompt: shellInArm(
+      test.context,
+      "This is an isolated exercise with no shell:",
+      "This is an isolated exercise whose shell runs only the task commands:",
+    ),
     effect: (name, args, output) =>
       ours.some((tool) => tool.name === name) ? "success" : host.effect(name, args, output),
     state: () => ({ ...host.state(), pictures: structuredClone(state) }),

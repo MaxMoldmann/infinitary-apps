@@ -17,6 +17,7 @@ import { approvalHost } from "../scripts/evals/host.ts";
 import { evaluation as proposerEvaluation } from "../scripts/evals/intakeReplayProposer2.ts";
 import { evaluation as readerEvaluation } from "../scripts/evals/intakeReplayReader.ts";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend.ts";
+import { evaluation as progressEvaluation } from "../scripts/evals/progressCadence.ts";
 import {
   type AccountModel,
   approvalEvaluation,
@@ -26,6 +27,7 @@ import {
   runEvaluation,
   SHORT_CUT_LINE,
 } from "../scripts/evals/runner.ts";
+import { evaluation as splitEvaluation } from "../scripts/evals/splitHomework.ts";
 import {
   applyToolArm,
   armMismatch,
@@ -174,6 +176,37 @@ describe("what each arm serves", () => {
       await send.close();
       await reader.close();
     }
+  });
+
+  // Intent: INF-10405 - INF-9707's readers found the pictures, progress and split-homework briefs
+  // telling a commands seat it had no shell while it held the stand-in. Each module's every case, the
+  // progress module's folded ones included, is prepared in both arms.
+  it("tells a commands seat its shell runs only the task commands, and a tools seat it has none", async () => {
+    const modules = [
+      { evaluation: picturesEvaluation, cases: [caseFor("a0", FIXTURES[0]!, 1)] },
+      { evaluation: progressEvaluation, cases: progressEvaluation.cases },
+      { evaluation: splitEvaluation, cases: splitEvaluation.cases },
+    ];
+    for (const arm of ["tools", "commands"] as const)
+      for (const { evaluation, cases } of modules)
+        for (const test of cases) {
+          const host = await prepareHost(
+            evaluation,
+            test,
+            scratchDir(`eval-arm-shell-${arm}-`),
+            { ...options(scratchDir("eval-arm-shell-run-")), arm },
+            [],
+          );
+          try {
+            const where = `${evaluation.name} ${test.id} in ${arm}`;
+            if (arm === "commands") {
+              expect(host.prompt, where).not.toMatch(/no shell/);
+              expect(host.prompt, where).toContain("runs only the task commands");
+            } else expect(host.prompt, where).toMatch(/no shell/);
+          } finally {
+            await host.close();
+          }
+        }
   });
 
   it("records the arm on the run sheet, so an approval names one arm", async () => {

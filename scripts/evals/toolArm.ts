@@ -100,6 +100,18 @@ export function inCommandWords(text: string): string {
   return out;
 }
 
+/**
+ * A fixture's `text` as the arm its host is prepared in (`toolArm`) serves it: unchanged in the tools
+ * arm, which gives a builder no shell, and in the commands arm with its `tools` words on the shell
+ * replaced by `commands`, since that arm hands the seat the stand-in, which runs only the task
+ * commands. Throws when `text` no longer holds `tools`, so a reworded fixture cannot keep telling one
+ * arm it has no shell.
+ */
+export function shellInArm(text: string, tools: string, commands: string): string {
+  if (!text.includes(tools)) throw new Error(`The fixture no longer says: ${tools}`);
+  return toolArm() === "commands" ? text.replace(tools, commands) : text;
+}
+
 /** What `servedInArm` reads and rewrites of a prepared case host. */
 type ArmSeat = {
   spec: { tools: readonly BoundTool[]; instructions: { base: string } };
