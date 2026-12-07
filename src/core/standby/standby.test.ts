@@ -15,6 +15,7 @@ import { HOME_MOVE_MANIFEST } from "@shared/homeMove";
 import {
   STANDBY_APPLY_ORDER,
   STANDBY_FULL_ORDER,
+  STANDBY_HELLO_ORDER,
   STANDBY_LACKS_ORDER,
   STANDBY_PACK_ORDER,
   STANDBY_PIECE_ORDER,
@@ -704,6 +705,8 @@ describe("a full copy's files in packs", () => {
       .find((file) => file.path === "crewmates/task-3/transcript.jsonl");
     expect(named).toEqual({ path: "crewmates/task-3/transcript.jsonl", size: now.length, sha256 });
     expect(readFileSync(join(copyOf(one), "crewmates", "task-3", "transcript.jsonl"))).toEqual(now);
+    // The first full copy took: none was refused and taken again.
+    expect(one.asks.filter((ask) => ask === STANDBY_HELLO_ORDER)).toHaveLength(1);
   });
 
   it("a pack with one file not as its hash says is refused whole, and the copy keeps none of it", async () => {
