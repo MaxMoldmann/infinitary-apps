@@ -109,6 +109,32 @@ test("a 2,000-line Crewmate tab opens at its newest line, draws a screenful, fin
   await expect.poll(drawn).toBeLessThan(200);
   expect(inBox("l500")).toBe(true);
 
+  // Reopened at the end with the words it kept, Find counts in every line again and brings
+  // the list's first match into sight, as it did when every line drew.
+  const frame = () => new Promise((done) => requestAnimationFrame(() => done(undefined)));
+  find.openCardFind(false);
+  await frame();
+  find.setCardFindWords("is in.");
+  await expect.poll(() => find.useCardFind.getState().total).toBeGreaterThan(600);
+  await frame();
+  await frame();
+  find.closeCardFind();
+  await expect.poll(drawn).toBeLessThan(200);
+  const box = log();
+  if (!box) throw new Error("No transcript box");
+  for (let n = 0; n < 40 && !inBox(`l${LINES}`); n += 1) {
+    box.scrollTop = box.scrollHeight;
+    await frame();
+  }
+  await expect.poll(() => inBox(`l${LINES}`)).toBe(true);
+  find.openCardFind(false);
+  await expect.poll(() => inBox("l2"), { message: "reopen: first match in sight" }).toBe(true);
+  expect(find.useCardFind.getState().total).toBeGreaterThan(600);
+  expect(find.useCardFind.getState().current).toBe(0);
+  await frame();
+  await frame();
+  find.closeCardFind();
+
   // Scrolled to the top, the brief draws in the box, and the newest line is let go.
   const scroller = log();
   if (!scroller) throw new Error("No transcript box");
