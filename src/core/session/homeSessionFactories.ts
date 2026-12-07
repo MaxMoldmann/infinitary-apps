@@ -102,9 +102,7 @@ export function startHomeSessionFactories({
     // admitting no role in a packaged build (docs/jcode-client.md).
     ...(jcodeEnabled()
       ? {
-          jcode: bounds.factory(
-            createJcodeSessionFactory({ home: jcodeDevHome(paths.userData) }),
-          ),
+          jcode: bounds.factory(createJcodeSessionFactory({ home: jcodeDevHome(paths.userData) })),
         }
       : {}),
   };
