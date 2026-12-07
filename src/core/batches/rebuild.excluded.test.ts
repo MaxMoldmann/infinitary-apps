@@ -464,7 +464,8 @@ describe("reconciling an already-directed exclusion", () => {
         // batch that no longer carries the parent.
         files: {
           "src/report.ts": "export const rows = ['date', 'total', 'due', 'invoice'];\n",
-          "src/parser.ts": "export const parse = (text: string) => new Date(text.concat('Z').trim());\n",
+          "src/parser.ts":
+            "export const parse = (text: string) => new Date(text.concat('Z').trim());\n",
         },
       }),
       approval: "report-rebuilt",
