@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "tailscale-on-this-computers-row",
+      "kind": "improvement",
+      "title": "This computer's Tailscale switch moves to its own row in Your devices",
+      "body": "On a computer that controls your first mate on another computer, Settings → Devices showed this computer's built-in Tailscale under Controlling, which holds what happens on the other computer. Tailscale on this computer now sits on this computer's own row in Your devices, beside the other computers' switches. Controlling keeps the computer you control and Leave.",
+      "area": "devices",
+      "picture": {
+        "dark": "tailscale-on-this-computers-row-dark.webp",
+        "light": "tailscale-on-this-computers-row-light.webp",
+        "alt": "Settings → Devices on MacBook Air, which controls a first mate on MacBook Pro: MacBook Air's own row in Your devices with Tailscale on this computer and its switch"
+      },
+      "docsSite": [
+        "your-other-computers"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+import * as m from "@shared/i18n/messages.generated";
+import type { TailscaleStatus } from "@shared/tailscale";
+import { useEffect, useRef, useState } from "react";
+import { TailscaleWayRow } from "./DevicesLinks";
+
+/**
+ * This computer's own built-in Tailscale, on its own row in Your devices on a
+ * computer that controls another computer's first mate (docs/view.md,
+ * "Settings on a view"; design skill `components/devices/DevicesTab`). It
+ * reads and sets this computer's helper through the local
+ * `inf:devices:local-tailscale:*` channels, never the first mate's computer:
+ * one `userData/tailscale` state belongs to each computer, whichever first
+ * mate it controls, so it answers here even while that computer is away.
+ */
+export function LocalTailscaleRow() {
+  const [status, setStatus] = useState<TailscaleStatus | null>(null);
+  const [busy, setBusy] = useState(false);
+  // Counts pushes, so an ask's answer that arrives after a newer push never covers it.
+  const pushes = useRef(0);
+
+  useEffect(() => {
+    let active = true;
+    const initial = pushes.current;
+    void window.infinitary.devices
+      .localTailscale()
+      .then((read) => {
+        if (active && pushes.current === initial) setStatus(read);
+      })
+      .catch(() => {});
+    const off = window.infinitary.devices.onLocalTailscale((read) => {
+      pushes.current += 1;
+      setStatus(read);
+    });
+    return () => {
+      active = false;
+      off();
+    };
+  }, []);
+
+  const settle = (ask: () => Promise<TailscaleStatus>) => {
+    const asked = pushes.current;
+    setBusy(true);
+    void ask()
+      .then((read) => {
+        if (pushes.current === asked) setStatus(read);
+      })
+      .catch(() => {})
+      .finally(() => setBusy(false));
+  };
+
+  if (!status) return null;
+  return (
+    <div className="fm-devices-tailscale-peer" data-local-tailscale="">
+      <TailscaleWayRow
+        tailscale={status}
+        busy={busy}
+        title={m.settingsDevicesTailscaleThisComputerTitle()}
+        switchLabel={m.settingsDevicesTailscaleThisComputerSwitch()}
+        onToggle={(enabled) => settle(() => window.infinitary.devices.setLocalTailscale(enabled))}
+        onLogout={() => settle(() => window.infinitary.devices.logoutLocalTailscale())}
+        onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
+      />
+    </div>
+  );
+}
