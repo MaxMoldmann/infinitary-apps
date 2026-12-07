@@ -309,6 +309,8 @@ test("a destination that drops out part way through the copy: the move waits for
 
   await test.step("Mac mini stops while the record crosses: the move waits for it, saying so", async () => {
     await expect(status).toContainText(HOME_MOVE_WORDS.copying("Mac mini"), { timeout: 120_000 });
+    // Part of the record has crossed, so carrying on is distinct from starting over.
+    await expect(status).toContainText(/\b[1-9]\d?%/, { timeout: 120_000 });
     await first.stop();
     await expect(status).not.toContainText(HOME_MOVE_WORDS.copying("Mac mini"), { timeout: 60_000 });
     await regionShot(ready, test.info().outputPath("home-move-waits.png"));
