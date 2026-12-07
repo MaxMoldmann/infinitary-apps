@@ -1077,7 +1077,11 @@ describe("a Mac that controls another and runs its work", () => {
   it("offers Control it from here and follows the grant a window kept its own first mate beside", async () => {
     const pro = await otherMac({}, { joinsFromAnotherMac: true });
     const dataDir = workDir();
-    const grant = await claimLink(await pro.link("mac"), { kind: "mac", name: "Mac mini", user: sam });
+    const grant = await claimLink(await pro.link("mac"), {
+      kind: "mac",
+      name: "Mac mini",
+      user: sam,
+    });
     const work = new JoinedHome(dataDir);
     work.join(grant, Date.now());
     const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
