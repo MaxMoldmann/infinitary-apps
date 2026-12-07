@@ -131,7 +131,6 @@ async function startOverflowApi(
   return {
     url: `http://127.0.0.1:${port}`,
     requests,
-    housekeeping: [],
     log,
     answer: () => {
       throw new Error("scripted at start");

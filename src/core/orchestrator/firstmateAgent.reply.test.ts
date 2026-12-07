@@ -600,11 +600,10 @@ describe("FirstmateAgent reply line", () => {
     expect(f.tasks.capture.listAsks().at(-1)?.delivery).toBe("retrying");
   });
 
-  it("answers a captain's hello in one model request when its words carry the emote", async () => {
-    // INF-10096: a hello is answered by words and a greeting. As an emote
-    // tool call it took a second request to read the tool's answer; as
-    // words alone the answer check retries it. A mark in the words is both
-    // in one answer, so the hello is one first mate request.
+  it("covers a captain's hello with no answer-check retry, and shows its reply line without the mark", async () => {
+    // INF-10096: words alone draw the answer check's retry, and an emote
+    // tool call needed a second request to read its result. A mark in the
+    // words counts as the reaction, so the host asks the model nothing more.
     const f = setup({ silent: true });
     await f.agent.converse("hi");
     const hello = `Hello, captain. What shall we work on?\n${emoteMark("greet")}`;

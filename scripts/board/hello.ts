@@ -5,18 +5,18 @@ import { providerMessages } from "../../tests/e2e/providerRequest";
 /**
  * The scoreboard's first typed message. The stand-in answers it the way
  * today's first mate does: one answer holding its words and a greeting's
- * emote mark (`src/core/orchestrator/emoteMarks.ts`), which a real model
- * wrote as an emote call alone and then its words, until the emote became a
- * mark. A change to how the first mate answers a hello changes this script
- * in the same change, so the scoreboard's count follows the app.
+ * emote mark (`src/core/orchestrator/emoteMarks.ts`). A change to how the
+ * first mate answers a hello changes this script in the same change, so the
+ * scoreboard's count follows the app.
  */
 export const HELLO = "hi";
+const HELLO_TURN = new RegExp(`\\[user\\]\\n${HELLO}(\\s*$|\\n)`);
 const WORDS = "Hello, captain. Nothing is running yet, so tell me what you'd like to work on.";
 
 /** Whether the newest served input ends in the hello as the captain's words. */
 function isHello(body: string): boolean {
   const users = providerMessages(body).filter((message) => message.role === "user");
-  return /\[user\]\nhi(\s*$|\n)/.test(users.at(-1)?.text ?? "");
+  return HELLO_TURN.test(users.at(-1)?.text ?? "");
 }
 
 export function hello(): Scenario {

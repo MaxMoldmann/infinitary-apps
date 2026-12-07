@@ -59,10 +59,12 @@ const CLAUDE_THINKING_FLOOR_TOKENS = 1024;
  * model to name the session from its first words. Left on, every session
  * the app starts - the seat, a crewmate, the reply check - spent one more
  * request at its first turn on a title nothing reads (measured on the SDK's
- * own 2.1.234: two requests for a first prompt without it, one with it).
+ * own 2.1.234: two requests for a first prompt of a few words without it,
+ * one with it).
  * `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC` skips the same request, so the
- * boxed client the tests run, which sets it, never shows the difference;
- * the local scoreboard's hello does (`docs/testing.md`).
+ * boxed client the tests and the local scoreboard run, which sets it, never
+ * shows the difference; the seat's and the classifier's option tests hold
+ * the switch itself.
  */
 export const CLAUDE_SESSION_ENV = {
   CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",

@@ -147,8 +147,6 @@ export type Reply = (request: StubRequest, res: ServerResponse) => void;
 export type StubApi = {
   url: string;
   requests: StubRequest[];
-  /** The client's own requests (`isApp` false), answered at once and kept only to be counted. */
-  housekeeping: StubRequest["body"][];
   answer: (reply: Reply) => void;
   /** The next of the app's requests, once it arrives. */
   nextRequest: () => Promise<StubRequest>;
@@ -165,13 +163,12 @@ function carriesAppTools(body: StubRequest["body"]): boolean {
 /**
  * A local Anthropic API. `isApp` tells the app's own requests - kept and
  * answered by the test's script - from a client's housekeeping, which is
- * answered at once and kept apart.
+ * answered at once and kept nowhere.
  */
 export async function startStubApi(
   isApp: (body: StubRequest["body"]) => boolean = carriesAppTools,
 ): Promise<StubApi> {
   const requests: StubRequest[] = [];
-  const housekeeping: StubRequest["body"][] = [];
   let reply: Reply = (request, res) => answerText(request, res, "Aye.");
   let waiting: ((request: StubRequest) => void)[] = [];
   const open = new Set<ServerResponse>();
@@ -192,7 +189,6 @@ export async function startStubApi(
         // Not a messages request.
       }
       if (!req.url?.includes("/messages") || !isApp(body)) {
-        if (req.url?.includes("/messages")) housekeeping.push(body);
         answerText({ n: 0 }, res, "ok");
         return;
       }
@@ -220,7 +216,6 @@ export async function startStubApi(
   return {
     url: `http://127.0.0.1:${port}`,
     requests,
-    housekeeping,
     answer: (next) => {
       reply = next;
     },
