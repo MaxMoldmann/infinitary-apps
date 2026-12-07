@@ -1,4 +1,5 @@
 import { budgetPeriod } from "@shared/budget";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -151,5 +152,57 @@ describe("a spending budget on a custom connection", () => {
       run.homeQuota.setBudget(run.account.id, { usd: 10, period: "week" }),
     ).rejects.toThrow("Free");
     expect(run.vault.budget(run.account.id)).toBeUndefined();
+  });
+});
+
+/**
+ * The captain's answer on this change's review (INF-10023): OpenRouter and
+ * Amazon Bedrock list each model once for all of a provider's accounts, so
+ * the home measures them by budget only while every enabled account has
+ * one, and a second account without a budget keeps ranking as today.
+ */
+describe("a spending budget on one of two OpenRouter accounts", () => {
+  it("leaves OpenRouter out of the catalog until every account has a budget", async () => {
+    const world = vault();
+    const db = freshDatabase();
+    const root = scratchDir("budget-openrouter-home-");
+    const served = { read: () => undefined, retryDeferred: async () => {} } as never;
+    const allowance = ownAllowance(
+      { vault: world.vault, served, readAccount: async () => {} },
+      {
+        access: async () => undefined,
+        configDir: () => `${root}/.claude`,
+        keychain: absentKeychain,
+        mayAsk: true,
+      },
+    );
+    const homeQuota = startHomeQuota({
+      standIns: {},
+      db,
+      own: { vault: world.vault, served, allowance },
+      auth: { catalogModels: () => [] } as never,
+      broadcast: () => {},
+    });
+    const bridge = {
+      notify: () => {},
+      prompt: async () => "sk-or-v1-0000000000000000",
+      openExternal: async () => {},
+    };
+    const work = await world.vault.add(OPENROUTER_PROVIDER_ID, "api_key", bridge);
+    const personal = await world.vault.add(OPENROUTER_PROVIDER_ID, "api_key", bridge);
+    const openRouterRows = () =>
+      homeQuota.quota
+        .latestModels()
+        ?.models.filter((model) => model.provider === OPENROUTER_PROVIDER_ID) ?? [];
+
+    await homeQuota.setBudget(work.id, { usd: 10, period: "day" });
+    expect(
+      homeQuota.quota.latest()?.providers.find((row) => row.accountId === work.id)?.windows,
+    ).toMatchObject([{ id: "budget", percentRemaining: 100 }]);
+    expect(openRouterRows()).toEqual([]);
+
+    await homeQuota.setBudget(personal.id, { usd: 5, period: "week" });
+    expect(openRouterRows().length).toBeGreaterThan(0);
+    expect(openRouterRows()[0]).toMatchObject({ effectivePercentRemaining: 100 });
   });
 });
