@@ -43,20 +43,30 @@ afterEach(async () => {
 });
 
 const QUERY = "electron browserwindow showInactive";
-const PAGES = [
+const ELECTRON = "https://www.electronjs.org/docs/latest/api/browser-window?utm_source=openai";
+const GITHUB = "https://github.com/electron/electron/blob/main/docs/api/browser-window.md";
+const STACK = "https://stackoverflow.com/questions/12345/electron-show-inactive?utm_source=openai";
+/** Pages the search listed that the answer never cited: more than a search answers with. */
+const LISTED = Array.from({ length: 10 }, (_, n) => `https://example.org/electron/page-${n + 1}`);
+/**
+ * An answer in the shapes OpenAI's search writes citations: a link inside
+ * its sentence, a link in brackets after its sentence's end, and one in
+ * brackets inside a sentence after a line break.
+ */
+const ANSWER =
+  "Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it " +
+  `[BrowserWindow | Electron](${ELECTRON}). The method is listed in the API docs. ` +
+  `([github.com](${GITHUB})) A window shown this way keeps focus on the app that had it.\n\n` +
+  `On macOS it does not raise the app either ([stackoverflow.com](${STACK})).`;
+const CITED = [
+  { url: ELECTRON, title: "BrowserWindow | Electron", link: "[BrowserWindow" },
+  { url: GITHUB, title: "electron/docs/api/browser-window.md", link: "[github.com" },
   {
-    url: "https://www.electronjs.org/docs/latest/api/browser-window?utm_source=openai",
-    title: "BrowserWindow | Electron",
-  },
-  {
-    url: "https://github.com/electron/electron/blob/main/docs/api/browser-window.md",
-    title: "electron/docs/api/browser-window.md",
+    url: STACK,
+    title: "How to show a window without focus - Stack Overflow",
+    link: "[stackoverflow",
   },
 ];
-/** A page the search listed that the answer never cited. */
-const LISTED = "https://stackoverflow.com/questions/12345/electron-show-inactive";
-const ANSWER =
-  "Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it [BrowserWindow | Electron](https://www.electronjs.org/docs/latest/api/browser-window?utm_source=openai). The method is listed in the API docs (electron/docs/api/browser-window.md).";
 
 function isSearch(request: Request): boolean {
   return request.tool_choice === "required";
@@ -65,7 +75,17 @@ function isSearch(request: Request): boolean {
 /** The Codex backend's socket, answering each request by what it is. */
 async function codexBackend(reply: (request: Request, index: number) => Reply) {
   const requests: Request[] = [];
-  const server = createServer((_req, res) => res.writeHead(404).end());
+  // Another provider's requests come over HTTP: kept, then refused.
+  const server = createServer((req, res) => {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
+    req.on("end", () => {
+      if (body) requests.push(JSON.parse(body) as Request);
+      res.writeHead(404).end();
+    });
+  });
   const sockets = new WebSocketServer({ server });
   sockets.on("connection", (socket) =>
     socket.on("message", (data) => {
@@ -113,10 +133,10 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
           action: {
             type: "search",
             query: answer.query ?? QUERY,
-            sources: [
-              ...PAGES.map((page) => ({ type: "url", url: page.url })),
-              { type: "url", url: LISTED },
-            ],
+            sources: [...CITED.map((page) => page.url), ...LISTED].map((url) => ({
+              type: "url",
+              url,
+            })),
           },
         };
         send({
@@ -137,19 +157,18 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
             : answer.kind === "silent"
               ? "I know this one."
               : "Done.";
-        const first = ANSWER.indexOf("[BrowserWindow");
-        const second = ANSWER.indexOf("(electron/docs");
         const annotations =
           answer.kind === "search"
-            ? [
-                {
+            ? CITED.map((page) => {
+                const start = ANSWER.indexOf(page.link);
+                return {
                   type: "url_citation",
-                  start_index: first,
-                  end_index: ANSWER.indexOf(")", first) + 1,
-                  ...PAGES[0],
-                },
-                { type: "url_citation", start_index: second, end_index: second + 37, ...PAGES[1] },
-              ]
+                  start_index: start,
+                  end_index: ANSWER.indexOf(")", ANSWER.indexOf("](", start)) + 1,
+                  url: page.url,
+                  title: page.title,
+                };
+              })
             : [];
         const message = {
           type: "message",
@@ -180,7 +199,14 @@ async function codexBackend(reply: (request: Request, index: number) => Reply) {
           id,
           status: "completed",
           output,
-          usage: { input_tokens: answer.kind === "search" ? 1_200 : 30_000, output_tokens: 40 },
+          usage:
+            answer.kind === "search"
+              ? {
+                  input_tokens: 1_200,
+                  output_tokens: 40,
+                  output_tokens_details: { reasoning_tokens: 12 },
+                }
+              : { input_tokens: 30_000, output_tokens: 40 },
         },
       });
     }),
@@ -293,18 +319,31 @@ describe("a Codex crewmate's web_search", () => {
     expect(span?.words.trim().split("\n")).toEqual([
       "1. BrowserWindow | Electron",
       "   https://www.electronjs.org/docs/latest/api/browser-window",
-      "   Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it BrowserWindow | Electron.",
+      "   Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it BrowserWindow | Electron",
       "2. electron/docs/api/browser-window.md",
       "   https://github.com/electron/electron/blob/main/docs/api/browser-window.md",
-      "   The method is listed in the API docs (electron/docs/api/browser-window.md).",
-      "3. https://stackoverflow.com/questions/12345/electron-show-inactive",
+      "   The method is listed in the API docs.",
+      "3. How to show a window without focus - Stack Overflow",
+      "   https://stackoverflow.com/questions/12345/electron-show-inactive",
+      "   On macOS it does not raise the app either",
+      "4. https://example.org/electron/page-1",
+      "5. https://example.org/electron/page-2",
+      "6. https://example.org/electron/page-3",
+      "7. https://example.org/electron/page-4",
+      "8. https://example.org/electron/page-5",
+      "9. https://example.org/electron/page-6",
+      "10. https://example.org/electron/page-7",
     ]);
+    expect(answered).toContain('web_search "electron browserwindow showInactive": 10 pages.');
 
     // The search's own request is booked on the call that made it.
     const ended = events.find(
       (event) => event.type === "tool_end" && event.toolName === "web_search",
     );
-    expect(ended).toMatchObject({ isError: false, usage: { input: 1_200, output: 40 } });
+    expect(ended).toMatchObject({
+      isError: false,
+      usage: { input: 1_200, output: 40, reasoning: 12 },
+    });
   });
 
   it("reads as a web search in the task's actions", () => {
@@ -312,41 +351,52 @@ describe("a Codex crewmate's web_search", () => {
     expect(actionText(call, "/work/task-1")).toBe(`Searched the web for "${QUERY}"`);
   });
 
-  it("answers a refused search as a failure that found nothing", async () => {
-    const { runtime } = await codexBackend((request, n) =>
-      isSearch(request) ? { kind: "refuse" } : n === 1 ? { kind: "call" } : { kind: "done" },
+  /** The crewmate's turn around one search, and what its next request read back. */
+  async function searchedTurn(search: Reply) {
+    const { requests, runtime } = await codexBackend((request, n) =>
+      isSearch(request) ? search : n === 1 ? { kind: "call" } : { kind: "done" },
     );
-    const outcome = await runCodexSearch(
-      {
-        open: createPiSessionFactory({ agentDir: join(scratchDir("codex-search-agent-"), "pi") })
-          .open,
-        runtime,
-        machine: LOCAL_MACHINE_ID,
-        owner: "task-1",
-        model: CODEX,
-        cwd: "/work/task-1",
-      },
-      QUERY,
+    const { session, events } = await crewmate(runtime, CODEX);
+    await session.prompt("Find the Electron docs page for showInactive.");
+    const last = requests.at(-1) as Request;
+    const output = (last.input as { type: string; output?: unknown }[]).find(
+      (item) => item.type === "function_call_output",
     );
-    expect(outcome.sources).toEqual([]);
-    expect(outcome.failure).toContain("The search service is unavailable.");
+    return {
+      requests,
+      answered: typeof output?.output === "string" ? output.output : textOf(output?.output),
+      ended: events.find((event) => event.type === "tool_end" && event.toolName === "web_search"),
+    };
+  }
+
+  it("answers a refused search as a failure that found nothing, and the turn goes on", async () => {
+    const { requests, answered, ended } = await searchedTurn({ kind: "refuse" });
+    expect(isSearch(requests.at(-1) as Request)).toBe(false);
+    expect(answered).toMatch(
+      /^web_search "electron browserwindow showInactive" failed and found nothing: .*The search service is unavailable\..*\. Try again later, or use addresses you know\.$/,
+    );
+    expect(answered).not.toContain("reader-data");
+    expect(ended).toMatchObject({ isError: true });
   });
 
   it("names no page the model wrote when the search never ran", async () => {
-    const { runtime } = await codexBackend(() => ({ kind: "silent" }));
-    const outcome = await runCodexSearch(
-      {
-        open: createPiSessionFactory({ agentDir: join(scratchDir("codex-search-agent-"), "pi") })
-          .open,
-        runtime,
-        machine: LOCAL_MACHINE_ID,
-        owner: "task-1",
-        model: CODEX,
-        cwd: "/work/task-1",
-      },
-      QUERY,
+    const { requests, answered, ended } = await searchedTurn({ kind: "silent" });
+    expect(isSearch(requests.at(-1) as Request)).toBe(false);
+    expect(answered).toBe(
+      'web_search "electron browserwindow showInactive" found nothing: Codex answered without searching. Try other words, or use addresses you know.',
     );
-    expect(outcome).toMatchObject({ searched: false, sources: [] });
+    expect(ended).toMatchObject({ isError: true });
+  });
+
+  it("is not given to a crewmate on another Pi provider", async () => {
+    const { requests, runtime } = await codexBackend(() => ({ kind: "done" }));
+    const grok = runtime.getModels("xai")[0];
+    const { session } = await crewmate(runtime, { provider: "xai", id: String(grok?.id) });
+    await session.prompt("Find the Electron docs page for showInactive.").catch(() => {});
+    expect(requests.length).toBeGreaterThan(0);
+    const sent = textOf(requests[0]);
+    expect(sent).toContain('"bash"');
+    expect(sent).not.toContain("web_search");
   });
 
   it("is served only to an unfenced Codex coding session", () => {

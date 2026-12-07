@@ -1,11 +1,9 @@
-import { randomBytes } from "node:crypto";
 import { parse } from "node:path";
 import type { AssistantMessage, Usage } from "@earendil-works/pi-ai";
 import { defineTool, type ToolDefinition } from "@earendil-works/pi-coding-agent";
-import { fencedAnswer } from "@shared/outsideData";
 import { CODEX_PROVIDER_ID } from "@shared/providers";
 import { Type } from "typebox";
-import { READER_DATA_LABEL } from "../orchestrator/readerData";
+import { readerDataAnswer } from "../orchestrator/readerData";
 import type { ModelSession, SessionFactory, SessionSpec } from "../session/session";
 import type { ModelRuntime } from "./types";
 
@@ -104,18 +102,20 @@ function plainWords(text: string): string {
 }
 
 /**
- * The answer's sentences holding one citation, its link marks dropped; a
- * citation standing alone after a sentence's end takes that sentence.
+ * The answer's words a citation stands for, its link marks dropped: the
+ * sentence it closes, when it follows that sentence's end, as OpenAI's
+ * search answers write "Sentence. ([site](url))"; its sentence up to it,
+ * when it stands in brackets; otherwise its sentence through it, since a
+ * bare link's words are the sentence's own. A line break ends a sentence too.
  */
 function excerptAround(text: string, start: unknown, end: unknown): string {
   if (typeof start !== "number" || typeof end !== "number" || !text) return "";
-  const bounds = [0, ...[...text.matchAll(/[.!?]\s+/g)].map((m) => m.index + m[0].length)];
-  let first = 0;
-  for (let i = 0; i < bounds.length; i++) if ((bounds[i] ?? 0) <= start) first = i;
-  const last = bounds.find((bound) => bound >= end) ?? text.length;
-  const words = plainWords(text.slice(bounds[first], last));
-  if (words !== plainWords(text.slice(start, end)) || first === 0) return words;
-  return plainWords(text.slice(bounds[first - 1], last));
+  const head = text.slice(0, start);
+  const before = head.replace(/[\s(]*$/, "");
+  let from = 0;
+  for (const bound of before.matchAll(/[.!?]\s+|\n+/g)) from = bound.index + bound[0].length;
+  const noted = /[.!?]$/.test(before) || head.slice(before.length).includes("(");
+  return plainWords(noted ? before.slice(from) : text.slice(from, end));
 }
 
 /**
@@ -230,11 +230,17 @@ function summedUsage(messages: readonly AssistantMessage[]): Usage | undefined {
   if (usages.length === 0) return undefined;
   const sum = (pick: (usage: Usage) => number | undefined) =>
     usages.reduce((total, usage) => total + (pick(usage) ?? 0), 0);
+  const optionalSum = (key: "cacheWrite1h" | "reasoning" | "imageOutput") =>
+    usages.some((usage) => usage[key] !== undefined) ? { [key]: sum((usage) => usage[key]) } : {};
   return {
     input: sum((usage) => usage.input),
     output: sum((usage) => usage.output),
     cacheRead: sum((usage) => usage.cacheRead),
     cacheWrite: sum((usage) => usage.cacheWrite),
+    // Pi's optional breakdowns stay absent unless a reply reports them, as its own combineUsage keeps them.
+    ...optionalSum("cacheWrite1h"),
+    ...optionalSum("reasoning"),
+    ...optionalSum("imageOutput"),
     totalTokens: sum((usage) => usage.totalTokens),
     cost: {
       input: sum((usage) => usage.cost?.input),
@@ -254,7 +260,7 @@ export type CodexSearchSession = {
   machine: string;
   owner: string;
   model: { provider: string; id: string };
-  /** The crewmate's working copy: the search session is given only its root, so no path goes with the query. */
+  /** The crewmate's working copy: the search session runs from its drive's root folder, so no path of it goes with the query. */
   cwd: string;
 };
 
@@ -343,10 +349,9 @@ export function webSearchAnswer(query: string, outcome: WebSearchOutcome, at = D
         ].join("\n"),
       )
       .join("\n");
-    const fence = { label: READER_DATA_LABEL, value: randomBytes(8).toString("hex"), at };
     return {
       // i18n-exempt: served to a crewmate model
-      text: `web_search ${asked}: ${outcome.sources.length} ${outcome.sources.length === 1 ? "page" : "pages"}. Read one from your shell to use it.\n${fencedAnswer(list, fence)}`,
+      text: `web_search ${asked}: ${outcome.sources.length} ${outcome.sources.length === 1 ? "page" : "pages"}. Read one from your shell to use it.\n${readerDataAnswer(list, at)}`,
       isError: false,
     };
   }
@@ -385,7 +390,7 @@ export function createWebSearchTool(
     name: WEB_SEARCH_TOOL_NAME,
     label: "Web search", // i18n-exempt: Pi's own name for the tool, which the app never shows
     // i18n-exempt: served to a crewmate model
-    description: `Search the web with your Codex plan's own search, with no browser: one query in, up to ${WEB_SEARCH_MAX_SOURCES} pages out, each with its title, address and an excerpt, marked as data from outside.`,
+    description: `Search the web with your Codex plan's own search, with no browser: one query in, up to ${WEB_SEARCH_MAX_SOURCES} pages out, marked as data from outside: the pages its answer cited, each with its title, address and the answer's words citing it, then other pages it found, by address.`,
     parameters: WEB_SEARCH_PARAMETERS,
     execute: async (_toolCallId, params, signal) => {
       const outcome = await search(params.query, signal);
