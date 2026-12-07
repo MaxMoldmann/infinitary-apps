@@ -18,11 +18,10 @@ describe("drawn update request compatibility", () => {
       throw new Error("Unsupported request");
     });
     await reportDrawnUpdate(drawn, readsSeenUpdate(undefined, undefined), { seen, seenUpdate });
-    await reportDrawnUpdate(
-      drawn,
-      readsSeenUpdate("12.0.0", ["another-change"]),
-      { seen, seenUpdate },
-    );
+    await reportDrawnUpdate(drawn, readsSeenUpdate("12.0.0", ["another-change"]), {
+      seen,
+      seenUpdate,
+    });
     expect(seen.mock.calls).toEqual([
       [drawn.id, drawn.offerId],
       [drawn.id, drawn.offerId],
@@ -34,16 +33,11 @@ describe("drawn update request compatibility", () => {
     const seen = vi.fn(async () => ({ ok: true as const }));
     const seenUpdate = vi.fn(async () => ({ ok: true as const }));
     // An older home names the change; a home on major 13 or later folds the name in.
-    await reportDrawnUpdate(
-      drawn,
-      readsSeenUpdate("12.0.0", ["card-current-update-seen"]),
-      { seen, seenUpdate },
-    );
-    await reportDrawnUpdate(
-      drawn,
-      readsSeenUpdate(PROTOCOL_VERSION, []),
-      { seen, seenUpdate },
-    );
+    await reportDrawnUpdate(drawn, readsSeenUpdate("12.0.0", ["card-current-update-seen"]), {
+      seen,
+      seenUpdate,
+    });
+    await reportDrawnUpdate(drawn, readsSeenUpdate(PROTOCOL_VERSION, []), { seen, seenUpdate });
     expect(seenUpdate.mock.calls).toEqual([
       [drawn.id, drawn.lifecycleId, drawn.currentUpdateId],
       [drawn.id, drawn.lifecycleId, drawn.currentUpdateId],

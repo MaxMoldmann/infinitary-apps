@@ -641,7 +641,9 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       if (card?.ended && (words || heldIn(cardId))) {
         // Only a home that takes the field's notes, files and pictures gets them as a press.
         void (
-          words || homeCarries() ? get().pressNote(cardId, mounted) : leaveCard(card, cardId, mounted)
+          words || homeCarries()
+            ? get().pressNote(cardId, mounted)
+            : leaveCard(card, cardId, mounted)
         ).catch(() => {});
         return;
       }
