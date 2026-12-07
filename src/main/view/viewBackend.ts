@@ -61,7 +61,7 @@ import {
   isLocalTailscaleWindowChannel,
   type WindowKeyReminders,
 } from "@shared/windowAnswer";
-import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
+import { WINDOW_ASK_LIVE, WINDOW_ONLY_CHANNELS, windowAskSchema } from "@shared/windowAsks";
 import {
   type DeviceWorkSetup,
   deviceWorkSetupSchema,
@@ -355,9 +355,10 @@ export type ViewBackendOptions = {
    * A link kept to a first mate the window does not show (docs/view.md,
    * "Several first mates"): until `showing(true)` it opens no page, catches
    * no sign-in's return, follows no version of its own accord, writes no
-   * look and answers no ask about the window, since the window is another
-   * first mate's. Its cards still notify, and Update app pressed on this
-   * computer's row there still catches up to that computer's version.
+   * look and answers no ask about the window but a switch, sign-out or
+   * status read of this computer's own built-in Tailscale, since the window
+   * is another first mate's. Its cards still notify, and Update app pressed on
+   * this computer's row there still catches up to that computer's version.
    */
   background?: boolean;
 };
@@ -591,8 +592,10 @@ export class ViewBackend {
           if (ask.success && ask.data.deviceId === options.record.grant.deviceId)
             options.onSetUpWork?.();
         }
-        // A Settings change the first mate there asked of this Mac's own window, while it shows that first mate.
-        if (channel === WINDOW_ASK_LIVE && !this.background)
+        // A Settings change the first mate there asked of this Mac's own window. Kept in the
+        // background, it answers only asks of this Mac's own built-in Tailscale, which its row
+        // there offers live from the status this link pushes; every other ask stays unanswered.
+        if (channel === WINDOW_ASK_LIVE && (!this.background || asksLocalTailscale(payload)))
           void answerWindowAsk(
             payload,
             options.record.grant.deviceId,
@@ -1565,4 +1568,9 @@ function readOnly(state: HomeLinkState): "newer-there" | "older-there" | null {
   if (!state.access || !state.homeVersion) return null;
   const side = sideToUpdate(state.access, PROTOCOL_VERSION, state.homeVersion);
   return side === "home" ? "older-there" : side === "this" ? "newer-there" : null;
+}
+
+function asksLocalTailscale(payload: unknown): boolean {
+  const asked = windowAskSchema.safeParse(payload);
+  return asked.success && isLocalTailscaleWindowChannel(asked.data.channel);
 }

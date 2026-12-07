@@ -426,6 +426,29 @@ describe("several first mates on one computer", () => {
     await air.until(() => asks() > before);
   });
 
+  // The captain's choice on INF-10132's review (F17): the Tailscale switch and Sign out on this
+  // computer's row there work for a first mate not shown; every other ask of the window waits.
+  it("switches this computer's Tailscale for a first mate not shown, and answers no other window ask there", async () => {
+    const pro = await otherMac();
+    const air = used();
+    await air.shell.start();
+    await air.shell.join(await pro.link("mac"));
+    await air.until(() => air.view().contact === "in-reach");
+    await air.shell.show(OWN_FIRST_MATE);
+    const [device] = pro.pairing.list();
+    const deviceId = device?.id ?? "";
+    expect(pro.askWindow("reminders", deviceId, "inf:keyboard:reminders")).toBe(true);
+    expect(
+      pro.askWindow("off", deviceId, "inf:devices:local-tailscale:set", [{ enabled: false }]),
+    ).toBe(true);
+    await air.until(() => pro.windowAnswers.length > 0);
+    expect(air.own.tailscale.setEnabled).toHaveBeenCalledWith(false);
+    // Frames arrive in order, so the reminder's ask, sent first, would have been answered by now.
+    expect(pro.windowAnswers).toEqual([
+      { id: "off", answer: { ok: true, result: expect.objectContaining({ enabled: false }) } },
+    ]);
+  });
+
   // The plan's piece 2: "Its cards post here under that first mate's own Notifications switch,
   // its name as the subtitle while more than one is kept. A click shows that first mate, then
   // opens its card at the front."
