@@ -581,7 +581,7 @@ export class TaskProtocol {
     const board = this.board();
     const base = this.lastPushed;
     // What changed, at any size (`taskBoardDeltaSchema`); rows that vanished
-    // wholesale push the board whole again.
+    // push the board whole again.
     if (base && !this.rebase) {
       this.options.emit("inf:tasks:delta", diffTaskBoards(base, board));
     } else {

@@ -33,7 +33,7 @@ import { workPostureSchema } from "./workPosture";
  * Everything a client learns about tasks crosses in these shapes: the
  * board (`inf:tasks` push, `inf:tasks:board` invoke) is the bounded LIVE set
  * rebuilt from SQLite after every commit and pushed, coalesced, as what
- * changed (`inf:tasks:delta`) once a view holds one;
+ * changed (`inf:tasks:delta`) after its first push;
  * `inf:tasks:detail` is one record in full; `inf:projects:list` is the
  * project index with counts. Two FmEvents ride beside them
  * (`src/shared/events.ts`): `task_changed` for per-task invalidation and

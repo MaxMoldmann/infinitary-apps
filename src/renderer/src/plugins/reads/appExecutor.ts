@@ -200,12 +200,16 @@ export function firstmateReadApi(): ReadApi {
   // The board a project read counts against: what the window's own
   // `tasks.board` reading last held, kept current by the pushes this window
   // hears anyway, so a project re-run after each push reads no board of its
-  // own (#356: about 29 KiB a re-run over a slow link). A gap leaves none
+  // own (#356: about 29 KiB a re-run over a slow link). A gap, or a resync
+  // after the other Mac could not replay what this one missed, leaves none
   // held, and the next project read reads it.
   let following = false;
   const followBoard = () => {
     if (following) return;
     following = true;
+    onResync(() => {
+      board = undefined;
+    });
     boardPushes((next) => rememberBoard(next));
     boardDeltaPushes((delta) => {
       if (!board) return;

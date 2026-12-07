@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { SETUP_CARD_WORDS } from "@shared/projectSetup";
-import type { TaskBoard } from "@shared/tasks";
+import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "@shared/tasks";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { mockModelsJson } from "../../tests/e2e/mockModels";
 import {
@@ -272,19 +272,32 @@ describe("capture: every captain ask lands in a task", () => {
       async () => {
         const key = core.services.tasks.get(taskId)?.key ?? "";
         expect(core.services.tasks.byKey(key)?.id).toBe(taskId);
-        const boards: TaskBoard[] = [];
+        const pushes: { channel: "inf:tasks" | "inf:tasks:delta"; payload: unknown }[] = [];
         const events: FmEvent[] = [];
         let fresh: TaskBoard | undefined;
         const detach = core.events.subscribe((channel, payload) => {
-          if (channel === "inf:tasks") boards.push(payload as TaskBoard);
+          if (channel === "inf:tasks" || channel === "inf:tasks:delta")
+            pushes.push({ channel, payload });
           if (channel === "inf:event") events.push(payload as FmEvent);
         });
         try {
-          // A mutation the Firstmate would make: the board push that follows is
-          // the snapshot rebuilt after the commit.
+          // A mutation the Firstmate would make: the push that follows is what
+          // changed after the commit, and a client folding it onto the board it
+          // read holds the board rebuilt after the commit.
+          const before = await core.dispatch("inf:tasks:board", []);
           core.services.tasks.noteProgress(taskId, "protocol probe", "host");
-          await waitFor(() => boards.length > 0);
-          const pushed = boards.at(-1) as TaskBoard;
+          await waitFor(() =>
+            pushes.some((push) => (push.payload as { seq: number }).seq > before.seq),
+          );
+          let pushed: TaskBoard | null = before;
+          for (const push of pushes) {
+            if (!pushed) break;
+            pushed =
+              push.channel === "inf:tasks"
+                ? (push.payload as TaskBoard)
+                : applyTaskBoardDelta(pushed, push.payload as TaskBoardDelta);
+          }
+          if (!pushed) throw new Error("a board push left a gap after the board read");
           fresh = await core.dispatch("inf:tasks:board", []);
           expect(fresh.seq).toBe(pushed.seq);
           expect({ ...fresh, at: 0 }).toEqual({ ...pushed, at: 0 });

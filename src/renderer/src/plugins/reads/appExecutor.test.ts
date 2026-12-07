@@ -215,7 +215,10 @@ describe("the project list's board", () => {
       home = held(delta.seq, delta.upserts[0]?.waitingCardId ?? null);
       for (const listener of deltas) listener(delta);
     };
-    return { boardReads, lists, push };
+    const miss = (seq: number, waitingCardId: string | null) => {
+      home = held(seq, waitingCardId);
+    };
+    return { boardReads, lists, push, miss };
   }
 
   it("counts a pushed change on the board the window holds, reading no board", async () => {
@@ -240,6 +243,17 @@ describe("the project list's board", () => {
     await vi.waitFor(() => expect(view.lists).toHaveLength(3));
     expect(view.boardReads).toHaveBeenCalledTimes(2);
     expect(view.lists[2]?.[0]?.counts.waitingOnYou).toBe(0);
+  });
+
+  it("reads the board again on a resync, when the other computer could not replay what this window missed", async () => {
+    const view = await viewWithBoard({ boardReader: false });
+    expect(view.boardReads).toHaveBeenCalledTimes(1);
+    view.miss(7, "card-route");
+    const { resyncReads } = await import("./resync");
+    resyncReads();
+    await vi.waitFor(() => expect(view.lists).toHaveLength(2));
+    expect(view.boardReads).toHaveBeenCalledTimes(2);
+    expect(view.lists[1]?.[0]?.counts.waitingOnYou).toBe(1);
   });
 });
 
