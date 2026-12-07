@@ -24,7 +24,7 @@ import { ownFolderSignIn, rowView } from "./accountRows";
 import { BudgetLine, BudgetSheet, budgetItem, useBudgetSheet } from "./BudgetSheet";
 import type { ModelCheckLine } from "./modelChecks";
 import { OneActiveStop } from "./OneActiveStop";
-import { type OneActiveSeat, oneActiveCaption, saysNotActive } from "./oneActiveGroup";
+import { type OneActiveSeat, oneActiveCaption, railUnder, saysNotActive } from "./oneActiveGroup";
 import { CREDITS_SITE, CREW_PREFERRED_MARK, SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
 /**
@@ -671,7 +671,7 @@ export function AccountRow({
         <div
           className="fm-subs-model-check"
           data-model-check={account.id}
-          data-one-active-line={seat ? (seat.place === "last" ? "end" : "through") : undefined}
+          data-one-active-line={railUnder(seat)}
           data-outcome={modelCheck.state === "running" ? "running" : modelCheck.outcome}
           role="status"
         >
@@ -681,27 +681,28 @@ export function AccountRow({
         </div>
       )}
       {(useOnOpen || onAnswerUseOn) && useOn && (
-        <UseOnPanel
-          account={account.label}
-          useOn={account.useOn}
-          offer={useOn}
-          newAccount={Boolean(onAnswerUseOn)}
-          onClose={() => {
-            setUseOnOpen(false);
-            onAnswerUseOn?.();
-          }}
-        />
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          <UseOnPanel
+            account={account.label}
+            useOn={account.useOn}
+            offer={useOn}
+            framed
+            onClose={() => {
+              setUseOnOpen(false);
+              onAnswerUseOn?.();
+            }}
+          />
+        </div>
       )}
       {resetArmed && (
         <div
-          className="fm-subs-reset-confirm"
+          className="fm-subs-panel fm-subs-reset-confirm"
+          data-one-active-line={railUnder(seat)}
           style={{
             display: "flex",
             alignItems: "center",
             gap: 10,
             flexWrap: "wrap",
-            padding: "8px 18px 12px",
-            background: "var(--bg-1)",
           }}
         >
           <span style={{ fontSize: "var(--text-sm)", color: "var(--fg-2)", flex: 1, minWidth: 0 }}>
@@ -723,13 +724,15 @@ export function AccountRow({
         </div>
       )}
       {readerOpen && reader && !off.reader && (
-        // Each fill redraws the sheet, so a card's command replaces whatever the sheet showed.
-        <AllowanceReaderSheet
-          key={readerFill}
-          account={account}
-          actions={reader}
-          {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
-        />
+        <div className="fm-subs-panel" data-one-active-line={railUnder(seat)}>
+          {/* Each fill redraws the sheet, so a card's command replaces whatever the sheet showed. */}
+          <AllowanceReaderSheet
+            key={readerFill}
+            account={account}
+            actions={reader}
+            {...(readerDraft !== undefined ? { draft: readerDraft } : {})}
+          />
+        </div>
       )}
       {budgetOpen && budget && <BudgetSheet account={account} save={budget} />}
     </>
