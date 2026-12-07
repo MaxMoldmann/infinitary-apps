@@ -1341,6 +1341,7 @@
 "devicesCarryRunsOn" = "运行于：%2$@，无法联系的%1$@的任务现在在这里继续";
 "devicesFirstMatesAdd" = "添加另一位大副";
 "devicesFirstMatesAnswers" = "现在有响应";
+"devicesFirstMatesCannotControl" = "无法控制它";
 "devicesFirstMatesChecking" = "正在检查…";
 "devicesFirstMatesLineOwn" = "大副：";
 "devicesFirstMatesLineOwnNamed" = "%1$@ 上的大副";
@@ -3492,6 +3493,7 @@
 "refuseDevicesOn" = "设备在 %1$@ 上";
 "refuseEachNewCardWasAlreadyShown" = "每张新卡片都已显示过";
 "refuseEveryProjectIsShown" = "所有项目都已显示";
+"refuseFirstMateCannotControl" = "这台电脑无法控制它";
 "refuseFirstMateShownNow" = "已在显示";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary 无法确认这份副本的安装方式";
 "refuseNoCardIsShown" = "没有显示任何卡片";

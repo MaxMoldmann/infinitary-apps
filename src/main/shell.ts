@@ -981,10 +981,13 @@ export class Shell {
   /**
    * Whether a kept first mate the window does not show answers from here,
    * as its own link says (docs/view.md, "Several first mates"): `checking`
-   * while it dials, `answers` once welcomed, `not-answering` after it lost it.
+   * while it dials, `answers` once welcomed, `not-answering` after it lost it,
+   * `cannot-control` from its refusal of this computer's control until it
+   * lets the link in again, its retries included.
    */
   private reachOf(id: string): FirstMateReach {
     const said = this.links.get(id)?.thisMac();
+    if (said?.role === "view" && said.controlOff) return "cannot-control";
     if (said?.role !== "view" || said.contact === "reaching") return "checking";
     return said.contact === "in-reach" ? "answers" : "not-answering";
   }

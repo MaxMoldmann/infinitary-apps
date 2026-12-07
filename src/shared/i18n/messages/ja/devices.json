@@ -52,6 +52,7 @@
   },
   "devicesFirstMatesAdd": "別の一等航海士を追加",
   "devicesFirstMatesAnswers": "応答しています",
+  "devicesFirstMatesCannotControl": "操作できません",
   "devicesFirstMatesChecking": "確認中…",
   "devicesFirstMatesLineOwn": "一等航海士：",
   "devicesFirstMatesLineOwnNamed": "{name} の一等航海士",

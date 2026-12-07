@@ -54,6 +54,7 @@
   },
   "devicesFirstMatesAdd": "Ajouter un autre second",
   "devicesFirstMatesAnswers": "Répond maintenant",
+  "devicesFirstMatesCannotControl": "Ne peut pas le contrôler",
   "devicesFirstMatesChecking": "Vérification…",
   "devicesFirstMatesLineOwn": "Votre second sur",
   "devicesFirstMatesLineOwnNamed": "Votre second sur {name}",

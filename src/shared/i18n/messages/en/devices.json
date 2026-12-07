@@ -53,6 +53,7 @@
   },
   "devicesFirstMatesAdd": "Add another first mate",
   "devicesFirstMatesAnswers": "Answers now",
+  "devicesFirstMatesCannotControl": "Cannot control it",
   "devicesFirstMatesChecking": "Checking…",
   "devicesFirstMatesLineOwn": "Your first mate on",
   "devicesFirstMatesLineOwnNamed": "Your first mate on {name}",

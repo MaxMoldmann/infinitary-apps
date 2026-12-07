@@ -53,6 +53,7 @@
   },
   "devicesFirstMatesAdd": "Weiteren ersten Offizier hinzufügen",
   "devicesFirstMatesAnswers": "Antwortet gerade",
+  "devicesFirstMatesCannotControl": "Kann ihn nicht steuern",
   "devicesFirstMatesChecking": "Wird geprüft…",
   "devicesFirstMatesLineOwn": "Dein erster Offizier auf",
   "devicesFirstMatesLineOwnNamed": "Dein erster Offizier auf {name}",

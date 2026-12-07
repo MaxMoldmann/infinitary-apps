@@ -177,6 +177,7 @@ A window opened beside a command keeps no links in the background, and neither d
 
 **Whether each answers.**
 Each kept first mate the window does not show reads Answers now while its link is in reach, Not answering from here once it is out of reach, and Checking while it dials (`Shell.reachOf`).
+One whose link it refused because this computer's Can control your first mate is off ("A computer that cannot control" below) reads Cannot control it with an idle dot until it lets the link in again, and the menu, its row in Settings → Devices and command search offer no way to show it.
 The list and the menu follow each link's changes (the `inf:devices:first-mates` push).
 
 **Its own cards.**

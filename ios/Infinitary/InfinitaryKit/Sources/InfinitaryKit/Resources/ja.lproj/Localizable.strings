@@ -1341,6 +1341,7 @@
 "devicesCarryRunsOn" = "実行先：%2$@。連絡がつかない%1$@のタスクはここで続きます";
 "devicesFirstMatesAdd" = "別の一等航海士を追加";
 "devicesFirstMatesAnswers" = "応答しています";
+"devicesFirstMatesCannotControl" = "操作できません";
 "devicesFirstMatesChecking" = "確認中…";
 "devicesFirstMatesLineOwn" = "一等航海士：";
 "devicesFirstMatesLineOwnNamed" = "%1$@ の一等航海士";
@@ -3492,6 +3493,7 @@
 "refuseDevicesOn" = "デバイスは %1$@ にあります";
 "refuseEachNewCardWasAlreadyShown" = "新着カードはすべて表示済みです";
 "refuseEveryProjectIsShown" = "すべてのプロジェクトが表示されています";
+"refuseFirstMateCannotControl" = "このコンピュータからは操作できません";
 "refuseFirstMateShownNow" = "すでに表示中です";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary はこのコピーのインストール方法を確認できませんでした";
 "refuseNoCardIsShown" = "カードが表示されていません";

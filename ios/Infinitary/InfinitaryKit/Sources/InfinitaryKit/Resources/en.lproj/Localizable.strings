@@ -1341,6 +1341,7 @@
 "devicesCarryRunsOn" = "Runs on: %2$@, where the tasks of %1$@, out of reach, continue now";
 "devicesFirstMatesAdd" = "Add another first mate";
 "devicesFirstMatesAnswers" = "Answers now";
+"devicesFirstMatesCannotControl" = "Cannot control it";
 "devicesFirstMatesChecking" = "Checking…";
 "devicesFirstMatesLineOwn" = "Your first mate on";
 "devicesFirstMatesLineOwnNamed" = "Your first mate on %1$@";
@@ -3492,6 +3493,7 @@
 "refuseDevicesOn" = "Devices is on %1$@";
 "refuseEachNewCardWasAlreadyShown" = "Each new card was already shown";
 "refuseEveryProjectIsShown" = "Every project is shown";
+"refuseFirstMateCannotControl" = "This computer cannot control it";
 "refuseFirstMateShownNow" = "It is shown now";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary could not confirm how this copy was installed";
 "refuseNoCardIsShown" = "No card is shown";
