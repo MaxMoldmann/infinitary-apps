@@ -10,7 +10,7 @@ The home owns its local line and each work computer owns its own line.
 ## Asking and running
 
 The task's `infinitary-load-axi` command uses the existing task command channel ([AXI commands](axi-commands.md)).
-A bare invocation reads only that task's declared runs.
+A bare invocation reads only that task's declared runs, with each run's command and folder ("Cancelling a run").
 `infinitary-load-axi run --processors <number> --memory-mib <number> -- <program> [arguments]` declares positive processor equivalents and memory in MiB, then waits for admission.
 The launcher starts its waiting child in a native process group before asking, and the app verifies that group's live process identity.
 The caller's program and arguments stay in that shell, never crossing the task channel.
@@ -215,7 +215,7 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 ## A whole group's lifetime
 
 A reservation belongs to the whole process group, not the requesting HTTP connection, model turn or group leader.
-The app checks group existence without sending a terminating or scheduling signal.
+The app checks group existence without sending a terminating or scheduling signal; only the task's own `cancel` sends one ("Cancelling a run").
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 The line releases a declaration only after the registered group ends.
 A descendant that survives its leader therefore keeps its hold and explicit task attribution, including after an app restart.
@@ -250,6 +250,24 @@ The caller includes that work's needs in its declaration and keeps the wrapped r
 This project's local virtual Macs borrow a virtual place through `borrow-virtual-mac` instead (`docs/testing.md`, "A virtual Mac as a runner").
 Their phone and journey gates reuse `BORROWED_PLACE` and do not ask this load line; the virtual Mac appears here only as measured load.
 Programs that never declare a run stay visible through measured resource use; the app does not pretend to contain them.
+
+## Cancelling a run
+
+`infinitary-load-axi cancel <id>` stops one of the task's own runs, waiting or running, by the id the bare command lists.
+The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
+It reads the process table first and signals only a group whose leader still has the saved birth stamp, so a reused process number is never signalled; a group that already ended just leaves the line.
+The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds); on Windows the app ends the run's job at once.
+The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
+This is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
+
+The bare command prints the app's view of the task's runs and then, for each run, its command and folder.
+Those two are read in the crewmate's own shell from the run's group leader (the waiting wrapper or the running supervisor), only for groups the app names as this task's, so the program and its arguments still never cross the task channel.
+They read as unknown where the leader cannot be read.
+
+A crewmate stopping a run by its command text (`pkill -f`) or by a process number read from a process list also stops other tasks' runs whose commands match, so the served load guidance names `cancel` as the only way to stop one.
+When a hangup, interrupt, quit, termination or kill signal ends a run, from `cancel` or any other program, the outer wrapper prints one `ended:` line on standard error naming the signal and whether the run's program had started or the run was still waiting in line.
+The admitted group marks a small temporary file just before its program starts, which is how the outer wrapper knows; the outer wrapper removes it when the run ends.
+A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A task that moves
 

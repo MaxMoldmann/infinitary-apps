@@ -64,6 +64,77 @@ if [ "${1:-}" = _receipt ]; then
   exit 0
 fi
 
+# The bare command: the app's view of this task's runs, then each run's
+# command and folder as this computer shows its group leader. Only groups the
+# app names as this task's are read, so another task's command never shows.
+if [ "${1:-}" = _list ]; then
+  launcher=${0%/*}/infinitary-load-axi
+  home=$(INFINITARY_LOAD_LISTING=1 /bin/sh "$launcher" 2>&1)
+  code=$?
+  printf '%s\n' "$home"
+  [ "$code" -eq 0 ] || exit "$code"
+  groups=$(INFINITARY_LOAD_LISTING=1 /bin/sh "$launcher" groups 2>&1) || exit 0
+  [ -n "$groups" ] || exit 0
+  quoted() {
+    local text=$1
+    text=${text//\\/\\\\}
+    text=${text//\"/\\\"}
+    text=${text//$'\n'/\\n}
+    printf '"%s"' "$text"
+  }
+  count=0
+  rows=
+  while IFS=' ' read -r id state pid; do
+    case $pid in ''|*[!0-9]*) continue ;; esac
+    local_pid=$pid
+    # Git Bash numbers its programs itself; the app names Windows' number.
+    if [ -r "/proc/$$/winpid" ]; then
+      local_pid=
+      for file in /proc/[0-9]*/winpid; do
+        read -r number < "$file" 2>/dev/null || continue
+        if [ "$number" = "$pid" ]; then local_pid=${file#/proc/}; local_pid=${local_pid%/winpid}; break; fi
+      done
+    fi
+    command=
+    folder=
+    if [ -n "$local_pid" ] && [ -r "/proc/$local_pid/cmdline" ]; then
+      args=()
+      while IFS= read -r -d '' arg; do args+=("$arg"); done < "/proc/$local_pid/cmdline"
+      # A running leader is the supervisor, whose arguments follow the hold;
+      # a waiting one (and Windows' leader) is this wrapper, whose follow --.
+      from=
+      for index in "${!args[@]}"; do
+        if [ "${args[$index]}" = "$id" ]; then from=$((index + 1)); break; fi
+      done
+      if [ -z "$from" ]; then
+        for index in "${!args[@]}"; do
+          if [ "${args[$index]}" = -- ]; then from=$((index + 1)); break; fi
+        done
+      fi
+      [ -z "$from" ] || command="${args[*]:$from}"
+      folder=$(readlink "/proc/$local_pid/cwd" 2>/dev/null)
+      case ${OSTYPE:-} in msys* | cygwin*) [ -z "$folder" ] || folder=$(cygpath -w "$folder" 2>/dev/null) ;; esac
+    elif [ -n "$local_pid" ]; then
+      text=$(LC_ALL=C /bin/ps -ww -o command= -p "$local_pid" 2>/dev/null)
+      case $text in
+        *" $id "*) command=${text#*" $id "} ;;
+        *" -- "*) command=${text#*" -- "} ;;
+      esac
+      if [ -x /usr/sbin/lsof ]; then
+        while IFS= read -r line; do
+          case $line in n*) folder=${line#n}; break ;; esac
+        done <<< "$(/usr/sbin/lsof -a -p "$local_pid" -d cwd -Fn 2>/dev/null)"
+      fi
+    fi
+    count=$((count + 1))
+    rows+="  - id: $id"$'\n'"    state: $state"$'\n'
+    if [ -n "$command" ]; then rows+="    command: $(quoted "$command")"$'\n'; else rows+="    command: unknown"$'\n'; fi
+    if [ -n "$folder" ]; then rows+="    folder: $(quoted "$folder")"$'\n'; else rows+="    folder: unknown"$'\n'; fi
+  done <<< "$groups"
+  [ "$count" -eq 0 ] || printf 'commands[%s]:\n%s' "$count" "$rows"
+  exit 0
+fi
+
 invalid() {
   printf 'error: %s\ncode: VALIDATION_ERROR\n' "$1" >&2
   exit 2
@@ -74,7 +145,10 @@ usage() {
 }
 
 group=
-if [ "${1:-}" = _group ]; then group=1; shift; fi
+# The file the admitted group marks before its program starts, so the outer
+# wrapper can say whether a signal ended the run before or after that.
+startedFile=
+if [ "${1:-}" = _group ]; then group=1; startedFile=${2:-}; shift 2; fi
 [ "${1:-}" = run ] || invalid 'Use run before the resource declarations.'
 shift
 cpu=
@@ -98,8 +172,9 @@ done
 # A nested wrapper stays in the already admitted group. The app checks its
 # identity and refuses a demand larger than the outer declaration.
 if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
+  marker=$(mktemp "${TMPDIR:-/tmp}/infinitary-load-run.XXXXXX" 2>/dev/null) || marker=
   set -m
-  /bin/bash "$0" _group run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  /bin/bash "$0" _group "$marker" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
   child=$!
   set +m
   trap 'kill -INT -- -"$child" 2>/dev/null' INT
@@ -108,7 +183,23 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
   while :; do
     wait "$child"
     code=$?
-    kill -0 "$child" 2>/dev/null || exit "$code"
+    kill -0 "$child" 2>/dev/null && continue
+    # A signal that ends a run, from this task's cancel or any other program,
+    # is said once, so a crewmate never reads it as its program failing.
+    # A program's own crash or broken pipe is its own exit and goes unsaid.
+    signal=
+    case $code in 129) signal=HUP ;; 130) signal=INT ;; 131) signal=QUIT ;; 137) signal=KILL ;; 143) signal=TERM ;; esac
+    if [ -n "$signal" ]; then
+      if [ -z "$marker" ]; then
+        printf 'ended: signal %s from outside the program ended this run\n' "$signal" >&2
+      elif [ -s "$marker" ]; then
+        printf 'ended: signal %s from outside the program ended this run after its program started\n' "$signal" >&2
+      else
+        printf 'ended: signal %s from outside the program ended this run while it waited in line; its program never started\n' "$signal" >&2
+      fi
+    fi
+    [ -z "$marker" ] || rm -f "$marker"
+    exit "$code"
   done
 fi
 
@@ -191,6 +282,7 @@ while :; do
           *) printf 'state: running after %s minutes in line; the program starts now\n' "$waited" >&2 ;;
         esac
       fi
+      [ -z "$startedFile" ] || printf 'started\n' > "$startedFile" 2>/dev/null
       export INFINITARY_LOAD_HOLD=$hold
       # Windows has no native supervisor or launch receipt: the program runs
       # in this job as this leader's child. Git Bash's exec of one of its own
