@@ -127,14 +127,17 @@ export const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
  * so type keeps the size the display setting and the app's Size give it.
  *
  * A preview, prose beside it included, keeps the layout its author wrote for
- * a Full card: the body is centered at that width (the review's answer to F5).
+ * a Full card: the body is centered at that width (the captain's answer on
+ * INF-10399's review: prose and preview read together as written).
  *
  * A reading body is a column of the prose measure centered in the window. A
  * table, code, a picture group, a lone picture or a drawing breaks out of it
- * only where its parent is a block of the reading flow (FLOW): one inside a
- * folded section, a panel, a grid, a row, a list item, a table cell or a
- * control keeps to its box at the column's width, as on the stage (the
- * review's answer to F3). Tables, code and pictures take their own width up
+ * only where its parent is the reading flow (FLOW): the body, or a section
+ * or article directly in it that carries no class or style of its own, so
+ * none draws a box. One inside a folded section, a panel, a grid, a row, a
+ * list item, a table cell, a control or any other box keeps to that box at
+ * the column's width, as on the stage (the captain's answer on INF-10399's
+ * review: boxes stay whole). Tables, code and pictures take their own width up
  * to MAXIMIZED_WIDEST_PX, a table never narrower than a Full card so it reads
  * no narrower than on the stage, and a drawing the width `capFigures` gives
  * it, each centered on the column. A table with a fixed layout, such as a
@@ -150,7 +153,7 @@ export const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
  * the part of the chart's box that reaches over the column.
  */
 const READING = 'html[data-inf-maximized="reading"] body';
-const FLOW = `html[data-inf-maximized="reading"] :is(body, section, article)`;
+const FLOW = `html[data-inf-maximized="reading"] :is(body, body > :is(section, article):not([class], [style]))`;
 const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
 export const CARD_MAXIMIZED_STYLE = `
   html[data-inf-maximized] body {

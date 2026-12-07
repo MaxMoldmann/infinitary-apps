@@ -191014,7 +191014,7 @@ a:hover {
   const MAXIMIZED_WIDEST_PX = 2400;
   const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
   const READING = 'html[data-inf-maximized="reading"] body';
-  const FLOW = `html[data-inf-maximized="reading"] :is(body, section, article)`;
+  const FLOW = `html[data-inf-maximized="reading"] :is(body, body > :is(section, article):not([class], [style]))`;
   const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
   const CARD_MAXIMIZED_STYLE = `
   html[data-inf-maximized] body {

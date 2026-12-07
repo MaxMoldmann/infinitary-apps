@@ -11,8 +11,8 @@ import { openWindow } from "./window";
 // window no longer reads in its top left corner. Prose keeps its 66ch measure
 // and a drawing its own width, both centred; tables, code and pictures in the
 // reading flow take more room, up to a limit, centred. The captain's answers
-// to the review: one in a folded section or a panel stays in its box, and a
-// preview keeps the Full card's 1,040 px, centred. The captain's rule beside
+// on INF-10399's review: one in a folded section or a panel stays in its box,
+// and a preview keeps the Full card's 1,040 px, centred. The captain's rule beside
 // it all: nothing scales the card, so type keeps the size the display setting
 // and the app's Size give it.
 
@@ -41,7 +41,10 @@ const READING_BODY =
   `<td><figure style="margin:0"><img src="${SMALL_SRC}" alt="The calendar after" width="800" height="200"></figure></td>` +
   `</tr></tbody></table>` +
   `<details open><summary>Evidence</summary><table data-folded><tr><th>Plan</th><th>Ships</th></tr><tr><td>Two</td><td>Tuesday</td></tr></table></details>` +
-  `<div class="inf-panel"><pre data-paneled>${"pnpm release --plan two ".repeat(12)}</pre></div>`;
+  `<div class="inf-panel"><pre data-paneled>${"pnpm release --plan two ".repeat(12)}</pre></div>` +
+  `<details open><summary>Earlier plans</summary><section><table data-nested><tr><th>Plan</th><th>Ships</th></tr><tr><td>One</td><td>Monday</td></tr></table></section></details>` +
+  `<section class="inf-panel"><pre data-sectioned>${"pnpm release --plan one ".repeat(12)}</pre></section>` +
+  `<section><table data-in-section><tr><th>Plan</th><th>Ships</th></tr><tr><td>Three</td><td>Friday</td></tr></table></section>`;
 // The first mate's revision after the captain saw the card: a new paragraph and a
 // new table, each drawn with a change bar.
 const REVISED_BODY = `${READING_BODY}<p data-new>Login ships with billing.</p><table data-new><tr><td>Login</td><td>Tuesday</td></tr></table>`;
@@ -148,8 +151,13 @@ test("a maximized card in a wide window centres its text and drawing and widens 
     "table[data-fixed] td + td",
     "details",
     "table[data-folded]",
-    ".inf-panel",
+    "div.inf-panel",
     "pre[data-paneled]",
+    "details:has(table[data-nested])",
+    "table[data-nested]",
+    "section.inf-panel",
+    "pre[data-sectioned]",
+    "table[data-in-section]",
   );
   const {
     p: text,
@@ -187,13 +195,19 @@ test("a maximized card in a wide window centres its text and drawing and widens 
   // A table in a folded section and code in a panel stay inside their box.
   for (const [inner, outer] of [
     ["table[data-folded]", "details"],
-    ["pre[data-paneled]", ".inf-panel"],
+    ["pre[data-paneled]", "div.inf-panel"],
+    ["table[data-nested]", "details:has(table[data-nested])"],
+    ["pre[data-sectioned]", "section.inf-panel"],
   ] as const) {
     const { left, width } = wide.boxes[inner] as Across;
     const box = wide.boxes[outer] as Across;
     expect(left).toBeGreaterThanOrEqual(box.left);
     expect(left + width).toBeLessThanOrEqual(box.left + box.width);
   }
+  // A plain section in the body is reading flow: its table breaks out, centred.
+  const inSection = wide.boxes["table[data-in-section]"] as Across;
+  expect(inSection.width).toBeGreaterThanOrEqual(CARD_SIZES.full);
+  expect(inSection.offCentre).toBeLessThanOrEqual(1);
   // Each change bar sits beside its new part, the table that breaks out of the column too.
   expect(wide.barOverlap).toHaveLength(2);
   for (const overlap of wide.barOverlap) expect(overlap).toBeLessThanOrEqual(0);

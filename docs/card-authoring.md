@@ -774,7 +774,8 @@ The state survives a restart, and turning the switch either way starts from rest
 The host's stored width and the author's width hints do not change.
 
 A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
-Prose, questions, panels and folded sections read in a centered 66-character column, drawings keep their own width, centered, and tables, code and pictures placed directly in the body or a section take more room, centered, up to 2,400 px; inside a folded section, a panel, a grid, a row, a list item or a table cell they keep to their box.
+Prose, questions, panels and folded sections read in a centered 66-character column.
+Drawings placed directly in the body, or in a plain section or article directly in it, keep their own width, centered, and tables, code and pictures there take more room, centered, up to 2,400 px; inside a folded section, a panel, a grid, a row, a list item, a table cell or any section with a class or style of its own, each keeps to its box.
 A body that holds its own `<style>`, a `<canvas>` or a script outside every figure is a preview: maximized, the whole body is centered at the Full card's 1,040 px, with the layout its author wrote.
 The body's document carries `data-inf-maximized`, `reading` or `preview`, while its card is maximized, which a preview's own style sheet may read.
 
