@@ -72,6 +72,7 @@ extension PhoneJourney {
         showCard(direct)
         waitForShownBodyRevealed()
         picture("swipe-deck")
+        _ = try await home("capture-start")
         throwCard(right: true, from: cardHeading(direct))
         let undo = app.buttons["swipe-undo"].firstMatch
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Throw right must show the Undo capsule: \(app.debugDescription)")
@@ -164,6 +165,7 @@ extension PhoneJourney {
         throwCard(right: true, from: cardHeading(question))
         XCTAssertTrue(undo.waitForPresence(timeout: 10), "Answered required question must allow right throw")
         try await waitForHomeAction("swipe-question", expectedActionID: "apply-interval")
+        _ = try await home("capture-stop")
 
         // 9. Note (`note`): throw left puts aside and home records it minimized.
         showCard(note)
