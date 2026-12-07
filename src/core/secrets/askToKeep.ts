@@ -99,6 +99,8 @@ export type AskHost = {
 export class SecretAsks {
   /** The asks waiting for the captain to keep a secret, by the asker and its id. */
   private readonly asks: SecretAskBook;
+  /** Each ask's latest raise, so one that waited on the screen reading yields to a newer one. */
+  private readonly raises = new Map<string, number>();
 
   constructor(private readonly host: AskHost) {
     this.asks = new SecretAskBook(host.options.asksFile);
@@ -241,6 +243,17 @@ export class SecretAsks {
    * or phone that pressed it, so the body does not say it again.
    */
   private async raiseAsk(ask: WaitingSecretAsk, trouble?: Trouble, answered = false) {
+    const raise = (this.raises.get(ask.key) ?? 0) + 1;
+    this.raises.set(ask.key, raise);
+    const setup = setupOf(trouble);
+    const locked = trouble === "locked" || trouble === "stillLocked";
+    // Where the store's prompt has no screen, the card opens none: it says so instead.
+    // The reading waits on systemctl, so it comes before the passes change, and
+    // a raise that a newer one overtook meanwhile, or an ask that ended, raises nothing.
+    const screen = this.host.options.screen;
+    const noScreen =
+      (locked || setup === "no-keyring") && screen !== undefined && !(await screen());
+    if (this.raises.get(ask.key) !== raise || !this.asks.get(ask.key)) return;
     const group = `ask-${ask.key}`;
     for (const [id, offer] of this.host.offers)
       if (offer.group === group) this.host.offers.delete(id);
@@ -252,12 +265,6 @@ export class SecretAsks {
       place: "card",
       run: async () => this.endAsk(ask.key, { ask: ask.id, state: "not-kept" }),
     });
-    const setup = setupOf(trouble);
-    const locked = trouble === "locked" || trouble === "stillLocked";
-    // Where the store's prompt has no screen, the card opens none: it says so instead.
-    const screen = this.host.options.screen;
-    const noScreen =
-      (locked || setup === "no-keyring") && screen !== undefined && !(await screen());
     const unlock =
       (locked || setup) && this.host.options.unlock && !noScreen ? randomUUID() : undefined;
     if (unlock)

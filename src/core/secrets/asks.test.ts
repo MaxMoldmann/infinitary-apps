@@ -25,7 +25,11 @@ const VALUE = "sk_test_invented_ask_value_4239";
 type Raised = Omit<Card, "author" | "priority" | "status" | "createdAt">;
 
 function fixture(
-  options: { asksFile?: string; taskOpen?: (task: string) => boolean; screen?: boolean } = {},
+  options: {
+    asksFile?: string;
+    taskOpen?: (task: string) => boolean;
+    screen?: boolean | (() => Promise<boolean>);
+  } = {},
 ) {
   const custody = disposableCustody();
   const dir = scratchDir("secret-asks-");
@@ -75,7 +79,13 @@ function fixture(
       ...(options.taskOpen ? { taskOpen: options.taskOpen } : {}),
       ...(options.screen === undefined
         ? {}
-        : { screen: async () => options.screen === true, homeName: () => "Lab server" }),
+        : {
+            screen:
+              typeof options.screen === "function"
+                ? options.screen
+                : async () => options.screen === true,
+            homeName: () => "Lab server",
+          }),
       now: () => 1000,
     });
   const settings = make();
@@ -653,5 +663,47 @@ describe("an ask on a first mate's computer with no screen", () => {
     expect(labels(f.cards.at(-1))).toContain(SECRET_ASK_CARD_WORDS.unlock);
     await f.press(SECRET_ASK_CARD_WORDS.unlock);
     expect(f.unlocks()).toBe(1);
+  });
+
+  // Review INF-10221: the screen reading waits on systemctl, so two raises of
+  // one ask overlap; only the newest may raise its card, and an ended ask none.
+  it("raises only the newest card of an ask whose screen reading was overtaken", async () => {
+    const readings: ((screen: boolean) => void)[] = [];
+    const f = fixture({ screen: () => new Promise<boolean>((answer) => readings.push(answer)) });
+    await f.settings.put({
+      ref: "webhook",
+      label: "Webhook secret",
+      value: "whsec_invented",
+      expectedVersion: 0,
+      expectedRevision: null,
+      environment: "",
+    });
+    f.custody.state = "locked";
+    const asked = f.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    await expect.poll(() => readings.length).toBe(1);
+    const resumed = f.settings.resumeAsks();
+    await expect.poll(() => readings.length).toBe(2);
+    readings[1]?.(false);
+    await resumed;
+    expect(f.cards).toHaveLength(1);
+    // The overtaken reading answers a screen now; its raise yields.
+    readings[0]?.(true);
+    await asked;
+    expect(f.cards).toHaveLength(1);
+    expect(labels(f.cards.at(-1))).not.toContain(SECRET_ASK_CARD_WORDS.unlock);
+    await f.press(SECRET_ASK_CARD_WORDS.dontSave);
+    expect(f.heard.at(-1)?.ended.state).toBe("not-kept");
+  });
+
+  it("raises no card for an ask that ended while its screen was read", async () => {
+    const readings: ((screen: boolean) => void)[] = [];
+    const f = fixture({ screen: () => new Promise<boolean>((answer) => readings.push(answer)) });
+    f.custody.lacks = "no-keyring";
+    const asked = f.settings.askToKeep("task-a", { id: "a", reason: "Tests", secrets: [STRIPE] });
+    await expect.poll(() => readings.length).toBe(1);
+    expect(f.settings.cancelAsk("task-a", "a")).toBe(true);
+    readings[0]?.(false);
+    await asked;
+    expect(f.cards).toHaveLength(0);
   });
 });
