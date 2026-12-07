@@ -100,9 +100,10 @@ struct PhoneRecordRulesTests {
     @Test func theFilesTabListsWhatTheMacsDoesInEveryCaseUpToItsBound() throws {
         let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
         let recorded = try JSONDecoder().decode(BoundFixture.self, from: Data(contentsOf: url)).filesBound
-        #expect(recorded.cases.count == 29 * 29, "every pair of holdings: none, one or two of the seven pool items")
-        for reading in recorded.cases {
-            let held = reading.cards.split(separator: "/", omittingEmptySubsequences: false)
+        #expect(recorded.cases.count == 56 * 56, "every pair of holdings: none, one or two of the ten pool items")
+        for line in recorded.cases {
+            let reading = line.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
+            let held = reading[0].split(separator: "/", omittingEmptySubsequences: false)
                 .map { $0.split(separator: ",").compactMap { Int($0) } }
             let cards = try zip(["card-n", "card-o"], held).map { id, places in
                 var row: [String: PhoneJSON] = ["id": .string(id), "kind": .string("note"), "title": .string(id), "state": .string("open"),
@@ -120,27 +121,20 @@ struct PhoneRecordRulesTests {
                         + (entry.card == "card-n" ? "n" : "o")
                 }.joined(separator: " ")
             }
-            let name = reading.cards
-            #expect(words(list.files.map { ($0.item.id, $0.card.id) }) == reading.files, "\(name): the files")
-            #expect(words(list.pictures.map { ($0.item.src, $0.card.id) }) == reading.pictures, "\(name): the pictures")
-            #expect(words(list.recordings.map { ($0.item.src, $0.card.id) }) == reading.recordings, "\(name): the recordings")
-            #expect(words(list.sounds.map { ($0.item.src, $0.card.id) }) == reading.sounds, "\(name): the sound clips")
-            #expect(list.count == reading.count, "\(name): how many it lists")
+            let name = reading[0]
+            #expect(words(list.files.map { ($0.item.id, $0.card.id) }) == reading[1], "\(name): the files")
+            #expect(words(list.pictures.map { ($0.item.src, $0.card.id) }) == reading[2], "\(name): the pictures")
+            #expect(words(list.recordings.map { ($0.item.src, $0.card.id) }) == reading[3], "\(name): the recordings")
+            #expect(words(list.sounds.map { ($0.item.src, $0.card.id) }) == reading[4], "\(name): the sound clips")
+            #expect("\(list.count)" == reading[5], "\(name): how many it lists")
             expectViewerPlaces(list, PhoneTaskFiles.groups(list, cards: cards), name)
         }
     }
 
     private struct BoundFixture: Decodable { let filesBound: Bound }
-    private struct Bound: Decodable { let pool: [PoolItem]; let cases: [BoundCase] }
+    /// The pool and each case as one line, "newer/older|files|pictures|recordings|sounds|count" (scripts/generate-phone-scene.ts).
+    private struct Bound: Decodable { let pool: [PoolItem]; let cases: [String] }
     private struct PoolItem: Decodable { let kind: String; let item: PhoneJSON }
-    private struct BoundCase: Decodable {
-        let cards: String
-        let files: String
-        let pictures: String
-        let recordings: String
-        let sounds: String
-        let count: Int
-    }
 
     /// The viewer opens at a pressed picture's place in the whole list's pictures, which every group's picture names:
     /// the same picture, from that group's card.

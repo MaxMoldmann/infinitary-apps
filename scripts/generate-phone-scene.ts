@@ -906,18 +906,24 @@ try {
       ["a first mate's own operation", { kind: "operation", intent: null }, null],
     ];
     // The Files tab's bound: every way two cards can each hold at most two items of a small pool that has each way two
-    // items can be the same content - a file on both cards, a file and a picture of the same bytes, two copies of one
-    // picture by digest, a picture with no digest by its copy, a recording by its recording's digest and a clip by its
-    // copy. A card holds its items in the pool's order.
+    // items can be the same content or not - a file on both cards, a file and a picture of the same bytes, two copies of
+    // one picture by digest, two pictures with no digest by their copies, two copies of one recording, each with its own
+    // poster and recording copy, by the recording's digest, and two clips by their copies. A card holds its items in the
+    // pool's order.
+    const recording = (poster: number, copy: number, alt: string) => ({ ...shot(poster, copy, alt), demo: {
+      src: `app-frame://media/t-3001-${digest(copy + 0x80).slice(0, 32)}.mp4`, kind: "mp4", durationMs: 6_500, sha256: digest(5),
+      caption: "The boiler lights after the reset.", sound: true } });
     const pool = [
       { kind: "files", item: kept(1, "landlord-letter.txt", 182) },
       { kind: "files", item: kept(3, "gauge.png", 9_000) },
       { kind: "pictures", item: shot(3, 0x31, "The gauge reading zero") },
       { kind: "pictures", item: shot(3, 0x41, "The gauge again") },
       { kind: "pictures", item: shot(7, 0x42, "The radiator valve", false) },
-      { kind: "pictures", item: { ...shot(4, 0x33, "The boiler starting"), demo: { src: `app-frame://media/t-3001-${digest(5).slice(0, 32)}.mp4`,
-        kind: "mp4", durationMs: 6_500, sha256: digest(5), caption: "The boiler lights after the reset.", sound: true } } },
+      { kind: "pictures", item: shot(12, 0x43, "The pipe under the valve", false) },
+      { kind: "pictures", item: recording(4, 0x33, "The boiler starting") },
+      { kind: "pictures", item: recording(13, 0x44, "The boiler starting again") },
       { kind: "sounds", item: knock },
+      { kind: "sounds", item: { ...knock, src: `app-frame://media/t-3001-${digest(8).slice(0, 32)}.m4a` } },
     ];
     const holdings = [[] as number[]];
     for (let a = 0; a < pool.length; a++) {
@@ -932,15 +938,16 @@ try {
       }
       return card;
     };
-    // Each case and its reading in short words, which keep the fixture small: a card's pool places as "0,2", and each item
-    // `taskFilesOf` lists as its pool place and its card, "2n" for the newer card's and "2o" for the older's.
+    // Each case and its reading on one line, which keeps the fixture small: "newer/older|files|pictures|recordings|sounds|
+    // count", a card's holding as its pool places, "0,2", and each item `taskFilesOf` lists as its pool place and its
+    // card, "2n" for the newer card's and "2o" for the older's.
     const named = (identity: string | undefined) => pool.findIndex(({ item }) => ("id" in item ? item.id : item.src) === identity);
     const words = (items: { id?: string; src?: string; card: string }[]) =>
       items.map((entry) => `${named(entry.id ?? entry.src)}${entry.card === "card-n" ? "n" : "o"}`).join(" ");
     const filesBound = { pool, cases: holdings.flatMap((newer) => holdings.map((older) => {
       const read = filesReading({ cards: [boundCard("card-n", now - min, newer), boundCard("card-o", now - 60 * min, older)] } as unknown as TaskDetail);
-      return { cards: `${newer.join(",")}/${older.join(",")}`, files: words(read.files), pictures: words(read.pictures),
-        recordings: words(read.recordings), sounds: words(read.sounds), count: read.count };
+      return [`${newer.join(",")}/${older.join(",")}`, words(read.files), words(read.pictures), words(read.recordings), words(read.sounds),
+        read.count].join("|");
     })) };
     return { now, filesBound, cases: cases.map(([name, patch, live]) => {
       const given = { ...base, ...patch } as unknown as TaskDetail;
