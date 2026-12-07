@@ -730,9 +730,12 @@ export async function runEvaluation(
       const workspace = limits.workspace;
       let endedAtStory = false;
       let spentInput: number | undefined;
+      // A case that used its whole allowance is that case's miss, never a reason to leave the
+      // sheet's later cases unrun: each holds its own reservation, so they can still be read.
       const cut = (reason: string) => {
         bounded = reason;
-        if (!workspace || !CASE_CUTS.has(reason)) stop = reason;
+        if (reason === "case call limit" || (workspace && CASE_CUTS.has(reason))) return;
+        stop = reason;
       };
       /**
        * Stop a whole-task case before a request would take it past its input cap: what its client
@@ -931,8 +934,12 @@ export async function runEvaluation(
             if (event.type === "request_started") {
               requestsBegun++;
               if (callsUsed >= limits.calls || requestCount >= maxTurns) {
-                if (callsUsed >= limits.calls) stop = "model call limit";
-                cut("model call limit");
+                // Pi's own cap aborts after its last allowed turn ends, so its next request can
+                // still begin: past the case's allowance, that is the case's call limit.
+                if (callsUsed >= limits.calls) {
+                  stop = "model call limit";
+                  cut("model call limit");
+                } else cut(workspace ? "model call limit" : "case call limit");
                 void session?.abort("Evaluation model call limit reached").catch(() => {});
                 return;
               }
