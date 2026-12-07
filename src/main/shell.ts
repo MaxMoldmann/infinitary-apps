@@ -457,7 +457,7 @@ export class Shell {
    * cannot control"): the window follows that grant as a launch does.
    */
   async controlFromHere(): Promise<boolean> {
-    const joined = this.ownShown() && !this.switching ? this.workGrant.open() : null;
+    const joined = this.ownShown() && !this.switching ? this.workGrant.open(true) : null;
     if (!joined) return false;
     this.workGrant.follow(joined);
     return this.show(PRIMARY);

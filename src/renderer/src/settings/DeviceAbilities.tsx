@@ -132,7 +132,12 @@ export function DeviceAbilities({
         if (answer.refused === "last") setAsking({ ability, last: true });
         else if (answer.refused === "unreadable") setProblem(m.settingsDevicesAbilityUnreadable());
       })
-      .catch(() => setProblem(m.settingsSaveFailed()))
+      // A window turning off its own control is cut as the first mate keeps
+      // it, before the answer can come back: that lost answer is the change.
+      .catch(() => {
+        if (!(ability === "control" && !on && device.id === ownEntry))
+          setProblem(m.settingsSaveFailed());
+      })
       .finally(() => setPending(null));
   };
 

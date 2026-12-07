@@ -273,13 +273,15 @@ describe("reading everything again after a gap (docs/view.md)", () => {
 
   // Intent: outside request #341 and docs/view.md, "A computer that cannot
   // control": a window whose control is turned off stops showing the first
-  // mate at once, its command search included, and needs no new link once
-  // control is back on.
-  it("forgets the first mate's cards while its control is off, and reads them again once it is back", async () => {
+  // mate at once, its command search and Settings included, and needs no new
+  // link once control is back on.
+  it("forgets the first mate's cards and leaves Settings while its control is off, and reads the cards again once it is back", async () => {
     vi.stubGlobal("window", { infinitary: { ...onceReads(), ...infinitary } });
+    useShellStore.setState({ view: "settings" });
 
     state().applyThisMac({ ...view("lost", 2), controlOff: true });
 
+    expect(state().view).toBe("home");
     expect(state().cards).toEqual([]);
     expect(cardSearchRows(state(), "welcome", () => ({}))).toEqual([]);
     expect(infinitary.cards.list).not.toHaveBeenCalled();

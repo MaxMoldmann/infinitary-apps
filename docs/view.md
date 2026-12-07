@@ -219,8 +219,9 @@ A Mac (`mac`, `docs/devices.md`) both controls that Mac's first mate from its wi
 
 The captain can turn off Can control your first mate for a Mac that runs work (`docs/devices.md`, "What a computer can do").
 The home then cuts its window at once with a `control-off` frame and `controlOff` (4403), and refuses each later window at its hello, while its work keeps running.
-The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it says so on `thisMac` (`controlOff`), the window shows none of the home's board, its cards kept from before included, and only the note (`App`), and the link dials again only at its slowest wait, so the window opens again by itself once control is back on.
+The window's link (`HomeLink`) reads that close as not allowed rather than out of reach: it says so on `thisMac` (`controlOff`), the window shows none of the home's board, its cards kept from before included, leaves Settings and shows only the note (`App`, `applyThisMac`), and the link dials again only at its slowest wait, so the window opens again by itself once control is back on.
 Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
+A window that turned off its own control is cut before its answer comes back, so it says nothing failed (`DeviceAbilities`).
 That own window carries the same words in a strip under the input (`thisMac.workFor`, read by `controlSaidThere` and again as the window comes to the front; `ControlOffNotice`).
 Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant as a launch does, with no new link.
 Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.

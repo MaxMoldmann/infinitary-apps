@@ -366,11 +366,12 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The window's own first reads cover what the first answer counts.
     if (get().rereadThrough < 0 && isView(thisMac)) set({ rereadThrough: thisMac.caughtUp });
     // A window whose control is off shows nothing of the first mate, command
-    // search included (docs/view.md, "A computer that cannot control"): it
-    // forgets the cards it kept, and reads them again once control is back.
+    // search and its Settings included (docs/view.md, "A computer that cannot
+    // control"): it forgets the cards it kept and leaves Settings, and reads
+    // the cards again once control is back.
     const offBefore = isView(before) && before.controlOff === true;
     const offNow = isView(thisMac) && thisMac.controlOff === true;
-    if (offNow && !offBefore) set({ cards: [], threads: {} });
+    if (offNow && !offBefore) set({ cards: [], threads: {}, view: "home" });
     if (offBefore && !offNow) void get().resync();
     if (isView(before) && changesOff(before) && !changesOff(thisMac)) {
       // Changes are on again: what said they were off goes, the words stay.
