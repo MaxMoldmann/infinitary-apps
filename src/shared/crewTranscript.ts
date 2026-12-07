@@ -25,8 +25,12 @@ export const CREW_RESULT_TEXT_MAX = 8_000;
 export const CREW_TEXT_MAX = 20_000;
 /** The longest a call's target or description reads; a longer one ends in an ellipsis. */
 export const CREW_CALL_TEXT_MAX = 160;
-/** The most lines one transcript carries; the earlier ones are counted, not sent. */
-export const CREW_TRANSCRIPT_LINES_MAX = 1_500;
+/**
+ * The most lines one transcript carries; the earlier ones are counted, not
+ * sent. The tab draws only the lines near its visible box, so this bounds
+ * what one read carries across, not what the tab can draw.
+ */
+export const CREW_TRANSCRIPT_LINES_MAX = 10_000;
 /** The most lines of a diff a line carries; the rest are counted. */
 export const CREW_DIFF_LINES_MAX = 80;
 

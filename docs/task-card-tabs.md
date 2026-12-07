@@ -108,8 +108,11 @@ The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
 - Where a turn was stopped and who stopped it, from the record's `interrupted` events, a compacted conversation, and a turn the model could not finish.
 
 It never shows the crewmate's thinking, a system prompt, sign-ins, usage or token counts, nor the client's own notices (a background command finishing, `[Request interrupted by user]`); every string is redacted as an Observe line is (`redactObserveText`).
-The transcript keeps its newest 1,500 lines and counts the rest.
+The transcript keeps its newest 10,000 lines and counts the rest.
+It draws only the lines near its visible box, each measured as it draws, with the lines above and below standing as space of their height (`useWindowedRows`, [`docs/renderer.md`](renderer.md), "Long lists"), so a long session opens at its newest line as fast as a short one.
 It follows its end while the captain reads at its end, and stays where the captain scrolled otherwise.
+The message box under it is drawn apart from the transcript, so a streamed word never redraws the box a letter is typed into.
+A fold's whole result and a call's pictures are read when shown and let go when the tab closes, so an idle task keeps none of them in the window.
 
 The status line reads where the crewmate stands, from the task's typed state (`crewStateOf`, `src/renderer/src/cards/crewmateState.ts`): Working with the running turn's age, `⌃C to interrupt` and Stop; Paused while the captain holds its browser; Waiting on you while a card of its waits on the captain; Idle; or nothing on a closed task, which keeps its Crewmate tab as a read-only replay with no prompt.
 
