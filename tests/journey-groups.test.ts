@@ -37,15 +37,19 @@ const splits: {
   { platform: "mac", lane: "desktop", count: 2 },
   // verify.yml on GitHub's Macs (INF-6330's plan; the captain's pick on
   // INF-9932): the parallel lanes between six parallel jobs and the mac job,
-  // and the desktop lane in five jobs.
+  // and the desktop lane in six jobs, the last on the project's Mac.
   {
     platform: "mac-hosted",
     lane: "parallel",
     count: 7,
     jobs: ["parallel", "parallel", "parallel", "parallel", "parallel", "parallel", "mac"],
   },
-  { platform: "mac-hosted", lane: "desktop", count: 5 },
+  { platform: "mac-hosted", lane: "desktop", count: 6 },
 ];
+// The groups a split balances: on GitHub's Mac the desktop lane's last group
+// is the project Mac's journeys, whatever their time.
+const balanced = (split: (typeof splits)[number]) =>
+  split.platform === "mac-hosted" && split.lane === "desktop" ? split.count - 1 : split.count;
 const fileTimes = (platform: JourneyPlatform) =>
   platform === "mac-hosted" ? timings.macHosted : timings[platform];
 const jobTimes = (platform: JourneyPlatform) =>
@@ -67,7 +71,7 @@ describe("journeyGroup", () => {
     "gives the $platform $lane groups about the same time, each job's own work counted",
     (split) => {
       const measured = fileTimes(split.platform);
-      const ends = Array.from({ length: split.count }, (_, at) => {
+      const ends = Array.from({ length: balanced(split) }, (_, at) => {
         const files = journeyGroup({ ...split, index: at + 1 }, timings);
         const own = split.jobs ? (jobTimes(split.platform)[split.jobs[at] ?? ""] ?? 0) : 0;
         return files.reduce((sum, file) => sum + (measured[file] ?? 0), own);
@@ -102,8 +106,10 @@ describe("journeyGroup", () => {
   // files: its five groups there balance by the project Mac's times rather
   // than weigh every file the same.
   it("balances a lane GitHub's Mac has no times for by the project Mac's times", () => {
-    const split = { platform: "mac-hosted", lane: "desktop", count: 5 } as const;
-    const files = laneFiles("desktop");
+    const split = { platform: "mac-hosted", lane: "desktop", count: 6 } as const;
+    const files = laneFiles("desktop").filter(
+      (file) => !file.endsWith("/main-thread-freeze.spec.ts"),
+    );
     const recorded = files.filter((file) => timings.mac[file] !== undefined);
     expect(recorded.length).toBeGreaterThan(0);
     const unrecorded = {
@@ -112,7 +118,7 @@ describe("journeyGroup", () => {
         Object.entries(timings.macHosted).filter(([file]) => !files.includes(file)),
       ),
     };
-    const ends = Array.from({ length: split.count }, (_, at) =>
+    const ends = Array.from({ length: split.count - 1 }, (_, at) =>
       journeyGroup({ ...split, index: at + 1 }, unrecorded)
         .filter((file) => timings.mac[file] !== undefined)
         .reduce((sum, file) => sum + timings.mac[file]!, 0),
@@ -128,6 +134,24 @@ describe("journeyGroup", () => {
     };
     expect(journeyGroup({ ...split, index: 1 }, hosted)).toContain(heavy);
     expect(journeyGroup({ ...split, index: 1 }, hosted)).toHaveLength(1);
+  });
+
+  // Batch #796 sent back the move of the desktop lane to GitHub's Macs: the
+  // freeze journey reached its 250 ms processor-time line there (275 ms) on
+  // main's code, while the project's Macs read 48 to 50 ms.
+  it("keeps the freeze journey in the last desktop group on GitHub's Mac, and out of the rest", () => {
+    const freeze = "tests/e2e/main-thread-freeze.spec.ts";
+    expect(laneFiles("desktop")).toContain(freeze);
+    const split = { platform: "mac-hosted", lane: "desktop", count: 6 } as const;
+    expect(journeyGroup({ ...split, index: 6 }, timings)).toEqual([freeze]);
+    for (let index = 1; index < split.count; index += 1)
+      expect(journeyGroup({ ...split, index }, timings), `group ${index}`).not.toContain(freeze);
+    // The project's own Macs keep it in their balanced desktop groups.
+    expect(
+      [1, 2].flatMap((index) =>
+        journeyGroup({ platform: "mac", lane: "desktop", count: 2, index }, timings),
+      ),
+    ).toContain(freeze);
   });
 });
 

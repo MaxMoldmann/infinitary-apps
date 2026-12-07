@@ -603,7 +603,7 @@ describe("explicit manual verification scope (INF-2374)", () => {
     expect(lanes(full)).toEqual(["linux-checks", "mac", "parallel", "desktop-1", "desktop-2"]);
     expect(Object.keys(verify.jobs).filter((id) => runs(id, mac))).toEqual(["request", "lane"]);
     expect(lanes(mac)).toEqual(["mac", "parallel", "desktop-1", "desktop-2"]);
-    // On GitHub's Macs the parallel journeys are six jobs and the desktop journeys five.
+    // On GitHub's Macs the parallel journeys are six jobs and the desktop journeys six.
     const hosted = [...PARALLEL_GROUPS, ...DESKTOP_GROUPS];
     expect(lanes(full, {})).toEqual(["linux-checks", "mac", ...hosted]);
     expect(lanes(mac, {})).toEqual(["mac", ...hosted]);

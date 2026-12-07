@@ -765,10 +765,13 @@ jobs:
       # (docs/testing.md, "A release's hosted machines").
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
-      # Every Mac lane, a dry run's too, runs on GitHub's Macs in the groups a
-      # merge batch's do (docs/testing.md, "Each Mac job's kind and size").
+      # The Mac lanes, a dry run's too, run in the groups a merge batch's do:
+      # on GitHub's Macs, and the freeze journey's on the project's, in the
+      # release_split queue for a publishing run (docs/testing.md, "Each Mac
+      # job's kind and size").
       mac_runner: &cut-mac macos-15
       native_runner: *cut-mac
+      project_mac_runner: &cut-project-mac ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_split || '' }}
 
   # GitHub's own Macs run the desktop checks' native lanes, and GitHub cancels
   # one it finds no Mac for without running it (docs/testing.md, "A job GitHub
@@ -840,6 +843,7 @@ jobs:
       profile: ${{ needs.resolve.outputs.channel }}
       mac_runner: *cut-mac
       native_runner: *cut-mac
+      project_mac_runner: *cut-project-mac
       lanes: ${{ needs.read-mac-retry.outputs.lanes }}
 
   # The Linux packages of this release (docs/linux-packages.md), for both
@@ -1780,6 +1784,7 @@ jobs:
           - verify-lane-desktop-3
           - verify-lane-desktop-4
           - verify-lane-desktop-5
+          - verify-lane-desktop-6
           - verify-tests-Unit tests-1
           - verify-tests-Unit tests-2
           - verify-tests-Unit tests-3

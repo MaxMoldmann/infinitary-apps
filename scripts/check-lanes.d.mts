@@ -13,6 +13,7 @@ export const TEST_GROUPS: readonly TestGroup[];
 export const JOURNEY_GROUPS: readonly JourneyGroup[];
 export const PARALLEL_GROUPS: readonly string[];
 export const DESKTOP_GROUPS: readonly string[];
+export const PROJECT_MAC_GROUP: string;
 export const PROJECT_DESKTOP_GROUPS: readonly string[];
 export const MAIN_LANES: readonly string[];
 export const JOURNEY_LANES: readonly string[];

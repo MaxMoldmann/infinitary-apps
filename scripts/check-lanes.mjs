@@ -62,13 +62,16 @@ const journeyLane = ({ lane, shard }) => `linux-${lane === "desktop" ? "serial" 
  * job and two desktop groups (desktop-1 and desktop-2), on GitHub's Macs,
  * which run them about 2.4 times slower, PARALLEL_GROUPS and DESKTOP_GROUPS,
  * so every Mac job ends near the Linux lanes (docs/testing.md, "Journey
- * groups by measured time").
+ * groups by measured time"). The last desktop group there, PROJECT_MAC_GROUP,
+ * holds the journeys that grade the Mac's own processor time and runs on the
+ * project's Mac (PROJECT_MAC_JOURNEYS, tests/e2e/lanes.ts).
  */
 const MATRIX_LANES = ["linux-checks", "mac"];
 const MAC_JOURNEY_LANES = ["parallel", "desktop"];
 const groups = (lane, count) => Array.from({ length: count }, (_, at) => `${lane}-${at + 1}`);
 export const PARALLEL_GROUPS = groups("parallel", 6);
-export const DESKTOP_GROUPS = groups("desktop", 5);
+export const DESKTOP_GROUPS = groups("desktop", 6);
+export const PROJECT_MAC_GROUP = DESKTOP_GROUPS.at(-1);
 export const PROJECT_DESKTOP_GROUPS = groups("desktop", 2);
 
 /**

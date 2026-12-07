@@ -7,6 +7,7 @@ import {
   DESKTOP_GROUPS,
   PARALLEL_GROUPS,
   PROJECT_DESKTOP_GROUPS,
+  PROJECT_MAC_GROUP,
   selectLanes,
 } from "../scripts/check-lanes.mjs";
 import { sharesOneApp } from "../scripts/e2e-alone.ts";
@@ -121,19 +122,24 @@ describe("a release's own queues", () => {
     const updateIn = (id: string) =>
       workflowValue(update?.["runs-on"] ?? "", { inputs: { runner: passed(id, "runner") }, vars });
     // Every Mac lane of verify's, each a job of its own (INF-2779), starts in
-    // one place: GitHub's Macs, a dry run's too (the captain's pick on INF-9932).
-    const verify = ["mac", ...PARALLEL_GROUPS, ...DESKTOP_GROUPS].map((lane) =>
+    // one place: GitHub's Macs, a dry run's too (the captain's pick on INF-9932),
+    // but the freeze journey's desktop group, on the project's Mac (batch #796).
+    const lanePlace = (lane: string) =>
       workflowValue(verifyLane?.["runs-on"] ?? "", {
         matrix: { lane },
         inputs: {
           mac_runner: passed("verify", "mac_runner"),
           native_runner: passed("verify", "native_runner"),
+          project_mac_runner: passed("verify", "project_mac_runner"),
         },
         vars,
-      }),
-    );
+      });
+    const verify = ["mac", ...PARALLEL_GROUPS, ...DESKTOP_GROUPS]
+      .filter((lane) => lane !== PROJECT_MAC_GROUP)
+      .map(lanePlace);
     return {
       verify: new Set(verify).size === 1 ? verify[0] : verify,
+      freeze: lanePlace(PROJECT_MAC_GROUP),
       sign: workflowValue(release.release?.["runs-on"] ?? "", { needs, vars }),
       update: updateIn("update"),
       publish: workflowValue(release.publish?.["runs-on"] ?? "", { needs, vars }),
@@ -143,6 +149,7 @@ describe("a release's own queues", () => {
   it("sends a publishing run's Mac jobs to the release queues of their place kind", () => {
     expect(placed("false", { ...ordinary, ...queues })).toEqual({
       verify: "macos-15",
+      freeze: "mini-mac-release-any",
       sign: "mini-mac-release-real",
       update: "mini-mac-release-virtual",
       publish: "mini-mac-release-virtual",
@@ -159,6 +166,7 @@ describe("a release's own queues", () => {
   it("keeps a dry run on the ordinary queues, so a rehearsal never takes a release's place", () => {
     expect(placed("true", { ...ordinary, ...queues })).toEqual({
       verify: "macos-15",
+      freeze: "mini-mac-any",
       sign: "mini-mac-real",
       update: "mini-mac-virtual",
       publish: "mini-mac-virtual",
@@ -168,6 +176,7 @@ describe("a release's own queues", () => {
   it("keeps today's routing while the release kinds are unset", () => {
     const today = {
       verify: "macos-15",
+      freeze: "mini-mac-any",
       sign: "mini-mac-real",
       update: "mini-mac-virtual",
       publish: "mini-mac-virtual",
@@ -175,7 +184,7 @@ describe("a release's own queues", () => {
     expect(placed("false", ordinary)).toEqual(today);
     expect(placed("true", ordinary)).toEqual(today);
     expect(workflowValue(testflight?.["runs-on"] ?? "", { vars: ordinary })).toBe("mini-mac-real");
-    expect(placed("false", {})).toEqual({ ...today, sign: "macos-15" });
+    expect(placed("false", {})).toEqual({ ...today, freeze: "macos-15", sign: "macos-15" });
     // With only the ordinary kinds named, a publishing run goes where a dry run goes.
     const plain = {
       MAC_QUEUES: JSON.stringify({
@@ -186,6 +195,7 @@ describe("a release's own queues", () => {
     };
     const ordinaryKinds = {
       verify: "macos-15",
+      freeze: "mini-mac-split",
       sign: "mini-mac-sign",
       update: "mini-mac-light",
       publish: "mini-mac-light",
@@ -329,7 +339,9 @@ describe("each Mac job's kind", () => {
   // The captain's pick on INF-9932, once the organization had GitHub's
   // Enterprise plan: every batch and alpha Mac lane runs on GitHub's Macs,
   // in enough groups to end near the Linux lanes, so the compute Macs' places
-  // are left to phone checks, whatever MAC_QUEUES names.
+  // are left to phone checks, whatever MAC_QUEUES names. Batch #796 sent the
+  // move back: the freeze journey reached its processor-time line on GitHub's
+  // Mac, so the desktop lane's last group keeps the project's Mac.
   const placeCall = (
     file: "batch-checks.yml" | "release.yml",
     named: Record<string, string>,
@@ -349,6 +361,7 @@ describe("each Mac job's kind", () => {
     const inputs = {
       mac_runner: workflowString(passed.mac_runner!, { vars, needs }),
       native_runner: workflowString(passed.native_runner!, { vars, needs }),
+      project_mac_runner: workflowString(passed.project_mac_runner!, { vars, needs }),
       lanes: retry ? (workflowValue(passed.lanes!, { needs }) as string) : "",
     };
     // verify.yml's request job selects the named lanes (scripts/check-lanes.mjs).
@@ -376,14 +389,17 @@ describe("each Mac job's kind", () => {
   };
 
   it.each(["batch-checks.yml", "release.yml"] as const)(
-    "runs every Mac lane of %s on GitHub's Macs in twelve groups",
+    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the freeze journey's on the project's",
     (file) => {
       const compute = {
         native: "macos-15",
         release_split: "mini-mac-release-split",
         split: "mini-mac-split",
       };
-      for (const named of [compute, {}]) {
+      for (const [named, project] of [
+        [compute, "mini-mac-release-split"],
+        [{}, "macos-15"],
+      ] as const) {
         const { lanes, placed } = placeCall(file, named);
         expect(lanes).toEqual([
           "linux-checks",
@@ -399,9 +415,11 @@ describe("each Mac job's kind", () => {
           "desktop-3",
           "desktop-4",
           "desktop-5",
+          "desktop-6",
         ]);
-        const { "linux-checks": linux, ...mac } = placed;
+        const { "linux-checks": linux, [PROJECT_MAC_GROUP]: freeze, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
+        expect(freeze).toBe(project);
         expect(new Set(Object.values(mac))).toEqual(new Set(["macos-15"]));
       }
       // An allocation retry asks for the one group GitHub never placed, on the same Macs.
@@ -555,7 +573,7 @@ describe("each Mac job's kind", () => {
     ["GitHub's Macs", true, DESKTOP_GROUPS],
   ] as const)("runs every desktop journey once across the jobs on %s", (_where, hosted, jobs) => {
     const runs = jobs.map((lane) =>
-      journeysRun(lane, { cores: "3", hosted })
+      journeysRun(lane, { cores: "3", hosted: hosted && lane !== PROJECT_MAC_GROUP })
         .split(" ")
         .filter((word) => word.startsWith("/tests/")),
     );

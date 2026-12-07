@@ -128,7 +128,7 @@ describe("the signed channel workflow", () => {
     // INF-2779 (the captain's three Mac jobs): native tests and the package,
     // the parallel journeys, and the one-worker desktop journeys.
     // On GitHub's Macs, where no Mac queue of the project's own is named, the
-    // parallel journeys are six jobs and the desktop journeys five
+    // parallel journeys are six jobs and the desktop journeys six
     // (INF-6330's approved plan, option D; the captain's pick on INF-9932).
     const own = { MAC_RUNNER: "mini-mac" };
     const all = ["linux-checks", "mac", "parallel", "desktop-1", "desktop-2"];
@@ -338,7 +338,7 @@ describe("the signed channel workflow", () => {
     });
     expect(linuxJourneys(checks)).toBe(false);
     // The project's own Mac, or GitHub's Macs when the project names none,
-    // where the parallel journeys are six jobs and the desktop journeys five.
+    // where the parallel journeys are six jobs and the desktop journeys six.
     const placements = [{ MAC_RUNNER: "mini-mac" }, {}];
     const matrixLanes = (inputs: Record<string, unknown>, vars: Record<string, unknown>) =>
       workflowValue(lane.strategy?.matrix.lane ?? "", { inputs, vars }) as string[];
@@ -1340,7 +1340,7 @@ describe("an alpha from a push a batch partly covered", () => {
         parallel: [1, 2, 3, 4, 5, 6].map(
           (n) => `${verifyLead}Parallel journeys (Mac; group ${n}/6)`,
         ),
-        desktop: [1, 2, 3, 4, 5].map((n) => `${verifyLead}Desktop journeys (Mac; group ${n}/5)`),
+        desktop: [1, 2, 3, 4, 5, 6].map((n) => `${verifyLead}Desktop journeys (Mac; group ${n}/6)`),
         startup: [`${lead}Linux startup / Merge batch · Automatic startup checks (Linux)`],
       }[lane]!;
     };
