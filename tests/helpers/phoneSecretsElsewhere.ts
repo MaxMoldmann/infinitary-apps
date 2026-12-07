@@ -31,8 +31,15 @@ export const phoneSecretsElsewhere = {
     }
     if (route === "POST secrets-can-confirm") {
       this.confirms = true;
-      await core.services.secrets.action({ kind: "forget-device", device: IPAD.device });
-      await press(core, "card-secrets-", SECRETS_WORDS.stopApprovals);
+      // Stop approvals asks on the device's row in Settings, never on a card, so this answers it
+      // there with the pass the view carries, as the Settings page does.
+      const { question } = await core.services.secrets.action({
+        kind: "forget-device",
+        device: IPAD.device,
+      });
+      if (question?.confirm.label !== SECRETS_WORDS.stopApprovals)
+        throw new Error(`No ${SECRETS_WORDS.stopApprovals} question is waiting on this computer`);
+      await core.services.secrets.action({ kind: "answer", pass: question.confirm.pass });
       return { devices: (await core.services.secrets.view()).devices.length };
     }
     return undefined;
