@@ -24,6 +24,7 @@
   "settleDiscardedPullOpenThen": "Đã hủy bỏ. Pull request vẫn đang mở tại nơi lưu trữ dự án: {problem}. {followup}",
   "settleDiscarding": "Đang hủy bỏ",
   "settleDiscardingAfterTurn": "Sẽ hủy bỏ ngay khi thủy thủ hoàn tất việc đang làm",
+  "settleIntoBranch": "vào {branch}",
   "settleMerging": "Đang gộp",
   "settleMergingAfterTurn": "Sẽ gộp ngay khi thủy thủ hoàn tất việc đang làm",
   "settleMergingChange": "Đang gộp {change}",

@@ -121,6 +121,52 @@ describe("task tools", () => {
     },
   );
 
+  // Part 2 of the working-branch plan: a refused into files and changes nothing.
+  it("files nothing and changes nothing when the host refuses into", async () => {
+    const checkInto = vi.fn(async () => ({
+      refused: 'into "release" is not a branch where meter lives.',
+    }));
+    const { delegate, byName } = toolset({ checkInto });
+    const filed = await byName.get("create_task")?.execute("into1", {
+      title: "Fix the meter",
+      goal: "The meter reads right",
+      user_words: "fix it on release",
+      repo_id: "repo-meter",
+      into: "release",
+    });
+    expect(filed?.content[0]?.text).toBe(
+      'Nothing was filed. into "release" is not a branch where meter lives.',
+    );
+    expect(delegate.plan).not.toHaveBeenCalled();
+    const edited = await byName.get("update_task")?.execute("into2", {
+      task: "SCR-3",
+      into: "release",
+    });
+    expect(edited?.content[0]?.text).toBe(
+      'Nothing changed. into "release" is not a branch where meter lives.',
+    );
+    expect(delegate.update).not.toHaveBeenCalled();
+    expect(checkInto).toHaveBeenNthCalledWith(1, {
+      into: "release",
+      repoId: "repo-meter",
+    });
+    expect(checkInto).toHaveBeenNthCalledWith(2, { into: "release", task: "SCR-3" });
+  });
+
+  it("files the branch the host kept for into", async () => {
+    const { delegate, byName } = toolset({ checkInto: async () => ({ into: "hotfix" }) });
+    await byName.get("create_task")?.execute("into3", {
+      title: "Fix the meter",
+      goal: "The meter reads right",
+      user_words: "fix it on hotfix",
+      repo_id: "repo-meter",
+      into: " hotfix ",
+    });
+    expect(delegate.plan).toHaveBeenCalledWith(
+      expect.objectContaining({ shape: expect.objectContaining({ into: "hotfix" }) }),
+    );
+  });
+
   it("create_task carries the intent and the graph placement", async () => {
     const { delegate, byName } = toolset();
     const result = await byName.get("create_task")?.execute("c1", {

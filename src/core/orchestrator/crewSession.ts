@@ -61,8 +61,10 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   openReads?: OpenReads;
   /** The task worktree the crewmate operates in. */
   cwd: string;
-  /** The project's working branch, when set; the prompt names it instead of the default branch. */
+  /** The branch work goes into, when named; the prompt names it instead of the default branch. */
   workBranch?: string;
+  /** `workBranch` is the task's own, not the project's working branch. */
+  ownBranch?: boolean;
   /**
    * The captain's computers and the one it runs on (INF-992); absent while
    * no computer that runs work is listed.
@@ -353,6 +355,7 @@ function servedCrewmateSpec(
       // The captain's language as this Mac's app speaks it when the session opens.
       crewmateLanguage(),
       spec.workBranch,
+      spec.ownBranch,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID

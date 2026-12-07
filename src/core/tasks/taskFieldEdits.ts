@@ -205,6 +205,10 @@ export function updateTaskFields(
         "A result shape, branch_from or branch can only change on open work that has not started.",
       );
     }
+    if (patch.into !== undefined && !unstarted) {
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      throw new TaskGraphRefusal("into can only change on open work that has not started.");
+    }
     if (patch.startAtApproval !== undefined && !unstarted) {
       throw new TaskGraphRefusal(
         "start_at_approval can only change on open work that has not started.",
@@ -408,6 +412,12 @@ export function updateTaskFields(
     if (patch.branch !== undefined && branch !== record.shape?.branch) {
       update.shape = withShapeKey(update.shape ?? record.shape, "branch", branch);
       changes.push(branch ? `branch ${branch}` : "branch name cleared");
+    }
+    const into = patch.into?.trim() || undefined;
+    if (patch.into !== undefined && into !== record.shape?.into) {
+      update.shape = withShapeKey(update.shape ?? record.shape, "into", into);
+      // i18n-exempt: served to the first mate's tool, never shown to a person
+      changes.push(into ? `goes into ${into}` : "into cleared");
     }
     if (patch.programBound !== undefined) {
       const current = update.shape ?? record.shape;

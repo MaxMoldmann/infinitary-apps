@@ -3370,6 +3370,7 @@
 "recordFactComputerChoice" = "Computer choice";
 "recordFactCrewmate" = "Crewmate";
 "recordFactDelivery" = "Delivery";
+"recordFactGoesInto" = "Goes into";
 "recordFactMerging" = "Merging";
 "recordFactOperation" = "Operation";
 "recordFactPersonal" = "Global instructions and skills";
@@ -3398,6 +3399,7 @@
 "recordMoreBranch" = "branch";
 "recordMoreComputerChoice" = "the computer's choice";
 "recordMoreDelivery" = "delivery";
+"recordMoreGoesInto" = "goes into";
 "recordMoreValidation" = "live validation";
 "recordMoveCancelling" = "Cancelling the move: it stays on %1$@ once %1$@ confirms. Messages to it wait until then.";
 "recordMoveKeepsWorking" = "It keeps working until then.";
@@ -5608,6 +5610,7 @@
 "settleDiscardedPullOpenThen" = "Discarded. Its pull request is still open where the project lives: %2$@. %1$@";
 "settleDiscarding" = "Discarding";
 "settleDiscardingAfterTurn" = "Discarding once its crewmate finishes what it is doing";
+"settleIntoBranch" = "into %1$@";
 "settleMerging" = "Merging";
 "settleMergingAfterTurn" = "Merging once its crewmate finishes what it is doing";
 "settleMergingChange" = "Merging %1$@";

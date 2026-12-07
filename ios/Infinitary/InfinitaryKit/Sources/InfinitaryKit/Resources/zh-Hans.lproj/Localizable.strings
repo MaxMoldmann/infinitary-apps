@@ -3370,6 +3370,7 @@
 "recordFactComputerChoice" = "电脑的选择";
 "recordFactCrewmate" = "船员";
 "recordFactDelivery" = "交付方式";
+"recordFactGoesInto" = "目标分支";
 "recordFactMerging" = "合并";
 "recordFactOperation" = "操作";
 "recordFactPersonal" = "全局说明和技能";
@@ -3398,6 +3399,7 @@
 "recordMoreBranch" = "分支";
 "recordMoreComputerChoice" = "电脑的选择";
 "recordMoreDelivery" = "交付方式";
+"recordMoreGoesInto" = "目标分支";
 "recordMoreValidation" = "实测验证";
 "recordMoveCancelling" = "正在取消移动：%1$@ 确认后，它留在 %1$@。在此之前，发给它的消息会等待。";
 "recordMoveKeepsWorking" = "在此之前，它会继续工作。";
@@ -5608,6 +5610,7 @@
 "settleDiscardedPullOpenThen" = "已丢弃。它的拉取请求在项目托管处仍处于打开状态：%2$@。%1$@";
 "settleDiscarding" = "正在丢弃";
 "settleDiscardingAfterTurn" = "等它的船员做完手头的事，就丢弃";
+"settleIntoBranch" = "合入 %1$@";
 "settleMerging" = "正在合并";
 "settleMergingAfterTurn" = "等它的船员做完手头的事，就合并";
 "settleMergingChange" = "正在合并 %1$@";

@@ -155,6 +155,20 @@ describe("editing an unstarted task's shape", () => {
   });
 });
 
+// Part 2 of the working-branch plan: update_task sets into before the start, and empty clears it.
+describe("the branch unstarted work goes into", () => {
+  it("records it and clears it", () => {
+    const { tasks } = setup();
+    unstarted(tasks);
+    expect(tasks.updateFields("build", { into: "hotfix" }, "firstmate")).toEqual([
+      "goes into hotfix",
+    ]);
+    expect(tasks.get("build")?.shape?.into).toBe("hotfix");
+    expect(tasks.updateFields("build", { into: "" }, "firstmate")).toEqual(["into cleared"]);
+    expect(tasks.get("build")?.shape?.into).toBeUndefined();
+  });
+});
+
 describe("editing a started task's shape", () => {
   function started(tasks: TaskService) {
     return seedTask(tasks, {
@@ -179,6 +193,7 @@ describe("editing a started task's shape", () => {
       { branchFrom: "base" },
       "A result shape, branch_from or branch can only change on open work that has not started.",
     ],
+    [{ into: "hotfix" }, "into can only change on open work that has not started."],
     [{ internalStep: true }, "internal_step can only change on open work that has not started."],
     [
       { startAtApproval: "base" },

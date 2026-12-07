@@ -3370,6 +3370,7 @@
 "recordFactComputerChoice" = "Wahl des Computers";
 "recordFactCrewmate" = "Crewmitglied";
 "recordFactDelivery" = "Lieferung";
+"recordFactGoesInto" = "Ziel-Branch";
 "recordFactMerging" = "Zusammenführen";
 "recordFactOperation" = "Vorgang";
 "recordFactPersonal" = "Globale Anweisungen und Skills";
@@ -3398,6 +3399,7 @@
 "recordMoreBranch" = "Branch";
 "recordMoreComputerChoice" = "Wahl des Computers";
 "recordMoreDelivery" = "Lieferung";
+"recordMoreGoesInto" = "Ziel-Branch";
 "recordMoreValidation" = "Live-Prüfung";
 "recordMoveCancelling" = "Umzug wird abgebrochen: Sie bleibt auf %1$@, sobald %1$@ es bestätigt. Nachrichten an sie warten bis dahin.";
 "recordMoveKeepsWorking" = "Bis dahin arbeitet sie weiter.";
@@ -5608,6 +5610,7 @@
 "settleDiscardedPullOpenThen" = "Verworfen. Sein Pull Request ist dort, wo das Projekt liegt, noch offen: %2$@. %1$@";
 "settleDiscarding" = "Wird verworfen";
 "settleDiscardingAfterTurn" = "Wird verworfen, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
+"settleIntoBranch" = "in %1$@";
 "settleMerging" = "Wird zusammengeführt";
 "settleMergingAfterTurn" = "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleMergingChange" = "%1$@ wird zusammengeführt";

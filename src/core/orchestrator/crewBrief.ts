@@ -8,6 +8,7 @@ import { ridingAndMore } from "@shared/pictureSets";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
+import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import {
   type AppToolWordsMode,
@@ -68,6 +69,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { renderSideEffectSection } from "./sideEffectBrief";
+import { renderIntoLine } from "./taskInto";
 import {
   basisFacts,
   branchFromSource,
@@ -414,6 +416,11 @@ export class CrewBrief {
           head: builtOn.head,
         }),
       ]);
+    }
+    const into = record?.shape?.into?.trim();
+    if (into && deliverable === "change") {
+      const project = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
+      sections.push([renderIntoLine({ into, alone: goesIntoOwnBranch(record, project) })]);
     }
     if (deliverable === "change") sections.push([CHANGE_AUDIENCE]);
     if (deliverable === "change") {
