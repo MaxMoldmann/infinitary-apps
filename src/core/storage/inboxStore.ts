@@ -915,15 +915,20 @@ export class InboxStore {
 
   /**
    * The provider answered on this lane: its outage is over, so every row
-   * still backing off is due now, with its failures cleared.
+   * still backing off is due now, with its failures cleared. A crash hold
+   * stays: the provider serving again answers nothing about the turn that
+   * stopped the app twice, which only a steer, an unstick or a move the
+   * first mate or the captain asked for clears.
    */
   endOutage(recipient: string): void {
     this.changed();
     this.db
       .prepare(
+        // i18n-exempt: SQL, never shown
         `UPDATE inbox SET failures = 0, failing_since = NULL, next_attempt_at = NULL,
-           refusal = NULL, refusals = 0, stuck_at = NULL, stuck_crashes = NULL
-         WHERE recipient = ? AND (failures > 0 OR stuck_at IS NOT NULL) AND delivered_at IS NULL`,
+           refusal = NULL, refusals = 0, stuck_at = NULL
+         WHERE recipient = ? AND (failures > 0 OR stuck_at IS NOT NULL) AND delivered_at IS NULL
+           AND stuck_crashes IS NULL`,
       )
       .run(recipient);
   }
@@ -934,15 +939,19 @@ export class InboxStore {
    * given back, so the new provider gets the whole budget, and a lane stuck
    * at the provider it left goes on. The same-words count stays, so the new
    * provider refusing the same way makes it stuck at once. Rows already set
-   * aside stay set aside.
+   * aside stay set aside. A move the host made by itself (`keepCrashHold`),
+   * such as off an account that ran out, leaves a crash hold in place.
    */
-  movedProvider(recipient: string): void {
+  movedProvider(recipient: string, options: { keepCrashHold?: boolean } = {}): void {
     this.changed();
+    // i18n-exempt: SQL, never shown
+    const kept = options.keepCrashHold ? " AND stuck_crashes IS NULL" : "";
     this.db
       .prepare(
+        // i18n-exempt: SQL, never shown
         `UPDATE inbox SET attempts = 0, failures = 0, failing_since = NULL, next_attempt_at = NULL,
            stuck_at = NULL, stuck_crashes = NULL
-         WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL`,
+         WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL${kept}`,
       )
       .run(recipient);
   }

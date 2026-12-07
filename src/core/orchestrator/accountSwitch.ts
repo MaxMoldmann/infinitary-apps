@@ -187,7 +187,9 @@ export async function switchTaskAccount(
     host.clearSignInCard(taskId);
     // What waits was held to the account it left: its spent allowance's
     // reset, and the attempts it spent there. The new account takes it now.
-    options.inbox.movedProvider(taskId);
+    // A switch the host or an account-wide change made keeps a crash hold:
+    // only a move asked for this task answers it.
+    options.inbox.movedProvider(taskId, { keepCrashHold: ranOut !== undefined });
     const resumed = await host.resumeTask(taskId, {
       model: targetModel,
       accountId: there?.accountId ?? accountId,

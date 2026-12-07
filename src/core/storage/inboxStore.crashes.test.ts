@@ -144,4 +144,20 @@ describe("InboxStore's crash breaker", () => {
     inbox.markDelivered([id]);
     expect(inbox.releaseCut([id], { unexpected: true })).toEqual({ held: true });
   });
+
+  // INF-9997's review: a move the host made by itself answers nothing about the
+  // crash; a move the first mate or the captain asked for does.
+  it("keeps the hold through a move the host made by itself, and lets it go on a move asked for", () => {
+    const { launch } = setup();
+    const inbox = launch();
+    const id = inbox.enqueue("task-1", "Run the release checklist");
+    for (let end = 0; end < 2; end += 1) {
+      inbox.markDelivered([id]);
+      inbox.releaseCut([id], { unexpected: true });
+    }
+    inbox.movedProvider("task-1", { keepCrashHold: true });
+    expect(inbox.stuck("task-1")?.crashes).toBe(2);
+    inbox.movedProvider("task-1");
+    expect(inbox.stuck("task-1")).toBeUndefined();
+  });
 });
