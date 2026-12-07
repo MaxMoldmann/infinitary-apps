@@ -3534,6 +3534,7 @@ public enum PhoneMessages {
     public static func `recordFactComputerChoice`() -> String { PhoneWords.format("recordFactComputerChoice", []) }
     public static func `recordFactCrewmate`() -> String { PhoneWords.format("recordFactCrewmate", []) }
     public static func `recordFactDelivery`() -> String { PhoneWords.format("recordFactDelivery", []) }
+    public static func `recordFactGoesInto`() -> String { PhoneWords.format("recordFactGoesInto", []) }
     public static func `recordFactMerging`() -> String { PhoneWords.format("recordFactMerging", []) }
     public static func `recordFactOperation`() -> String { PhoneWords.format("recordFactOperation", []) }
     public static func `recordFactPersonal`() -> String { PhoneWords.format("recordFactPersonal", []) }
@@ -3563,6 +3564,7 @@ public enum PhoneMessages {
     public static func `recordMoreBranch`() -> String { PhoneWords.format("recordMoreBranch", []) }
     public static func `recordMoreComputerChoice`() -> String { PhoneWords.format("recordMoreComputerChoice", []) }
     public static func `recordMoreDelivery`() -> String { PhoneWords.format("recordMoreDelivery", []) }
+    public static func `recordMoreGoesInto`() -> String { PhoneWords.format("recordMoreGoesInto", []) }
     public static func `recordMoreKnowledge`(`count`: Int) -> String { PhoneWords.format("recordMoreKnowledge", [`count`]) }
     public static func `recordMoreValidation`() -> String { PhoneWords.format("recordMoreValidation", []) }
     public static func `recordMoveCancelling`(`computer`: String) -> String { PhoneWords.format("recordMoveCancelling", [`computer`]) }
@@ -5871,6 +5873,7 @@ public enum PhoneMessages {
     public static func `settleFollowupDeferred`() -> String { PhoneWords.format("settleFollowupDeferred", []) }
     public static func `settleFollowupDeferredSentence`() -> String { PhoneWords.format("settleFollowupDeferredSentence", []) }
     public static func `settleFollowupFilingVerdict`(`verdict`: String) -> String { PhoneWords.format("settleFollowupFilingVerdict", [`verdict`]) }
+    public static func `settleIntoBranch`(`branch`: String) -> String { PhoneWords.format("settleIntoBranch", [`branch`]) }
     public static func `settleMerging`() -> String { PhoneWords.format("settleMerging", []) }
     public static func `settleMergingAfterTurn`() -> String { PhoneWords.format("settleMergingAfterTurn", []) }
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
@@ -9969,6 +9972,7 @@ extension PhoneWords {
         "recordFactComputerChoice": [],
         "recordFactCrewmate": [],
         "recordFactDelivery": [],
+        "recordFactGoesInto": [],
         "recordFactMerging": [],
         "recordFactOperation": [],
         "recordFactPersonal": [],
@@ -9998,6 +10002,7 @@ extension PhoneWords {
         "recordMoreBranch": [],
         "recordMoreComputerChoice": [],
         "recordMoreDelivery": [],
+        "recordMoreGoesInto": [],
         "recordMoreKnowledge": ["count"],
         "recordMoreValidation": [],
         "recordMoveCancelling": ["computer"],
@@ -12306,6 +12311,7 @@ extension PhoneWords {
         "settleFollowupDeferred": [],
         "settleFollowupDeferredSentence": [],
         "settleFollowupFilingVerdict": ["verdict"],
+        "settleIntoBranch": ["branch"],
         "settleMerging": [],
         "settleMergingAfterTurn": [],
         "settleMergingChange": ["change"],

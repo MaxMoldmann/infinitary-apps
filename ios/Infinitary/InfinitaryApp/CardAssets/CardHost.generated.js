@@ -84073,6 +84073,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Delivery`;
   }
+  function recordFactGoesInto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الهدف`;
+      case "de":
+        return `Ziel-Branch`;
+      case "es":
+        return `Rama de destino`;
+      case "fr":
+        return `Branche cible`;
+      case "ja":
+        return `取り込み先ブランチ`;
+      case "ko":
+        return `대상 분기`;
+      case "pt-BR":
+        return `Branch de destino`;
+      case "ru":
+        return `Идёт в`;
+      case "vi":
+        return `Nhánh đích`;
+      case "zh-Hans":
+        return `目标分支`;
+      case "zh-Hant":
+        return `目標分支`;
+      case "en-XA":
+        return `[Ĝöéš îñţö ~~~]`;
+      case "ar-XB":
+        return `‮Goes into‬`;
+    }
+    return `Goes into`;
+  }
   function recordFactMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -85052,6 +85083,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮delivery‬`;
     }
     return `delivery`;
+  }
+  function recordMoreGoesInto() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الفرع الهدف`;
+      case "de":
+        return `Ziel-Branch`;
+      case "es":
+        return `rama de destino`;
+      case "fr":
+        return `branche cible`;
+      case "ja":
+        return `取り込み先`;
+      case "ko":
+        return `대상 분기`;
+      case "pt-BR":
+        return `branch de destino`;
+      case "ru":
+        return `идёт в`;
+      case "vi":
+        return `nhánh đích`;
+      case "zh-Hans":
+        return `目标分支`;
+      case "zh-Hant":
+        return `目標分支`;
+      case "en-XA":
+        return `[ĝöéš îñţö ~~~]`;
+      case "ar-XB":
+        return `‮goes into‬`;
+    }
+    return `goes into`;
   }
   function recordMoreKnowledge(input2) {
     const count = formatNumber(input2.count);
@@ -162430,6 +162492,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Your first mate’s verdict: ${verdict}`;
   }
+  function settleIntoBranch(input2) {
+    const branch = input2.branch;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إلى الفرع ${branch}`;
+      case "de":
+        return `in ${branch}`;
+      case "es":
+        return `a ${branch}`;
+      case "fr":
+        return `vers ${branch}`;
+      case "ja":
+        return `${branch} へ`;
+      case "ko":
+        return `${branch}(으)로`;
+      case "pt-BR":
+        return `para ${branch}`;
+      case "ru":
+        return `в ${branch}`;
+      case "vi":
+        return `vào ${branch}`;
+      case "zh-Hans":
+        return `合入 ${branch}`;
+      case "zh-Hant":
+        return `合入 ${branch}`;
+      case "en-XA":
+        return `[îñţö ${branch} ~~]`;
+      case "ar-XB":
+        return `‮into ‬${branch}`;
+    }
+    return `into ${branch}`;
+  }
   function settleMerging() {
     switch (currentLanguage()) {
       case "ar":
@@ -183535,6 +183629,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordFactComputerChoice,
     recordFactCrewmate,
     recordFactDelivery,
+    recordFactGoesInto,
     recordFactMerging,
     recordFactOperation,
     recordFactPersonal,
@@ -183564,6 +183659,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     recordMoreBranch,
     recordMoreComputerChoice,
     recordMoreDelivery,
+    recordMoreGoesInto,
     recordMoreKnowledge,
     recordMoreValidation,
     recordMoveCancelling,
@@ -185872,6 +185968,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleFollowupDeferred,
     settleFollowupDeferredSentence,
     settleFollowupFilingVerdict,
+    settleIntoBranch,
     settleMerging,
     settleMergingAfterTurn,
     settleMergingChange,
@@ -188710,6 +188807,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordFactComputerChoice": [],
     "recordFactCrewmate": [],
     "recordFactDelivery": [],
+    "recordFactGoesInto": [],
     "recordFactMerging": [],
     "recordFactOperation": [],
     "recordFactPersonal": [],
@@ -188739,6 +188837,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "recordMoreBranch": [],
     "recordMoreComputerChoice": [],
     "recordMoreDelivery": [],
+    "recordMoreGoesInto": [],
     "recordMoreKnowledge": ["count"],
     "recordMoreValidation": [],
     "recordMoveCancelling": ["computer"],
@@ -191047,6 +191146,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleFollowupDeferred": [],
     "settleFollowupDeferredSentence": [],
     "settleFollowupFilingVerdict": ["verdict"],
+    "settleIntoBranch": ["branch"],
     "settleMerging": [],
     "settleMergingAfterTurn": [],
     "settleMergingChange": ["change"],
@@ -211137,6 +211237,15 @@ ${startersHtml()}`;
      */
     branch: string().optional(),
     /**
+     * The branch this task starts from and its change goes into, written by
+     * the first mate from the captain's words for this one piece of work
+     * (docs/forge.md, "A task's own branch"). It wins over the project's
+     * working branch and the host's default branch (`branchWorkGoesInto`),
+     * and a change going into a branch other than the project's working
+     * branch opens its own pull request and merges alone.
+     */
+    into: string().optional(),
+    /**
      * The program this task runs (INF-799 piece 2, docs/programs.md): a plain
      * JavaScript script the first mate declared, the args it reads, and the
      * upper bound it proposed on the script's task() calls. A task with a
@@ -211286,6 +211395,7 @@ ${startersHtml()}`;
     side_effect_moment: true,
     side_effect_tag: true,
     branch: true,
+    into: true,
     program: true
   }).extend({
     kind: workKindSchema.exclude(["review"]).optional(),
@@ -212761,7 +212871,16 @@ ${startersHtml()}`;
      * as the crewmate's solid.
      */
     tier: slotSchema.nullable(),
-    repo: object({ name: string(), branch: string() }).nullable(),
+    repo: object({
+      name: string(),
+      branch: string(),
+      /**
+       * The branch this task's work goes into when it is not the project's
+       * own (docs/forge.md, "A task's own branch"); absent while the task
+       * follows its project.
+       */
+      into: string().optional()
+    }).nullable(),
     delivery: taskDeliveryViewSchema.nullable(),
     /**
      * The latest report's one-line headline: the summary its crewmate gave,
