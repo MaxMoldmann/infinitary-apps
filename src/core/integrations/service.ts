@@ -210,7 +210,10 @@ export class IntegrationsService {
       .join("; ");
   }
 
-  /** Every integration a caller may reach, without their actions' shapes. */
+  /**
+   * Every integration a caller may reach, each action with its rule and the
+   * input names it requires; the whole input shape is `show`'s.
+   */
   roster(): Record<string, unknown>[] {
     return [
       ...this.rows().map((row) => this.rosterEntry(row)),

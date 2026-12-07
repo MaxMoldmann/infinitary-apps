@@ -1502,9 +1502,7 @@ describe("a panel is one more caller (INF-2334 piece 1)", () => {
   });
 });
 
-// INF-10198, finding 5: 27 search_mail calls were refused for a missing max
-// because the list named no required input; the runs that opened Google by
-// name first passed at once. Every list names them beside each rule.
+// Source: INF-10198, finding 5, the captain's pick to build it.
 describe("the integrations list names each action's required inputs", () => {
   it("reads them from the input schema each action declares, Gmail's and an MCP server's own", async () => {
     const getIssue: IntegrationActionSpec = {
