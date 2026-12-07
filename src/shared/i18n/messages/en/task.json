@@ -54,6 +54,7 @@
     "one": "{count} thing its crewmate left, {size}",
     "other": "{count} things its crewmate left, {size}"
   },
+  "taskMoveCrashHeld": "The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.",
   "taskMoveWithFirstmate": "It is with your first mate.",
   "taskNoteReworkHeld": "Kept the merge card “{title}” from you until its new version's checks end.",
   "taskNoteSameFiles": "{head} has the same files as {reviewed}, so the review and proof there cover it.",

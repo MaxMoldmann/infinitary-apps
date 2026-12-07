@@ -54,6 +54,7 @@
     "one": "{count} Element, das sein Crewmitglied hinterlassen hat, {size}",
     "other": "{count} Elemente, die sein Crewmitglied hinterlassen hat, {size}"
   },
+  "taskMoveCrashHeld": "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.",
   "taskMoveWithFirstmate": "Sie liegt bei deinem ersten Offizier.",
   "taskNoteReworkHeld": "Die Karte zum Zusammenführen „{title}“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.",
   "taskNoteSameFiles": "{head} hat dieselben Dateien wie {reviewed}, daher gelten das Review und der Nachweis dort auch hierfür.",

@@ -157464,6 +157464,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${count} things its crewmate left, ${size}`;
     }
   }
+  function taskMoveCrashHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.`;
+      case "de":
+        return `Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.`;
+      case "es":
+        return `La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.`;
+      case "fr":
+        return `L'app s'est arrêtée de façon inattendue deux fois pendant son tour, donc votre second choisit comment elle continue.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、続け方は一等航海士が選びます。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.`;
+      case "pt-BR":
+        return `O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.`;
+      case "vi":
+        return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.`;
+      case "zh-Hans":
+        return `应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。`;
+      case "zh-Hant":
+        return `應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。`;
+      case "en-XA":
+        return `[Ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ, šö ýöûŕ ƒîŕšţ ɱáţé çĥööšéš ĥöŵ îţ ĝöéš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.‬`;
+    }
+    return `The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on.`;
+  }
   function taskMoveWithFirstmate() {
     switch (currentLanguage()) {
       case "ar":
@@ -173131,6 +173160,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskLeftoversEvidence,
     taskLeftoversEvidenceAnd,
     taskLeftoversOthers,
+    taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNoteReworkHeld,
     taskNoteSameFiles,
@@ -178258,6 +178288,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskLeftoversEvidence": ["size"],
     "taskLeftoversEvidenceAnd": ["count", "size"],
     "taskLeftoversOthers": ["count", "size"],
+    "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
     "taskNoteReworkHeld": ["title"],
     "taskNoteSameFiles": ["head", "reviewed"],

@@ -5820,6 +5820,7 @@
 "taskKeptTemp" = "tệp tạm được giữ riêng đến %2$@, %1$@";
 "taskKeptTempForever" = "tệp tạm được giữ riêng cho đến khi bạn xóa, %1$@";
 "taskLeftoversEvidence" = "thư mục bằng chứng, %1$@";
+"taskMoveCrashHeld" = "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.";
 "taskMoveWithFirstmate" = "Tác vụ đang ở chỗ thuyền phó của bạn.";
 "taskNoteReworkHeld" = "Đã giữ thẻ gộp “%1$@” chưa gửi cho bạn cho đến khi các kiểm tra của phiên bản mới kết thúc.";
 "taskNoteSameFiles" = "%1$@ có cùng các tệp với %2$@, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.";

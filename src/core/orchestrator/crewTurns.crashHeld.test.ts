@@ -7,6 +7,7 @@
  * today's replay. Each case drives a real CrewSupervisor through the crew
  * harness (tests/helpers/crewHarness.ts).
  */
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import {
   type FakeCrewmate,
@@ -102,6 +103,12 @@ describe("a crewmate turn the app stops under twice", () => {
       reason: "inactive",
       crashHeld: true,
     });
+    // The captain's choice on this review (card-c5184a71-review-finding-crash-hold): no
+    // Continue while held, the command line's `task continue` included.
+    expect(supervisor.hostOps.runTaskOp(taskId, "continue-task")).toBe(m.taskMoveCrashHeld());
+    await settle();
+    expect(crewmate.promptCalls).toHaveLength(prompts);
+    expect(new InboxStore(db).stuck(taskId)).toMatchObject({ crashes: 2 });
     await supervisor.disposeAll();
   });
 

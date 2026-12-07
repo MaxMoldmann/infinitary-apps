@@ -5820,6 +5820,7 @@
 "taskKeptTemp" = "archivos temporales conservados aparte hasta el %2$@, %1$@";
 "taskKeptTempForever" = "archivos temporales conservados aparte hasta que los elimines, %1$@";
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
+"taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNoteReworkHeld" = "Retuve la tarjeta de fusión «%1$@» hasta que terminen las comprobaciones de su nueva versión.";
 "taskNoteSameFiles" = "%1$@ tiene los mismos archivos que %2$@, así que la revisión y la prueba de esa versión lo cubren.";

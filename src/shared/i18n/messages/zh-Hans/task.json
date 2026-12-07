@@ -52,6 +52,7 @@
     "plural": "count",
     "other": "船员留下的 {count} 项，{size}"
   },
+  "taskMoveCrashHeld": "应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。",
   "taskMoveWithFirstmate": "它在你的大副手上。",
   "taskNoteReworkHeld": "在新版本的检查结束前，暂不把合并卡片“{title}”交给你。",
   "taskNoteSameFiles": "{head} 与 {reviewed} 文件相同，因此那里的审查和证明也涵盖它。",

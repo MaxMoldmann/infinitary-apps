@@ -56,6 +56,7 @@
     "many": "{count} coisas que o tripulante deixou, {size}",
     "other": "{count} coisas que o tripulante deixou, {size}"
   },
+  "taskMoveCrashHeld": "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.",
   "taskMoveWithFirstmate": "Está com seu imediato.",
   "taskNoteReworkHeld": "Segurei o cartão de mesclagem “{title}” até as verificações da nova versão terminarem.",
   "taskNoteSameFiles": "{head} tem os mesmos arquivos que {reviewed}, então a revisão e a prova daquela versão o cobrem.",

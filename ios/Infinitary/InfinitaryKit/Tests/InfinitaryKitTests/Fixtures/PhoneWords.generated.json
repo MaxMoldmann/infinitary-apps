@@ -5219,6 +5219,7 @@
   {"said":{"m":"taskLeftoversOthers","a":{"count":1,"size":"‹size›"}},"words":"1 thing its crewmate left, ‹size›"},
   {"said":{"m":"taskLeftoversOthers","a":{"count":2,"size":"‹size›"}},"words":"2 things its crewmate left, ‹size›"},
   {"said":{"m":"taskLeftoversOthers","a":{"count":1234,"size":"‹size›"}},"words":"1,234 things its crewmate left, ‹size›"},
+  {"said":{"m":"taskMoveCrashHeld"},"words":"The app stopped unexpectedly twice during its turn, so your first mate chooses how it goes on."},
   {"said":{"m":"taskMoveWithFirstmate"},"words":"It is with your first mate."},
   {"said":{"m":"taskNoteReworkHeld","a":{"title":"‹title›"}},"words":"Kept the merge card “‹title›” from you until its new version's checks end."},
   {"said":{"m":"taskNoteSameFiles","a":{"head":"‹head›","reviewed":"‹reviewed›"}},"words":"‹head› has the same files as ‹reviewed›, so the review and proof there cover it."},

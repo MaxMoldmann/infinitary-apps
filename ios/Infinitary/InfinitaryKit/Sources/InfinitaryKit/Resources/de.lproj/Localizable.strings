@@ -5820,6 +5820,7 @@
 "taskKeptTemp" = "temporäre Dateien bis %2$@ getrennt behalten, %1$@";
 "taskKeptTempForever" = "temporäre Dateien getrennt behalten, bis du sie entfernst, %1$@";
 "taskLeftoversEvidence" = "der Belegordner, %1$@";
+"taskMoveCrashHeld" = "Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.";
 "taskMoveWithFirstmate" = "Sie liegt bei deinem ersten Offizier.";
 "taskNoteReworkHeld" = "Die Karte zum Zusammenführen „%1$@“ zurückgehalten, bis die Überprüfungen ihrer neuen Version fertig sind.";
 "taskNoteSameFiles" = "%1$@ hat dieselben Dateien wie %2$@, daher gelten das Review und der Nachweis dort auch hierfür.";

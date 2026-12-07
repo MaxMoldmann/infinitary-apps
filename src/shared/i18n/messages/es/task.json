@@ -56,6 +56,7 @@
     "many": "{count} de cosas que dejó su tripulante, {size}",
     "other": "{count} cosas que dejó su tripulante, {size}"
   },
+  "taskMoveCrashHeld": "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.",
   "taskMoveWithFirstmate": "Está con tu primer oficial.",
   "taskNoteReworkHeld": "Retuve la tarjeta de fusión «{title}» hasta que terminen las comprobaciones de su nueva versión.",
   "taskNoteSameFiles": "{head} tiene los mismos archivos que {reviewed}, así que la revisión y la prueba de esa versión lo cubren.",

@@ -5820,6 +5820,7 @@
 "taskKeptTemp" = "arquivos temporários mantidos à parte até %2$@, %1$@";
 "taskKeptTempForever" = "arquivos temporários mantidos à parte até você removê-los, %1$@";
 "taskLeftoversEvidence" = "a pasta de evidências, %1$@";
+"taskMoveCrashHeld" = "O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.";
 "taskMoveWithFirstmate" = "Está com seu imediato.";
 "taskNoteReworkHeld" = "Segurei o cartão de mesclagem “%1$@” até as verificações da nova versão terminarem.";
 "taskNoteSameFiles" = "%1$@ tem os mesmos arquivos que %2$@, então a revisão e a prova daquela versão o cobrem.";

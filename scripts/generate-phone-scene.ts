@@ -929,6 +929,9 @@ try {
       ["handed to the first mate", row(3128, "Draft the harbour notice", { startPolicy: "on-request", assignee: "firstmate", firstmate: "handed" })],
       ["working", row(3113, "Survey the floor", { ...started(30), activity: "running", workPosture: { state: "active", reason: "turn" } })],
       ["working, interrupted", row(3114, "Haul the nets", { ...started(40), activity: "interrupted", problem: "The model stopped answering." })],
+      // INF-9997: a turn held after the app stopped under it twice offers no Continue.
+      ["working, held after the app stopped twice", row(3129, "Haul the traps", { ...started(45), activity: "interrupted",
+        workPosture: { state: "idle", reason: "inactive", crashHeld: true } })],
       ["working, a part of a working parent", row(3115, "Mend the nets", { ...started(20), activity: "running",
         workPosture: { state: "active", reason: "turn" }, parentId: "t-3114" })],
       ["waiting on its decision", row(3116, "Pick the channel", { ...started(70), activity: "idle",

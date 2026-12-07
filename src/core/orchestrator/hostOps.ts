@@ -507,6 +507,10 @@ export class HostOps {
       case "start-task":
         return this.startOnRequest(taskId, TASK_CARD_VIA, panel);
       case "continue-task":
+        // Continue would run again the turn the app stopped under twice; the
+        // first mate answers that hold (docs/inbox.md, "A turn the app stops under twice").
+        if (this.core.options.inbox.stuck(taskId)?.crashes !== undefined)
+          return m.taskMoveCrashHeld();
         this.continueStuckTask(taskId, TASK_CARD_VIA, panel);
         return undefined;
       case "stop-task":

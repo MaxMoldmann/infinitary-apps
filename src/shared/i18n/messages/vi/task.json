@@ -52,6 +52,7 @@
     "plural": "count",
     "other": "{count} mục mà thủy thủ để lại, {size}"
   },
+  "taskMoveCrashHeld": "Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.",
   "taskMoveWithFirstmate": "Tác vụ đang ở chỗ thuyền phó của bạn.",
   "taskNoteReworkHeld": "Đã giữ thẻ gộp “{title}” chưa gửi cho bạn cho đến khi các kiểm tra của phiên bản mới kết thúc.",
   "taskNoteSameFiles": "{head} có cùng các tệp với {reviewed}, nên lượt rà soát và bằng chứng ở đó vẫn áp dụng cho nó.",
