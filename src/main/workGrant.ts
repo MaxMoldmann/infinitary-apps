@@ -26,10 +26,12 @@ export class WorkGrant {
    * A Mac a command or its address added, opened with its window
    * (docs/view.md, "A Mac that runs work"): it controls the home its work
    * runs for, with the grant its work keeps, and no new link. Never the
-   * device this app last left or was removed as.
+   * device this app last left or was removed as. `asked` is the person's own
+   * Control it from here, which follows even a grant this window kept its
+   * own first mate beside.
    */
-  open(): Joined | null {
-    const found = this.waiting();
+  open(asked = false): Joined | null {
+    const found = this.waiting(asked);
     if (!found) return null;
     this.controlRefusedSeen = false;
     return this.options.firstMates.joinAsTop(found.grant, found.joinedAt, found.name);
@@ -38,13 +40,14 @@ export class WorkGrant {
   /**
    * The grant this computer's work keeps for its window (`windowFromWork`),
    * unless this window kept its own first mate when that grant came: a
-   * profile with something done stays itself, a restart included.
+   * profile with something done stays itself, a restart included, until the
+   * person asks to follow it (`asked`).
    */
-  waiting(): Joined | null {
+  waiting(asked = false): Joined | null {
     const { workDir, joined } = this.options;
     if (!workDir) return null;
     const found = windowFromWork(workDir, joined.leftDeviceId());
-    if (!found || found.grant.deviceId === joined.keptOwnDeviceId()) return null;
+    if (!found || (!asked && found.grant.deviceId === joined.keptOwnDeviceId())) return null;
     return found;
   }
 
@@ -96,6 +99,6 @@ export class WorkGrant {
       this.controlRefusedSeen = true;
       return said;
     }
-    return this.controlRefusedSeen && this.waiting() ? said : null;
+    return this.controlRefusedSeen && this.waiting(true) ? said : null;
   }
 }
