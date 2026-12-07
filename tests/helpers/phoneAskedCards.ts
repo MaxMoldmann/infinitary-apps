@@ -90,7 +90,11 @@ export async function raiseAskedOriginCards(core: Core) {
     body: "<p>Pick the improvements you want filed.</p>",
     actions: [{ id: "file", label: "File the picked improvements", default: true }],
   });
-  await core.dispatch("inf:cards:close", [closedSourceId]);
+  cards.closeOut({ kind: "firstmate" }, "turn-end");
+  await core.dispatch("inf:cards:act", [closedSourceId, "file"]);
+  if (!(await core.dispatch("inf:cards:past", [closedSourceId]))) {
+    throw new Error(`Chose source card ${closedSourceId} did not end as a past card`);
+  }
   const choseTitle = "Filed the picked card improvements";
   const choseTask = seedTask(tasks, {
     id: "phone-origin-chose-task",
