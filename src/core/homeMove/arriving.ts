@@ -390,7 +390,8 @@ export class IncomingHomeMove {
   /** What earlier unfinished moves left here, by what each noted arriving whole. */
   private leftBytes(): number {
     let bytes = 0;
-    for (const move of this.unfinished("")) bytes += receivedBytes(join(this.dirOf(move), RECEIVED_FILE));
+    for (const move of this.unfinished(""))
+      bytes += receivedBytes(join(this.dirOf(move), RECEIVED_FILE));
     return bytes;
   }
 

@@ -1328,7 +1328,13 @@ export class OutgoingHomeMove {
     running.away ??= (async () => {
       const counted = running.counted;
       const words = HOME_MOVE_WORDS;
-      this.say(running, "copying", words.waitingInCopy(running.name), counted?.done, counted?.total);
+      this.say(
+        running,
+        "copying",
+        words.waitingInCopy(running.name),
+        counted?.done,
+        counted?.total,
+      );
       while (!running.cancelled && !this.host.inReach(running.to))
         await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS));
       if (!running.cancelled)

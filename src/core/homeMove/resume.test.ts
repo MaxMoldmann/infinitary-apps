@@ -300,9 +300,7 @@ describe("a move picks up where it stopped", () => {
         stage: "failed",
         text: HOME_MOVE_WORDS.failed("Mac mini", "It refused."),
       });
-      await vi.waitFor(() =>
-        expect(orders.includes(HOME_ABANDON_ORDER)).toBe(!speaksResume),
-      );
+      await vi.waitFor(() => expect(orders.includes(HOME_ABANDON_ORDER)).toBe(!speaksResume));
       const left = filesUnder(arriving(to)).filter((path) => path.includes("/files/crewmates/"));
       expect(left.length > 0).toBe(speaksResume);
     }
@@ -386,11 +384,18 @@ describe("what an earlier move left, in every case up to two folders", () => {
           failures.push(`${name}: a plain folder kept a copy no later move can use`);
       }
       await answer(to, HOME_ABANDON_ORDER, [{ move: current, cancelled: true }]);
-      await vi.waitFor(() => {
-        for (const folder of made)
-          if (existsSync(folder.dir) !== (folder.state !== "plain"))
-            throw new Error(`${name}: a ${folder.state} folder ${existsSync(folder.dir) ? "stayed" : "went"}`);
-      }, { interval: 2 }).catch((caught: unknown) => failures.push(String(caught)));
+      await vi
+        .waitFor(
+          () => {
+            for (const folder of made)
+              if (existsSync(folder.dir) !== (folder.state !== "plain"))
+                throw new Error(
+                  `${name}: a ${folder.state} folder ${existsSync(folder.dir) ? "stayed" : "went"}`,
+                );
+          },
+          { interval: 2 },
+        )
+        .catch((caught: unknown) => failures.push(String(caught)));
       if (existsSync(join(root, current))) failures.push(`${name}: the cancelled move stayed`);
     }
     expect(failures).toEqual([]);
