@@ -263,10 +263,10 @@ describe("a Codex crewmate's web_search", () => {
     expect(span?.words.trim().split("\n")).toEqual([
       "1. BrowserWindow | Electron",
       "   https://www.electronjs.org/docs/latest/api/browser-window",
-      "   Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it BrowserWindow | Electron. The method is listed in the API docs (electron/docs/api/browser-window.md).",
+      "   Electron's BrowserWindow has win.showInactive(), which shows the window without focusing it BrowserWindow | Electron.",
       "2. electron/docs/api/browser-window.md",
       "   https://github.com/electron/electron/blob/main/docs/api/browser-window.md",
-      "   it BrowserWindow | Electron. The method is listed in the API docs (electron/docs/api/browser-window.md).",
+      "   The method is listed in the API docs (electron/docs/api/browser-window.md).",
       "3. https://stackoverflow.com/questions/12345/electron-show-inactive",
     ]);
 

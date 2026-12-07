@@ -52,7 +52,7 @@ A Pi session reads the fact by its routed provider, and a Claude or Antigravity 
 A Codex crewmate's `web_search` (`src/core/pi/codexSearch.ts`) is a tool of its Pi session, so it runs wherever that session runs, on the session's own Codex account.
 Each call opens a one-shot session of its own through the same `SessionFactory`, whose only user words are the query, under a fixed search instruction, from the working copy's root folder so no path leaves with it.
 Its requests add the Codex backend's hosted `web_search` tool, required, with the sources it read included and nothing stored, the way the pi-web-access Pi package asks (`searchPayload`); the crewmate's own requests stay as they were.
-Pi drops the hosted search's items from what it hands back, so the sources are read from the provider's stream events, never from the model's words: the pages its answer cites first, then the pages the search only listed, at most ten, each with its title, address and an excerpt of the answer around its citation.
+Pi drops the hosted search's items from what it hands back, so the sources are read from the provider's stream events, never from the model's words: the pages its answer cites first, then the pages the search only listed, at most ten, each with its title, address and, for a cited page, the answer's sentence citing it as its excerpt.
 The tool answers them between reader-data marks, and its result carries the search's usage, which the crew books on the task's account and model as for any turn (`tool_end`'s usage, `crewToolHooks.ts`).
 A failed search, or an answer that never searched, says so and names no page.
 

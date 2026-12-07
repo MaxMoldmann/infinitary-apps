@@ -5,7 +5,7 @@ source:
   "#a-tasks-own-browser":
     "61545bfb88717a0f"
   "#how-it-finds-pages":
-    "0cad863af20aca44"
+    "addf997bdd0eca27"
   "#watch-it-work":
     "5c437ad4a0b07294"
   "#take-control":

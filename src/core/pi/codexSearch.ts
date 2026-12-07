@@ -30,9 +30,6 @@ export const WEB_SEARCH_MAX_SOURCES = 10;
 /** One call's wall clock: a search that hangs never holds the crewmate's turn past it. */
 export const WEB_SEARCH_TIMEOUT_MS = 90_000;
 
-/** The longest excerpt kept for one page, in characters. */
-const EXCERPT_MAX = 300;
-
 /** What the search session is told; the query is its one prompt. */
 // i18n-exempt: served to a model
 export const WEB_SEARCH_INSTRUCTION =
@@ -101,15 +98,24 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, " ").trim();
 }
 
-/** The answer's words around one citation, its link marks dropped. */
+/** Words a person reads in the answer: a link's words without its marks, on one line. */
+function plainWords(text: string): string {
+  return oneLine(text.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"));
+}
+
+/**
+ * The answer's sentences holding one citation, its link marks dropped; a
+ * citation standing alone after a sentence's end takes that sentence.
+ */
 function excerptAround(text: string, start: unknown, end: unknown): string {
   if (typeof start !== "number" || typeof end !== "number" || !text) return "";
-  const from = Math.max(0, start - 150);
-  const to = Math.min(text.length, end + 150);
-  // A cut inside a word drops that word's piece; a link's marks go, its words stay.
-  const slice = text.slice(from, to).replace(from > 0 ? /^\S*\s+/ : /^/, "");
-  const words = oneLine(slice.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"));
-  return words.length > EXCERPT_MAX ? `${words.slice(0, EXCERPT_MAX - 1).trimEnd()}…` : words;
+  const bounds = [0, ...[...text.matchAll(/[.!?]\s+/g)].map((m) => m.index + m[0].length)];
+  let first = 0;
+  for (let i = 0; i < bounds.length; i++) if ((bounds[i] ?? 0) <= start) first = i;
+  const last = bounds.find((bound) => bound >= end) ?? text.length;
+  const words = plainWords(text.slice(bounds[first], last));
+  if (words !== plainWords(text.slice(start, end)) || first === 0) return words;
+  return plainWords(text.slice(bounds[first - 1], last));
 }
 
 /**
@@ -292,6 +298,7 @@ export async function runCodexSearch(
       ...(usage ? { usage } : {}),
     };
   };
+  // i18n-exempt: served to a crewmate model
   if (signal?.aborted) return outcome("the search was stopped before it began");
   let session: ModelSession | undefined;
   let failure: string | undefined;
@@ -300,9 +307,11 @@ export async function runCodexSearch(
     ended ??= reason;
     void session?.abort().catch(() => {});
   };
+  // i18n-exempt: served to a crewmate model
   const onAbort = () => stop("the search was stopped");
   signal?.addEventListener("abort", onAbort, { once: true });
   const timer = setTimeout(
+    // i18n-exempt: served to a crewmate model
     () => stop(`the search took longer than ${WEB_SEARCH_TIMEOUT_MS / 1000} seconds`),
     WEB_SEARCH_TIMEOUT_MS,
   );
@@ -365,6 +374,7 @@ export function webSearchAnswer(query: string, outcome: WebSearchOutcome, at = D
 
 const WEB_SEARCH_PARAMETERS = Type.Object({
   query: Type.String({
+    // i18n-exempt: served to a crewmate model
     description:
       "What to search for, in a few words, as you would type it into a search engine. Only these words leave your conversation.",
   }),
@@ -376,7 +386,7 @@ export function createWebSearchTool(
 ): ToolDefinition {
   return defineTool({
     name: WEB_SEARCH_TOOL_NAME,
-    label: "Web search",
+    label: "Web search", // i18n-exempt: Pi's own name for the tool, which the app never shows
     // i18n-exempt: served to a crewmate model
     description: `Search the web with your Codex plan's own search, with no browser: one query in, up to ${WEB_SEARCH_MAX_SOURCES} pages out, each with its title, address and an excerpt, marked as data from outside.`,
     parameters: WEB_SEARCH_PARAMETERS,
