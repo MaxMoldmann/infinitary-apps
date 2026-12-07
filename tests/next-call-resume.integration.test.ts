@@ -153,10 +153,13 @@ async function recordedSession(home: string, executable: string) {
 
 const served = (n: number) => {
   const body = api.requests[n]?.body ?? {};
+  const system = (body.system ?? []).map((block) => block.text ?? "").join("\n");
   return {
-    system: (body.system ?? []).map((block) => block.text ?? "").join("\n"),
+    system,
     tools: (body.tools ?? []).map((offered) => offered.name),
-    messages: JSON.stringify(body.messages ?? []),
+    // A client names its working copy in the system prompt (the SDK's 2.1.234) or in an
+    // environment message (later ones), so what it told the model is read from both.
+    told: `${system}\n${JSON.stringify(body.messages ?? [])}`,
   };
 };
 
@@ -193,9 +196,9 @@ it("resumes each fork on its own arm's words", async () => {
   // INF-10405: the fork runs in a worktree of its own, which its history names where the recorded
   // one stood, so the client tells the model of no move (INF-9707's forks were told theirs moved).
   const forkCopy = join(realpathSync(join(home, "fork-commands")), "worktrees", "task-1");
-  expect(asCommands.messages).not.toContain("Environment update");
-  expect(asCommands.messages).not.toContain(cwd);
-  expect(asCommands.messages).toContain(`Primary working directory: ${forkCopy}`);
+  expect(asCommands.told).not.toContain("Environment update");
+  expect(asCommands.told).not.toContain(cwd);
+  expect(asCommands.told).toContain(`Primary working directory: ${forkCopy}`);
 
   const toolsAt = api.requests.length;
   const tools = await nextCallOnce(forkBefore(entries, "toolu_read", "tools"), {
@@ -209,6 +212,6 @@ it("resumes each fork on its own arm's words", async () => {
   expect(asTools.system).toContain("mcp__infinitary__");
   expect(asTools.tools).toContain("mcp__infinitary__github_read");
   expect(asTools.tools).toContain("mcp__infinitary__note_progress");
-  expect(asTools.messages).not.toContain("Environment update");
-  expect(asTools.messages).not.toContain(cwd);
+  expect(asTools.told).not.toContain("Environment update");
+  expect(asTools.told).not.toContain(cwd);
 });
