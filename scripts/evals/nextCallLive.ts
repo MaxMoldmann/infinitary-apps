@@ -63,7 +63,7 @@ export function decide(
     return { allow: true as const, updatedInput: { command: `cat '${file}'${exit ? `; exit ${exit}` : ""}` } };
   };
   if (reading.kind === "help" || reading.kind === "home" || reading.kind === "malformed") {
-    const line = String((call.input as { command?: unknown }).command ?? "");
+    const line = reading.line ?? String((call.input as { command?: unknown }).command ?? "");
     return bridge(line).then((text) => {
       const exit = /Command exited with code (\d+)\s*$/.exec(text);
       return printed(text.replace(/\nCommand exited with code \d+\s*$/, ""), exit ? Number(exit[1]) : 0);
