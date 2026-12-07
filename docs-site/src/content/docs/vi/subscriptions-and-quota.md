@@ -310,6 +310,7 @@ Một ngày bắt đầu lúc nửa đêm, một tuần vào thứ Hai và một
 Infinitary tính số tiền tài khoản đã tiêu trong khoảng thời gian đó từ giá của từng mô hình, trên bất kỳ máy tính nào của bạn, và thủy thủ đoàn cân nhắc tài khoản đó giống như cân nhắc hạn mức của một gói đăng ký.
 Khi mức chi tiêu còn chậm hơn nhịp đều đến cuối kỳ, thủy thủ đoàn dùng tài khoản đó nhiều hơn; khi đã vượt nhịp, thủy thủ đoàn dùng các tài khoản khác trước.
 Khi ngân sách đã tiêu hết, tài khoản tạm dừng cho đến khi ngày, tuần hoặc tháng tiếp theo bắt đầu.
+Nếu có từ hai tài khoản OpenRouter hoặc Amazon Bedrock trở lên, hãy đặt ngân sách cho từng tài khoản: cho đến khi tài khoản nào cũng có ngân sách, tất cả đều được cân nhắc như khi không có ngân sách.
 Một API tùy chỉnh trước hết cần có giá hoặc **Miễn phí** trên mọi mô hình, và một API tùy chỉnh có toàn bộ mô hình **Miễn phí** thì không có gì để tính.
 Khi có câu trả lời không có giá hoặc không có số token, hàng sẽ ghi rằng số tiền ít nhất là con số đang hiển thị; khi chưa có câu trả lời nào có giá, tài khoản được cân nhắc như khi không có ngân sách.
 Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên hơn ngân sách.

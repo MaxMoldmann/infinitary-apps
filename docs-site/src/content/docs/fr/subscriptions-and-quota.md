@@ -310,6 +310,7 @@ Un jour commence à minuit, une semaine le lundi et un mois le 1er, à l’heure
 Infinitary compte ce que le compte a dépensé sur cette période à partir du prix de chaque modèle, sur n’importe lequel de vos ordinateurs, et votre équipage pèse le compte comme il pèse l’allocation d’un abonnement.
 Tant que les dépenses sont en retard sur un rythme régulier jusqu’à la fin de la période, l’équipage utilise davantage le compte ; dès qu’elles sont en avance, l’équipage utilise d’abord d’autres comptes.
 Quand le budget est dépensé, le compte est mis en pause jusqu’au début du jour, de la semaine ou du mois suivant.
+Avec deux comptes OpenRouter ou Amazon Bedrock ou plus, donnez un budget à chacun : tant qu’ils n’en ont pas tous un, tous sont pondérés comme sans budget.
 Une API personnalisée a d’abord besoin d’un prix ou de **Gratuit** sur chaque modèle, et une API personnalisée dont tous les modèles sont **Gratuit** n’a rien à compter.
 Quand des réponses n’avaient pas de prix ou pas de nombre de jetons, la ligne indique que son montant est au moins celui affiché ; sans aucune réponse avec un prix pour l’instant, le compte est pesé comme sans budget.
 Un lecteur d’allocation, s’il est défini, l’emporte sur un budget.

@@ -290,11 +290,20 @@ export function allowanceRowProviderOf(provider: string): string | undefined {
   return allowanceProviderOf(provider) ?? (takesBudget(provider) ? provider : undefined);
 }
 
+/**
+ * `payPerUseAccounts` names the enabled accounts of an OpenRouter or Amazon
+ * Bedrock provider where they are known (the home's own). A provider with
+ * several accounts is measured only while every one of them has a budget
+ * reading, so an account without one keeps ranking as one no allowance is
+ * read for (docs/routing.md); a provider's models are one catalog row, so
+ * a measured row would carry the unread account too.
+ */
 export function buildModelsCatalog(
   models: QuotaCatalogModel[],
   providers: QuotaProviderView[],
   generatedAt: string,
   nowMs?: number,
+  payPerUseAccounts?: (provider: string) => readonly string[] | undefined,
 ): ModelsCatalogView {
   const at =
     nowMs ?? (Number.isFinite(Date.parse(generatedAt)) ? Date.parse(generatedAt) : Date.now());
@@ -304,6 +313,18 @@ export function buildModelsCatalog(
     rows.push(provider);
     byQuotaId.set(provider.provider, rows);
   }
+  const measured = (quotaId: string): boolean => {
+    const rows = byQuotaId.get(quotaId);
+    if (isCustomApiProvider(quotaId)) return rows !== undefined;
+    const read = new Set(
+      (rows ?? []).flatMap((row) =>
+        row.accountId && row.windows.length > 0 ? [row.accountId] : [],
+      ),
+    );
+    const accounts = payPerUseAccounts?.(quotaId);
+    if (accounts) return accounts.length > 0 && accounts.every((id) => read.has(id));
+    return rows?.some((row) => row.windows.length > 0) ?? false;
+  };
   const catalog: CatalogModelView[] = models.flatMap((model) => {
     const quotaId = allowanceRowProviderOf(model.provider);
     if (!quotaId) return [];
@@ -311,12 +332,7 @@ export function buildModelsCatalog(
     // its account; without one it stays a model no allowance is read for
     // (docs/routing.md). Amazon Bedrock always has a row, which says how it
     // bills, so only one with windows counts.
-    const rows = byQuotaId.get(quotaId);
-    if (
-      takesBudget(quotaId) &&
-      !(isCustomApiProvider(quotaId) ? rows : rows?.some((row) => row.windows.length > 0))
-    )
-      return [];
+    if (takesBudget(quotaId) && !measured(quotaId)) return [];
     // When a held reading was measured is a routing record's fact, not the catalog's.
     const { heldReadingAt: _held, ...effective } = effectiveAcrossAccounts(
       byQuotaId.get(quotaId) ?? [],

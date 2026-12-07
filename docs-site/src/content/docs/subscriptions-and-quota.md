@@ -265,6 +265,7 @@ A day starts at midnight, a week on Monday and a month on the 1st, in this compu
 Infinitary counts what the account spent in that period from each model's price, on any of your computers, and your crew weighs the account as it weighs a subscription's allowance.
 While spending is behind an even pace to the end of the period, the crew uses the account more; once it is ahead, the crew uses other accounts first.
 When the budget is spent, the account pauses until the next day, week or month starts.
+With two or more OpenRouter or Amazon Bedrock accounts, give each one a budget: until every one has one, they are all weighed as they are without a budget.
 A custom API needs a price or **Free** on every model first, and a custom API whose models are all **Free** has nothing to count.
 When replies had no price or no token counts, the row says its amount is at least what it shows; with no priced reply yet, the account is weighed as it is without a budget.
 An allowance reader, when set, wins over a budget.

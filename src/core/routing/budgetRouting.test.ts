@@ -1,3 +1,4 @@
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import type { AccountSpend } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { budgetRow } from "../quota/budgetRows";
@@ -85,5 +86,69 @@ describe("a budgeted connection beside a subscription on pace", () => {
   it("serves nothing once the budget is spent", () => {
     expect(serves(10)).toEqual({ provider: codex.provider, id: codex.id });
     expect(serves(12)).toEqual({ provider: codex.provider, id: codex.id });
+  });
+});
+
+/**
+ * Two OpenRouter accounts on the home, one with a $10 day budget that has
+ * spent $2 by noon, behind an even pace. The captain's answer on this
+ * change's review (INF-10023): a provider is measured by budget only while
+ * every enabled account of it has one, so the account without a budget
+ * keeps ranking as one no allowance is read for.
+ */
+function openRouterServes(budgeted: readonly string[]) {
+  const openrouter = {
+    provider: OPENROUTER_PROVIDER_ID,
+    id: "openai/gpt-oss-120b",
+    name: "gpt-oss-120b",
+  };
+  const ledger: AccountSpend[] = budgeted.map((accountId) => ({
+    accountId,
+    cost: 2,
+    records: 3,
+    unpriced: 0,
+    uncounted: 0,
+  }));
+  const rows = budgeted.flatMap((accountId) => {
+    const row = budgetRow(
+      {
+        accountId,
+        providerId: OPENROUTER_PROVIDER_ID,
+        providerLabel: "OpenRouter",
+        label: accountId,
+        budget: { usd: 10, period: "day" },
+      },
+      () => ledger,
+      AT,
+    );
+    return row ? [row] : [];
+  });
+  const models = [openrouter, codex];
+  const catalog = buildModelsCatalog(
+    models,
+    [...rows, codexRow],
+    new Date(AT).toISOString(),
+    AT,
+    (provider) => (provider === OPENROUTER_PROVIDER_ID ? ["or-work", "or-personal"] : undefined),
+  ).models;
+  return route({
+    catalog,
+    available: models,
+    slotted: models.map((model) => ({ provider: model.provider, id: model.id, slot: "medium" })),
+    pins: [],
+    bucket: "medium",
+  }).choice;
+}
+
+describe("a provider with a budget on only some of its accounts", () => {
+  it("ranks as today, after the subscription, while one account has no budget", () => {
+    expect(openRouterServes(["or-work"])).toEqual({ provider: codex.provider, id: codex.id });
+  });
+
+  it("is weighed by its budgets once every account has one", () => {
+    expect(openRouterServes(["or-work", "or-personal"])).toEqual({
+      provider: OPENROUTER_PROVIDER_ID,
+      id: "openai/gpt-oss-120b",
+    });
   });
 });

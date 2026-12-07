@@ -291,6 +291,16 @@ export function startHomeQuota(options: {
           });
     return [...byKey.values()];
   };
+  // The home knows every enabled OpenRouter and Amazon Bedrock account, so
+  // the catalog measures such a provider only while each has a budget
+  // reading (`buildModelsCatalog`).
+  const payPerUseAccounts = (provider: string): readonly string[] | undefined =>
+    takesBudget(provider) && !isCustomApiProvider(provider)
+      ? vault
+          .list()
+          .filter((account) => account.enabled && account.providerId === provider)
+          .map((account) => account.id)
+      : undefined;
   const catalogModels = () => {
     const shipped = auth.catalogModels(vault.piModelRuntimes());
     const listed = new Set(shipped.map((model) => `${model.provider}/${model.id}`));
@@ -323,6 +333,7 @@ export function startHomeQuota(options: {
         // build anyone runs.
         ...(options.standIns.quotaEndpoints ? { endpoints: options.standIns.quotaEndpoints } : {}),
         models: () => catalogModels(),
+        payPerUseAccounts,
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
@@ -400,7 +411,13 @@ export function startHomeQuota(options: {
       ? {}
       : {
           catalogFor: (snapshot: QuotaSnapshotView) =>
-            buildModelsCatalog(catalogModels(), snapshot.providers, snapshot.generatedAt),
+            buildModelsCatalog(
+              catalogModels(),
+              snapshot.providers,
+              snapshot.generatedAt,
+              undefined,
+              payPerUseAccounts,
+            ),
         }),
     // Every turn's usage is booked here, a computer's placed turns included,
     // so each pay-per-use row reads its month from this ledger alone.
