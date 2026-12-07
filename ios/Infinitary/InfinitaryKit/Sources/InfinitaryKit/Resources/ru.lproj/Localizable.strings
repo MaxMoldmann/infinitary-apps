@@ -93,6 +93,8 @@
 "accountsCustomApiApproveCertificates" = "Я одобряю эти сертификаты только для этого частного подключения";
 "accountsCustomApiApproveTitle" = "Одобрить %1$@";
 "accountsCustomApiAuthKey" = "Ключ API (или без ключа)";
+"accountsCustomApiBudget" = "Бюджет";
+"accountsCustomApiBudgetHint" = "Необязательно. Распределяет работу экипажа на этом подключении в пределах выбранной вами суммы, считая по цене каждой модели на всех компьютерах. Если задано чтение лимита, действует оно.";
 "accountsCustomApiCache" = "Хранение кеша";
 "accountsCustomApiCacheFor" = "Хранение кеша для %1$@";
 "accountsCustomApiCacheLong" = "Долгое";
@@ -422,7 +424,6 @@
 "batchesPanelCombining" = "объединение";
 "batchesPanelEmpty" = "В этом проекте нет пакетов";
 "batchesPanelEndedTook" = "%1$@ · длился %2$@";
-"batchesPanelFailed" = "Не пройдены: %1$@";
 "batchesPanelFailedNames" = "Непройденные проверки: %1$@";
 "batchesPanelFix" = "исправление %1$@";
 "batchesPanelHeld" = "приостановлен %1$@";
@@ -474,7 +475,6 @@
 "batchesPanelPausedHeading" = "Новые пакеты на паузе";
 "batchesPanelPausedLine" = "Вы поставили новые пакеты на паузу в %1$@.";
 "batchesPanelPracticeHeldNote" = "Проверено на снимке приостановленного пакета #%1$@. Ожидающие изменения не входят в его починку.";
-"batchesPanelPracticeOnHeld" = "на снимке приостановленного пакета";
 "batchesPanelRepairing" = "чинится %1$@";
 "batchesPanelRerunPassed" = "повторный запуск пройден";
 "batchesPanelResume" = "Возобновить";
@@ -718,6 +718,8 @@
 "cardFilesSavedAll" = "сохранены в «Загрузках», в папке %1$@";
 "cardFilesShowAll" = "Показать все";
 "cardFilesShowFewer" = "Показать меньше";
+"cardHeadMoreProjects" = "+%1$@";
+"cardHeadProject" = "Проект %1$@";
 "cardHeadingAfter" = "После";
 "cardHeadingBefore" = "До";
 "cardHeadingWhatChanged" = "Что изменилось";
@@ -882,6 +884,7 @@
 "cardSpentStartAgain" = "Часть остановленной работы здесь не указана: запустите её снова после выбора, и она пойдёт на этой модели.";
 "cardSpentStartBody" = "У провайдера %2$@ исчерпан лимит для задач уровня %1$@ на %3$@, поэтому эти задачи не удалось запустить:";
 "cardSpentStartBodyNone" = "У провайдера %2$@ исчерпан лимит для задач уровня %1$@ на %3$@, поэтому работу там не удалось запустить.";
+"cardSpentStartBudget" = "У провайдера %1$@ исчерпан бюджет расходов: %2$@.";
 "cardSpentStartHere" = "этом компьютере";
 "cardSpentStartLeave" = "Оставить их";
 "cardSpentStartMeta" = "Работа экипажа";
@@ -899,6 +902,7 @@
 "cardSpentStartTitleNext" = "Запускать следующую работу на %1$@ с другой моделью?";
 "cardSpentStartTitleNoRoom" = "У провайдера %1$@ на %2$@ не осталось лимита для этой работы";
 "cardSpentTryOnce" = "Если ваш старпом обращается к %1$@ через другой вход, например через токен из вашей собственной настройки, повторная попытка отправит ваши сообщения один раз; если лимит всё ещё исчерпан, он снова встанет на паузу.";
+"cardStallCrashHeld" = "Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.";
 "cardStandingStripLead" = "«%1$@» также просит вашего старпома сохранить это как постоянное указание для этого проекта";
 "cardStandingStripNote" = "Последующие записи, на которые оно распространяется, будут выполняться без вопросов. Чтобы отменить его, попросите об этом старпома.";
 "cardStandingYes" = "Да, и сделать постоянным";
@@ -945,6 +949,8 @@
 "closedFinished" = "Задача %1$@ завершена";
 "closedMerged" = "Задача %1$@ слита";
 "closedReleased" = "Задача %1$@ вошла в релиз";
+"commandAllowanceBudget" = "Задать бюджет расходов";
+"commandAllowanceBudgetWords" = "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock";
 "commandAllowanceReader" = "Настроить чтение лимита";
 "commandAllowanceReaderWords" = "квота, хаб, шлюз, использование, лимит, команда, измерить";
 "commandAllowanceRecheck" = "Перепроверить лимит";
@@ -3293,6 +3299,8 @@
 "projectFilesMergeScopeRemoved" = "Слияние вернёт области этого репозитория значение, сохранённое в приложении.";
 "projectFilesMergeSettings" = "Слияние изменит файл настроек проекта.";
 "projectFilesMergeTimes" = "Слияние изменит название или время правила %1$@.";
+"projectFilesMergeWorkingBranch" = "Слияние установит для этого репозитория рабочую ветку %1$@.";
+"projectFilesMergeWorkingBranchRemoved" = "Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.";
 "projectFilesPending" = "Файл изменился на коммите %1$@ в изменении, которое вы не сливали. Автоматизация выполняет одобренный вами текст, пока вы не примените это изменение.";
 "projectFilesPendingRemoved" = "Файлы удалены на коммите %1$@ в изменении, которое вы не сливали. «Применить» удалит автоматизацию.";
 "projectFilesRuleDelete" = "Эта автоматизация задана файлами %1$@ и %2$@ в репозитории проекта. Чтобы удалить её, уберите эти файлы из его основной ветки.";
@@ -3917,6 +3925,33 @@
 "settingsAutomationZoneNote" = "Запускается в это время в выбранном часовом поясе, где бы ни был этот компьютер. Автоматизация работает, только пока приложение Infinitary открыто и компьютер не спит; пропущенный за это время запуск выполнится один раз, когда работа возобновится.";
 "settingsAutomationZoneNoteThere" = "Запускается в это время в выбранном часовом поясе. Автоматизация работает на компьютере %1$@, только пока там открыто приложение Infinitary и компьютер не спит; пропущенный за это время запуск выполнится один раз, когда работа возобновится.";
 "settingsAutomationZoneThisComputer" = "%1$@ · этот компьютер";
+"settingsBudgetAllFree" = "У всех моделей этого подключения указано «Бесплатно», поэтому бюджету нечего считать.";
+"settingsBudgetAmount" = "Доллары США";
+"settingsBudgetAmountWrong" = "Введите сумму в долларах США, например 25 или 12.50.";
+"settingsBudgetAtLeast" = "не менее %1$@";
+"settingsBudgetCancel" = "Отмена";
+"settingsBudgetDay" = "День";
+"settingsBudgetHint" = "Считается по оценочной стоимости каждого ответа на всех компьютерах — с полуночи, с понедельника или с 1-го числа по времени этого компьютера.";
+"settingsBudgetIntro" = "Infinitary не читает лимит этого аккаунта. Бюджет позволяет экипажу распределять работу в пределах выбранной вами суммы, как с подпиской, и приостанавливает аккаунт, когда бюджет исчерпан.";
+"settingsBudgetLine" = "Бюджет: %1$@";
+"settingsBudgetMenu" = "Бюджет расходов";
+"settingsBudgetMenuDetail" = "Работа экипажа в пределах заданной вами суммы";
+"settingsBudgetMonth" = "Месяц";
+"settingsBudgetNeedsPrices" = "Сначала укажите цену или «Бесплатно» для каждой модели: %1$@";
+"settingsBudgetNoReading" = "Бюджет %1$@: ответов с ценой пока нет, поэтому при выборе модели он не учитывается";
+"settingsBudgetPartial" = "у некоторых ответов не было цены или числа токенов";
+"settingsBudgetPerDay" = "%1$@ в день";
+"settingsBudgetPerMonth" = "%1$@ в месяц";
+"settingsBudgetPerWeek" = "%1$@ в неделю";
+"settingsBudgetPeriod" = "Период";
+"settingsBudgetRemove" = "Удалить бюджет";
+"settingsBudgetSave" = "Сохранить бюджет";
+"settingsBudgetSpentDay" = "%2$@ из %1$@ сегодня";
+"settingsBudgetSpentMonth" = "%2$@ из %1$@ в этом месяце";
+"settingsBudgetSpentWeek" = "%2$@ из %1$@ на этой неделе";
+"settingsBudgetTitle" = "Бюджет расходов для аккаунта %1$@";
+"settingsBudgetWeek" = "Неделя";
+"settingsBudgetWindow" = "Бюджет";
 "settingsCommandStartAtLogin" = "Запускать старпома и экипаж при входе в систему.";
 "settingsCommandStop" = "Остановить";
 "settingsCommandStopConfirm" = "Подтвердить остановку";
@@ -4210,6 +4245,7 @@
 "settingsDevicesShowProgress" = "Показать ход";
 "settingsDevicesShownAsPart" = "показано как %1$@";
 "settingsDevicesSignInsAddressFor" = "Адрес для %1$@";
+"settingsDevicesSignInsAnotherUpdate" = "Обновите Infinitary на %1$@, чтобы войти там с другим аккаунтом Google.";
 "settingsDevicesSignInsAsOf" = "данные на %1$@";
 "settingsDevicesSignInsClaudeCode" = "Claude Code сам выполняет вход %1$@. Войдите в него там один раз, и Infinitary будет использовать этот вход.";
 "settingsDevicesSignInsCodeFor" = "Код для %1$@";
@@ -5218,6 +5254,7 @@
 "settingsSubscriptionsMenuResetSlots" = "Сбросить уровни моделей";
 "settingsSubscriptionsMenuSignInAnother" = "Войти с другим аккаунтом Google";
 "settingsSubscriptionsMenuSignInAnotherDetail" = "Вход сохраняется в собственной папке этой строки; Antigravity в вашем терминале остаётся как есть";
+"settingsSubscriptionsMenuSignInAnotherDetailThere" = "Вход сохраняется в собственной папке этой строки на %1$@; Antigravity в терминале там остаётся как есть";
 "settingsSubscriptionsMenuStopUsingResets" = "Не использовать сохранённые сбросы автоматически";
 "settingsSubscriptionsMenuUseOn" = "Использовать в";
 "settingsSubscriptionsMenuUseReset" = "Использовать сохранённый сброс";
@@ -5608,6 +5645,9 @@
 "settleDiscardedPullOpenThen" = "Отброшено. Пул-реквест всё ещё открыт там, где размещён проект: %2$@. %1$@";
 "settleDiscarding" = "Отбрасывается";
 "settleDiscardingAfterTurn" = "Будет отброшено, когда член экипажа закончит текущую работу";
+"settleFollowupDeferred" = "после слияния ждёт, пока вы нажмёте «Запустить»";
+"settleFollowupDeferredSentence" = "Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.";
+"settleFollowupFilingVerdict" = "Вердикт вашего старпома: %1$@";
 "settleMerging" = "Идёт слияние";
 "settleMergingAfterTurn" = "Слияние выполнится, когда член экипажа закончит текущую работу";
 "settleMergingChange" = "Идёт слияние %1$@";
@@ -5820,6 +5860,7 @@
 "taskKeptTemp" = "временные файлы хранятся отдельно до %2$@, %1$@";
 "taskKeptTempForever" = "временные файлы хранятся отдельно, пока вы их не удалите, %1$@";
 "taskLeftoversEvidence" = "папка свидетельств, %1$@";
+"taskMoveCrashHeld" = "Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.";
 "taskMoveWithFirstmate" = "Задача у вашего старпома.";
 "taskNoteReworkHeld" = "Карточка слияния «%1$@» придержана до конца проверок новой версии.";
 "taskNoteSameFiles" = "В версии %1$@ те же файлы, что и в %2$@, поэтому ревью и подтверждение той версии распространяются и на неё.";
@@ -5831,6 +5872,7 @@
 "taskPinUnpin" = "Открепить";
 "taskPostureChangesRequested" = "Изменения запросил %1$@";
 "taskPostureChangesRequestedUnnamed" = "Запрошены изменения";
+"taskPostureCrashHeld" = "Приложение дважды неожиданно остановилось во время её хода";
 "taskPostureMaintainers" = "Ждёт сопровождающих";
 "taskPosturePutOffDate" = "Отложено до заданного времени";
 "taskPosturePutOffEvent" = "Отложено до события из %1$@";
@@ -5845,6 +5887,10 @@
 "taskQueueWaitSince" = "%2$@ · с %1$@";
 "taskQueueWaitSinceUnrecorded" = "%1$@ · начало ожидания не записано";
 "taskQueueWaitTag" = "Ждёт тега, в который войдёт работа: %1$@";
+"taskRecordCrashHeldGuidance" = "Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.";
+"taskRecordCrashHeldNote" = "Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.";
+"taskRecordLeftBacklogHeldFirstmate" = "Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.";
+"taskRecordLeftBacklogHeldYou" = "Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.";
 "taskStartWaitsTag" = "Пока нельзя запустить задачу %1$@: она запустится, как только один из тегов её проекта будет содержать всю слитую работу, которую она ждёт.";
 "taskStartWithFirstmate" = "Задача %1$@ уже у вашего старпома: он делает работу своими инструментами, поэтому член экипажа её не запускает.";
 "taskStatusComputerRestarting" = "Компьютер %1$@ перезапускается";
@@ -5962,6 +6008,7 @@
 "uiTaskFactsAllDone" = "Всё готово";
 "uiTaskFactsBetweenItems" = "Между пунктами";
 "uiTaskFactsBrowser" = "Браузер";
+"uiTaskFactsBudget" = "Бюджет: %1$@";
 "uiTaskFactsChecks" = "Проверки";
 "uiTaskFactsDifficulty" = "Сложность";
 "uiTaskFactsModel" = "Модель";
@@ -6064,6 +6111,7 @@
 "viewReturnPasteRefused" = "Этот адрес не от этого входа. Вставьте адрес, на котором остановился браузер после этого входа.";
 "viewReturnPasteSend" = "Отправить на компьютер %1$@";
 "viewSecretsUpdateThere" = "Обновите Infinitary на компьютере %1$@, чтобы управлять Секретами отсюда.";
+"viewSignInAnotherUpdateThere" = "Обновите Infinitary на компьютере %1$@, чтобы отсюда менять аккаунт Google другого компьютера.";
 "viewWorkAppPlace" = "Этот компьютер не может выполнять работу для компьютера %1$@: Infinitary открывается из образа диска или из папки загрузки. Переместите приложение в «Программы», откройте его оттуда и попробуйте снова.";
 "viewWorkBackgroundOff" = "Этот компьютер не может выполнять работу для компьютера %1$@: Infinitary не разрешено работать в фоновом режиме. На Mac включите это в Системных настройках › Основные › Объекты входа, затем попробуйте снова.";
 "viewWorkFolded" = "Работа этого компьютера: узнать почему";
