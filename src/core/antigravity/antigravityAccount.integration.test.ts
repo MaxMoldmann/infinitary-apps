@@ -523,6 +523,14 @@ function browserStandIn() {
   };
 }
 
+/**
+ * The test's environment with a scratch person's home, so a Terminal read on
+ * a Mac links that home's keychain folder, never the real one.
+ */
+function scratchPersonEnv(): NodeJS.ProcessEnv {
+  return { ...process.env, HOME: scratchDir("infinitary-agy-person-") };
+}
+
 function alive(pid: number): boolean {
   try {
     process.kill(pid, 0);
@@ -594,6 +602,89 @@ describe("reading the Antigravity allowance", () => {
     expect(read.status).toBe("unreadable");
     expect(agy.log()).toEqual([]);
   });
+
+  // The rule, from #716 and docs/antigravity-client.md: every allowance read
+  // starts the program with HOME, and USERPROFILE on Windows, in a home of the
+  // app's own and never the person's, for both kinds of account on every
+  // system. Bounded check: every account kind, system and environment below,
+  // including one whose HOME and USERPROFILE both name the person's home.
+  it.skipIf(process.platform === "win32")(
+    "starts every run of every read in a home of the app's own, never the person's",
+    async () => {
+      const dir = scratchDir("infinitary-agy-rule-");
+      const logPath = join(dir, "starts.jsonl");
+      const reportPath = join(dir, "report.json");
+      writeFileSync(
+        reportPath,
+        readFileSync("tests/fixtures/antigravity/usage-report.json", "utf8"),
+      );
+      // The program's stand-in records the home each run was started with.
+      const recorder = `const fs = require("node:fs");
+const [log, report, ...args] = process.argv.slice(1);
+fs.appendFileSync(log, JSON.stringify({ args, HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE }) + "\\n");
+if (args[0] === "-p") process.stdout.write(fs.readFileSync(report, "utf8"));`;
+      const launch = () => ({
+        command: process.execPath,
+        args: ["-e", recorder, "--", logPath, reportPath],
+      });
+      const platforms: NodeJS.Platform[] = ["darwin", "linux", "win32"];
+      const environments = {
+        "HOME only": (person: string) => ({ ...process.env, HOME: person, USERPROFILE: undefined }),
+        "HOME and USERPROFILE": (person: string) => ({
+          ...process.env,
+          HOME: person,
+          USERPROFILE: person,
+        }),
+        "USERPROFILE only": (person: string) => ({
+          ...process.env,
+          HOME: scratchDir("infinitary-agy-other-"),
+          USERPROFILE: person,
+        }),
+      };
+      let checked = 0;
+      for (const kind of ["terminal", "folder"] as const) {
+        for (const platform of platforms) {
+          for (const [name, environment] of Object.entries(environments)) {
+            const person = scratchDir("infinitary-agy-person-");
+            const env = environment(person);
+            const folder = account();
+            const appHome =
+              kind === "terminal"
+                ? join(scratchDir("infinitary-agy-account-"), "usage-home")
+                : antigravityAccountHome(folder.dir);
+            writeFileSync(logPath, "");
+
+            const read = await readUsageReport({
+              launch,
+              env,
+              platform,
+              ...(kind === "terminal"
+                ? { readHome: appHome }
+                : { geminiDir: antigravityGeminiDir(folder.dir) }),
+            });
+
+            const context = `${kind}/${platform}/${name}`;
+            expect(read.status, context).toBe("ok");
+            const starts = readFileSync(logPath, "utf8")
+              .trim()
+              .split("\n")
+              .map((line) => JSON.parse(line) as Record<string, unknown>);
+            expect(
+              starts.map((start) => (start.args as string[])[0]),
+              context,
+            ).toEqual(["usage", "-p"]);
+            for (const start of starts) {
+              expect(start.HOME, context).toBe(appHome);
+              expect(start.HOME, context).not.toBe(env.HOME);
+              if (platform === "win32") expect(start.USERPROFILE, context).toBe(appHome);
+            }
+            checked += 1;
+          }
+        }
+      }
+      expect(checked).toBe(18);
+    },
+  );
 
   // #716, reproduced by INF-10041's lab on agy 1.5.25: a background read
   // started the person's own tool servers, left them running after it ended
@@ -697,7 +788,7 @@ describe("reading the Antigravity allowance", () => {
           },
           print: { opensSignIn: true, hang: true },
         });
-        const env = { ...process.env, PATH: browser.path };
+        const env = { ...scratchPersonEnv(), PATH: browser.path };
         const folder = account();
         // A token file that is there but no longer works.
         const geminiDir = seedFolderAccount(folder);
@@ -735,6 +826,7 @@ describe("reading the Antigravity allowance", () => {
       const agy = program({ print: { hang: true } });
       const reading = readUsageReport({
         launch: agy.launch([]),
+        env: scratchPersonEnv(),
         readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
         waitMs: 200,
       });
@@ -760,6 +852,7 @@ describe("reading the Antigravity allowance", () => {
       const agy = program({ print: { hang: true, holdOutput: true } });
       const reading = readUsageReport({
         launch: agy.launch([]),
+        env: scratchPersonEnv(),
         readHome: join(scratchDir("infinitary-agy-account-"), "usage-home"),
         waitMs: 200,
       });
