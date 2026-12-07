@@ -275,6 +275,15 @@ An enabled connection on the home with a token command and no reader appears on 
 A home receiving a reader from a view, and a work computer, must list `custom-allowance-reader` before a connection with a reader is forwarded to it (`src/shared/contract-changes/custom-allowance-reader.md`); an older one is refused with words that ask to update it there.
 `customAllowanceReader.integration.test.ts` runs a real reader, token command and transport against a stand-in gateway; `customApiKeptChecks.test.ts` checks, over seeded edits, that a reader-only change keeps every check.
 
+## A spending budget
+
+A connection with no allowance reader can take a spending budget instead (`docs/quota.md`, "A spending budget"): US dollars per day, week or month, counted from each model's price on every computer, which routing paces the connection to as it paces a measured subscription.
+On the first mate's computer the block's **Budget** button opens the sheet under its head, and Edit holds the same field under the models, saved once the connection saves (`CustomApiForm`'s `budget`); neither shows on a computer that runs work, whose copy counts against the home connection's one budget.
+A budget needs a price or Free on every model: the sheet names each model with neither and keeps Save off, and Edit asks before anything saves, after the connection's draft names its unpriced models.
+A connection whose models are all Free has nothing to count and takes none.
+A reader, when set, wins: the block offers no Budget, Edit hides the field while the reader field holds a command, and a saved budget waits unused.
+The block then draws the budget's window as a reader's (`CustomAllowance`) and what it spent of the amount this period (`BudgetLine`).
+
 ## Checked reasoning and cache settings
 
 A new model line takes the first profile on its protocol whose model ID exactly matches, in catalog order (`customExactProfile`).
