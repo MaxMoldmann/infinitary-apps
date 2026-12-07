@@ -194,8 +194,8 @@ class VolumeThread {
   }
 }
 
-// Every reader in the process shares one kept thread: an idle thread holds
-// about ten megabytes, and the background keeps more than one reader at rest.
+// Every reader in the process shares one kept thread, so a second reader adds
+// no second idle thread of about ten megabytes.
 const volumeThread = new VolumeThread();
 
 type Placed = { device: bigint; mountIdentity: string };
