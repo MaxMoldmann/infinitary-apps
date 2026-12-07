@@ -2,7 +2,8 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Only the first step is built: a crewmate's rolling session on a private instance of its own. The account Jcode signs in, the first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
+Only the first step is built: a crewmate's rolling session on a private instance of its own.
+The account Jcode signs in, the first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
 
 ## The dev switch
 
