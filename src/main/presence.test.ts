@@ -1,16 +1,18 @@
 import type { EventEmitter } from "node:events";
-import { expect, it, vi } from "vitest";
-import { choosePresenceReading, presenceWatch } from "./presence";
+import { afterEach, expect, it, vi } from "vitest";
 
 // The figures' loops stop while nobody can see the screen (docs/renderer.md,
 // "When the figures can be seen"), and a locked screen marks no window
 // hidden, so an app started on one has to read the lock itself. On a Mac,
 // Electron's idle state reads a lock already in place as "idle", so the app
-// reads the console session's own flag.
+// reads its own console session's flag; with fast user switching another
+// user's session is listed beside it.
 
-/** The console session's entry as `ioreg -n Root -d1` prints it on a locked Mac, names left out. */
-const LOCKED_SESSION =
-  '    |   "IOConsoleUsers" = ({"kCGSSessionOnConsoleKey"=Yes,"kCGSSessionSystemSafeBoot"=No,"kCGSessionLoginDoneKey"=Yes,"kCGSSessionGroupIDKey"=20,"CGSSessionScreenLockedTime"=3943934983,"CGSSessionScreenIsLocked"=Yes,"kCGSSessionSecureInputPID"=202,"kCGSSessionLoginwindowSafeLogin"=No})\n';
+/** A console session's entry as `ioreg -n Root -d1` prints it on a Mac, names left out. */
+const session = (uid: number, locked: boolean) =>
+  `{"kCGSSessionOnConsoleKey"=${uid === 501 ? "Yes" : "No"},"kCGSSessionSystemSafeBoot"=No,"kCGSessionLoginDoneKey"=Yes,"kCGSSessionGroupIDKey"=20,"CGSSessionScreenLockedTime"=3943934983,"CGSSessionScreenIsLocked"=${locked ? "Yes" : "No"},"kCGSSessionSecureInputPID"=202,"kCGSSessionLoginwindowSafeLogin"=No,"kCGSSessionUserIDKey"=${uid}}`;
+const consoleUsers = (...sessions: string[]) =>
+  `    |   "IOConsoleUsers" = (${sessions.join(",")})\n`;
 
 const monitor = vi.hoisted(() => ({ emitter: null as EventEmitter | null }));
 const ioreg = vi.hoisted(() => ({
@@ -37,11 +39,29 @@ vi.mock("../core/hostEnv", () => ({ hostEnv: () => ({}) }));
 vi.mock("../core/platform", () => ({ hostPlatform: () => "darwin" }));
 vi.mock("./windowsDisplay", () => ({ watchWindowsDisplay: () => () => undefined }));
 
-it("counts nobody present when the app starts on a locked Mac, until it is unlocked", () => {
+/** A fresh app's presence, started as user 501 on a Mac whose console sessions `ioreg` lists. */
+async function startedWith(listing: string) {
+  vi.resetModules();
+  vi.spyOn(process, "getuid").mockReturnValue(501);
+  const { choosePresenceReading, presenceWatch } = await import("./presence");
   choosePresenceReading(false);
   const watch = presenceWatch();
-  ioreg.answer?.(null, LOCKED_SESSION);
+  ioreg.answer?.(null, listing);
+  return watch;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+it("counts nobody present when the app starts on a locked Mac, until it is unlocked", async () => {
+  const watch = await startedWith(consoleUsers(session(501, true)));
   expect(watch.presence()).toEqual({ away: true, watched: true });
   monitor.emitter?.emit("unlock-screen");
+  expect(watch.presence()).toEqual({ away: false, watched: true });
+});
+
+it("reads only its own session: another user's locked session leaves this one present", async () => {
+  const watch = await startedWith(consoleUsers(session(502, true), session(501, false)));
   expect(watch.presence()).toEqual({ away: false, watched: true });
 });

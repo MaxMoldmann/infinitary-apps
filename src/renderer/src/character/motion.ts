@@ -22,21 +22,24 @@ function loopSeen(followsCards: boolean): boolean {
 /**
  * Drives a canvas animation loop that runs only while its drawing can be
  * seen, and collapses to a single static frame under prefers-reduced-motion.
- * Each running frame calls `frame(now, true)`. The returned `step` asks for
- * one `frame(now, false)` soon, only while the loop is stopped because
- * nothing can be seen: a frame that keeps something other than the picture
- * current, such as a label, does that and draws nothing. The preference is
- * read through ./reducedMotion so a review page can simulate it.
+ * Each running frame calls `frame(now, true, resumed)`, `resumed` true on
+ * the first frame after the loop stood still. The returned `step` asks for
+ * one `frame(now, false, false)` soon, only while the loop is stopped
+ * because nothing can be seen: such a frame keeps something other than the
+ * picture current, such as a label, and draws only on a canvas that holds
+ * no picture yet. The loop steps once whenever it finds itself unseen, so a
+ * canvas that mounted behind the card stack still gets that picture. The preference is read
+ * through ./reducedMotion so a review page can simulate it.
  */
 export function useAnimationLoop(
-  frame: (now: number, paint: boolean) => void,
+  frame: (now: number, paint: boolean, resumed: boolean) => void,
   resetKey: unknown,
   options: AnimationLoopOptions = {},
 ): () => void {
   const frameRef = useRef(frame);
   frameRef.current = frame;
   const followsCards = options.followsCards ?? false;
-  const loop = useRef({ running: false, mounted: false, stepQueued: false });
+  const loop = useRef({ running: false, mounted: false, stepQueued: false, stood: false });
 
   const step = useCallback(() => {
     const state = loop.current;
@@ -45,7 +48,7 @@ export function useAnimationLoop(
     // Several facts changing together are one step.
     queueMicrotask(() => {
       state.stepQueued = false;
-      if (state.mounted && !state.running) frameRef.current(performance.now(), false);
+      if (state.mounted && !state.running) frameRef.current(performance.now(), false, false);
     });
   }, []);
 
@@ -56,7 +59,9 @@ export function useAnimationLoop(
     let raf = 0;
 
     const tick = (now: number) => {
-      frameRef.current(now, true);
+      const resumed = state.stood;
+      state.stood = false;
+      frameRef.current(now, true, resumed);
       if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
@@ -69,6 +74,7 @@ export function useAnimationLoop(
     };
 
     const stop = () => {
+      if (state.running) state.stood = true;
       state.running = false;
       cancelAnimationFrame(raf);
     };
@@ -77,7 +83,10 @@ export function useAnimationLoop(
     // reduced-motion still comes back current too.
     const follow = () => {
       if (loopSeen(followsCards)) start();
-      else stop();
+      else {
+        stop();
+        step();
+      }
     };
 
     // A reduced-motion toggle repaints one fresh static frame; turning it off

@@ -1,5 +1,6 @@
 import type { Card } from "@shared/cards";
 import { expect, test } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
 import { characters, firstmateIdle, nearCrew } from "./crew";
 import { seededHome, subscribed } from "./freshHome";
@@ -20,21 +21,59 @@ import { openSize, openWindow } from "./window";
 
 const TITLE = "Nightly backup";
 
-/** Every animation frame the page runs, counted as the window draws them. */
-const frames = { count: 0 };
+/** Every animation frame the page runs, and those in which each figure drew on its canvas. */
+const frames = { count: 0, firstmate: 0, crew: 0 };
+const drew = new Set<"firstmate" | "crew">();
+/** Every drawing each figure starts, inside an animation frame or not. */
+const drawings = { firstmate: 0, crew: 0 };
+const context = CanvasRenderingContext2D.prototype;
+const setTransform = context.setTransform;
+// Both figures set their canvas's transform before each frame's drawing.
+context.setTransform = function (this: CanvasRenderingContext2D, ...args: unknown[]) {
+  const canvas = this.canvas as HTMLCanvasElement;
+  if (canvas.hasAttribute("data-crew-layer")) {
+    drew.add("crew");
+    drawings.crew += 1;
+  } else if (canvas.getAttribute("aria-label")?.startsWith("First mate - ")) {
+    drew.add("firstmate");
+    drawings.firstmate += 1;
+  }
+  return Reflect.apply(setTransform, this, args);
+} as typeof setTransform;
 const requestFrame = window.requestAnimationFrame.bind(window);
 window.requestAnimationFrame = (callback) =>
   requestFrame((time) => {
+    drew.clear();
     frames.count += 1;
     callback(time);
+    if (drew.has("firstmate")) frames.firstmate += 1;
+    if (drew.has("crew")) frames.crew += 1;
   });
 
-/** The animation frames the page runs over half a second, after a moment to settle. */
-async function framesOverHalfASecond(): Promise<number> {
+type Counted = { all: number; firstmate: number; crew: number };
+
+/** The animation frames the page runs over half a second, after a moment to settle, and those each figure drew in. */
+async function framesOverHalfASecond(): Promise<Counted> {
   await new Promise((resolve) => setTimeout(resolve, 300));
-  const from = frames.count;
+  const from = { ...frames };
   await new Promise((resolve) => setTimeout(resolve, 500));
-  return frames.count - from;
+  return {
+    all: frames.count - from.count,
+    firstmate: frames.firstmate - from.firstmate,
+    crew: frames.crew - from.crew,
+  };
+}
+
+/** Both figures drew on most of the window's frames over half a second. */
+async function bothDraw(when: string): Promise<void> {
+  const counted = await framesOverHalfASecond();
+  expect(counted.firstmate, `first mate's frames ${when}`).toBeGreaterThan(15);
+  expect(counted.crew, `crew's frames ${when}`).toBeGreaterThan(15);
+}
+
+/** The page ran no animation frames at all over half a second. */
+async function noFrames(when: string): Promise<void> {
+  expect((await framesOverHalfASecond()).all, `frames ${when}`).toBe(0);
 }
 
 /** Chromium's report of a window nobody can see, as a minimized or covered window's page reads it. */
@@ -58,26 +97,26 @@ test("the figures draw while they can be seen and run no frames while the page i
   await firstmateIdle();
   nearCrew();
 
-  // Section: shown, both loops draw on every frame the window gives them.
-  expect(await framesOverHalfASecond(), "frames while shown").toBeGreaterThan(15);
+  // Section: shown, both loops draw on the frames the window gives them.
+  await bothDraw("while shown");
 
   // Section: the page hidden, as Chromium reads a minimized, hidden or covered window.
   pageHidden(true);
-  expect(await framesOverHalfASecond(), "frames while the page is hidden").toBe(0);
+  await noFrames("while the page is hidden");
   pageHidden(false);
-  expect(await framesOverHalfASecond(), "frames once the page shows again").toBeGreaterThan(15);
+  await bothDraw("once the page shows again");
 
   // Section: nobody present, as main reports a locked screen or a sleeping display.
   bridge.push("inf:window:presence", { away: true, watched: true });
-  expect(await framesOverHalfASecond(), "frames while nobody is present").toBe(0);
+  await noFrames("while nobody is present");
   bridge.push("inf:window:presence", { away: false, watched: true });
-  expect(await framesOverHalfASecond(), "frames once someone is back").toBeGreaterThan(15);
+  await bothDraw("once someone is back");
 
   // Section: a card on the stack; once the figures have faded behind it, no frames.
   bridge.push("inf:cards", saved);
   await expect.poll(() => shownEntry()).not.toBeNull();
   await stageAtRest();
-  expect(await framesOverHalfASecond(), "frames behind the card stack").toBe(0);
+  await noFrames("behind the card stack");
 
   // Behind the stack the state name still follows the first mate's turn.
   bridge.push("inf:events", [{ type: "firstmate_state", busy: true }]);
@@ -94,11 +133,26 @@ test("the figures draw while they can be seen and run no frames while the page i
   await expect
     .poll(label, { message: "the emote ends behind the stack", timeout: 10_000 })
     .toBe("First mate - idle");
-  expect(await framesOverHalfASecond(), "frames after the turn behind the stack").toBe(0);
+  await noFrames("after the turn behind the stack");
+
+  // Section: Settings and back with the card still up. The figures mount
+  // again behind the stack, draw once so neither canvas is blank, and run
+  // no frames.
+  const before = { ...drawings };
+  await userEvent.click(page.getByRole("button", { name: "Settings", exact: true }));
+  await expect.poll(() => characters().length, { message: "Settings replaces the home" }).toBe(0);
+  await userEvent.click(page.getByRole("button", { name: "Back", exact: true }));
+  await expect.poll(() => characters().length, { message: "the home is back" }).toBe(1);
+  await expect.poll(() => shownEntry()).not.toBeNull();
+  await firstmateIdle(5_000);
+  await expect
+    .poll(() => drawings.crew - before.crew, { message: "the crew drew once behind the stack" })
+    .toBeGreaterThan(0);
+  await noFrames("behind the stack after coming back from Settings");
 
   // Section: the card leaves and both figures draw again.
   bridge.push("inf:cards", []);
   await expect.poll(() => shownEntry()).toBeNull();
-  expect(await framesOverHalfASecond(), "frames once the card leaves").toBeGreaterThan(15);
+  await bothDraw("once the card leaves");
   expect([...new Set(bridge.unanswered)]).toEqual([]);
-});
+}, 60_000);

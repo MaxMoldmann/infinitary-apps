@@ -26,6 +26,20 @@ export function choosePresenceReading(isolated: boolean): void {
   readsSystem = !isolated || settingFrom(process.env, "PRESENCE") === "system";
 }
 
+/**
+ * Whether `ioreg -n Root -d1` lists this user's console session as locked.
+ * `IOConsoleUsers` holds one entry per logged-in user, so with fast user
+ * switching another user's locked session sits beside this one.
+ */
+function ownSessionLocked(ioreg: string, uid: number | undefined): boolean {
+  if (uid === undefined) return false;
+  for (const entry of ioreg.match(/\{[^{}]*\}/g) ?? []) {
+    if (!new RegExp(`"kCGSSessionUserIDKey"\\s*=\\s*${uid}(?!\\d)`).test(entry)) continue;
+    return /"CGSSessionScreenIsLocked"\s*=\s*Yes/.test(entry);
+  }
+  return false;
+}
+
 export function presenceWatch(): PresenceWatch {
   if (watch) return watch;
   const platform = hostPlatform();
@@ -52,7 +66,7 @@ export function presenceWatch(): PresenceWatch {
       ["-n", "Root", "-d1"],
       { env: hostEnv(), timeout: 5_000 },
       (error, out) => {
-        if (!error && !heard && /"CGSSessionScreenIsLocked"\s*=\s*Yes/.test(String(out)))
+        if (!error && !heard && ownSessionLocked(String(out), process.getuid?.()))
           started.set("locked", true);
       },
     );

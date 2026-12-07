@@ -617,6 +617,8 @@ export function CrewOrbit({
   const paintedRef = useRef(true);
   /** The stage time the model last stepped to, so a loop shown again knows how long it stood. */
   const steppedRef = useRef<number | null>(null);
+  /** Whether the layers hold a frame, so a ring that mounted while unseen draws once. */
+  const pictureRef = useRef(false);
 
   // The summary, its brackets and its hairline follow the painted crewmate.
   // Every write compares first, so unchanged geometry touches no DOM.
@@ -997,15 +999,16 @@ export function CrewOrbit({
   });
 
   const step = useAnimationLoop(
-    (real, paint) => {
+    (real, paint, resumed) => {
       const reducedMotion = prefersReducedMotion();
       // Everything painted below reads stage time; only the theme re-read and
       // the pointer's rest are real time.
       const now = stageClock.advance(real);
       // Shown again after its loop stood, the model first catches up, so the
-      // first frame shown does not jump (./catchUp.ts).
+      // first frame shown does not jump (./catchUp.ts). A slow frame on a
+      // shown window takes its one clamped step, which keeps its cues.
       const stood = steppedRef.current;
-      if (paint && !reducedMotion && stood !== null)
+      if (resumed && !reducedMotion && stood !== null)
         catchUp(model, stood, now, (t) => crewRush.level(t));
       steppedRef.current = now;
       const light = lightRef.current;
@@ -1022,8 +1025,9 @@ export function CrewOrbit({
       );
       light.at = real;
       // Stopped while nothing can be seen, a step keeps the model, its cues
-      // to the character and the label current, and draws nothing.
-      if (!paint) {
+      // to the character and the label current, and draws nothing once the
+      // layers hold a frame.
+      if (!paint && pictureRef.current) {
         stageClock.target = stageRateTarget(null);
         for (const cue of model.takeCues()) {
           if (cue.kind === "sendoff") requestCharacterSendoff(cue.dx, cue.dy, cue.strength);
@@ -1051,6 +1055,7 @@ export function CrewOrbit({
       const near = layerOf(nearRef.current, box);
       const far = layerOf(farRef.current, box);
       if (!near || !far) return;
+      pictureRef.current = true;
       const labelsVisible = crewModelLabelsVisible(
         computers ? frame.crew.filter((c) => c.computerId === HOME_COMPUTER) : frame.crew,
       );
