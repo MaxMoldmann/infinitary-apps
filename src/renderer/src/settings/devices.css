@@ -668,6 +668,11 @@ select.fm-runs-on {
   min-width: 0;
 }
 
+/* The home's own switches sit above its Ways panel, which draws no top margin of its own. */
+.fm-device-abilities[data-device-abilities="this"] {
+  margin-bottom: var(--space-3);
+}
+
 .fm-device-abilities-label {
   padding: 0;
   margin-bottom: var(--space-2);
