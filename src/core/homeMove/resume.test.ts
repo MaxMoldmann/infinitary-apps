@@ -31,8 +31,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
 
 // Real git, SQLite and files crossing between two folders, with the copy's
 // two-second wait for a destination out of reach: five times the slowest
-// test's fastest measured run (5.0 s), rounded up (docs/test-cohorts.md).
-vi.setConfig({ testTimeout: 30_000 });
+// test's fastest measured run (3.1 s), rounded up (docs/test-cohorts.md).
+vi.setConfig({ testTimeout: 20_000 });
 
 type Old = ReturnType<typeof oldHome>;
 type To = ReturnType<typeof destination>;
