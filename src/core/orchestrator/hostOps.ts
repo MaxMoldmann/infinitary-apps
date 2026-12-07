@@ -705,10 +705,13 @@ export class HostOps {
     panel?: string,
     handle = `${record.key || record.id} "${record.title}"`,
   ): string {
+    // The crash hold keeps the lane's rows back, so the left line waits too.
+    const crashHeld = this.core.options.inbox.stuck(record.id)?.crashes !== undefined;
     const left = this.core.options.tasks.starts.leaveBacklog(record.id, {
       actor,
       ...(from ? { via: from } : {}),
       ...(panel ? { panel } : {}),
+      crashHeld,
     });
     if (!left) return `${handle} is not in the backlog.`;
     this.core.steer.announceReach(record.id);
@@ -734,6 +737,8 @@ export class HostOps {
     }
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
+    if (crashHeld)
+      return `${handle} left the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
     return `Started ${handle} again from the backlog. Its crewmate carries on in the same conversation.`;
   }
 

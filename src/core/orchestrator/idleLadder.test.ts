@@ -737,6 +737,9 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       ["Back to backlog", true],
       ["Discard", false],
     ]);
+    expect(card?.body).toContain(
+      "<p>It stopped with nothing running and no question for you. Your first mate was told twice, and nothing has moved since.</p>",
+    );
     expect(card?.body).toContain("there is no Nudge");
 
     // A Nudge from a card raised before the hold runs nothing and says why.

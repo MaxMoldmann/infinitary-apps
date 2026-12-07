@@ -112,6 +112,34 @@ describe("a crewmate turn the app stops under twice", () => {
     await supervisor.disposeAll();
   });
 
+  // The crash hold's rule (docs/inbox.md): a start from the backlog says the turn stays held, never that it carries on.
+  it("answers a start from the backlog on a held turn that the turn stays held, and runs nothing", async () => {
+    const crewmate = fakeCrewmate();
+    const { supervisor, db, tasks, taskId } = await serving(crewmate);
+    for (let end = 0; end < 2; end += 1) {
+      await cutThere(crewmate, taskId, true);
+      passGrace();
+      await supervisor.watch.sweepInbox(clock.now);
+      await settle();
+    }
+    expect(new InboxStore(db).stuck(taskId)).toMatchObject({ crashes: 2 });
+    supervisor.hostOps.moveToBacklog(taskId, { actor: "firstmate", via: "tool", decision: null });
+    await settle();
+    const prompts = crewmate.promptCalls.length;
+    const key = tasks.get(taskId)?.key || taskId;
+    expect(await supervisor.starts.startQueuedNow(taskId)).toBe(
+      `${key} "Suite" left the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`,
+    );
+    await settle();
+    expect(tasks.get(taskId)?.backlogSince).toBeNull();
+    expect(tasks.timeline(taskId).at(-1)?.text).toBe(
+      "Your first mate started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.",
+    );
+    expect(crewmate.promptCalls).toHaveLength(prompts);
+    expect(new InboxStore(db).stuck(taskId)).toMatchObject({ crashes: 2 });
+    await supervisor.disposeAll();
+  });
+
   it("replays as today when that computer stopped, or an older one said nothing", async () => {
     const crewmate = fakeCrewmate();
     const { supervisor, db, wakes, taskId } = await serving(crewmate);

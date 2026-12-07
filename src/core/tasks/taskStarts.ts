@@ -328,7 +328,12 @@ export class TaskStarts {
    */
   leaveBacklog(
     id: string,
-    input: { actor: TaskEventActor; via?: typeof TASK_CARD_VIA; panel?: string },
+    input: {
+      actor: TaskEventActor;
+      via?: typeof TASK_CARD_VIA;
+      panel?: string;
+      crashHeld?: boolean;
+    },
   ): boolean {
     const run = this.writer.write((): boolean => {
       const record = this.writer.store.get(id);
@@ -340,7 +345,10 @@ export class TaskStarts {
         at,
         actor: input.actor,
         kind: "note",
-        text: leftBacklogActivity(input.actor === "captain" ? "captain" : "firstmate"),
+        text: leftBacklogActivity(
+          input.actor === "captain" ? "captain" : "firstmate",
+          input.crashHeld === true,
+        ),
         data: {
           backlog: "left",
           waited: at - record.backlogSince,

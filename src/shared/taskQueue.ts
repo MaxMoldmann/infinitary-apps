@@ -34,9 +34,15 @@ export function backlogActivity(actor: "captain" | "firstmate", reason?: string)
   return `${who} moved this started task back to the backlog. Its work is kept, and it waits for your word.${why}`;
 }
 
-/** The record's Activity line when Start picks a started task up from the backlog. */
-export function leftBacklogActivity(actor: "captain" | "firstmate"): string {
-  return `${actor === "captain" ? "You" : "Your first mate"} started this task again from the backlog. Its crewmate carries on in the same conversation.`;
+/**
+ * The record's Activity line when Start picks a started task up from the
+ * backlog. A crash-held turn stays held (docs/inbox.md), so its line says so.
+ */
+export function leftBacklogActivity(actor: "captain" | "firstmate", crashHeld = false): string {
+  const who = actor === "captain" ? "You" : "Your first mate";
+  return crashHeld
+    ? `${who} started this task again from the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`
+    : `${who} started this task again from the backlog. Its crewmate carries on in the same conversation.`;
 }
 
 /**

@@ -75,9 +75,11 @@ export function raiseStallCard(
     : last.kind === "report"
       ? `<p>What it last said: ${escapeCardText(reportSummary(last.text) || last.text)}</p>`
       : `<p>Its last try ended in a problem: ${escapeCardText(crewProblem(typeof last.data?.error === "string" ? last.data.error : last.text, typedFailureOf(last.data)))}.</p>`;
-  const told = nudged
-    ? "It was nudged once, and your first mate was told twice, and nothing has moved since."
-    : "Your first mate was told twice, and nothing has moved since.";
+  // A held lane's nudge never reached its crewmate, so the card does not count it.
+  const told =
+    nudged && !crashHeld
+      ? "It was nudged once, and your first mate was told twice, and nothing has moved since."
+      : "Your first mate was told twice, and nothing has moved since.";
   // A wait its crewmate declared with no card up is a question nobody put
   // to him (INF-11): the card names it in the crewmate's words.
   const wait = record.delivery?.captainWait;
