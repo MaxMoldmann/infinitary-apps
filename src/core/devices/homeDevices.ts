@@ -61,6 +61,7 @@ import {
   taskOfProcess,
 } from "../privacy/appDataWatch";
 import type { StandIns } from "../standIns";
+import { movingOffLine } from "../tasks/movingOffLine";
 import type { TaskService } from "../tasks/taskService";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { linuxUpdateCommand, readLinuxInstallation } from "../update/linuxInstall";
@@ -214,7 +215,7 @@ export async function startHomeDevices(options: {
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     overridden: loadOverridden,
-    moving: (taskId) => tasks.movingOffComputer(RUNS_ON_THIS_MAC).includes(taskId),
+    moving: (taskId) => movingOffLine(tasks, RUNS_ON_THIS_MAC).includes(taskId),
     changed: () => tasks.invalidatePresentation(),
   });
   const computerResources = new ComputerResources({
@@ -264,7 +265,7 @@ export async function startHomeDevices(options: {
     work: workDevices,
     changed: () => tasks.invalidatePresentation(),
     overrides: (computerId) => tasks.passingOverridesForComputer(computerId, "load-line"),
-    moving: (computerId) => tasks.movingOffComputer(computerId),
+    moving: (computerId) => movingOffLine(tasks, computerId),
   });
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;

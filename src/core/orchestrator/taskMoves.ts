@@ -229,7 +229,7 @@ export class TaskMoves {
   /** In-flight moves, including reopening and source/destination cleanup, until their writes end. */
   private readonly computerMoveOperations = new Set<Promise<void>>();
   private readonly moveFact = Symbol("computer move facts");
-  private readonly eligibility: ComputerMoveEligibility;
+  readonly eligibility: ComputerMoveEligibility;
 
   constructor(
     private readonly options: CrewSupervisorOptions,
