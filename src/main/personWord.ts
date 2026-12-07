@@ -104,7 +104,7 @@ export const OPEN_ONCE_CLOSED = 1;
  * any other way.
  */
 export function personWordBox(word: PersonWord, preferred: readonly string[], packaged: boolean) {
-  // English, the default, is always loaded, so this speaks it before the box is worded.
+  // Its callers load the launch's language first (showPersonWord, personTeller), so this speaks it at once.
   void startLanguage(preferred, languageOverride(process.env, packaged));
   const box: MessageBoxOptions =
     word === "dock"
