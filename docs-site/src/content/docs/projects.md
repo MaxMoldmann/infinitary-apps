@@ -233,7 +233,8 @@ A repository can set its own **Scope**, **Rigor**, **Require pull request checks
 - A setting the file names shows on the project's page in **Settings → Projects** with the file and the version it came from, and changes only in the file.
 - A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.
 - In a project of several repositories, each file sets only its own repository.
-- A change you merged yourself takes effect at once.
+- A change you merged yourself takes effect once it is on the default branch.
+  If it reaches the default branch from your working branch in one squashed commit, it waits for **Apply** instead.
   Any other change waits on the repository's page with **Before**, **After** and **Apply**.
 - Tags, **Where changes go**, **Ask before merging**, **Decision cards** and the cost limit stay in Settings.
 

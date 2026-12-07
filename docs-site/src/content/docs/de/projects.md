@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "0b967c9a1080225b"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -260,7 +260,8 @@ Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfu
 - Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts unter **Einstellungen → Projekte** mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
 - Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.
 - In einem Projekt mit mehreren Repositorys legt jede Datei nur ihr eigenes Repository fest.
-- Eine Änderung, die du selbst zusammengeführt hast, gilt sofort.
+- Eine Änderung, die du selbst zusammengeführt hast, gilt, sobald sie auf dem Standard-Branch ist.
+  Kommt sie vom Arbeitsbranch in einem einzigen zusammengefassten Commit dorthin, wartet sie stattdessen auf **Übernehmen**.
   Jede andere Änderung wartet auf der Seite des Repositorys mit **Vorher**, **Nachher** und **Übernehmen**.
 - Tags, **Wohin Änderungen gehen**, **Vor dem Zusammenführen fragen**, **Entscheidungskarten** und das Kostenlimit bleiben in den Einstellungen.
 

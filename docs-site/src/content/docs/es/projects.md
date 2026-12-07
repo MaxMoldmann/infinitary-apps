@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "0b967c9a1080225b"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -260,7 +260,8 @@ Un repositorio puede fijar su propio **Alcance**, **Cuidado**, **Exigir comproba
 - Un ajuste que el archivo nombra aparece en la página del proyecto en **Configuración → Proyectos** con el archivo y la versión de la que viene, y solo cambia en el archivo.
 - Un ajuste que el archivo omite sigue siendo tuyo para cambiarlo en Configuración, y quitar un ajuste del archivo devuelve el valor que guardó Configuración.
 - En un proyecto de varios repositorios, cada archivo fija solo su propio repositorio.
-- Un cambio que fusionaste tú surte efecto enseguida.
+- Un cambio que fusionaste tú surte efecto en cuanto está en la rama predeterminada.
+  Si llega a ella desde la rama de trabajo en un solo commit combinado, espera a **Aplicar** en su lugar.
   Cualquier otro cambio espera en la página del repositorio con **Antes**, **Después** y **Aplicar**.
 - Las etiquetas, **Adónde van los cambios**, **Preguntar antes de fusionar**, **Tarjetas de decisión** y el límite de coste se quedan en Configuración.
 

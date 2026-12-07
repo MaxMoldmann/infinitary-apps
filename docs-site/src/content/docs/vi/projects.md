@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "0b967c9a1080225b"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -260,7 +260,8 @@ Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng*
 - Một cài đặt mà tệp nêu ra sẽ hiển thị trên trang của dự án trong **Cài đặt → Dự án** cùng với tệp và phiên bản mà nó lấy từ đó, và chỉ thay đổi được trong tệp.
 - Một cài đặt mà tệp bỏ qua vẫn do bạn thay đổi trong Cài đặt, và việc gỡ một cài đặt khỏi tệp sẽ đưa lại giá trị mà Cài đặt đã giữ.
 - Trong một dự án gồm nhiều kho lưu trữ, mỗi tệp chỉ đặt cho kho lưu trữ của chính nó.
-- Một thay đổi do chính bạn gộp có hiệu lực ngay.
+- Một thay đổi do chính bạn gộp có hiệu lực khi nó đã ở trên nhánh mặc định.
+  Nếu nó đến nhánh mặc định từ nhánh làm việc trong một commit gộp duy nhất, nó sẽ chờ **Áp dụng**.
   Mọi thay đổi khác sẽ chờ trên trang của kho lưu trữ với **Trước**, **Sau** và **Áp dụng**.
 - Nhãn, **Nơi chuyển các thay đổi**, **Hỏi trước khi gộp**, **Thẻ quyết định** và giới hạn chi phí vẫn nằm trong Cài đặt.
 

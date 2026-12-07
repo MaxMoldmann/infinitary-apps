@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "0b967c9a1080225b"
+    "0a8db2ad1713381e"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -260,7 +260,8 @@ Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir veri
 - Um ajuste que o arquivo nomeia aparece na página do projeto em **Ajustes → Projetos** com o arquivo e a versão de onde veio, e só muda no arquivo.
 - Um ajuste que o arquivo deixa de fora continua sendo seu para mudar em Ajustes, e remover um ajuste do arquivo traz de volta o valor que Ajustes guardou.
 - Num projeto de vários repositórios, cada arquivo define só o próprio repositório.
-- Uma alteração que você mesmo mesclou vale na hora.
+- Uma alteração que você mesmo mesclou vale assim que está no branch padrão.
+  Se ela chega lá a partir do branch de trabalho em um único commit combinado, espera por **Aplicar**.
   Qualquer outra alteração espera na página do repositório com **Antes**, **Depois** e **Aplicar**.
 - Etiquetas, **Para onde vão as alterações**, **Perguntar antes de mesclar**, **Cartões de decisão** e o limite de custo ficam em Ajustes.
 

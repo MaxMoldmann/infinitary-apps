@@ -3,6 +3,7 @@
 A repository can keep automation rules and some of its own settings beside its code, in a `.infinitary` folder at its root.
 The app reads that folder as committed on the repository's default branch, turns each rule in it into an automation of the project the repository is in, and lays the settings over the repository's own.
 A rule runs, and a setting applies, only as the captain approved it: by merging the change that wrote it, or by an Apply in Settings.
+While a working branch is set, a merged change applies once it reaches the default branch, and waits for Apply if it gets there in one squashed commit.
 Everything the app grants stays in the app; a file can declare a rule but never turn it on, approve it or widen what it may do.
 
 ## The folder
@@ -140,6 +141,7 @@ A file rule's Setup names its file and commit ("From `<repository>/.infinitary/r
 Its History names, under each run's details, the file and commit that run took its text from.
 `automation-edit` and Save refuse a change to a file rule's name, schedule, prompt or project, naming its files, and `automation-delete` and `cancel_schedule` refuse to delete it; pausing and resuming work as for any rule.
 A computer or phone on a build from before file rules does not see them, and its save of one is refused (`src/core/connection/automationCompatibility.ts`).
+A window on a build from before the file's `workingBranch` reads the repository without it in the file's settings and without a waiting change that moves it, and shows the branch in effect in its own field; a computer that runs work leaves its merge-card line out for such a home (`src/core/connection/projectFileCompatibility.ts`).
 The phone's rule page shows the source line, the waiting change and Apply.
 
 ## On a merge card

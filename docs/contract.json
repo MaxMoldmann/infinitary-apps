@@ -159825,7 +159825,7 @@
                   }
                 },
                 "projectSettings": {
-                  "maxItems": 3,
+                  "maxItems": 4,
                   "type": "array",
                   "items": {
                     "oneOf": [
