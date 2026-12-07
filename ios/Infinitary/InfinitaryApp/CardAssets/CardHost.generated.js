@@ -14837,67 +14837,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Name and price`;
   }
-  function accountsCustomApiProfileRefused(input2) {
-    const profile = input2.profile;
-    switch (currentLanguage()) {
-      case "ar":
-        return `رفض الخادم الإعدادات التي يرسلها ${profile}، وردّ من دونها.`;
-      case "de":
-        return `Der Server hat die Einstellungen abgelehnt, die ${profile} sendet, und ohne sie geantwortet.`;
-      case "es":
-        return `El servidor rechazó la configuración que envía ${profile} y respondió sin ella.`;
-      case "fr":
-        return `Le serveur a refusé les réglages qu’envoie ${profile}, et a répondu sans eux.`;
-      case "ja":
-        return `サーバーは ${profile} が送る設定を拒否し、その設定なしでは応答しました。`;
-      case "ko":
-        return `서버가 ${profile}이(가) 보내는 설정을 거부했고, 그 설정 없이는 응답했어요.`;
-      case "pt-BR":
-        return `O servidor recusou as configurações que ${profile} envia e respondeu sem elas.`;
-      case "vi":
-        return `Máy chủ đã từ chối các cài đặt mà ${profile} gửi, và đã phản hồi khi không có chúng.`;
-      case "zh-Hans":
-        return `服务器拒绝了 ${profile} 发送的设置，去掉这些设置后则有回复。`;
-      case "zh-Hant":
-        return `伺服器拒絕了 ${profile} 傳送的設定，去掉這些設定後則有回覆。`;
-      case "en-XA":
-        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé šéţţîñĝš ${profile} šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. ~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The server refused the settings ‬${profile}‮ sends, and answered without them.‬`;
-    }
-    return `The server refused the settings ${profile} sends, and answered without them.`;
-  }
-  function accountsCustomApiProfileRefusedSaid(input2) {
-    const profile = input2.profile;
-    const reason = input2.reason;
-    switch (currentLanguage()) {
-      case "ar":
-        return `رفض الخادم الإعدادات التي يرسلها ${profile}، وردّ من دونها. قال: «${reason}»`;
-      case "de":
-        return `Der Server hat die Einstellungen abgelehnt, die ${profile} sendet, und ohne sie geantwortet. Er sagt: „${reason}“`;
-      case "es":
-        return `El servidor rechazó la configuración que envía ${profile} y respondió sin ella. Dijo: «${reason}»`;
-      case "fr":
-        return `Le serveur a refusé les réglages qu’envoie ${profile}, et a répondu sans eux. Il a répondu : « ${reason} »`;
-      case "ja":
-        return `サーバーは ${profile} が送る設定を拒否し、その設定なしでは応答しました。理由:「${reason}」`;
-      case "ko":
-        return `서버가 ${profile}이(가) 보내는 설정을 거부했고, 그 설정 없이는 응답했어요. 서버의 답: "${reason}"`;
-      case "pt-BR":
-        return `O servidor recusou as configurações que ${profile} envia e respondeu sem elas. Ele disse: “${reason}”`;
-      case "vi":
-        return `Máy chủ đã từ chối các cài đặt mà ${profile} gửi, và đã phản hồi khi không có chúng. Phản hồi: “${reason}”`;
-      case "zh-Hans":
-        return `服务器拒绝了 ${profile} 发送的设置，去掉这些设置后则有回复。它的回复：“${reason}”`;
-      case "zh-Hant":
-        return `伺服器拒絕了 ${profile} 傳送的設定，去掉這些設定後則有回覆。它的回覆：「${reason}」`;
-      case "en-XA":
-        return `[Ţĥé šéŕṽéŕ ŕéƒûšéð ţĥé šéţţîñĝš ${profile} šéñðš, áñð áñšŵéŕéð ŵîţĥöûţ ţĥéɱ. Îţ šáîð: “${reason}” ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The server refused the settings ‬${profile}‮ sends, and answered without them. It said: “‬${reason}‮”‬`;
-    }
-    return `The server refused the settings ${profile} sends, and answered without them. It said: “${reason}”`;
-  }
   function accountsCustomApiProfileSizes(input2) {
     const context = input2.context;
     const output = input2.output;
@@ -17097,39 +17036,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${model}‮ took too long to answer the test.‬`;
     }
     return `${model} took too long to answer the test.`;
-  }
-  function accountsCustomApiTestSlowAtLevel(input2) {
-    const level = input2.level;
-    const levels = input2.levels;
-    const model = input2.model;
-    const reached = input2.reached;
-    switch (currentLanguage()) {
-      case "ar":
-        return `استغرق ${model} وقتًا طويلًا للإجابة عن الاختبار عند مستوى الاستدلال ${level}، المستوى ${reached} من ${levels}.`;
-      case "de":
-        return `${model} hat zu lange gebraucht, um auf den Test zu antworten, bei Denkaufwand ${level}, Stufe ${reached} von ${levels}.`;
-      case "es":
-        return `${model} tardó demasiado en responder a la prueba en el nivel de razonamiento ${level}, nivel ${reached} de ${levels}.`;
-      case "fr":
-        return `${model} a mis trop de temps à répondre au test au niveau de raisonnement ${level}, niveau ${reached} sur ${levels}.`;
-      case "ja":
-        return `${model} は推論レベル ${level} でテストへの応答に時間がかかりすぎました（${levels} レベル中 ${reached} 番目）。`;
-      case "ko":
-        return `${model}이(가) 추론 수준 ${level}에서 테스트에 답하는 데 너무 오래 걸렸어요. ${levels}개 수준 중 ${reached}번째예요.`;
-      case "pt-BR":
-        return `${model} demorou demais para responder ao teste no nível de raciocínio ${level}, nível ${reached} de ${levels}.`;
-      case "vi":
-        return `${model} mất quá nhiều thời gian để trả lời bài kiểm tra ở mức suy luận ${level}, mức ${reached} trên ${levels}.`;
-      case "zh-Hans":
-        return `${model} 在推理级别 ${level} 回答测试的时间过长，这是 ${levels} 个级别中的第 ${reached} 个。`;
-      case "zh-Hant":
-        return `${model} 在推理等級 ${level} 回應測試的時間太久，這是 ${levels} 個等級中的第 ${reached} 個。`;
-      case "en-XA":
-        return `[${model} ţööķ ţöö ļöñĝ ţö áñšŵéŕ ţĥé ţéšţ áţ ţĥé ${level} ŕéášöñîñĝ ļéṽéļ, ļéṽéļ ${reached} öƒ ${levels}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${model}‮ took too long to answer the test at the ‬${level}‮ reasoning level, level ‬${reached}‮ of ‬${levels}‮.‬`;
-    }
-    return `${model} took too long to answer the test at the ${level} reasoning level, level ${reached} of ${levels}.`;
   }
   function accountsCustomApiThisModel() {
     switch (currentLanguage()) {
@@ -21176,36 +21082,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `A picture`;
   }
-  function cardAskedRepliedOn(input2) {
-    const card = input2.card;
-    switch (currentLanguage()) {
-      case "ar":
-        return `رددت في «${card}»`;
-      case "de":
-        return `Du hast auf „${card}“ geantwortet`;
-      case "es":
-        return `Respondiste en «${card}»`;
-      case "fr":
-        return `Vous avez répondu sur « ${card} »`;
-      case "ja":
-        return `「${card}」で返信`;
-      case "ko":
-        return `“${card}”에서 답장함`;
-      case "pt-BR":
-        return `Você respondeu em “${card}”`;
-      case "vi":
-        return `Bạn đã trả lời trên “${card}”`;
-      case "zh-Hans":
-        return `你在“${card}”上回复了`;
-      case "zh-Hant":
-        return `你在「${card}」上回覆`;
-      case "en-XA":
-        return `[Ýöû ŕéþļîéð öñ “${card}” ~~~~~~]`;
-      case "ar-XB":
-        return `‮You replied on “‬${card}‮”‬`;
-    }
-    return `You replied on “${card}”`;
-  }
   function cardAskedShowAll() {
     switch (currentLanguage()) {
       case "ar":
@@ -21420,35 +21296,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮You chose‬`;
     }
     return `You chose`;
-  }
-  function cardAskedYouReplied() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `رددت`;
-      case "de":
-        return `Du hast geantwortet`;
-      case "es":
-        return `Respondiste`;
-      case "fr":
-        return `Vous avez répondu`;
-      case "ja":
-        return `あなたの返信`;
-      case "ko":
-        return `내가 답장함`;
-      case "pt-BR":
-        return `Você respondeu`;
-      case "vi":
-        return `Bạn đã trả lời`;
-      case "zh-Hans":
-        return `你回复了`;
-      case "zh-Hant":
-        return `你回覆了`;
-      case "en-XA":
-        return `[Ýöû ŕéþļîéð ~~~~]`;
-      case "ar-XB":
-        return `‮You replied‬`;
-    }
-    return `You replied`;
   }
   function cardAskedYouSaid() {
     switch (currentLanguage()) {
@@ -30091,17 +29938,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `O tripulante de “${task}” lê textos que qualquer pessoa pode escrever, então cada tarefa que ele propõe espera a sua decisão, a menos que a automação dele já responda a esse tipo de oferta. Cada linha mostra o objetivo e o motivo que a tarefa receberia.`;
       case "vi":
-        return `Thủy thủ trong “${task}” đọc nội dung mà bất kỳ ai cũng có thể viết, nên mỗi tác vụ nó đề xuất đều chờ bạn duyệt, trừ khi tự động hóa của nó đã trả lời sẵn loại đề xuất đó. Mỗi dòng cho thấy mục tiêu và lý do sẽ được giao cho tác vụ của dòng đó.`;
+        return `Thủy thủ trong “${task}” đọc nội dung mà bất kỳ ai cũng có thể viết, nên mỗi tác vụ nó đề xuất đều chờ bạn duyệt, trừ khi tự động hóa của nó đã trả lời sẵn loại đề xuất đó. Mỗi dòng cho thấy mục tiêu và lý do của tác vụ.`;
       case "zh-Hans":
         return `“${task}”上的船员会读取任何人都能写的内容，所以它提议的每个任务都要等你决定，除非它的自动化已经答复了这类提议。每一行显示其任务将收到的目标和原因。`;
       case "zh-Hant":
         return `「${task}」上的船員會讀取任何人都能寫的內容，所以它提議的每個任務都要等你決定，除非它的自動化已經答覆了這類提議。每一列顯示其任務將收到的目標和原因。`;
       case "en-XA":
-        return `[Ţĥé çŕéŵɱáţé öñ “${task}” ŕéáðš ŵöŕðš áñýöñé çáñ ŵŕîţé, šö éáçĥ ţášķ îţ þŕöþöšéš ŵáîţš ƒöŕ ýöû, ûñļéšš îţš áûţöɱáţîöñ áļŕéáðý áñšŵéŕš ţĥáţ ķîñð öƒ öƒƒéŕ. Éáçĥ ŕöŵ šĥöŵš ţĥé ĝöáļ áñð ŕéášöñ îţš ţášķ ŵöûļð ƀé ĝîṽéñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥé çŕéŵɱáţé öñ “${task}” ŕéáðš ŵöŕðš áñýöñé çáñ ŵŕîţé, šö éáçĥ ţášķ îţ þŕöþöšéš ŵáîţš ƒöŕ ýöû, ûñļéšš îţš áûţöɱáţîöñ áļŕéáðý áñšŵéŕš ţĥáţ ķîñð öƒ öƒƒéŕ. Éáçĥ ŕöŵ šĥöŵš ţĥé ĝöáļ áñð ŵĥý îţš ţášķ ŵöûļð ĝéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮The crewmate on “‬${task}‮” reads words anyone can write, so each task it proposes waits for you, unless its automation already answers that kind of offer. Each row shows the goal and reason its task would be given.‬`;
+        return `‮The crewmate on “‬${task}‮” reads words anyone can write, so each task it proposes waits for you, unless its automation already answers that kind of offer. Each row shows the goal and why its task would get.‬`;
     }
-    return `The crewmate on “${task}” reads words anyone can write, so each task it proposes waits for you, unless its automation already answers that kind of offer. Each row shows the goal and reason its task would be given.`;
+    return `The crewmate on “${task}” reads words anyone can write, so each task it proposes waits for you, unless its automation already answers that kind of offer. Each row shows the goal and why its task would get.`;
   }
   function cardReaderOffersTitle(input2) {
     const place = input2.place;
@@ -43071,35 +42918,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Blocked by`;
   }
-  function crewSummaryFirstmate() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `نائب القبطان`;
-      case "de":
-        return `Erster Offizier`;
-      case "es":
-        return `Primer oficial`;
-      case "fr":
-        return `Second`;
-      case "ja":
-        return `一等航海士`;
-      case "ko":
-        return `일등항해사`;
-      case "pt-BR":
-        return `Imediato`;
-      case "vi":
-        return `Thuyền phó`;
-      case "zh-Hans":
-        return `大副`;
-      case "zh-Hant":
-        return `大副`;
-      case "en-XA":
-        return `[Ƒîŕšţ ɱáţé ~~~~]`;
-      case "ar-XB":
-        return `‮First mate‬`;
-    }
-    return `First mate`;
-  }
   function crewSummaryPartOf() {
     switch (currentLanguage()) {
       case "ar":
@@ -49752,36 +49570,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${computer}‮ stopped answering while Infinitary checked it. Try again in a moment.‬`;
     }
     return `${computer} stopped answering while Infinitary checked it. Try again in a moment.`;
-  }
-  function devicesMoveWaitingInCopy(input2) {
-    const computer = input2.computer;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${computer} خارج النطاق، لذا ينتظره النسخ. يتابع من حيث توقّف بمجرد أن يعود ${computer}.`;
-      case "de":
-        return `${computer} ist nicht erreichbar, also wartet die Kopie darauf. Sie macht dort weiter, wo sie aufgehört hat, sobald ${computer} wieder da ist.`;
-      case "es":
-        return `${computer} está fuera de alcance, así que la copia lo espera. Sigue donde se quedó en cuanto ${computer} vuelva.`;
-      case "fr":
-        return `${computer} est hors de portée, la copie l’attend donc. Elle reprend là où elle s’est arrêtée dès que ${computer} est de retour.`;
-      case "ja":
-        return `${computer} に接続できないため、コピーは待機しています。${computer} が戻ると、止まったところから続けます。`;
-      case "ko":
-        return `${computer}에 연결할 수 없어 복사가 기다리고 있어요. ${computer}이(가) 돌아오면 멈춘 곳부터 이어서 진행해요.`;
-      case "pt-BR":
-        return `${computer} está fora de alcance, então a cópia espera por ele. Ela continua de onde parou assim que ${computer} voltar.`;
-      case "vi":
-        return `${computer} nằm ngoài tầm với, nên bản sao đang chờ nó. Bản sao tiếp tục từ chỗ đã dừng ngay khi ${computer} quay lại.`;
-      case "zh-Hans":
-        return `${computer} 无法连接，复制正在等待它。${computer} 恢复后，会从中断的地方继续。`;
-      case "zh-Hant":
-        return `${computer} 無法連線，複製正在等候它。${computer} 恢復後，會從中斷的地方繼續。`;
-      case "en-XA":
-        return `[${computer} îš öûţ öƒ ŕéáçĥ, šö ţĥé çöþý ŵáîţš ƒöŕ îţ. Îţ çáŕŕîéš öñ ŵĥéŕé îţ šţöþþéð öñçé ${computer} îš ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${computer}‮ is out of reach, so the copy waits for it. It carries on where it stopped once ‬${computer}‮ is back.‬`;
-    }
-    return `${computer} is out of reach, so the copy waits for it. It carries on where it stopped once ${computer} is back.`;
   }
   function devicesNearbyPort() {
     switch (currentLanguage()) {
@@ -77483,67 +77271,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${work}‮ in a new project?‬`;
     }
     return `${work} in a new project?`;
-  }
-  function projectsWorkingBranchMissing(input2) {
-    const branch = input2.branch;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${branch} ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.`;
-      case "de":
-        return `${branch} ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.`;
-      case "es":
-        return `${branch} no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella.`;
-      case "fr":
-        return `${branch} n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.`;
-      case "ja":
-        return `${branch} はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。`;
-      case "ko":
-        return `${branch}은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다.`;
-      case "pt-BR":
-        return `${branch} não é um branch onde este projeto vive, então o trabalho não pode começar dele.`;
-      case "vi":
-        return `${branch} không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.`;
-      case "zh-Hans":
-        return `${branch} 不是该项目所在位置的分支，因此无法从它开始工作。`;
-      case "zh-Hant":
-        return `${branch} 不是此專案所在位置的分支，因此無法從它開始工作。`;
-      case "en-XA":
-        return `[${branch} îš ñöţ á ƀŕáñçĥ ŵĥéŕé ţĥîš þŕöĵéçţ ļîṽéš, šö ŵöŕķ çáññöţ šţáŕţ ƒŕöɱ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${branch}‮ is not a branch where this project lives, so work cannot start from it.‬`;
-    }
-    return `${branch} is not a branch where this project lives, so work cannot start from it.`;
-  }
-  function projectsWorkingBranchUpdate(input2) {
-    const branch = input2.branch;
-    const name = input2.name;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يجب تحديث ${name} قبل أن يبدأ العمل الجديد من ${branch}.`;
-      case "de":
-        return `${name} muss aktualisiert werden, bevor neue Arbeit von ${branch} starten kann.`;
-      case "es":
-        return `${name} debe actualizarse antes de que el trabajo nuevo pueda empezar desde ${branch}.`;
-      case "fr":
-        return `${name} doit être mis à jour avant qu’un nouveau travail puisse partir de ${branch}.`;
-      case "ja":
-        return `新しい作業を ${branch} から始める前に、${name} を更新する必要があります。`;
-      case "ko":
-        return `새 작업을 ${branch}에서 시작하기 전에 ${name}을(를) 업데이트해야 합니다.`;
-      case "pt-BR":
-        return `${name} precisa ser atualizado antes que o trabalho novo possa começar de ${branch}.`;
-      case "vi":
-        return `Cần cập nhật ${name} trước khi công việc mới có thể bắt đầu từ ${branch}.`;
-      case "zh-Hans":
-        return `必须先更新 ${name}，新工作才能从 ${branch} 开始。`;
-      case "zh-Hant":
-        return `必須先更新 ${name}，新工作才能從 ${branch} 開始。`;
-      case "en-XA":
-        return `[${name} ɱûšţ ƀé ûþðáţéð ƀéƒöŕé ñéŵ ŵöŕķ çáñ šţáŕţ ƒŕöɱ ${branch}. ~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `${name}‮ must be updated before new work can start from ‬${branch}‮.‬`;
-    }
-    return `${name} must be updated before new work can start from ${branch}.`;
   }
   function recordAgeDays(input2) {
     const count = formatNumber(input2.count);
@@ -127938,122 +127665,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Tasks`;
   }
-  function settingsProjectsWorkingBranch() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `فرع العمل`;
-      case "de":
-        return `Arbeitsbranch`;
-      case "es":
-        return `Rama de trabajo`;
-      case "fr":
-        return `Branche de travail`;
-      case "ja":
-        return `作業ブランチ`;
-      case "ko":
-        return `작업 브랜치`;
-      case "pt-BR":
-        return `Branch de trabalho`;
-      case "vi":
-        return `Nhánh làm việc`;
-      case "zh-Hans":
-        return `工作分支`;
-      case "zh-Hant":
-        return `工作分支`;
-      case "en-XA":
-        return `[Ŵöŕķîñĝ ƀŕáñçĥ ~~~~~]`;
-      case "ar-XB":
-        return `‮Working branch‬`;
-    }
-    return `Working branch`;
-  }
-  function settingsProjectsWorkingBranchDescription() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `يبدأ العمل الجديد من هذا الفرع، ويُحدَّث معه، ويُعرض عليه. اتركه فارغًا لاستخدام الفرع الافتراضي للمشروع.`;
-      case "de":
-        return `Neue Arbeit beginnt auf diesem Branch, wird mit ihm auf den neuesten Stand gebracht und ihm vorgeschlagen. Leer lassen, um den Standardbranch des Projekts zu verwenden.`;
-      case "es":
-        return `El trabajo nuevo empieza en esta rama, se pone al día con ella y se ofrece hacia ella. Déjala vacía para usar la rama predeterminada del proyecto.`;
-      case "fr":
-        return `Le nouveau travail part de cette branche, est mis à jour avec elle et lui est proposé. Laissez vide pour utiliser la branche par défaut du projet.`;
-      case "ja":
-        return `新しい作業はこのブランチから始まり、このブランチに合わせて更新され、このブランチへ提案されます。空のままにすると、プロジェクトのデフォルトブランチを使います。`;
-      case "ko":
-        return `새 작업은 이 브랜치에서 시작하고, 이 브랜치에 맞추어 갱신되며, 이 브랜치로 제안됩니다. 비워 두면 프로젝트의 기본 브랜치를 사용합니다.`;
-      case "pt-BR":
-        return `O trabalho novo começa neste branch, é atualizado com ele e é oferecido para ele. Deixe vazio para usar o branch padrão do projeto.`;
-      case "vi":
-        return `Công việc mới bắt đầu từ nhánh này, được cập nhật theo nhánh này và được đề xuất vào nhánh này. Để trống để dùng nhánh mặc định của dự án.`;
-      case "zh-Hans":
-        return `新工作从该分支开始，与它对齐，并提交到该分支。留空则使用项目的默认分支。`;
-      case "zh-Hant":
-        return `新工作從該分支開始，與它對齊，並提交到該分支。留空則使用專案的預設分支。`;
-      case "en-XA":
-        return `[Ñéŵ ŵöŕķ šţáŕţš ƒŕöɱ ţĥîš ƀŕáñçĥ, îš ƀŕöûĝĥţ ûþ ţö ðáţé ŵîţĥ îţ, áñð îš öƒƒéŕéð öñţö îţ. Ļéáṽé îţ éɱþţý ţö ûšé ţĥé þŕöĵéçţ'š ðéƒáûļţ ƀŕáñçĥ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮New work starts from this branch, is brought up to date with it, and is offered onto it. Leave it empty to use the project's default branch.‬`;
-    }
-    return `New work starts from this branch, is brought up to date with it, and is offered onto it. Leave it empty to use the project's default branch.`;
-  }
-  function settingsProjectsWorkingBranchEmpty() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `الفرع الافتراضي`;
-      case "de":
-        return `Standardbranch`;
-      case "es":
-        return `Rama predeterminada`;
-      case "fr":
-        return `Branche par défaut`;
-      case "ja":
-        return `デフォルトブランチ`;
-      case "ko":
-        return `기본 브랜치`;
-      case "pt-BR":
-        return `Branch padrão`;
-      case "vi":
-        return `Nhánh mặc định`;
-      case "zh-Hans":
-        return `默认分支`;
-      case "zh-Hant":
-        return `預設分支`;
-      case "en-XA":
-        return `[Ðéƒáûļţ ƀŕáñçĥ ~~~~~]`;
-      case "ar-XB":
-        return `‮Default branch‬`;
-    }
-    return `Default branch`;
-  }
-  function settingsProjectsWorkingBranchInvalid() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أدخل اسم فرع، مثل staging، أو اتركه فارغًا.`;
-      case "de":
-        return `Geben Sie einen Branchnamen ein, zum Beispiel staging, oder lassen Sie das Feld leer.`;
-      case "es":
-        return `Escribe un nombre de rama, como staging, o déjalo vacío.`;
-      case "fr":
-        return `Saisissez un nom de branche, comme staging, ou laissez vide.`;
-      case "ja":
-        return `staging のようなブランチ名を入力するか、空のままにしてください。`;
-      case "ko":
-        return `staging 같은 브랜치 이름을 입력하거나 비워 두세요.`;
-      case "pt-BR":
-        return `Digite um nome de branch, como staging, ou deixe vazio.`;
-      case "vi":
-        return `Nhập tên một nhánh, chẳng hạn staging, hoặc để trống.`;
-      case "zh-Hans":
-        return `输入分支名称，例如 staging，或留空。`;
-      case "zh-Hant":
-        return `輸入分支名稱，例如 staging，或留空。`;
-      case "en-XA":
-        return `[Éñţéŕ á ƀŕáñçĥ ñáɱé, šûçĥ áš šţáĝîñĝ, öŕ ļéáṽé îţ éɱþţý. ~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Enter a branch name, such as staging, or leave it empty.‬`;
-    }
-    return `Enter a branch name, such as staging, or leave it empty.`;
-  }
   function settingsProjectsWorkspace() {
     switch (currentLanguage()) {
       case "ar":
@@ -131648,31 +131259,31 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsSecretsCrewOffAppImage() {
     switch (currentLanguage()) {
       case "ar":
-        return `ثبّت Infinitary من حزمة ‎.deb (Ubuntu وDebian) أو ‎.rpm (Fedora وopenSUSE) أو حزمة Arch بدلًا من AppImage: كل منها يثبّت هذا التأكيد.`;
+        return `ثبّت Infinitary من حزمة ‎.deb (Ubuntu وDebian) أو ‎.rpm (Fedora) أو حزمة Arch بدلًا من AppImage: كل منها يثبّت هذا التأكيد.`;
       case "de":
-        return `Installiere Infinitary aus dem .deb- (Ubuntu, Debian), .rpm- (Fedora, openSUSE) oder Arch-Paket statt aus dem AppImage: Jedes davon installiert diese Bestätigung.`;
+        return `Installiere Infinitary aus dem .deb- (Ubuntu, Debian), .rpm- (Fedora) oder Arch-Paket statt aus dem AppImage: Jedes davon installiert diese Bestätigung.`;
       case "es":
-        return `Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.`;
+        return `Instala Infinitary desde el paquete .deb (Ubuntu, Debian), .rpm (Fedora) o de Arch en lugar de la AppImage: cada uno instala esa confirmación.`;
       case "fr":
-        return `Installez Infinitary depuis le paquet .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) ou Arch plutôt que l’AppImage : chacun installe cette confirmation.`;
+        return `Installez Infinitary depuis le paquet .deb (Ubuntu, Debian), .rpm (Fedora) ou Arch plutôt que l’AppImage : chacun installe cette confirmation.`;
       case "ja":
-        return `AppImageではなく、.deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）またはArchのパッケージからInfinitaryを入れてください。どれもこの確認を入れます。`;
+        return `AppImageではなく、.deb（Ubuntu、Debian）、.rpm（Fedora）またはArchのパッケージからInfinitaryを入れてください。どれもこの確認を入れます。`;
       case "ko":
-        return `AppImage 대신 .deb(Ubuntu, Debian), .rpm(Fedora, openSUSE) 또는 Arch 패키지로 Infinitary를 설치하세요. 모두 이 확인을 설치해요.`;
+        return `AppImage 대신 .deb(Ubuntu, Debian), .rpm(Fedora) 또는 Arch 패키지로 Infinitary를 설치하세요. 모두 이 확인을 설치해요.`;
       case "pt-BR":
-        return `Instale o Infinitary pelo pacote .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) ou do Arch em vez do AppImage: cada um instala essa confirmação.`;
+        return `Instale o Infinitary pelo pacote .deb (Ubuntu, Debian), .rpm (Fedora) ou do Arch em vez do AppImage: cada um instala essa confirmação.`;
       case "vi":
-        return `Hãy cài Infinitary từ gói .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) hoặc Arch thay vì AppImage: các gói đó cài sẵn tính năng xác nhận này.`;
+        return `Hãy cài Infinitary từ gói .deb (Ubuntu, Debian), .rpm (Fedora) hoặc Arch thay vì AppImage: các gói đó cài sẵn tính năng xác nhận này.`;
       case "zh-Hans":
-        return `请改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安装包安装 Infinitary，而不是 AppImage：它们都会安装这项确认。`;
+        return `请改用 .deb（Ubuntu、Debian）、.rpm（Fedora）或 Arch 安装包安装 Infinitary，而不是 AppImage：它们都会安装这项确认。`;
       case "zh-Hant":
-        return `請改用 .deb（Ubuntu、Debian）、.rpm（Fedora、openSUSE）或 Arch 安裝套件安裝 Infinitary，而不是 AppImage：它們都會安裝這項確認。`;
+        return `請改用 .deb（Ubuntu、Debian）、.rpm（Fedora）或 Arch 安裝套件安裝 Infinitary，而不是 AppImage：它們都會安裝這項確認。`;
       case "en-XA":
-        return `[Îñšţáļļ Îñƒîñîţáŕý ƒŕöɱ ţĥé .ðéƀ (Ûƀûñţû, Ðéƀîáñ), .ŕþɱ (Ƒéðöŕá, öþéñŠÛŠÉ) öŕ Åŕçĥ þáçķáĝé îñšţéáð öƒ ţĥé ÅþþÎɱáĝé: éáçĥ îñšţáļļš ţĥáţ çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îñšţáļļ Îñƒîñîţáŕý ƒŕöɱ ţĥé .ðéƀ (Ûƀûñţû, Ðéƀîáñ), .ŕþɱ (Ƒéðöŕá) öŕ Åŕçĥ þáçķáĝé îñšţéáð öƒ ţĥé ÅþþÎɱáĝé: éáçĥ îñšţáļļš ţĥáţ çöñƒîŕɱáţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.‬`;
+        return `‮Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora) or Arch package instead of the AppImage: each installs that confirmation.‬`;
     }
-    return `Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora, openSUSE) or Arch package instead of the AppImage: each installs that confirmation.`;
+    return `Install Infinitary from the .deb (Ubuntu, Debian), .rpm (Fedora) or Arch package instead of the AppImage: each installs that confirmation.`;
   }
   function settingsSecretsCrewOffBody() {
     switch (currentLanguage()) {
@@ -131760,36 +131371,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Off until this computer can confirm it is you‬`;
     }
     return `Off until this computer can confirm it is you`;
-  }
-  function settingsSecretsCrewOffNoteThere(input2) {
-    const mac = input2.mac;
-    switch (currentLanguage()) {
-      case "ar":
-        return `متوقف حتى يستطيع ${mac} التأكد من أنك أنت`;
-      case "de":
-        return `Aus, bis ${mac} bestätigen kann, dass du es bist`;
-      case "es":
-        return `Desactivado hasta que ${mac} pueda confirmar que eres tú`;
-      case "fr":
-        return `Désactivé tant que ${mac} ne peut pas confirmer que c’est vous`;
-      case "ja":
-        return `${mac} でご本人の確認ができるまでオフです`;
-      case "ko":
-        return `${mac}에서 본인인지 확인할 수 있을 때까지 꺼져 있어요`;
-      case "pt-BR":
-        return `Desativado até que ${mac} consiga confirmar que é você`;
-      case "vi":
-        return `Tắt cho đến khi ${mac} có thể xác nhận đó là bạn`;
-      case "zh-Hans":
-        return `在 ${mac} 能确认是你本人之前保持关闭`;
-      case "zh-Hant":
-        return `在 ${mac} 能確認是你本人之前保持關閉`;
-      case "en-XA":
-        return `[Öƒƒ ûñţîļ ${mac} çáñ çöñƒîŕɱ îţ îš ýöû ~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Off until ‬${mac}‮ can confirm it is you‬`;
-    }
-    return `Off until ${mac} can confirm it is you`;
   }
   function settingsSecretsCrewOffOther() {
     switch (currentLanguage()) {
@@ -132928,94 +132509,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Source: ‬${source}`;
     }
     return `Source: ${source}`;
-  }
-  function settingsSecretsRecoveryCannotConfirm() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يعد بإمكان Infinitary قراءة الأسرار والقرارات المحفوظة على هذا الحاسوب، لذا لا يُسمح بأي استخدام. تتطلب استعادتها من نسخة احتياطية أو البدء من جديد أن يتأكد هذا الحاسوب من أنك أنت، وهو لا يستطيع ذلك.`;
-      case "de":
-        return `Infinitary kann die auf diesem Computer aufbewahrten Secrets und gespeicherten Entscheidungen nicht mehr lesen, daher ist keine Nutzung erlaubt. Um sie aus einer Sicherung wiederherzustellen oder neu zu beginnen, muss dieser Computer bestätigen, dass du es bist, und das kann er nicht.`;
-      case "es":
-        return `Infinitary ya no puede leer los secretos y las decisiones guardadas en esta computadora, así que no se permite ningún uso. Para restaurarlos desde una copia de seguridad o empezar de nuevo, esta computadora debe confirmar que eres tú, y no puede hacerlo.`;
-      case "fr":
-        return `Infinitary ne peut plus lire les secrets et les décisions enregistrées conservés sur cet ordinateur, aucune utilisation n’est donc autorisée. Pour les restaurer depuis une sauvegarde ou recommencer, cet ordinateur doit confirmer que c’est vous, ce qu’il ne peut pas faire.`;
-      case "ja":
-        return `Infinitary はこのコンピュータに保管されたシークレットと保存済みの判断を読み取れなくなったため、使用は許可されません。バックアップからの復元ややり直しにはこのコンピュータでのご本人確認が必要ですが、このコンピュータでは確認できません。`;
-      case "ko":
-        return `Infinitary가 이 컴퓨터에 보관된 시크릿과 저장된 결정을 더 이상 읽을 수 없어 사용이 허용되지 않습니다. 백업에서 복원하거나 다시 시작하려면 이 컴퓨터가 본인인지 확인해야 하지만, 이 컴퓨터는 확인할 수 없습니다.`;
-      case "pt-BR":
-        return `O Infinitary não consegue mais ler os segredos e as decisões salvas guardados neste computador, então nenhum uso é permitido. Para restaurá-los de um backup ou recomeçar, este computador precisa confirmar que é você, e ele não consegue.`;
-      case "vi":
-        return `Infinitary không thể đọc được các bí mật và quyết định đã lưu trên máy tính này nữa, nên mọi lượt dùng đều bị chặn. Để khôi phục từ bản sao lưu hoặc bắt đầu lại, máy tính này cần xác nhận đó là bạn, nhưng nó không làm được.`;
-      case "zh-Hans":
-        return `Infinitary 无法再读取保存在这台电脑上的密钥和已保存的决定，因此不允许任何使用。从备份恢复或重新开始需要这台电脑确认是你本人，而它做不到。`;
-      case "zh-Hant":
-        return `Infinitary 無法再讀取保存在這台電腦上的密鑰和已儲存的決定，因此不允許任何使用。從備份還原或重新開始需要這台電腦確認是你本人，而它做不到。`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáñ ñö ļöñĝéŕ ŕéáð ţĥé šéçŕéţš áñð šáṽéð ðéçîšîöñš ķéþţ öñ ţĥîš çöɱþûţéŕ, šö ñö ûšé îš áļļöŵéð. Ŕéšţöŕîñĝ ţĥéɱ ƒŕöɱ á ƀáçķûþ öŕ šţáŕţîñĝ öṽéŕ ñééðš ţĥîš çöɱþûţéŕ ţö çöñƒîŕɱ îţ îš ýöû, ŵĥîçĥ îţ çáññöţ ðö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary can no longer read the secrets and saved decisions kept on this computer, so no use is allowed. Restoring them from a backup or starting over needs this computer to confirm it is you, which it cannot do.‬`;
-    }
-    return `Infinitary can no longer read the secrets and saved decisions kept on this computer, so no use is allowed. Restoring them from a backup or starting over needs this computer to confirm it is you, which it cannot do.`;
-  }
-  function settingsSecretsRecoveryCannotConfirmRefused() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يتغير شيء. تتطلب الاستعادة من نسخة احتياطية أو البدء من جديد أن يتأكد هذا الحاسوب من أنك أنت، وهو لا يستطيع ذلك.`;
-      case "de":
-        return `Nichts wurde geändert. Um aus einer Sicherung wiederherzustellen oder neu zu beginnen, muss dieser Computer bestätigen, dass du es bist, und das kann er nicht.`;
-      case "es":
-        return `No cambió nada. Para restaurar desde una copia de seguridad o empezar de nuevo, esta computadora debe confirmar que eres tú, y no puede hacerlo.`;
-      case "fr":
-        return `Rien n’a changé. Pour restaurer depuis une sauvegarde ou recommencer, cet ordinateur doit confirmer que c’est vous, ce qu’il ne peut pas faire.`;
-      case "ja":
-        return `何も変更されていません。バックアップからの復元ややり直しにはこのコンピュータでのご本人確認が必要ですが、このコンピュータでは確認できません。`;
-      case "ko":
-        return `아무것도 바뀌지 않았습니다. 백업에서 복원하거나 다시 시작하려면 이 컴퓨터가 본인인지 확인해야 하지만, 이 컴퓨터는 확인할 수 없습니다.`;
-      case "pt-BR":
-        return `Nada mudou. Para restaurar de um backup ou recomeçar, este computador precisa confirmar que é você, e ele não consegue.`;
-      case "vi":
-        return `Không có gì thay đổi. Để khôi phục từ bản sao lưu hoặc bắt đầu lại, máy tính này cần xác nhận đó là bạn, nhưng nó không làm được.`;
-      case "zh-Hans":
-        return `没有任何更改。从备份恢复或重新开始需要这台电脑确认是你本人，而它做不到。`;
-      case "zh-Hant":
-        return `沒有任何變更。從備份還原或重新開始需要這台電腦確認是你本人，而它做不到。`;
-      case "en-XA":
-        return `[Ñöţĥîñĝ çĥáñĝéð. Ŕéšţöŕîñĝ ƒŕöɱ á ƀáçķûþ öŕ šţáŕţîñĝ öṽéŕ ñééðš ţĥîš çöɱþûţéŕ ţö çöñƒîŕɱ îţ îš ýöû, ŵĥîçĥ îţ çáññöţ ðö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Nothing changed. Restoring from a backup or starting over needs this computer to confirm it is you, which it cannot do.‬`;
-    }
-    return `Nothing changed. Restoring from a backup or starting over needs this computer to confirm it is you, which it cannot do.`;
-  }
-  function settingsSecretsRecoveryCannotConfirmThere(input2) {
-    const mac = input2.mac;
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يعد بإمكان Infinitary قراءة الأسرار والقرارات المحفوظة على ${mac}، لذا لا يُسمح بأي استخدام. تتطلب استعادتها من نسخة احتياطية أو البدء من جديد أن يتأكد ${mac} من أنك أنت، وهو لا يستطيع ذلك. ما يجب فعله على ${mac}:`;
-      case "de":
-        return `Infinitary kann die auf ${mac} aufbewahrten Secrets und gespeicherten Entscheidungen nicht mehr lesen, daher ist keine Nutzung erlaubt. Um sie aus einer Sicherung wiederherzustellen oder neu zu beginnen, muss ${mac} bestätigen, dass du es bist, und das kann er nicht. Was auf ${mac} zu tun ist:`;
-      case "es":
-        return `Infinitary ya no puede leer los secretos y las decisiones guardadas en ${mac}, así que no se permite ningún uso. Para restaurarlos desde una copia de seguridad o empezar de nuevo, ${mac} debe confirmar que eres tú, y no puede hacerlo. Qué hacer en ${mac}:`;
-      case "fr":
-        return `Infinitary ne peut plus lire les secrets et les décisions enregistrées conservés sur ${mac}, aucune utilisation n’est donc autorisée. Pour les restaurer depuis une sauvegarde ou recommencer, ${mac} doit confirmer que c’est vous, ce qu’il ne peut pas faire. Que faire sur ${mac} :`;
-      case "ja":
-        return `Infinitary は ${mac} に保管されたシークレットと保存済みの判断を読み取れなくなったため、使用は許可されません。バックアップからの復元ややり直しには ${mac} でのご本人確認が必要ですが、${mac} では確認できません。${mac} で行うこと:`;
-      case "ko":
-        return `Infinitary가 ${mac}에 보관된 시크릿과 저장된 결정을 더 이상 읽을 수 없어 사용이 허용되지 않습니다. 백업에서 복원하거나 다시 시작하려면 ${mac}이(가) 본인인지 확인해야 하지만, ${mac}은(는) 확인할 수 없습니다. ${mac}에서 할 일:`;
-      case "pt-BR":
-        return `O Infinitary não consegue mais ler os segredos e as decisões salvas guardados em ${mac}, então nenhum uso é permitido. Para restaurá-los de um backup ou recomeçar, ${mac} precisa confirmar que é você, e ele não consegue. O que fazer em ${mac}:`;
-      case "vi":
-        return `Infinitary không thể đọc được các bí mật và quyết định đã lưu trên ${mac} nữa, nên mọi lượt dùng đều bị chặn. Để khôi phục từ bản sao lưu hoặc bắt đầu lại, ${mac} cần xác nhận đó là bạn, nhưng nó không làm được. Việc cần làm trên ${mac}:`;
-      case "zh-Hans":
-        return `Infinitary 无法再读取保存在 ${mac} 上的密钥和已保存的决定，因此不允许任何使用。从备份恢复或重新开始需要 ${mac} 确认是你本人，而它做不到。在 ${mac} 上要做的事：`;
-      case "zh-Hant":
-        return `Infinitary 無法再讀取保存在 ${mac} 上的密鑰和已儲存的決定，因此不允許任何使用。從備份還原或重新開始需要 ${mac} 確認是你本人，而它做不到。在 ${mac} 上要做的事：`;
-      case "en-XA":
-        return `[Îñƒîñîţáŕý çáñ ñö ļöñĝéŕ ŕéáð ţĥé šéçŕéţš áñð šáṽéð ðéçîšîöñš ķéþţ öñ ${mac}, šö ñö ûšé îš áļļöŵéð. Ŕéšţöŕîñĝ ţĥéɱ ƒŕöɱ á ƀáçķûþ öŕ šţáŕţîñĝ öṽéŕ ñééðš ${mac} ţö çöñƒîŕɱ îţ îš ýöû, ŵĥîçĥ îţ çáññöţ ðö. Ŵĥáţ ţö ðö öñ ${mac}: ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Infinitary can no longer read the secrets and saved decisions kept on ‬${mac}‮, so no use is allowed. Restoring them from a backup or starting over needs ‬${mac}‮ to confirm it is you, which it cannot do. What to do on ‬${mac}‮:‬`;
-    }
-    return `Infinitary can no longer read the secrets and saved decisions kept on ${mac}, so no use is allowed. Restoring them from a backup or starting over needs ${mac} to confirm it is you, which it cannot do. What to do on ${mac}:`;
   }
   function settingsSecretsRecoveryFiles() {
     switch (currentLanguage()) {
@@ -135849,450 +135342,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Availability is unknown. Work uses Standard until an account confirms support.`;
   }
-  function settingsSpendAddPrices() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `أضف الأسعار`;
-      case "de":
-        return `Preise eintragen`;
-      case "es":
-        return `Añadir precios`;
-      case "fr":
-        return `Ajouter des prix`;
-      case "ja":
-        return `価格を追加`;
-      case "ko":
-        return `가격 추가`;
-      case "pt-BR":
-        return `Adicionar preços`;
-      case "vi":
-        return `Thêm giá`;
-      case "zh-Hans":
-        return `添加价格`;
-      case "zh-Hant":
-        return `新增價格`;
-      case "en-XA":
-        return `[Åðð þŕîçéš ~~~~]`;
-      case "ar-XB":
-        return `‮Add prices‬`;
-    }
-    return `Add prices`;
-  }
-  function settingsSpendModelNoPrice(input2) {
-    const model = input2.model;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${model} بلا سعر`;
-      case "de":
-        return `${model} hat keinen Preis`;
-      case "es":
-        return `${model} no tiene precio`;
-      case "fr":
-        return `${model} n’a pas de prix`;
-      case "ja":
-        return `${model}に価格がありません`;
-      case "ko":
-        return `${model}에 가격이 없습니다`;
-      case "pt-BR":
-        return `${model} não tem preço`;
-      case "vi":
-        return `${model} chưa có giá`;
-      case "zh-Hans":
-        return `${model} 没有价格`;
-      case "zh-Hant":
-        return `${model} 沒有價格`;
-      case "en-XA":
-        return `[${model} ĥáš ñö þŕîçé ~~~~~]`;
-      case "ar-XB":
-        return `${model}‮ has no price‬`;
-    }
-    return `${model} has no price`;
-  }
-  function settingsSpendModelsNoPrice(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} نموذج بلا سعر`;
-          case "one":
-            return `نموذج واحد بلا سعر`;
-          case "two":
-            return `نموذجان بلا سعر`;
-          case "few":
-            return `${count} نماذج بلا سعر`;
-          case "many":
-            return `${count} نموذجًا بلا سعر`;
-          default:
-            return `${count} نموذج بلا سعر`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Modell hat keinen Preis`;
-          default:
-            return `${count} Modelle haben keinen Preis`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} modelo no tiene precio`;
-          case "many":
-            return `${count} de modelos no tienen precio`;
-          default:
-            return `${count} modelos no tienen precio`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} modèle n’a pas de prix`;
-          case "many":
-            return `${count} modèles n’ont pas de prix`;
-          default:
-            return `${count} modèles n’ont pas de prix`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}件のモデルに価格がありません`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `모델 ${count}개에 가격이 없습니다`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} modelo não tem preço`;
-          case "many":
-            return `${count} modelos não têm preço`;
-          default:
-            return `${count} modelos não têm preço`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} mô hình chưa có giá`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 个模型没有价格`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 個模型沒有價格`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ɱöðéļ ĥáš ñö þŕîçé ~~~~~~~]`;
-          default:
-            return `[${count} ɱöðéļš ĥáṽé ñö þŕîçé ~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ model has no price‬`;
-          default:
-            return `${count}‮ models have no price‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} model has no price`;
-      default:
-        return `${count} models have no price`;
-    }
-  }
-  function settingsSpendMonth(input2) {
-    const amount = input2.amount;
-    switch (currentLanguage()) {
-      case "ar":
-        return `نحو ${amount} هذا الشهر، تقديري`;
-      case "de":
-        return `Etwa ${amount} diesen Monat, geschätzt`;
-      case "es":
-        return `Unos ${amount} este mes, estimado`;
-      case "fr":
-        return `Environ ${amount} ce mois-ci, estimé`;
-      case "ja":
-        return `今月は約${amount}(推定)`;
-      case "ko":
-        return `이번 달 약 ${amount}(추정)`;
-      case "pt-BR":
-        return `Cerca de ${amount} este mês, estimado`;
-      case "vi":
-        return `Khoảng ${amount} tháng này, ước tính`;
-      case "zh-Hans":
-        return `本月约 ${amount}(估算)`;
-      case "zh-Hant":
-        return `本月約 ${amount}(估算)`;
-      case "en-XA":
-        return `[Åƀöûţ ${amount} ţĥîš ɱöñţĥ, éšţîɱáţéð ~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮About ‬${amount}‮ this month, estimated‬`;
-    }
-    return `About ${amount} this month, estimated`;
-  }
-  function settingsSpendNoCounts(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} رد لم يذكر عدد الرموز`;
-          case "one":
-            return `رد واحد لم يذكر عدد الرموز`;
-          case "two":
-            return `ردّان لم يذكرا عدد الرموز`;
-          case "few":
-            return `${count} ردود لم تذكر عدد الرموز`;
-          case "many":
-            return `${count} ردًا لم تذكر عدد الرموز`;
-          default:
-            return `${count} رد لم يذكر عدد الرموز`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Antwort meldete keine Tokens`;
-          default:
-            return `${count} Antworten meldeten keine Tokens`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} respuesta no informó tokens`;
-          case "many":
-            return `${count} de respuestas no informaron tokens`;
-          default:
-            return `${count} respuestas no informaron tokens`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} réponse n’a indiqué aucun jeton`;
-          case "many":
-            return `${count} réponses n’ont indiqué aucun jeton`;
-          default:
-            return `${count} réponses n’ont indiqué aucun jeton`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}件の返答がトークン数を返しませんでした`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `응답 ${count}개가 토큰 수를 알리지 않았습니다`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} resposta não informou tokens`;
-          case "many":
-            return `${count} respostas não informaram tokens`;
-          default:
-            return `${count} respostas não informaram tokens`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} câu trả lời không báo số token`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 次回复未报告 token 数`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 次回覆未回報 token 數`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ŕéþļý ŕéþöŕţéð ñö ţöķéñš ~~~~~~~~~]`;
-          default:
-            return `[${count} ŕéþļîéš ŕéþöŕţéð ñö ţöķéñš ~~~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ reply reported no tokens‬`;
-          default:
-            return `${count}‮ replies reported no tokens‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} reply reported no tokens`;
-      default:
-        return `${count} replies reported no tokens`;
-    }
-  }
-  function settingsSpendNoEstimate() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لا تقدير لهذا الشهر`;
-      case "de":
-        return `Diesen Monat keine Schätzung`;
-      case "es":
-        return `Sin estimación este mes`;
-      case "fr":
-        return `Aucune estimation ce mois-ci`;
-      case "ja":
-        return `今月の推定はありません`;
-      case "ko":
-        return `이번 달 추정치 없음`;
-      case "pt-BR":
-        return `Sem estimativa este mês`;
-      case "vi":
-        return `Chưa có ước tính tháng này`;
-      case "zh-Hans":
-        return `本月暂无估算`;
-      case "zh-Hant":
-        return `本月尚無估算`;
-      case "en-XA":
-        return `[Ñö éšţîɱáţé ţĥîš ɱöñţĥ ~~~~~~~~]`;
-      case "ar-XB":
-        return `‮No estimate this month‬`;
-    }
-    return `No estimate this month`;
-  }
-  function settingsSpendNoPrice(input2) {
-    const count = formatNumber(input2.count);
-    switch (currentLanguage()) {
-      case "ar":
-        switch (pluralCategory(input2.count)) {
-          case "zero":
-            return `${count} رد بلا سعر`;
-          case "one":
-            return `رد واحد بلا سعر`;
-          case "two":
-            return `ردّان بلا سعر`;
-          case "few":
-            return `${count} ردود بلا سعر`;
-          case "many":
-            return `${count} ردًا بلا سعر`;
-          default:
-            return `${count} رد بلا سعر`;
-        }
-      case "de":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} Antwort hatte keinen Preis`;
-          default:
-            return `${count} Antworten hatten keinen Preis`;
-        }
-      case "es":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} respuesta no tenía precio`;
-          case "many":
-            return `${count} de respuestas no tenían precio`;
-          default:
-            return `${count} respuestas no tenían precio`;
-        }
-      case "fr":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} réponse n’avait pas de prix`;
-          case "many":
-            return `${count} réponses n’avaient pas de prix`;
-          default:
-            return `${count} réponses n’avaient pas de prix`;
-        }
-      case "ja":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count}件の返答に価格がありませんでした`;
-        }
-      case "ko":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `응답 ${count}개에 가격이 없었습니다`;
-        }
-      case "pt-BR":
-        switch (pluralCategory(input2.count)) {
-          case "one":
-            return `${count} resposta não tinha preço`;
-          case "many":
-            return `${count} respostas não tinham preço`;
-          default:
-            return `${count} respostas não tinham preço`;
-        }
-      case "vi":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} câu trả lời không có giá`;
-        }
-      case "zh-Hans":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 次回复没有价格`;
-        }
-      case "zh-Hant":
-        switch (pluralCategory(input2.count)) {
-          default:
-            return `${count} 次回覆沒有價格`;
-        }
-      case "en-XA":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `[${count} ŕéþļý ĥáð ñö þŕîçé ~~~~~~~]`;
-          default:
-            return `[${count} ŕéþļîéš ĥáð ñö þŕîçé ~~~~~~~]`;
-        }
-      case "ar-XB":
-        switch (pluralCategory(input2.count, "en")) {
-          case "one":
-            return `${count}‮ reply had no price‬`;
-          default:
-            return `${count}‮ replies had no price‬`;
-        }
-    }
-    switch (pluralCategory(input2.count)) {
-      case "one":
-        return `${count} reply had no price`;
-      default:
-        return `${count} replies had no price`;
-    }
-  }
-  function settingsSpendNothing() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يُسجَّل شيء هذا الشهر`;
-      case "de":
-        return `Diesen Monat nichts erfasst`;
-      case "es":
-        return `Nada registrado este mes`;
-      case "fr":
-        return `Rien d’enregistré ce mois-ci`;
-      case "ja":
-        return `今月の記録はありません`;
-      case "ko":
-        return `이번 달 기록 없음`;
-      case "pt-BR":
-        return `Nada registrado este mês`;
-      case "vi":
-        return `Tháng này chưa ghi nhận gì`;
-      case "zh-Hans":
-        return `本月暂无记录`;
-      case "zh-Hant":
-        return `本月尚無紀錄`;
-      case "en-XA":
-        return `[Ñöţĥîñĝ ŕéçöŕðéð ţĥîš ɱöñţĥ ~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Nothing recorded this month‬`;
-    }
-    return `Nothing recorded this month`;
-  }
   function settingsSteppedDownKept() {
     switch (currentLanguage()) {
       case "ar":
@@ -138366,7 +137415,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "pt-BR":
         return `Entra na pasta própria desta linha; o Antigravity do seu terminal continua como está`;
       case "vi":
-        return `Đăng nhập vào thư mục riêng của dòng này; Antigravity trong cửa sổ dòng lệnh của bạn vẫn giữ nguyên`;
+        return `Cũng đổi tài khoản mà Antigravity trong terminal của bạn đang dùng`;
       case "zh-Hans":
         return `登录到此行自己的文件夹；终端的 Antigravity 保持不变`;
       case "zh-Hant":
@@ -157961,64 +157010,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Waiting for ${event}`;
   }
-  function taskQueueWaitFilingUnread() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `لم يطّلع عليها نائب القبطان بعد`;
-      case "de":
-        return `Dein erster Offizier hat sie sich noch nicht angesehen`;
-      case "es":
-        return `Tu primer oficial aún no la ha revisado`;
-      case "fr":
-        return `Votre second ne l’a pas encore examinée`;
-      case "ja":
-        return `一等航海士はまだ確認していません`;
-      case "ko":
-        return `일등항해사가 아직 살펴보지 않았어요`;
-      case "pt-BR":
-        return `Seu imediato ainda não olhou`;
-      case "vi":
-        return `Thuyền phó của bạn chưa xem qua`;
-      case "zh-Hans":
-        return `你的大副还没有看过`;
-      case "zh-Hant":
-        return `你的大副還沒看過`;
-      case "en-XA":
-        return `[Ýöûŕ ƒîŕšţ ɱáţé ĥáš ñöţ ļööķéð áţ îţ ýéţ ~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Your first mate has not looked at it yet‬`;
-    }
-    return `Your first mate has not looked at it yet`;
-  }
-  function taskQueueWaitFilingYours() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تنتظر أن تضغط على بدء`;
-      case "de":
-        return `Wartet auf dein Starten`;
-      case "es":
-        return `Espera a que pulses Iniciar`;
-      case "fr":
-        return `Attend que vous appuyiez sur Démarrer`;
-      case "ja":
-        return `あなたが開始を押すのを待っています`;
-      case "ko":
-        return `시작을 누르기를 기다려요`;
-      case "pt-BR":
-        return `Aguarda você pressionar Iniciar`;
-      case "vi":
-        return `Đang chờ bạn nhấn Bắt đầu`;
-      case "zh-Hans":
-        return `等待你按下开始`;
-      case "zh-Hant":
-        return `等待你按下開始`;
-      case "en-XA":
-        return `[Ŵáîţš ƒöŕ ýöûŕ Šţáŕţ ~~~~~~~]`;
-      case "ar-XB":
-        return `‮Waits for your Start‬`;
-    }
-    return `Waits for your Start`;
-  }
   function taskQueueWaitPlanParts() {
     switch (currentLanguage()) {
       case "ar":
@@ -163608,36 +162599,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The update was let go: work still ran after ${minutes} minutes, and it carries on. Update now stops that work and updates; it carries on after the restart.`;
   }
-  function updateLinuxInstallerNeeds(input2) {
-    const needs = input2.needs;
-    switch (currentLanguage()) {
-      case "ar":
-        return `توقف مثبّت النظام، فلم يتغير شيء. لم يتمكن من تثبيت ما يحتاجه هذا الإصدار: ${needs}.`;
-      case "de":
-        return `Das Installationsprogramm des Systems hat angehalten, daher hat sich nichts geändert. Es konnte nicht installieren, was diese Version braucht: ${needs}.`;
-      case "es":
-        return `El instalador del sistema se detuvo, así que nada cambió. No pudo instalar lo que necesita esta versión: ${needs}.`;
-      case "fr":
-        return `L’installateur du système s’est arrêté, donc rien n’a changé. Il n’a pas pu installer ce dont cette version a besoin : ${needs}.`;
-      case "ja":
-        return `システムのインストーラーが止まったため、何も変更されていません。このバージョンに必要な次のものをインストールできませんでした：${needs}。`;
-      case "ko":
-        return `시스템 설치 프로그램이 멈춰서 아무것도 바뀌지 않았어요. 이 버전에 필요한 다음 항목을 설치하지 못했어요: ${needs}.`;
-      case "pt-BR":
-        return `O instalador do sistema parou, então nada mudou. Ele não conseguiu instalar o que esta versão precisa: ${needs}.`;
-      case "vi":
-        return `Trình cài đặt của hệ thống đã dừng nên không có gì thay đổi. Nó không cài được những gì phiên bản này cần: ${needs}.`;
-      case "zh-Hans":
-        return `系统的安装程序已停止，所以没有任何更改。它无法安装此版本需要的以下内容：${needs}。`;
-      case "zh-Hant":
-        return `系統的安裝程式已停止，所以沒有任何變更。它無法安裝此版本需要的以下項目：${needs}。`;
-      case "en-XA":
-        return `[Ţĥé šýšţéɱ'š îñšţáļļéŕ šţöþþéð, šö ñöţĥîñĝ çĥáñĝéð. Îţ çöûļð ñöţ îñšţáļļ ŵĥáţ ţĥîš ṽéŕšîöñ ñééðš: ${needs}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮The system's installer stopped, so nothing changed. It could not install what this version needs: ‬${needs}‮.‬`;
-    }
-    return `The system's installer stopped, so nothing changed. It could not install what this version needs: ${needs}.`;
-  }
   function updateNow() {
     switch (currentLanguage()) {
       case "ar":
@@ -168467,8 +167428,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiPriceName,
     accountsCustomApiPriceOutput,
     accountsCustomApiPriceTitle,
-    accountsCustomApiProfileRefused,
-    accountsCustomApiProfileRefusedSaid,
     accountsCustomApiProfileSizes,
     accountsCustomApiProfilesFailed,
     accountsCustomApiProtocol,
@@ -168537,7 +167496,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiStopAndDisconnect,
     accountsCustomApiStorage,
     accountsCustomApiTestSlow,
-    accountsCustomApiTestSlowAtLevel,
     accountsCustomApiThisModel,
     accountsCustomApiThisModelLower,
     accountsCustomApiTokenCommand,
@@ -168660,13 +167618,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskedChoseOn,
     cardAskedFrom,
     cardAskedPicture,
-    cardAskedRepliedOn,
     cardAskedShowAll,
     cardAskedShowLess,
     cardAskedThrough,
     cardAskedYouAsked,
     cardAskedYouChose,
-    cardAskedYouReplied,
     cardAskedYouSaid,
     cardAsksMoreHow,
     cardAsksMoreWaiting,
@@ -169334,7 +168290,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewStateWorking,
     crewSummaryAnotherTask,
     crewSummaryBlockedBy,
-    crewSummaryFirstmate,
     crewSummaryPartOf,
     crewSummaryParts,
     crewSummaryReviewing,
@@ -169544,7 +168499,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesMoveSpace,
     devicesMoveSpaceHere,
     devicesMoveStoppedAnswering,
-    devicesMoveWaitingInCopy,
     devicesNearbyPort,
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
@@ -170423,8 +169377,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectsSetupWorkTitleClone,
     projectsSetupWorkTitleFolder,
     projectsSetupWorkTitleNew,
-    projectsWorkingBranchMissing,
-    projectsWorkingBranchUpdate,
     recordAgeDays,
     recordAgeHours,
     recordAgeJustNow,
@@ -172009,10 +170961,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsTagsSuggestWords,
     settingsProjectsTagsTasks,
     settingsProjectsTasksLabel,
-    settingsProjectsWorkingBranch,
-    settingsProjectsWorkingBranchDescription,
-    settingsProjectsWorkingBranchEmpty,
-    settingsProjectsWorkingBranchInvalid,
     settingsProjectsWorkspace,
     settingsProjectsWorkspaceDescription,
     settingsReaderApprove,
@@ -172140,7 +171088,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsCrewOffBody,
     settingsSecretsCrewOffNix,
     settingsSecretsCrewOffNote,
-    settingsSecretsCrewOffNoteThere,
     settingsSecretsCrewOffOther,
     settingsSecretsCrewOffPackage,
     settingsSecretsCrewOffTitle,
@@ -172180,9 +171127,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsReading,
     settingsSecretsRecoveredAt,
     settingsSecretsRecoveredSource,
-    settingsSecretsRecoveryCannotConfirm,
-    settingsSecretsRecoveryCannotConfirmRefused,
-    settingsSecretsRecoveryCannotConfirmThere,
     settingsSecretsRecoveryFiles,
     settingsSecretsRecoveryNeeded,
     settingsSecretsRecoveryNeededThere,
@@ -172280,14 +171224,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSpeedShared,
     settingsSpeedUnavailable,
     settingsSpeedUnknown,
-    settingsSpendAddPrices,
-    settingsSpendModelNoPrice,
-    settingsSpendModelsNoPrice,
-    settingsSpendMonth,
-    settingsSpendNoCounts,
-    settingsSpendNoEstimate,
-    settingsSpendNoPrice,
-    settingsSpendNothing,
     settingsSteppedDownKept,
     settingsSteppedDownLabel,
     settingsSteppedDownNothing,
@@ -172994,8 +171930,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskPostureReviewUnnamed,
     taskPostureWaitingFor,
     taskQueueWaitEvent,
-    taskQueueWaitFilingUnread,
-    taskQueueWaitFilingYours,
     taskQueueWaitPlanParts,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
@@ -173167,7 +172101,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateLetGoFeedUnnamed,
     updateLetGoLimit,
     updateLetGoLimitUnnamed,
-    updateLinuxInstallerNeeds,
     updateNow,
     updateSavingUntil,
     updateSourceAhead,
@@ -173594,8 +172527,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiPriceName": [],
     "accountsCustomApiPriceOutput": [],
     "accountsCustomApiPriceTitle": [],
-    "accountsCustomApiProfileRefused": ["profile"],
-    "accountsCustomApiProfileRefusedSaid": ["profile", "reason"],
     "accountsCustomApiProfileSizes": ["context", "output", "profile"],
     "accountsCustomApiProfilesFailed": [],
     "accountsCustomApiProtocol": [],
@@ -173664,7 +172595,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiStopAndDisconnect": [],
     "accountsCustomApiStorage": [],
     "accountsCustomApiTestSlow": ["model"],
-    "accountsCustomApiTestSlowAtLevel": ["level", "levels", "model", "reached"],
     "accountsCustomApiThisModel": [],
     "accountsCustomApiThisModelLower": [],
     "accountsCustomApiTokenCommand": [],
@@ -173787,13 +172717,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskedChoseOn": ["card"],
     "cardAskedFrom": ["key"],
     "cardAskedPicture": [],
-    "cardAskedRepliedOn": ["card"],
     "cardAskedShowAll": [],
     "cardAskedShowLess": [],
     "cardAskedThrough": ["count"],
     "cardAskedYouAsked": [],
     "cardAskedYouChose": [],
-    "cardAskedYouReplied": [],
     "cardAskedYouSaid": [],
     "cardAsksMoreHow": [],
     "cardAsksMoreWaiting": ["count"],
@@ -174461,7 +173389,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewStateWorking": [],
     "crewSummaryAnotherTask": [],
     "crewSummaryBlockedBy": [],
-    "crewSummaryFirstmate": [],
     "crewSummaryPartOf": [],
     "crewSummaryParts": [],
     "crewSummaryReviewing": [],
@@ -174671,7 +173598,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesMoveSpace": ["computer", "free", "needs", "short"],
     "devicesMoveSpaceHere": ["computer", "free", "needs", "short"],
     "devicesMoveStoppedAnswering": ["computer"],
-    "devicesMoveWaitingInCopy": ["computer"],
     "devicesNearbyPort": [],
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
@@ -175550,8 +174476,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectsSetupWorkTitleClone": ["name", "work"],
     "projectsSetupWorkTitleFolder": ["name", "work"],
     "projectsSetupWorkTitleNew": ["work"],
-    "projectsWorkingBranchMissing": ["branch"],
-    "projectsWorkingBranchUpdate": ["branch", "name"],
     "recordAgeDays": ["count"],
     "recordAgeHours": ["count"],
     "recordAgeJustNow": [],
@@ -177136,10 +176060,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsTagsSuggestWords": ["project"],
     "settingsProjectsTagsTasks": ["count"],
     "settingsProjectsTasksLabel": [],
-    "settingsProjectsWorkingBranch": [],
-    "settingsProjectsWorkingBranchDescription": [],
-    "settingsProjectsWorkingBranchEmpty": [],
-    "settingsProjectsWorkingBranchInvalid": [],
     "settingsProjectsWorkspace": [],
     "settingsProjectsWorkspaceDescription": [],
     "settingsReaderApprove": [],
@@ -177267,7 +176187,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsCrewOffBody": [],
     "settingsSecretsCrewOffNix": [],
     "settingsSecretsCrewOffNote": [],
-    "settingsSecretsCrewOffNoteThere": ["mac"],
     "settingsSecretsCrewOffOther": [],
     "settingsSecretsCrewOffPackage": [],
     "settingsSecretsCrewOffTitle": [],
@@ -177307,9 +176226,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsReading": [],
     "settingsSecretsRecoveredAt": ["at"],
     "settingsSecretsRecoveredSource": ["source"],
-    "settingsSecretsRecoveryCannotConfirm": [],
-    "settingsSecretsRecoveryCannotConfirmRefused": [],
-    "settingsSecretsRecoveryCannotConfirmThere": ["mac"],
     "settingsSecretsRecoveryFiles": [],
     "settingsSecretsRecoveryNeeded": [],
     "settingsSecretsRecoveryNeededThere": ["mac"],
@@ -177407,14 +176323,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSpeedShared": [],
     "settingsSpeedUnavailable": ["speed"],
     "settingsSpeedUnknown": [],
-    "settingsSpendAddPrices": [],
-    "settingsSpendModelNoPrice": ["model"],
-    "settingsSpendModelsNoPrice": ["count"],
-    "settingsSpendMonth": ["amount"],
-    "settingsSpendNoCounts": ["count"],
-    "settingsSpendNoEstimate": [],
-    "settingsSpendNoPrice": ["count"],
-    "settingsSpendNothing": [],
     "settingsSteppedDownKept": [],
     "settingsSteppedDownLabel": [],
     "settingsSteppedDownNothing": ["name"],
@@ -178121,8 +177029,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskPostureReviewUnnamed": [],
     "taskPostureWaitingFor": ["who"],
     "taskQueueWaitEvent": ["event"],
-    "taskQueueWaitFilingUnread": [],
-    "taskQueueWaitFilingYours": [],
     "taskQueueWaitPlanParts": [],
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
@@ -178294,7 +177200,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateLetGoFeedUnnamed": ["minutes"],
     "updateLetGoLimit": ["minutes", "tasks"],
     "updateLetGoLimitUnnamed": ["minutes"],
-    "updateLinuxInstallerNeeds": ["needs"],
     "updateNow": [],
     "updateSavingUntil": ["time"],
     "updateSourceAhead": ["branch"],
