@@ -29843,6 +29843,29 @@
               "update": {
                 "type": "string"
               },
+              "ability": {
+                "type": "object",
+                "properties": {
+                  "deviceId": {
+                    "type": "string"
+                  },
+                  "ability": {
+                    "type": "string",
+                    "enum": [
+                      "control",
+                      "work"
+                    ]
+                  },
+                  "on": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "deviceId",
+                  "ability",
+                  "on"
+                ]
+              },
               "updateNow": {
                 "type": "string"
               },
