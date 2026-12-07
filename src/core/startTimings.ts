@@ -55,7 +55,7 @@ export type LaunchMark = keyof typeof LAUNCH_MARKS;
  * window again, is not the launch.
  */
 export class LaunchMarks {
-  private readonly reached = new Map<LaunchMark, number>();
+  private readonly reached = new Set<LaunchMark>();
 
   /**
    * `now` reads milliseconds since the process started: Node's
@@ -67,18 +67,10 @@ export class LaunchMarks {
     private readonly now: () => number = () => performance.now(),
   ) {}
 
-  /** Records `mark` the first time it comes, and answers its time from the process's start. */
-  mark(mark: LaunchMark): number {
-    const kept = this.reached.get(mark);
-    if (kept !== undefined) return kept;
-    const at = Math.max(0, this.now());
-    this.reached.set(mark, at);
-    this.log(`[launch] ${LAUNCH_MARKS[mark]}: ${Math.round(at)} ms`);
-    return at;
-  }
-
-  /** Each moment reached so far, by its time from the process's start. */
-  read(): Partial<Record<LaunchMark, number>> {
-    return Object.fromEntries(this.reached);
+  /** Records `mark` the first time it comes. */
+  mark(mark: LaunchMark): void {
+    if (this.reached.has(mark)) return;
+    this.reached.add(mark);
+    this.log(`[launch] ${LAUNCH_MARKS[mark]}: ${Math.round(Math.max(0, this.now()))} ms`);
   }
 }

@@ -641,9 +641,13 @@ export async function startApp(
   let commandStart: Promise<boolean> | undefined;
   // Start it here never starts the command: its starter only keeps the run it opens beside.
   if (!besideRun && starter && !startsHere && !heldByWindow && gitForRun) {
-    startedAt = Date.now();
-    besideRun = true;
-    commandStart = starter.start();
+    // Where the service manager cannot be asked at all, as a Linux computer with no user systemd,
+    // this window runs its own first mate rather than open beside a start that fails every launch.
+    if ((await starter.startable?.()) ?? true) {
+      startedAt = Date.now();
+      besideRun = true;
+      commandStart = starter.start();
+    }
   } else if (!besideRun && !windowless && !startsHere)
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
       now: Date.now(),

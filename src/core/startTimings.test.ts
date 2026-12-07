@@ -52,12 +52,12 @@ describe("LaunchMarks", () => {
       () => ticks[index++] ?? 9_999,
     );
 
-    expect(marks.mark("appReady")).toBe(412.4);
-    expect(marks.mark("windowCreated")).toBe(530.6);
-    expect(marks.mark("firstFrame")).toBe(811.2);
-    expect(marks.mark("firstMateConnected")).toBe(1290.5);
+    marks.mark("appReady");
+    marks.mark("windowCreated");
+    marks.mark("firstFrame");
+    marks.mark("firstMateConnected");
     // A first mate that welcomes the window again is not the launch.
-    expect(marks.mark("firstMateConnected")).toBe(1290.5);
+    marks.mark("firstMateConnected");
 
     expect(lines).toEqual([
       "[launch] app ready: 412 ms",
@@ -65,11 +65,5 @@ describe("LaunchMarks", () => {
       "[launch] first frame: 811 ms",
       "[launch] first mate connected: 1291 ms",
     ]);
-    expect(marks.read()).toEqual({
-      appReady: 412.4,
-      windowCreated: 530.6,
-      firstFrame: 811.2,
-      firstMateConnected: 1290.5,
-    });
   });
 });

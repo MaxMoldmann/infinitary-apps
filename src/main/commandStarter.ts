@@ -10,6 +10,7 @@ import {
   restartRunAgent,
   runAgentAtLogin,
   runAgentInPlace,
+  runAgentStartable,
   setRunAgentAtLogin,
   startRunAgent,
   stopRunAgent,
@@ -34,6 +35,12 @@ import type { WorkContext } from "./workContext";
 export type CommandStarter = {
   /** Sets the agent up and starts the run; false where it cannot start here. */
   start: () => Promise<boolean>;
+  /**
+   * On Linux, whether the service manager can be asked to start the run at
+   * all, read in milliseconds: a window opened beside a start that can never
+   * run would start the app again on every launch.
+   */
+  startable?: () => Promise<boolean>;
   macStartReason?: (startedAt: number) => Promise<MacStartReason>;
   /**
    * On a Mac, asks launchd to start the run now, for a run that ended and was
@@ -159,6 +166,7 @@ export function commandStarter(options: {
           },
         }
       : {}),
+    ...("systemctl" in context ? { startable: () => runAgentStartable(context) } : {}),
     start: async () => {
       try {
         return (await startRunAgent(context)) === "running";
