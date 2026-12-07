@@ -341,6 +341,17 @@ The layer then hangs 16px under the top bar instead of centring on `STAGE_TOP`, 
 `html[data-card-maximized]` (with `data-rails-folded`, so the stage is the whole window) hides the rails and the main message (`design/styles.css`), which keep running with their state.
 The entry, its frame, its answers and its reply stay mounted: only the layer's style and the entry's widths change, the presentation shell's safety key counts the change so its height lands without easing, and the stage's lift transition is off for the drawing a change of size lands in.
 `holdReadingAnchor` keeps the body's reading place while its frame reflows at the new width.
+
+A maximized card uses a wide window without scaling anything (INF-10197's approved plan, question 4, Widen).
+Type keeps the size the display setting and Size (below) give it, and the card sizes stay 560, 800 and 1,040px.
+`entryView` marks a maximized entry's view `maximized`, the stage passes it to the card's body, and the frame bridge's `width` message carries it, so the body's document carries `data-inf-maximized` while its card is maximized and never otherwise.
+Under that mark `CARD_MAXIMIZED_STYLE` (`src/renderer/src/cards/prototypeSrcdoc.ts`) centers a reading body as a column of the 66-character measure: prose, questions, panels and folded sections stay in it.
+Tables, code, picture groups and lone pictures break out of the column to their own width, centered, up to 2,400px; a table is never narrower than a Full card, and a picture stands up to 720px tall instead of 360px.
+A drawing keeps the width `capFigures` gives it (its viewBox width), centered.
+A preview body (a style sheet, a canvas or a script outside every figure, as `isPreviewBody` reads it) lays out its own measure, so it takes the window up to 2,400px, centered.
+Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.
+The phone never maximizes a card, so its pages never carry the mark.
+`tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
 ## Whole-window size (FI3-489)

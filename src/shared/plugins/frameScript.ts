@@ -60,7 +60,9 @@ import { READ_VALUE_DECODER } from "./readTransfer";
  *   is told one; a told frame also caps every `width="100%"` drawing at its
  *   own viewBox width in px - then and whenever the document resizes - so a
  *   510-unit drawing draws at 1:1 in a wide card instead of growing with it
- *   (the captain's Q7 A of 2026-09-28).
+ *   (the captain's Q7 A of 2026-09-28). While the card is maximized the
+ *   document also carries `data-inf-maximized`, the card stylesheet's mark
+ *   for centering the body in a wide window.
  * - `inf.state` / `inf.onState(cb)` - VIEW state the host pushes down, the one
  *   channel that runs host to frame without a read behind it (the now
  *   panel's selected row, task-system P4): the shell owns which row is
@@ -596,6 +598,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      document.documentElement.toggleAttribute("data-inf-maximized", data.maximized === true);
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -958,4 +961,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
+export const FRAME_BRIDGE_SHA256 = "sha256-MTKwv/0fowOwcOckjvBgD0sPXalqQH3R7FhVUfoIMBk=";

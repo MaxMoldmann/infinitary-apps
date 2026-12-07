@@ -733,7 +733,12 @@ export type HostMessage =
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "theme"; theme: "dark" | "light"; colors?: string }
   /** The card is shown: a held page releases its scripts and animations. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "activate" }
-  | { fm: typeof FRAME_BRIDGE_VERSION; type: "width"; width: CardWidth }
+  /**
+   * The card's shown size; `maximized` while the card is maximized, where the
+   * card stylesheet centers the body in the window (docs/renderer.md,
+   * "Maximized cards").
+   */
+  | { fm: typeof FRAME_BRIDGE_VERSION; type: "width"; width: CardWidth; maximized?: true }
   /** The box the card's chrome holds over the document's top right, in CSS pixels. */
   | { fm: typeof FRAME_BRIDGE_VERSION; type: "inset"; width: number; height: number }
   /**

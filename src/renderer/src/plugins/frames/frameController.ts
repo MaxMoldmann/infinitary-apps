@@ -239,6 +239,8 @@ export type FrameMountSpec = {
    * carries one; the bridge caps full-width drawings only in a frame told it.
    */
   width?: CardWidth;
+  /** The card is maximized: pushed with the width as the document's `data-inf-maximized`. */
+  maximized?: boolean;
   /**
    * The box the card's chrome holds over the top right of the document, in
    * CSS pixels from its top and right edges (a merge card's risk chart,
@@ -368,6 +370,10 @@ export type FrameControllerDeps = {
 };
 
 const V = FRAME_BRIDGE_VERSION;
+
+function widthMessage(width: CardWidth, maximized: boolean): HostMessage {
+  return { fm: V, type: "width", width, ...(maximized ? { maximized: true as const } : {}) };
+}
 
 const hostUpdates = new Set<(controller: FrameController) => void>();
 
@@ -548,9 +554,9 @@ export class FrameController {
   }
 
   /** Pushes a card's shown size; a document not yet born gets it on its `ready`. */
-  setWidth(width: CardWidth | undefined): void {
-    this.spec = { ...this.spec, ...(width ? { width } : {}) };
-    if (this.ready && width) this.port.post({ fm: V, type: "width", width });
+  setWidth(width: CardWidth | undefined, maximized = false): void {
+    this.spec = { ...this.spec, ...(width ? { width } : {}), maximized };
+    if (this.ready && width) this.port.post(widthMessage(width, maximized));
   }
 
   /** Pushes the chrome's box over the document; a document not yet born gets it on its `ready`. */
@@ -663,7 +669,8 @@ export class FrameController {
             ...(this.spec.form.readOnly ? { readOnly: true as const } : {}),
           });
         }
-        if (this.spec.width) this.port.post({ fm: V, type: "width", width: this.spec.width });
+        if (this.spec.width)
+          this.port.post(widthMessage(this.spec.width, this.spec.maximized === true));
         if (this.spec.inset) this.port.post({ fm: V, type: "inset", ...this.spec.inset });
         if (this.spec.markup !== undefined)
           this.port.post({ fm: V, type: "markup", html: this.spec.markup });

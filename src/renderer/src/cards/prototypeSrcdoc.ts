@@ -7,6 +7,7 @@ import {
   type FrameTheme,
 } from "@shared/plugins/frameDocument";
 import { frameStylesheet } from "../plugins/frames/frameStylesheet";
+import { CARD_SIZES } from "./cardGeometry";
 
 /**
  * A card body is agent-authored HTML, rendered VERBATIM inside an
@@ -104,6 +105,67 @@ export const CARD_MEASURE_STYLE = `
 `;
 
 /**
+ * The widest a maximized card lets a picture group, a table, code or a
+ * preview grow (INF-10197's approved plan, question 4, Widen).
+ */
+export const MAXIMIZED_WIDEST_PX = 2_400;
+
+/**
+ * How tall a picture stands in a maximized card: twice the stage's 360 px
+ * cap (the frame stylesheet's `img`), so a picture there draws larger than
+ * on the stage. A frame cannot read the window's height without measuring
+ * itself, since it sizes to its content.
+ */
+export const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
+
+/**
+ * A maximized card in a wide window (INF-10197's approved plan, question 4,
+ * Widen; docs/renderer.md, "Maximized cards"). The document carries
+ * `data-inf-maximized` while its card is maximized; nothing scales, so type
+ * keeps the size the display setting and the app's Size give it.
+ *
+ * A reading body is a column of the prose measure centered in the window:
+ * prose, questions, panels and folded sections stay in it. Tables, code,
+ * picture groups and lone pictures break out to their own width up to
+ * MAXIMIZED_WIDEST_PX, a table never narrower than a Full card, so it reads
+ * no narrower than on the stage, and a drawing to the width `capFigures` gives it,
+ * each centered on the column. Breakouts move by `left` and `translate`
+ * from the centre of the box holding them, so one inside a folded section
+ * centers too. A preview body (a style sheet, a canvas or a script outside
+ * every figure, as `isPreviewBody` reads it) lays out its own measure, so
+ * it takes the window up to MAXIMIZED_WIDEST_PX, centered.
+ *
+ * The body is positioned so the change bars, placed absolutely, stay beside
+ * its text; the risk chart's spacer takes only the part of the chart's box
+ * that reaches over the column.
+ */
+const READING = "html[data-inf-maximized] body:not(:has(style, canvas, script:not(figure script)))";
+const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
+export const CARD_MAXIMIZED_STYLE = `
+  html[data-inf-maximized] body {
+    position: relative; max-width: ${MAXIMIZED_WIDEST_PX}px; margin-inline: auto;
+  }
+  ${READING} {
+    max-width: calc(66ch + 2 * var(--space-1));
+    --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
+  }
+  ${READING} :is(table, pre) {
+    width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
+  }
+  ${READING} table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${READING} .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
+  ${READING} .inf-pictures > img:first-of-type { max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; }
+  ${READING} img:not(.inf-pictures > img, :is(a, button, summary, label, p, li, td, th) img) {
+    max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
+  }
+  ${READING} svg[width="100%"]:not(svg svg) { width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT} }
+  ${READING} [data-inf-inset] {
+    width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
+  }
+`;
+
+/**
  * The change bars (design skill ResponseCard, "revised line"): a 2 px
  * `--accent` rule the height of each new part, all in one column in the
  * margin, 8 px left of the text. The body's text moves right by the gutter
@@ -174,7 +236,7 @@ let cardStyle: string | undefined;
 
 /** The design system's stylesheet and the card's measure; a body's own `<style>` rides its markup. */
 export function cardStylesheet(): string {
-  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}`;
+  cardStyle ??= `${frameStylesheet()}\n${CARD_MEASURE_STYLE}\n${CARD_CHANGES_STYLE}\n${CARD_INSET_STYLE}\n${AFTER_MERGE_STYLE}\n${REVISION_HIGHLIGHT_STYLE}\n${CARD_MAXIMIZED_STYLE}`;
   return cardStyle;
 }
 

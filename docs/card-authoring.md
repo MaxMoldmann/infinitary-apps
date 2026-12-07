@@ -773,6 +773,11 @@ After a restore, entries open at Default card size, which still decides the rest
 The state survives a restart, and turning the switch either way starts from restored.
 The host's stored width and the author's width hints do not change.
 
+A maximized card in a wide window keeps the author's measure and scales nothing (`docs/renderer.md`, "Maximized cards").
+Prose, questions and panels read in a centered 66-character column, drawings keep their own width, centered, and tables, code and pictures take more room, centered, up to 2,400 px.
+A preview takes the window up to 2,400 px, centered, so a preview's own layout should hold up at that width.
+The body's document carries `data-inf-maximized` while its card is maximized, which a preview's own style sheet may read.
+
 Default-wide cards yield to docked panels, up to 800px, folding panels only when less than 560px remains.
 Content-required or dragged widths still fold panels below 720px as before.
 Regular cards now fold panels when they cannot retain their requested width (FI3-489); this also applies to a drag of 560px or less.

@@ -144,6 +144,8 @@ type BodyProps = {
   sql?: readonly string[];
   /** The size the card is shown at: the document's `data-width`. */
   width?: CardWidth;
+  /** The card is maximized: the document's `data-inf-maximized` (docs/renderer.md, "Maximized cards"). */
+  maximized?: boolean;
   /**
    * Where each part new since the captain last saw the card starts in
    * `body` (`Card.changes.marks`): each gets a change bar.
@@ -597,6 +599,7 @@ function cardFrameSpec(
     // Only the data files this body names, as the host kept them.
     data: new Set(cardDataNames(props.body)),
     ...(props.width ? { width: props.width } : {}),
+    ...(props.maximized ? { maximized: true } : {}),
     ...(props.frameInset ? { inset: props.frameInset } : {}),
     // The action's own outcome goes back to the frame; a body the captain
     // cannot act on is refused, never silently taken.

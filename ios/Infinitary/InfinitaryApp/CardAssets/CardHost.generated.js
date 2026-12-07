@@ -184134,6 +184134,7 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
     } else if (data.type === "width") {
       sized = true;
       document.documentElement.setAttribute("data-width", String(data.width));
+      document.documentElement.toggleAttribute("data-inf-maximized", data.maximized === true);
       capFigures();
     } else if (data.type === "inset") {
       // The box the card's chrome holds over this document's top right: the
@@ -184489,7 +184490,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-fxPPQkb5J4bIArsTg6Xe4xRw8NOFVvtgstLJwQmLjcc=";
+  const FRAME_BRIDGE_SHA256 = "sha256-MTKwv/0fowOwcOckjvBgD0sPXalqQH3R7FhVUfoIMBk=";
   const APP_FRAME_SCHEME = "app-frame";
   const CARD_PICTURE_HOST = "images";
   const CARD_MEDIA_HOST = "media";
@@ -190994,6 +190995,7 @@ a:hover {
     ].join("\n");
     return cached;
   }
+  const CARD_SIZES = { full: 1040 };
   const CHANGE_GUTTER_PX = 8;
   const CARD_MEASURE_STYLE = `
   /* HtmlCardBody owns the vertical inset outside this auto-sized viewport.
@@ -191004,6 +191006,33 @@ a:hover {
      narrower box would let it rise beside the thumbnails, so the line keeps
      the group's width and its text keeps the measure. */
   .inf-pictures > figcaption { max-width: none; padding-right: max(0px, calc(100% - 66ch)); }
+`;
+  const MAXIMIZED_WIDEST_PX = 2400;
+  const MAXIMIZED_PICTURE_HEIGHT_PX = 720;
+  const READING = "html[data-inf-maximized] body:not(:has(style, canvas, script:not(figure script)))";
+  const BREAKOUT = "position: relative; left: 50%; translate: -50% 0;";
+  const CARD_MAXIMIZED_STYLE = `
+  html[data-inf-maximized] body {
+    position: relative; max-width: ${MAXIMIZED_WIDEST_PX}px; margin-inline: auto;
+  }
+  ${READING} {
+    max-width: calc(66ch + 2 * var(--space-1));
+    --inf-breakout: min(${MAXIMIZED_WIDEST_PX}px, 100vw - 2 * var(--space-3));
+  }
+  ${READING} :is(table, pre) {
+    width: max-content; min-width: 100%; max-width: var(--inf-breakout); ${BREAKOUT}
+  }
+  ${READING} table { min-width: min(${CARD_SIZES.full}px, var(--inf-breakout)); }
+  ${READING} .inf-pictures { width: var(--inf-breakout); justify-content: center; ${BREAKOUT} }
+  ${READING} .inf-pictures > figcaption { max-width: 66ch; margin-inline: auto; padding-right: 0; }
+  ${READING} .inf-pictures > img:first-of-type { max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; }
+  ${READING} img:not(.inf-pictures > img, :is(a, button, summary, label, p, li, td, th) img) {
+    max-width: var(--inf-breakout); max-height: ${MAXIMIZED_PICTURE_HEIGHT_PX}px; ${BREAKOUT}
+  }
+  ${READING} svg[width="100%"]:not(svg svg) { width: calc(100vw - 2 * var(--space-3)); ${BREAKOUT} }
+  ${READING} [data-inf-inset] {
+    width: max(0px, calc(var(--inf-inset-width, 0px) - var(--space-1) - (100vw - 100%) / 2));
+  }
 `;
   const CARD_CHANGES_STYLE = `
   body:has([data-inf-bars]) { padding-left: calc(var(--space-1) + ${CHANGE_GUTTER_PX}px); }
@@ -191043,7 +191072,8 @@ ${CARD_MEASURE_STYLE}
 ${CARD_CHANGES_STYLE}
 ${CARD_INSET_STYLE}
 ${AFTER_MERGE_STYLE}
-${REVISION_HIGHLIGHT_STYLE}`;
+${REVISION_HIGHLIGHT_STYLE}
+${CARD_MAXIMIZED_STYLE}`;
     return cardStyle;
   }
   const REVISION_HIGHLIGHT_STYLE = `
