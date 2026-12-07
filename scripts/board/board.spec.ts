@@ -265,6 +265,13 @@ async function inFront(app: ElectronApplication): Promise<void> {
 }
 
 /**
+ * The cover ends itself after this long, so a board stopped before it could
+ * end the cover never leaves a grey screen behind: longer than the reading
+ * at rest it covers.
+ */
+const COVER_LIMIT_S = Math.ceil((SETTLE_MS + REST_MS) / 1000) + 60;
+
+/**
  * Covers the app's window with another program's window over the whole
  * screen, as another app in front of it does; the cover is a program of its
  * own, so none of its processes is counted. macOS tells a window it is
@@ -272,13 +279,6 @@ async function inFront(app: ElectronApplication): Promise<void> {
  * not, leaves the page visible, so the cover is a plain opaque window drawn
  * through osascript.
  */
-/**
- * The cover ends itself after this long, so a board stopped before it could
- * end the cover never leaves a grey screen behind: longer than the reading
- * at rest it covers.
- */
-const COVER_LIMIT_S = Math.ceil((SETTLE_MS + REST_MS) / 1000) + 60;
-
 function coverWindow(): { stop: () => void } {
   const script = `ObjC.import("Cocoa");
 const ns = $.NSApplication.sharedApplication;
