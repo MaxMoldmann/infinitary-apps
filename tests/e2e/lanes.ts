@@ -272,6 +272,17 @@ export const FAR_LINUX_JOURNEYS = [
   "run-work-ssh.spec.ts",
 ];
 
+/**
+ * Desktop journeys that grade the main thread's own processor time against a
+ * fixed line. GitHub's Mac, a three-processor guest, spends about twice the
+ * project Mac's processor time on the same work, so there the freeze journey
+ * reached its 250 ms line on about one batch run in three with no app change
+ * (batch #796). Where the desktop lane splits across GitHub's Macs, these run
+ * in its last group, on the project's Mac (scripts/journey-groups.ts,
+ * docs/testing.md, "Journey groups by measured time").
+ */
+export const PROJECT_MAC_JOURNEYS = ["main-thread-freeze.spec.ts"];
+
 /** Shared by execution and INF-658's measured Mac placement. */
 export const E2E_MAX_WORKERS = 10;
 
