@@ -1,4 +1,10 @@
-import type { DeviceAbility } from "@shared/deviceAbilities";
+import {
+  type AbilityChoice,
+  type DeviceAbility,
+  GRANT_BOTH,
+  grantOf,
+  grantOnly,
+} from "@shared/deviceAbilities";
 import { anotherUserHere, HERE } from "@shared/deviceNames";
 import {
   type DeviceAddresses,
@@ -178,6 +184,11 @@ export function DevicesTab() {
 
 /** What an add by its address carries beyond the address: each the captain's own answer. */
 type AddWith = { leave?: boolean; confirm?: string; password?: string };
+
+/** What an add sends of its form's switches: only a choice that turned one off, so an older home still adds. */
+function abilitiesToSend(choice: AbilityChoice): { abilities?: AbilityChoice } {
+  return grantOnly(choice) ? { abilities: choice } : {};
+}
 
 function canEditAddress(device: DeviceView): boolean {
   return Boolean(device.remoteLogin || device.heldOnLocalNetwork);
@@ -432,6 +443,12 @@ function HomeDevicesTab() {
     return () => clearInterval(tick);
   }, [panel]);
 
+  // What the add form allows the computer it adds (docs/devices.md, "Choosing what it can do"),
+  // read by each call of an add, which a later question of the same add repeats.
+  const [addAbilities, setAddAbilities] = useState<AbilityChoice>(GRANT_BOTH);
+  const addAbilitiesNow = useRef(addAbilities);
+  addAbilitiesNow.current = addAbilities;
+
   const make = useCallback(
     async (what: DevicePanelMake, copy = false) => {
       setProblem(null);
@@ -441,11 +458,17 @@ function HomeDevicesTab() {
         const open = usePanel.getState().panel;
         if (open?.state === "open") await window.infinitary.devices.stop(open.invite.id);
         const invite = await window.infinitary.devices.invite(
-          what === "link" || what === "phone"
-            ? { kind: "mac", ...(what === "phone" ? { phone: true } : {}) }
-            : what === "command"
-              ? { kind: "mac", command: "another-mac" }
-              : { kind: "work", command: "another-user" },
+          what === "phone"
+            ? { kind: "mac", phone: true }
+            : what === "link"
+              ? { kind: "mac", ...abilitiesToSend(addAbilitiesNow.current) }
+              : what === "command"
+                ? {
+                    kind: "mac",
+                    command: "another-mac",
+                    ...abilitiesToSend(addAbilitiesNow.current),
+                  }
+                : { kind: "work", command: "another-user" },
         );
         if (copy) {
           try {
@@ -546,6 +569,7 @@ function HomeDevicesTab() {
         ...(leave ? { leave: true as const } : {}),
         ...(confirm ? { confirm } : {}),
         ...(password ? { password } : {}),
+        ...abilitiesToSend(addAbilitiesNow.current),
       });
       useAddTry.getState().settle(mine, { address, answer });
     } catch (caught) {
@@ -765,6 +789,7 @@ function HomeDevicesTab() {
     else {
       setAddressDraft("");
       setPortDraft("");
+      setAddAbilities(GRANT_BOTH);
     }
     setAskingAddress(true);
   }, [cancelWorkerUpdate, keepTyped]);
@@ -926,7 +951,10 @@ function HomeDevicesTab() {
       return;
     }
     if ("addressForm" in arrival) {
-      if (takeArrival()) openAddressForm();
+      if (!takeArrival()) return;
+      openAddressForm();
+      // The first mate's card asked for a computer that only takes work or only controls.
+      if (arrival.can) setAddAbilities(grantOf(arrival.can));
       return;
     }
     if ("ability" in arrival) {
@@ -1065,6 +1093,8 @@ function HomeDevicesTab() {
       onAddressDraft={setAddressDraft}
       onPortDraft={setPortDraft}
       onCancelAddress={cancelAddress}
+      addAbilities={addAbilities}
+      onAddAbilities={setAddAbilities}
       onAddAt={(address) => {
         if (packageUpdate) void update(packageUpdate.id, { address });
         else void addAt(address);

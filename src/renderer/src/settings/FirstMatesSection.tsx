@@ -108,9 +108,11 @@ function FirstMateRowView({
   const [leaving, setLeaving] = useState(false);
   const away = mac !== null && (mac.contact === "lost" || mac.contact === "closed");
   const tone = away ? "warn" : reachTone(row);
+  // A first mate this computer only takes work for has no reach from here to speak of.
   const detail = [
-    reachWords(row),
+    row.cannotControl ? null : reachWords(row),
     row.runsWork ? m.settingsFirstMatesRunsWork() : null,
+    row.cannotControl ? m.settingsFirstMatesCannotControl() : null,
     row.listedAsWork ? m.settingsFirstMatesListedAsWork({ name: row.name }) : null,
   ]
     .filter(Boolean)

@@ -14661,6 +14661,22 @@
                   "another-mac",
                   "another-user"
                 ]
+              },
+              "abilities": {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "boolean"
+                  },
+                  "work": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "control",
+                  "work"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -14757,6 +14773,22 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024
+              },
+              "abilities": {
+                "type": "object",
+                "properties": {
+                  "control": {
+                    "type": "boolean"
+                  },
+                  "work": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "control",
+                  "work"
+                ],
+                "additionalProperties": false
               }
             },
             "additionalProperties": false
@@ -28952,6 +28984,13 @@
                             "type": "boolean",
                             "const": true
                           },
+                          "addFormCan": {
+                            "type": "string",
+                            "enum": [
+                              "control",
+                              "work"
+                            ]
+                          },
                           "update": {
                             "type": "string",
                             "minLength": 1,
@@ -30592,6 +30631,13 @@
                             "addressForm": {
                               "type": "boolean",
                               "const": true
+                            },
+                            "addFormCan": {
+                              "type": "string",
+                              "enum": [
+                                "control",
+                                "work"
+                              ]
                             },
                             "update": {
                               "type": "string",
@@ -122766,6 +122812,13 @@
                                   "type": "boolean",
                                   "const": true
                                 },
+                                "addFormCan": {
+                                  "type": "string",
+                                  "enum": [
+                                    "control",
+                                    "work"
+                                  ]
+                                },
                                 "update": {
                                   "type": "string",
                                   "minLength": 1,
@@ -133655,6 +133708,13 @@
                                     "local",
                                     "private"
                                   ]
+                                },
+                                "can": {
+                                  "type": "string",
+                                  "enum": [
+                                    "control",
+                                    "work"
+                                  ]
                                 }
                               },
                               "required": [
@@ -139754,6 +139814,13 @@
                   "local",
                   "private"
                 ]
+              },
+              "can": {
+                "type": "string",
+                "enum": [
+                  "control",
+                  "work"
+                ]
               }
             },
             "required": [
@@ -141486,6 +141553,13 @@
                           "addressForm": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "addFormCan": {
+                            "type": "string",
+                            "enum": [
+                              "control",
+                              "work"
+                            ]
                           },
                           "update": {
                             "type": "string",
