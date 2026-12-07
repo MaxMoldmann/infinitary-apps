@@ -234,6 +234,27 @@ async function behindCardReading(launched: LaunchedApp, roots: { window: number;
   }
 }
 
+/**
+ * Playwright turns on focus emulation for every page it attaches to, and
+ * Chromium keeps an emulating page visible, so a minimized or covered
+ * window would still read shown and keep drawing. A person's window has no
+ * such session. A setting belongs to the session that sent it, so this turns
+ * it off through Playwright's own session, reached through its in-process
+ * objects; it throws if they change shape rather than read a hidden window
+ * as shown.
+ */
+async function endFocusEmulation(page: Page): Promise<void> {
+  type Session = { send: (method: string, params: object) => Promise<unknown> };
+  const connection = (page as unknown as { _connection?: { toImpl?: (o: unknown) => unknown } })
+    ._connection;
+  const impl = connection?.toImpl?.(page) as
+    | { delegate?: { _mainFrameSession?: { _client?: Session } } }
+    | undefined;
+  const session = impl?.delegate?._mainFrameSession?._client;
+  if (!session) throw new Error("Playwright's page session is out of reach; focus emulation stays on.");
+  await session.send("Emulation.setFocusEmulationEnabled", { enabled: false });
+}
+
 /** Puts the app's window in front, shown and focused, as a person's app is while they look at it. */
 async function inFront(app: ElectronApplication): Promise<void> {
   await app.evaluate(({ app: electronApp, BrowserWindow }) => {
@@ -375,6 +396,7 @@ async function launchAndRest() {
     if (!last) throw new Error("no relaunch to read at rest");
     try {
       await firstmateIdle(last.page);
+      await endFocusEmulation(last.page);
       const roots = { window: last.app.process().pid ?? 0, run: runPid(userDataDir) };
       await inFront(last.app);
       const front = await restReading(last.app, roots);
