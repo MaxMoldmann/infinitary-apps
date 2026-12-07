@@ -254,6 +254,7 @@ export class ChangeChecks {
           change: words,
           pending: named(checks.items.filter((check) => check.state === "pending")),
           ...(noneStarted(checks) ? { noneStarted: true } : {}),
+          ...(change.number === undefined ? { branch: true as const } : {}),
           ...(failing.length > 0 ? { failing } : {}),
           ...(batch ? { batch } : {}),
         };
@@ -636,7 +637,9 @@ export class ChangeChecks {
           ...(noCheckRan(checks.items) && this.projectRunsNoChecks(checked)
             ? [PROJECT_NO_CHECKS_WORDS]
             : []),
-          ...(empty ? emptyWords(audience) : watchWords(forge, audience, watched, earlyOwed)),
+          ...(empty
+            ? emptyWords(audience, change.number === undefined)
+            : watchWords(forge, audience, watched, earlyOwed)),
           ...(audience === "crewmate" && !stillRunning && checksWaitingToStart(checks.items).length
             ? [manualHoldWords(checksWaitingToStart(checks.items))]
             : []),
@@ -1076,9 +1079,16 @@ function noneStarted(checks: { items: { state: ForgeCheckState }[]; complete?: b
 /**
  * What a watched reading with no check started says (INF-4215): checks may
  * still be on their way, so the watch stands, but if this pull request runs
- * none, only an absentChecks declaration or a report ends the wait.
+ * none, only an absentChecks declaration or a report ends the wait. A pushed
+ * branch that joins a batch says what its declaration covers: the branch, never
+ * the batch pull request, which runs the project's pull request checks.
  */
-function emptyWords(audience: Audience): string[] {
+function emptyWords(audience: Audience, branch: boolean): string[] {
+  if (audience === "crewmate" && branch) {
+    return [
+      `No check has started at this version of the pushed branch, and nothing declares that it has none. If checks are still to start, end your turn: the app is watching and wakes you when they finish, or when its watch ends with none started. If the project runs no checks on a pushed branch, declare that now with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks. That declaration covers this branch only: its batch pull request runs the project's pull request checks and merges once they pass. Add project true only when the evidence shows the project's pull requests run no checks either, such as a default branch with no workflow; then its batches merge with none. If you have no such evidence, report that this branch has no checks and nothing to declare instead of waiting; an empty reading alone stays pending.`,
+    ];
+  }
   if (audience === "crewmate") {
     return [
       `No check has started at this version, and nothing declares that it has none. If checks are still to start, end your turn: the app is watching and wakes you when they finish, or when its watch ends with none started. If this pull request runs no checks, declare that now with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks; add project true when the evidence shows the project's default branch runs none, so its later changes need no declaration. If you have no such evidence, report that this pull request has no checks and nothing to declare instead of waiting; an empty reading alone stays pending.`,

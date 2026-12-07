@@ -4033,6 +4033,9 @@
                     "since": {
                       "type": "number"
                     },
+                    "pushed": {
+                      "type": "number"
+                    },
                     "hold": {
                       "type": "object",
                       "properties": {
@@ -4328,6 +4331,9 @@
                           }
                         },
                         "at": {
+                          "type": "number"
+                        },
+                        "pushed": {
                           "type": "number"
                         },
                         "failed": {
@@ -4906,6 +4912,9 @@
                                 }
                               },
                               "at": {
+                                "type": "number"
+                              },
+                              "pushed": {
                                 "type": "number"
                               },
                               "failed": {
@@ -6259,6 +6268,9 @@
                       "since": {
                         "type": "number"
                       },
+                      "pushed": {
+                        "type": "number"
+                      },
                       "hold": {
                         "type": "object",
                         "properties": {
@@ -6554,6 +6566,9 @@
                             }
                           },
                           "at": {
+                            "type": "number"
+                          },
+                          "pushed": {
                             "type": "number"
                           },
                           "failed": {
@@ -7132,6 +7147,9 @@
                                   }
                                 },
                                 "at": {
+                                  "type": "number"
+                                },
+                                "pushed": {
                                   "type": "number"
                                 },
                                 "failed": {
@@ -8855,6 +8873,9 @@
                   "since": {
                     "type": "number"
                   },
+                  "pushed": {
+                    "type": "number"
+                  },
                   "hold": {
                     "type": "object",
                     "properties": {
@@ -9150,6 +9171,9 @@
                         }
                       },
                       "at": {
+                        "type": "number"
+                      },
+                      "pushed": {
                         "type": "number"
                       },
                       "failed": {
@@ -9728,6 +9752,9 @@
                               }
                             },
                             "at": {
+                              "type": "number"
+                            },
+                            "pushed": {
                               "type": "number"
                             },
                             "failed": {
@@ -10969,6 +10996,9 @@
                   "since": {
                     "type": "number"
                   },
+                  "pushed": {
+                    "type": "number"
+                  },
                   "hold": {
                     "type": "object",
                     "properties": {
@@ -11264,6 +11294,9 @@
                         }
                       },
                       "at": {
+                        "type": "number"
+                      },
+                      "pushed": {
                         "type": "number"
                       },
                       "failed": {
@@ -11842,6 +11875,9 @@
                               }
                             },
                             "at": {
+                              "type": "number"
+                            },
+                            "pushed": {
                               "type": "number"
                             },
                             "failed": {
@@ -21598,6 +21634,9 @@
                   "since": {
                     "type": "number"
                   },
+                  "pushed": {
+                    "type": "number"
+                  },
                   "hold": {
                     "type": "object",
                     "properties": {
@@ -21893,6 +21932,9 @@
                         }
                       },
                       "at": {
+                        "type": "number"
+                      },
+                      "pushed": {
                         "type": "number"
                       },
                       "failed": {
@@ -22471,6 +22513,9 @@
                               }
                             },
                             "at": {
+                              "type": "number"
+                            },
+                            "pushed": {
                               "type": "number"
                             },
                             "failed": {
