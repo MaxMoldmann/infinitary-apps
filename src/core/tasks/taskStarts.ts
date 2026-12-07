@@ -345,7 +345,9 @@ export class TaskStarts {
       const held = input.crashHeld
         ? saidLine(
             said(
-              actor === "captain" ? "taskRecordLeftBacklogHeldYou" : "taskRecordLeftBacklogHeldFirstmate",
+              actor === "captain"
+                ? "taskRecordLeftBacklogHeldYou"
+                : "taskRecordLeftBacklogHeldFirstmate",
             ),
           )
         : undefined;
