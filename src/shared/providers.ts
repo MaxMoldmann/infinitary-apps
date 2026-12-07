@@ -348,7 +348,10 @@ export function catalogEntry(id: string): ProviderCatalogEntry | undefined {
  * resumed session names no model; a Pi session reads its routed provider, and
  * one off the catalog or naming none has no search.
  */
-export function crewSearchFor(providerId: string | undefined, backend: BackendId): CrewSearch | null {
+export function crewSearchFor(
+  providerId: string | undefined,
+  backend: BackendId,
+): CrewSearch | null {
   const entry =
     backend === "pi"
       ? providerId

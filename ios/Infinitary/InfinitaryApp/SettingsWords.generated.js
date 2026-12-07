@@ -17120,7 +17120,8 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
-      accountMode: "spread"
+      accountMode: "spread",
+      crewSearch: null
     },
     {
       id: "xai",
@@ -17128,7 +17129,8 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
-      accountMode: "spread"
+      accountMode: "spread",
+      crewSearch: null
     },
     {
       id: CLAUDE_PROVIDER_ID,
@@ -17136,7 +17138,9 @@ ${events}` : prompt;
       tier: "subscription",
       backend: "claude",
       roles: ["firstmate", "crewmate"],
-      accountMode: "spread"
+      accountMode: "spread",
+      crewSearch: { tool: "WebSearch", loadsBy: "ToolSearch" }
+      // i18n-exempt: the client's tool names
     },
     {
       // Pi offers a device code or a pasted Kimi Code key; the chip starts
@@ -17147,7 +17151,8 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      codeSignIn: { site: "Kimi" }
+      codeSignIn: { site: "Kimi" },
+      crewSearch: null
     },
     {
       // Pi's Copilot sign-in presents itself to GitHub as VS Code's Copilot
@@ -17162,7 +17167,8 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      codeSignIn: { site: "GitHub", enterprise: true }
+      codeSignIn: { site: "GitHub", enterprise: true },
+      crewSearch: null
     },
     {
       // Pi's own provider: a pasted OpenCode key, the only way in (INF-6873).
@@ -17173,8 +17179,9 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      keySignIn: { site: "OpenCode Console" }
+      keySignIn: { site: "OpenCode Console" },
       // i18n-exempt: a product's own page name
+      crewSearch: null
     },
     {
       // Google's own installed Antigravity program, in its mode for other
@@ -17188,7 +17195,10 @@ ${events}` : prompt;
       backend: "antigravity",
       roles: ["firstmate", "crewmate"],
       accountMode: "one_active",
-      signInWarning: ANTIGRAVITY_SIGN_IN_WARNING
+      signInWarning: ANTIGRAVITY_SIGN_IN_WARNING,
+      // The program's own search tool (INF-10079).
+      crewSearch: { tool: "search_web" }
+      // i18n-exempt: a tool's own name
     },
     {
       id: "openrouter",
@@ -17196,7 +17206,8 @@ ${events}` : prompt;
       tier: "key",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
-      accountMode: "spread"
+      accountMode: "spread",
+      crewSearch: null
     },
     {
       id: BEDROCK_PROVIDER_ID,
@@ -17204,7 +17215,8 @@ ${events}` : prompt;
       tier: "key",
       backend: "pi",
       roles: ["firstmate", "crewmate"],
-      accountMode: "spread"
+      accountMode: "spread",
+      crewSearch: null
     }
   ];
   const API_KEY_LABEL = "API key";

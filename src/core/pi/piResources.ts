@@ -446,12 +446,18 @@ export const CREWMATE_BROWSER_LINE = crewmateBrowserLine();
  * it works from addresses it knows and reports what it could not find.
  */
 export function crewmateSearchLine(search: CrewSearch | null, browser: boolean): string {
-  const find = search
-    ? `To find pages on the web, search with your \`${search.tool}\` tool${search.loadsBy ? `, which ${search.loadsBy} loads by name` : ""}, and read the pages it finds from your shell.`
-    : "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
-  return browser
-    ? `${find} Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.`
-    : find;
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  const loads = search?.loadsBy ? `, which ${search.loadsBy} loads by name` : "";
+  // i18n-exempt: served to a crewmate model, not shown to a person
+  const withTool = `To find pages on the web, search with your \`${search?.tool}\` tool${loads}, and read the pages it finds from your shell.`;
+  const withNone =
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    "You have no web search tool: to find pages on the web, use addresses you know, read them from your shell, and say in your report what you could not find.";
+  const useOnly =
+    // i18n-exempt: served to a crewmate model, not shown to a person
+    "Open this task's browser only to use a page, such as signing in, clicking or filling a form, never to search or to read a page your shell can fetch.";
+  const find = search ? withTool : withNone;
+  return browser ? `${find} ${useOnly}` : find;
 }
 
 /**
