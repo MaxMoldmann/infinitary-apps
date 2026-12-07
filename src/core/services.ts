@@ -6,6 +6,7 @@ import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
+import type { ComputerSignIns } from "@shared/signIns";
 import { startHomeClaudeCards } from "./accounts/homeClaudeCards";
 import { createOwnAccounts } from "./accounts/ownAccounts";
 import { providerViewsOf } from "./accounts/providerViews";
@@ -82,6 +83,7 @@ import { createMediatedFetch } from "./plugins/mediatedFetch";
 import { PluginRecords } from "./plugins/pluginRecords";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { startProgramQuestions } from "./program/programQuestions";
+import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { startHomeCredits } from "./quota/homeCredits";
 import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
 import { syncSignInAgainCards } from "./quota/needsReauth";
@@ -474,6 +476,9 @@ export async function createServices(
     settings,
     host.recordProcess ? (input) => recordReader.placed(input) : undefined,
   );
+  // A home connection's copies on computers that run work count against its
+  // one budget and are routed there by it (docs/quota.md, "A spending budget").
+  let budgetCopies: () => BudgetCopy[] = () => [];
   // The quota sensor, its catalog and the readings sessions push (docs/quota.md).
   const homeQuota = startHomeQuota({
     standIns,
@@ -487,8 +492,11 @@ export async function createServices(
       emit("inf:quota", snapshot);
     },
     allowanceReaderOffers: () => settings.allowanceReaderOffers(),
+    copies: () => budgetCopies(),
   });
   const quota = homeQuota.quota;
+  const laidBudgets = (signIns: ComputerSignIns | null) =>
+    withBudgetRows(signIns, homeQuota.budgetRowOf, ticker.now());
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
     served,
     accountsDir: paths.accountsDir,
@@ -563,6 +571,7 @@ export async function createServices(
     broadcastEvent,
     // A computer's Codex and Grok lists are judged by this Mac's rail.
     protectedIds: (providerId) => slots.protectedIds(providerId),
+    laid: laidBudgets,
     // Late-bound: the board's presentation refresh is set up with the crew below.
     scheduleWorkPresentation: () => scheduleWorkPresentation("devices"),
     // The build this Mac runs, which each computer is matched to (docs/devices.md, "Matching the home's build").
@@ -582,6 +591,7 @@ export async function createServices(
     remoteLogin,
     signIns: deviceSignIns,
   } = homeDevices;
+  budgetCopies = () => deviceSignIns.view().flatMap((computer) => budgetCopiesOf(computer.signIns));
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
   // A phone that left the list drops its Diagnostics install ID
   // (docs/sharing.md, "A phone's events"); an unreadable list drops none.
@@ -857,6 +867,7 @@ export async function createServices(
     repo: (id) => repos.get(id),
     catalog: quotaCatalogModels,
     protectedIds: (providerId) => slots.protectedIds(providerId),
+    laid: laidBudgets,
     selectors: () => homeRouting.selectors,
     running: (record): boolean => supervisor.placement.placementRunning(record),
     eligible: (record): boolean => supervisor.placement.automaticFor(record),
@@ -1564,6 +1575,7 @@ export async function createServices(
     auth,
     vault,
     setKeepGoingOnCredits: (...args) => setKeepGoingOnCredits(...args),
+    setBudget: (accountId, budget) => homeQuota.setBudget(accountId, budget),
     claudeSignInEnded: claudeCards.signInEnded,
     redeemSavedReset: (accountId, options) => {
       if (!savedResets) throw new Error("Infinitary is still starting.");

@@ -1,3 +1,4 @@
+import { takesBudget } from "@shared/budgetProviders";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { CatalogModelView, ModelsCatalogView, QuotaProviderView } from "@shared/quota";
 import { allowanceProviderOf, answersOnCredits } from "@shared/quota";
@@ -280,11 +281,13 @@ export function markCredits(
 
 /**
  * The allowance row id a served provider's rows carry: its quota provider's,
- * or a custom connection's own provider id, whose only rows are its
- * allowance reader's (docs/custom-api.md, "An allowance reader").
+ * or the provider's own id for one Infinitary reads no allowance for - a
+ * custom connection, OpenRouter or Amazon Bedrock - whose only rows with
+ * windows are an allowance reader's or a spending budget's (docs/quota.md,
+ * "A spending budget").
  */
 export function allowanceRowProviderOf(provider: string): string | undefined {
-  return allowanceProviderOf(provider) ?? (isCustomApiProvider(provider) ? provider : undefined);
+  return allowanceProviderOf(provider) ?? (takesBudget(provider) ? provider : undefined);
 }
 
 export function buildModelsCatalog(
@@ -304,9 +307,16 @@ export function buildModelsCatalog(
   const catalog: CatalogModelView[] = models.flatMap((model) => {
     const quotaId = allowanceRowProviderOf(model.provider);
     if (!quotaId) return [];
-    // A custom connection's model has a row only while its reader is set;
-    // without one it stays a model no allowance is read for (docs/routing.md).
-    if (isCustomApiProvider(quotaId) && !byQuotaId.has(quotaId)) return [];
+    // A pay-per-use model has a row only while a reader or a budget reads
+    // its account; without one it stays a model no allowance is read for
+    // (docs/routing.md). Amazon Bedrock always has a row, which says how it
+    // bills, so only one with windows counts.
+    const rows = byQuotaId.get(quotaId);
+    if (
+      takesBudget(quotaId) &&
+      !(isCustomApiProvider(quotaId) ? rows : rows?.some((row) => row.windows.length > 0))
+    )
+      return [];
     // When a held reading was measured is a routing record's fact, not the catalog's.
     const { heldReadingAt: _held, ...effective } = effectiveAcrossAccounts(
       byQuotaId.get(quotaId) ?? [],

@@ -197,6 +197,8 @@ export async function startHomeDevices(options: {
   broadcastEvent: (event: FmEvent) => void;
   /** The ids this Mac's rail protects for a provider: a computer's Codex and Grok lists are judged by it. */
   protectedIds: DeviceSignInsOptions["protectedIds"];
+  /** What this Mac lays over what a computer said (`DeviceSignInsOptions.laid`). */
+  laid?: DeviceSignInsOptions["laid"];
   /** The board's presentation refresh, set up with the crew. */
   scheduleWorkPresentation: () => void;
   /** This run's build when `pnpm dev`'s starter started it (`starterBuild`); absent otherwise. */
@@ -677,6 +679,7 @@ export async function startHomeDevices(options: {
     accountSignInEnded: (deviceId, accountId) => onAccountSignInEnded(deviceId, accountId),
     unanswered: (deviceId) => deviceSetup?.refresh(deviceId),
     protectedIds: options.protectedIds,
+    ...(options.laid ? { laid: options.laid } : {}),
     reachOf,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,
     restartingOf: (deviceId) => computers?.restartingOf(deviceId) === true,
