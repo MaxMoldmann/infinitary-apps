@@ -404,10 +404,15 @@ async function launchAndRest() {
       // A Mac whose screen is locked or asleep never tells a window it is
       // covered; there the window is minimized instead, which hides its page
       // the same way, and the reading names which it was.
-      const cover = coverWindow();
+      const minimizeOnly = process.env.INFINITARY_BOARD_COVER === "minimize";
+      const cover = minimizeOnly ? { stop: () => undefined } : coverWindow();
       try {
         const coveredAt = performance.now();
-        while (!(await pageHidden(last.app)) && performance.now() - coveredAt < 5_000)
+        while (
+          !minimizeOnly &&
+          !(await pageHidden(last.app)) &&
+          performance.now() - coveredAt < 5_000
+        )
           await wait(250);
         const how = (await pageHidden(last.app)) ? "covered" : "minimized";
         if (how === "minimized")
