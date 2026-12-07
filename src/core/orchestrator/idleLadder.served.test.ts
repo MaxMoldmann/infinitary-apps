@@ -423,7 +423,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
     it("keeps a crash-held lane held when its account serves again", async () => {
       const login = claudeLogin();
       const harness = await stopped(login.extras, claudeCrewmate());
-      const { supervisor, crewmate, taskId, inbox, ops } = harness;
+      const { supervisor, crewmate, taskId, inbox, ops, sorts } = harness;
       await supervisor.steer.steerCrewmate(taskId, "use the other library");
       await settle();
       await cutOffTurn(crewmate, taskId, { class: "refused" });
@@ -439,7 +439,11 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
       supervisor.reconcileCutOffs();
       await settle();
       await tenTicks(supervisor);
+      // The back wake names no held task: its guidance does not go out.
       expect(backWakes(ops)).toHaveLength(1);
+      expect(backWakes(ops)[0]).not.toContain(taskId);
+      expect(backWakes(ops)[0]).toContain("no crewmate is left waiting on it");
+      expect(sorts.filter((sort) => sort.rule === "provider-back")).toEqual([]);
       expect(crewmate.promptCalls).toHaveLength(prompts);
       expect(inbox.stuck(taskId)).toMatchObject({ crashes: 2 });
     });

@@ -918,9 +918,11 @@ export class InboxStore {
    * still backing off is due now, with its failures cleared. A crash hold
    * stays: the provider serving again answers nothing about the turn that
    * stopped the app twice, which only a steer, an unstick or a move the
-   * first mate or the captain asked for clears.
+   * first mate or the captain asked for clears. It answers whether the lane
+   * goes on: false while a crash hold stays, so the account's back wake
+   * leaves that task out, as the crash-held wake speaks for it.
    */
-  endOutage(recipient: string): void {
+  endOutage(recipient: string): boolean {
     this.changed();
     this.db
       .prepare(
@@ -931,6 +933,7 @@ export class InboxStore {
            AND stuck_crashes IS NULL`,
       )
       .run(recipient);
+    return this.stuck(recipient)?.crashes === undefined;
   }
 
   /**

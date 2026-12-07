@@ -154,6 +154,11 @@ export type MoveAsk = {
   model?: string;
   from?: string;
   offered?: string;
+  /**
+   * An account switch handed it on (`switchTaskAccount`), not a move asked
+   * for this task: a crash hold stays (`InboxStore.movedProvider`).
+   */
+  keepCrashHold?: true;
 };
 
 export type MoveTarget = {
