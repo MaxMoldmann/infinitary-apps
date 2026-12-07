@@ -309,11 +309,12 @@ It keeps the first way that visibly stops reasoning at None or starts it at High
 When the server's list names levels for the model, in the draft's last reading of it on Fetch from server or Save, the form says **Server lists** and those levels under the line's Reasoning setting.
 The effort, Responses and Messages ways then probe at High when it is listed, otherwise at the highest listed level, and keep a level map that sends each listed level by its own name and maps every other level to null, so Pi offers exactly those, Extra high and Max included; Off still sends `none`, which is how a probe asks a model that reasons unasked to stop.
 A switch way only turns reasoning on or off, so it keeps Low, Medium and High.
-The check then runs two requests at each listed level, Minimal included, each level with its own 60 seconds rather than what the probing budget left.
+The check then runs two requests at each listed level, Minimal included, each level with at most 60 seconds of its own, inside what Find's whole total has left after the first reply and probing.
+On a gateway whose requests each take most of half a minute, a later listed level can run out of that total; the way then fails and the model falls back to Model's own, as any failed way does.
 A level the server refuses with a 4xx answer, or whose replies fail the check, is dropped: it maps to null, the reasoning keeps it as `refused`, and the line says **Not offered: the server refused** and the level; a timeout, rate limit, network or server failure fails the way as before.
 When every listed level is refused, the way is not kept and the model falls back to Model's own, as any failed way does.
 When no way shows a change, as on a server that hides reasoning or a model that always reasons, and the list names levels, Save checks each listed level on the protocol's own level field: Chat's `reasoning_effort` (the effort way), Responses' `reasoning.effort`, and Messages' adaptive thinking with effort.
-These checks give each level its own 60 seconds after probing and before the fallback; on Chat that can follow a found switch way whose own level checks failed.
+These checks give each level at most 60 seconds of its own, inside what Find's whole total has left after probing and before the fallback; on Chat that can follow a found switch way whose own level checks failed.
 Each level the server accepts is kept as on a found way, refused ones are dropped and named the same way, and the reasoning is saved with `unseen`, so the line says **Level sent · reasoning not shown** instead of **Follows your reasoning level**.
 A level counted this way is one the list named and the server accepted with a passing check; nothing showed the server reason more or less at it.
 When the level way's own probe already saw a change and its level checks then failed for any reason, a timeout included, Save does not ask again; when no listed level is accepted, the model stays at Model's own.

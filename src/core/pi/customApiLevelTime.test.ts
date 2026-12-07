@@ -116,7 +116,7 @@ describe("#352 claim 4: each reasoning level gets its own check time", () => {
     expect(ms).toBe(10 * 29_999 + 60_000);
   });
 
-  it("gives each listed level Find checks its own time too", async () => {
+  it("checks every listed level Find finds inside Find's shared total", async () => {
     const listed = ["low", "medium", "high", "xhigh", "max"] as const;
     const { gateway, run } = check(
       candidate("anthropic-messages", "claude-gateway-model", {

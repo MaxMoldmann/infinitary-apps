@@ -519,7 +519,8 @@ export async function checkCustomApiModel(
       }
     // Finding runs inside the whole bound less one step, kept for the
     // fallback's second request: its first reply, probes and the found way's
-    // or listed levels' checks, each level with its own step.
+    // or listed levels' checks, each level with its own step cut short by
+    // what this shared total has left, so later levels can run out of it.
     const findingBound = deadline(Math.max(0, wholeMs - CUSTOM_CHECK_STEP_MS), whole);
     const baseline = await send(
       { ...generation(undefined), context },
@@ -531,8 +532,9 @@ export async function checkCustomApiModel(
     const discovery = deadline(DISCOVERY_TOTAL_MS, findingBound);
     /**
      * Checks a way's levels and keeps it: the listed ones it was given each
-     * get their own step rather than what probing left. A refused level maps
-     * to null and is named, and the proof is bound to the levels kept.
+     * get their own step, inside what finding's shared total has left after
+     * the first reply and probing. A refused level maps to null and is named,
+     * and the proof is bound to the levels kept.
      */
     const keep = async (
       way: CustomReasoningWay,
