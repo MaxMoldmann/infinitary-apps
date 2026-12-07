@@ -201453,6 +201453,12 @@ ${startersHtml()}`;
   function phoneReads(ask) {
     const listeners2 = /* @__PURE__ */ new Map();
     const resyncs = /* @__PURE__ */ new Set();
+    function onResync(listener) {
+      resyncs.add(listener);
+      return () => {
+        resyncs.delete(listener);
+      };
+    }
     function listen(channel, listener) {
       let set = listeners2.get(channel);
       if (!set) {
@@ -201524,12 +201530,7 @@ ${startersHtml()}`;
       },
       onEvent: (listener) => listen("inf:event", (payload) => listener(payload)),
       onPush: (channel, listener) => listen(channel, listener),
-      onResync: (listener) => {
-        resyncs.add(listener);
-        return () => {
-          resyncs.delete(listener);
-        };
-      }
+      onResync
     };
     return {
       executor: new ReadExecutor(readApi),
@@ -201539,7 +201540,8 @@ ${startersHtml()}`;
       },
       resync() {
         for (const listener of [...resyncs]) listener();
-      }
+      },
+      onResync
     };
   }
   function phonePressRule() {
