@@ -1,4 +1,5 @@
 import type { AccountView } from "@shared/accounts";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import { servedModelKey } from "@shared/quota";
@@ -130,7 +131,11 @@ export function computerBoardModels(
       const account = signIns.accounts.find((row) => row.id === served.accountId);
       if (!account || isCustomApiProvider(account.providerId)) continue;
       const models = served.models
-        .filter((model) => !catalogProviders.has(model.provider))
+        // A budget lists OpenRouter in this Mac's catalog for its own accounts only.
+        .filter(
+          (model) =>
+            !catalogProviders.has(model.provider) || model.provider === OPENROUTER_PROVIDER_ID,
+        )
         .map((model) => {
           const { speeds, speedsUntil, ...rest } = model;
           return {
@@ -167,10 +172,13 @@ export function computerPool(
   for (const account of fallback)
     if (!accounts.has(account.providerId))
       accounts.set(account.providerId, choice.account(account.providerId) ?? account.id);
-  const catalogProviders = new Set(models.map((model) => model.provider));
+  // OpenRouter joins this Mac's catalog only while one of its own accounts
+  // has a spending budget; a computer still routes it from its own list.
+  const listed = models.filter((model) => model.provider !== OPENROUTER_PROVIDER_ID);
+  const catalogProviders = new Set(listed.map((model) => model.provider));
   const extra: QuotaCatalogModel[] = [];
   const seen = new Set(
-    models
+    listed
       .filter((model) => accounts.has(model.provider))
       .map((model) => `${model.provider}/${model.id}`),
   );
@@ -196,7 +204,7 @@ export function computerPool(
       add(model.provider, model.id, model.name ?? model.id);
     }
   }
-  const offered = [...models.filter((model) => accounts.has(model.provider)), ...extra];
+  const offered = [...listed.filter((model) => accounts.has(model.provider)), ...extra];
   const quota = signIns?.quota;
   const catalog = buildModelsCatalog(
     offered,
