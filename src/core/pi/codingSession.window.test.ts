@@ -22,7 +22,7 @@ import {
 } from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import type { ModelSession, SessionEvent } from "../session/session";
+import type { ModelSession, SessionBounds, SessionEvent } from "../session/session";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
 import { createPiSessionFactory } from "./session";
 import type { ModelRuntime } from "./types";
@@ -87,16 +87,18 @@ async function open(
   w: { runtime: ModelRuntime; root: string },
   model: { provider: string; id: string },
   sessionFile?: string,
+  bounds?: SessionBounds,
 ): Promise<{ session: ModelSession; events: SessionEvent[] }> {
-  const session = await createPiSessionFactory({ agentDir: join(w.root, "pi") }).open(
-    codingSpec({
+  const session = await createPiSessionFactory({ agentDir: join(w.root, "pi") }).open({
+    ...codingSpec({
       binding: { backend: "pi", runtime: w.runtime },
       cwd: join(w.root, "work"),
       model: { provider: model.provider, id: model.id },
       recordDir: join(w.root, "record"),
       ...(sessionFile ? { resume: { backend: "pi" as const, sessionFile } } : {}),
     }),
-  );
+    ...(bounds ? { bounds } : {}),
+  });
   sessions.push(session);
   const events: SessionEvent[] = [];
   session.subscribe((event) => events.push(event));
@@ -155,7 +157,10 @@ it("ends the turn with no request at all when the conversation alone is past the
 const isSummary = (raw: string) => raw.includes("<conversation>");
 
 /** A conversation with older turns to fold, and a next prompt that only fits once they are folded. */
-async function nearlyFull(w: { runtime: ModelRuntime; root: string; stub: StubApi }) {
+async function nearlyFull(
+  w: { runtime: ModelRuntime; root: string; stub: StubApi },
+  bounds?: SessionBounds,
+) {
   const grown = await open(w, LARGE);
   for (let turn = 0; turn < 4; turn++) await grown.session.prompt(words(`TURN${turn}`, 8_000));
   expect(failures(grown.events)).toEqual([]);
@@ -163,7 +168,7 @@ async function nearlyFull(w: { runtime: ModelRuntime; root: string; stub: StubAp
   expect(record).toBeTruthy();
   grown.session.dispose();
   await grown.session.closed();
-  return open(w, MEDIUM, record);
+  return open(w, MEDIUM, record, bounds);
 }
 
 it("shortens a conversation that is too long for the next prompt, then sends it", async () => {
@@ -211,6 +216,28 @@ it("ends the turn as the context limit when the provider refuses the shortening 
       writeAnthropicError(res, 400, {
         type: "invalid_request_error",
         message: "prompt is too long: 52000 tokens > 48000 maximum",
+      });
+    else answerText(request, res, "Aye.");
+  });
+  await session.prompt(words("NEXT", 3_000));
+  expect(w.stub.requests.filter((request) => request.raw.includes("NEXT:"))).toEqual([]);
+  expect(failures(events)).toEqual([
+    expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
+  ]);
+});
+
+it("ends the turn as the context limit when the provider's connection closes on the shortening request as too big", async () => {
+  const w = await world();
+  // Pi retries a closed connection itself, with seconds of backoff, before it throws the words
+  // the catch reads; with no retries left the first close is the one it throws.
+  const { session, events } = await nearlyFull(w, { request: { retries: 0 } });
+  // Pi's Codex client's words for a WebSocket close 1009 (docs/inbox.md, "The honest retry"),
+  // carried here by the loopback provider's error body.
+  w.stub.answer((request, res) => {
+    if (isSummary(request.raw))
+      writeAnthropicError(res, 400, {
+        type: "invalid_request_error",
+        message: "WebSocket closed 1009 message too big",
       });
     else answerText(request, res, "Aye.");
   });

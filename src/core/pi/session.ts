@@ -29,6 +29,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
+import { isMessageTooBig } from "@shared/plainProblem";
 import { COPILOT_PROVIDER_ID } from "@shared/providers";
 import type { Reasoning } from "@shared/reasoning";
 import type { BashOutcome } from "../jobs/jobManager";
@@ -746,15 +747,16 @@ class PiRollingSession implements ModelSession {
       // Pi's two refusals before any request: nothing older to fold, so no shortening can help.
       if (error === "Nothing to compact (session too small)" || error === "Already compacted")
         return pastWindow;
-      // The summary request itself too long for the provider: Pi throws its overflow text, which
-      // a retry would only send again, so it is the context limit too.
+      // The summary request itself too long for the provider: Pi throws its overflow text, or the
+      // connection closes as too big (`isMessageTooBig`), which a retry would only send again, so
+      // it is the context limit too.
       const refused = {
         role: "assistant",
         stopReason: "error",
         errorMessage: error,
         provider: this.session.model?.provider,
       } as AssistantMessage;
-      if (isContextOverflow(refused)) return pastWindow;
+      if (isContextOverflow(refused) || isMessageTooBig(error)) return pastWindow;
       return { error };
     }
     return (await measure()).total <= room ? true : pastWindow;
