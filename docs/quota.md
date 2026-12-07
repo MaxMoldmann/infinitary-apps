@@ -239,7 +239,7 @@ The home turns the period's estimated spend into a reading in an allowance reade
   With a reading, the account's models join the home's quota catalog as a reader's do (`readerCustomModels`, `allowanceRowProviderOf`), and routing weighs them as measured: behind an even pace to the period's end they rank ahead, past it they yield (`docs/routing.md`, "Models no allowance is read for").
   At nothing left, the home records `no_headroom` on the account until the period's end, held as any spent allowance is ("The cut-off on the account"); a later reading with more left ends it (`AccountVault.noteReading`), and a Save that raises or removes the budget ends a hold the old budget set at once (`AccountVault.setBudget`), since a removed budget gives no reading.
   A copy of a home connection on a computer that runs work is routed there by the home's budget row, laid on the copy where that computer reads no row of its own (`withBudgetRows`, through `DeviceSignIns`' and Automatic placement's `laid`).
-  A spent budget holds the copy's account there the same way until the period's end (`withBudgetRows`), since work placed there reads the copy's cut-off, so a task there waits or stops at a safe point as one on the home does.
+  A spent budget lays the home's own hold, with the moment it began, on the copy's account there until the period's end (`withBudgetRows`), since work placed there reads the copy's cut-off, so a task there waits or stops at a safe point as one on the home does, and the first mate hears of the hold once.
 - **A reader wins.**
   A custom connection with an allowance reader takes no budget: its reader's reading is its row, and a saved budget waits unused until the reader is removed.
 - **Where it shows.**

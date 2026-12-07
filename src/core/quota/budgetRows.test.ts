@@ -117,7 +117,12 @@ describe("a home budget laid on a computer's copies", () => {
   });
 
   it("gives the copy the home's budget row under its own account and provider", () => {
-    const laid = withBudgetRows(mini(null), (id) => (id === HOME_ID ? homeRow : undefined), NOW);
+    const laid = withBudgetRows(
+      mini(null),
+      (id) => (id === HOME_ID ? homeRow : undefined),
+      () => undefined,
+      NOW,
+    );
     expect(laid?.quota?.providers).toMatchObject([
       {
         provider: "fm-custom-team-gateway-mini",
@@ -128,22 +133,46 @@ describe("a home budget laid on a computer's copies", () => {
     ]);
   });
 
-  it("holds the copy until the day ends once the home's budget is spent, as placed work reads the copy's cut-off", () => {
-    const spent = budgetRow(
-      account({ usd: 10, period: "day" }),
-      ledger([{ accountId: HOME_ID, cost: 12, records: 5, unpriced: 0, uncounted: 0 }]),
-      NOW,
-    ) as QuotaProviderView;
-    const laid = withBudgetRows(mini(null), () => spent, NOW);
-    expect(laid?.accounts.find((entry) => entry.id === COPY_ID)?.cutOff).toEqual({
-      class: "no_headroom",
-      since: NOW,
-      resetsAt: new Date(2026, 10, 19).getTime(),
-    });
-    // Budget left: the copy stays unheld.
+  it("holds the copy with the home's own hold until the day ends, the same hold at every reading", () => {
+    const MIDNIGHT = new Date(2026, 10, 19).getTime();
+    // The home began holding the account at 1pm, when the day's spend first reached the budget.
+    const homeHold = {
+      class: "no_headroom" as const,
+      since: NOW - 2 * 3_600_000,
+      resetsAt: MIDNIGHT,
+    };
+    const spentAt = (at: number) =>
+      budgetRow(
+        account({ usd: 10, period: "day" }),
+        ledger([{ accountId: HOME_ID, cost: 12, records: 5, unpriced: 0, uncounted: 0 }]),
+        at,
+      ) as QuotaProviderView;
+    const copyHold = (at: number) =>
+      withBudgetRows(
+        mini(null),
+        () => spentAt(at),
+        () => homeHold,
+        at,
+      )?.accounts.find((entry) => entry.id === COPY_ID)?.cutOff;
+    // Two quota refreshes five minutes apart lay one hold: the first mate hears of it once.
+    expect(copyHold(NOW)).toEqual(homeHold);
+    expect(copyHold(NOW + 5 * 60_000)).toEqual(homeHold);
+    // Budget left, or a home hold that is not the budget's: the copy stays unheld.
     expect(
-      withBudgetRows(mini(null), () => homeRow, NOW)?.accounts.find((entry) => entry.id === COPY_ID)
-        ?.cutOff,
+      withBudgetRows(
+        mini(null),
+        () => homeRow,
+        () => undefined,
+        NOW,
+      )?.accounts.find((entry) => entry.id === COPY_ID)?.cutOff,
+    ).toBeUndefined();
+    expect(
+      withBudgetRows(
+        mini(null),
+        () => spentAt(NOW),
+        () => ({ class: "signed_out", since: NOW }),
+        NOW,
+      )?.accounts.find((entry) => entry.id === COPY_ID)?.cutOff,
     ).toBeUndefined();
   });
 
@@ -167,6 +196,13 @@ describe("a home budget laid on a computer's copies", () => {
       fetchedAt: NOW,
       providers: [own],
     });
-    expect(withBudgetRows(signIns, () => homeRow, NOW)).toBe(signIns);
+    expect(
+      withBudgetRows(
+        signIns,
+        () => homeRow,
+        () => undefined,
+        NOW,
+      ),
+    ).toBe(signIns);
   });
 });

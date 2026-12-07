@@ -107,13 +107,16 @@ export function budgetCopiesOf(signIns: ComputerSignIns | null | undefined): Bud
  * the home's connections, so routing there weighs a copy by the one budget
  * its home connection holds. A row the computer read itself for that
  * account, an allowance reader's there, wins. A spent budget also lays the
- * home's no_headroom hold on the copy's account until the period ends, since
- * placed work reads the copy's cut-off, not the home's (docs/quota.md, "A
- * spending budget").
+ * home's standing no_headroom hold on the copy's account until the period
+ * ends, since placed work reads the copy's cut-off, not the home's
+ * (docs/quota.md, "A spending budget"). The home's hold keeps the moment it
+ * began across readings, and the first mate hears of a hold once per that
+ * moment, so the copy's must keep it too.
  */
 export function withBudgetRows(
   signIns: ComputerSignIns | null,
   rowOf: (homeAccountId: string) => QuotaProviderView | undefined,
+  holdOf: (homeAccountId: string) => AccountView["cutOff"],
   now: number,
 ): ComputerSignIns | null {
   if (!signIns) return signIns;
@@ -129,13 +132,17 @@ export function withBudgetRows(
     const account = signIns.accounts.find((entry) => entry.id === copy.accountId);
     const row = rowOf(copy.home);
     if (!account || !row) continue;
-    const window = row.windows[0];
-    if (!account.cutOff && window?.percentRemaining === 0 && (window.resetsAtMs ?? 0) > now)
-      held.set(account.id, {
-        class: "no_headroom",
-        since: row.measuredAt ?? now,
-        ...(window.resetsAtMs !== undefined ? { resetsAt: window.resetsAtMs } : {}),
-      });
+    const hold = holdOf(copy.home);
+    const resetsAt = row.windows[0]?.resetsAtMs;
+    // Only the hold the budget set: it ends where the budget's period does.
+    if (
+      !account.cutOff &&
+      hold?.class === "no_headroom" &&
+      resetsAt !== undefined &&
+      hold.resetsAt === resetsAt &&
+      resetsAt > now
+    )
+      held.set(account.id, { class: "no_headroom", since: hold.since, resetsAt });
     laid.push({
       ...row,
       provider: account.providerId,
