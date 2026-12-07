@@ -2,6 +2,7 @@ import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import { commandNoticeSchema } from "./commandNotice";
+import { type DeviceAbilities, deviceAbilitiesSchema } from "./deviceAbilities";
 import { COMPUTER, HERE } from "./deviceNames";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
@@ -34,9 +35,33 @@ export function deviceControls(kind: DeviceKind): boolean {
   return kind !== "work";
 }
 
-/** Whether a device of this kind may run work: a project may be set to run on it. */
+/**
+ * Whether a device of this kind has the background part that runs work:
+ * what updating, restarting, sign-ins, kept files and keeping a copy read.
+ * Whether the first mate may give it a task is `deviceTakesWork`.
+ */
 export function deviceRunsWork(kind: DeviceKind): boolean {
   return kind !== "view";
+}
+
+/**
+ * Whether the first mate may place a new task on a device (docs/devices.md,
+ * "What a computer can do"): it has the background part and its Can take
+ * work is on. A row with no switches, from a home before them, reads on.
+ */
+export function deviceTakesWork(device: {
+  kind: DeviceKind;
+  abilities?: DeviceAbilities | undefined;
+}): boolean {
+  return deviceRunsWork(device.kind) && device.abilities?.work.on !== false;
+}
+
+/** Whether a device may control this first mate now: it has the window part and its Can control is on. */
+export function deviceControlsNow(device: {
+  kind: DeviceKind;
+  abilities?: DeviceAbilities | undefined;
+}): boolean {
+  return deviceControls(device.kind) && device.abilities?.control.on !== false;
 }
 
 /**
@@ -104,12 +129,15 @@ export function installItThereWords(label: string): string {
 /**
  * Whether a device may approve Secrets uses with a key of its own
  * (docs/secrets.md, "Remote decisions"): a phone, or a Mac that may control
- * this Firstmate, which signs with its own Touch ID or password.
+ * this Firstmate, which signs with its own Touch ID or password; never one
+ * whose Can control your first mate is off.
  */
 export function approvesSecretUses(device: {
   kind: DeviceKind;
   system?: DeviceSystem | undefined;
+  abilities?: DeviceAbilities | undefined;
 }): boolean {
+  if (device.abilities?.control.on === false) return false;
   return isPhone(device) || (device.system === "macos" && deviceControls(device.kind));
 }
 
@@ -647,6 +675,13 @@ export const deviceViewSchema = z.strictObject({
   /** When it joined, in milliseconds since the epoch. */
   pairedAt: z.number().int().nonnegative(),
   /**
+   * What the captain allows it (docs/devices.md, "What a computer can do"):
+   * Can control your first mate and Can take work. A view that does not
+   * list `device-abilities` is sent the row without it, with the narrower
+   * kind the saved list keeps.
+   */
+  abilities: deviceAbilitiesSchema.optional(),
+  /**
    * The macOS user a computer that runs work runs as, as it said when it
    * joined; absent for a view.
    */
@@ -863,7 +898,7 @@ export const computerPresenceSchema = deviceViewSchema.pick({
 export type ComputerPresence = z.infer<typeof computerPresenceSchema>;
 export function computerPresenceOf(devices: readonly DeviceView[]): ComputerPresence[] {
   return devices
-    .filter((device) => deviceRunsWork(device.kind))
+    .filter((device) => deviceTakesWork(device))
     .map(({ id, name, inReach }) => ({ id, name, inReach }));
 }
 
@@ -1242,6 +1277,12 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     joinedAt: z.number().int().nonnegative(),
     contact: viewContactSchema,
     readOnly: z.enum(["newer-there", "older-there"]).nullable(),
+    /**
+     * The first mate there refused this computer's window because its Can
+     * control your first mate is off (docs/devices.md, "What a computer can
+     * do"): the window says so, and is let in again once it is on.
+     */
+    controlOff: z.literal(true).optional(),
     /**
      * While `readOnly`, the first mate there still hears this Mac's
      * plain-text messages (the `messages-while-reading` contract change), so

@@ -76,11 +76,15 @@ export function grantFollowed(workDir: string, joined: JoinedHome): boolean {
  * with (`Shell`): only a grant of kind `mac`, never one that only runs work,
  * never the device this app last left or was removed as, and never the
  * first mate this app's own data folder holds, which a move brought here
- * (docs/devices.md, "Moving the first mate").
+ * (docs/devices.md, "Moving the first mate"), nor one whose home said this
+ * computer may not control it.
  */
 export function windowFromWork(dataDir: string, leftDeviceId: string | null): Joined | null {
-  const joined = new JoinedHome(dataDir, () => {}).read();
+  const store = new JoinedHome(dataDir, () => {});
+  const joined = store.read();
   if (!joined || joined.grant.kind !== "mac") return null;
+  // Its home said this computer may not control it (docs/devices.md, "What a computer can do").
+  if (store.readOwnAbilities(joined.grant.deviceId)?.control === false) return null;
   if (joined.grant.deviceId === leftDeviceId) return null;
   if (ownHomePin(dirname(dataDir)) === joined.grant.homeKey) return null;
   return joined;

@@ -18198,6 +18198,28 @@ ${events}` : prompt;
       strictObject({ kind: literal("never-ran") })
     ]).optional()
   });
+  const deviceAbilitySchema = _enum(["control", "work"]);
+  const abilityFixedSchema = _enum([
+    "phone",
+    "another-user",
+    "own-first-mate",
+    "joined-before",
+    "runs-first-mate",
+    "runner-work"
+  ]);
+  const abilitySwitchSchema = strictObject({
+    on: boolean(),
+    fixed: abilityFixedSchema.optional()
+  });
+  const deviceAbilitiesSchema = strictObject({
+    control: abilitySwitchSchema,
+    work: abilitySwitchSchema
+  });
+  const abilityRefusalSchema = _enum(["last", "fixed", "unknown", "unreadable"]);
+  union([
+    strictObject({ ok: literal(true) }),
+    strictObject({ ok: literal(false), refused: abilityRefusalSchema })
+  ]);
   const updateChannelSchema = _enum(["stable", "alpha"]);
   const updateWorkSchema = object({
     state: _enum(["saving", "resuming"]),
@@ -18440,6 +18462,13 @@ ${events}` : prompt;
     ownName: deviceNameSchema.optional(),
     /** When it joined, in milliseconds since the epoch. */
     pairedAt: number().int().nonnegative(),
+    /**
+     * What the captain allows it (docs/devices.md, "What a computer can do"):
+     * Can control your first mate and Can take work. A view that does not
+     * list `device-abilities` is sent the row without it, with the narrower
+     * kind the saved list keeps.
+     */
+    abilities: deviceAbilitiesSchema.optional(),
     /**
      * The macOS user a computer that runs work runs as, as it said when it
      * joined; absent for a view.
@@ -18804,6 +18833,12 @@ ${events}` : prompt;
       joinedAt: number().int().nonnegative(),
       contact: viewContactSchema,
       readOnly: _enum(["newer-there", "older-there"]).nullable(),
+      /**
+       * The first mate there refused this computer's window because its Can
+       * control your first mate is off (docs/devices.md, "What a computer can
+       * do"): the window says so, and is let in again once it is on.
+       */
+      controlOff: literal(true).optional(),
       /**
        * While `readOnly`, the first mate there still hears this Mac's
        * plain-text messages (the `messages-while-reading` contract change), so
@@ -21615,6 +21650,20 @@ ${events}` : prompt;
       deviceId: string(),
       name: string(),
       kind: deviceKindSchema
+    }),
+    /**
+     * The captain turned one of a computer's switches (docs/devices.md, "What a
+     * computer can do"): Can control your first mate or Can take work.
+     * `changedOn` names the computer whose window turned it, when that is not
+     * the first mate's own.
+     */
+    object({
+      type: literal("device_ability"),
+      deviceId: string(),
+      name: string(),
+      ability: deviceAbilitySchema,
+      on: boolean(),
+      changedOn: string().optional()
     }),
     /**
      * A paired computer out of reach when Infinitary was reset came back and

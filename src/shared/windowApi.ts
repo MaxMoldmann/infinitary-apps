@@ -56,6 +56,7 @@ import type {
 import type { CustomApiFileView } from "./customApiFile";
 import type { DecisionModelId, DecisionsSettings, DecisionsView } from "./decisions";
 import type { DecisionUseRequest } from "./decisionUses";
+import type { AbilityAnswer, DeviceAbility } from "./deviceAbilities";
 import type { DeviceRestartResult } from "./deviceRestart";
 import type {
   DeviceAddresses,
@@ -584,6 +585,11 @@ export type FirstmateApi = {
     ownName: () => Promise<OwnComputerNames>;
     /** A device's chosen name, or this computer's as `"this"`; null goes back to its own (docs/devices.md, "A name the person chooses"). */
     rename: (target: string, name: string | null) => Promise<{ ok: true }>;
+    /**
+     * Turns one of a computer's switches (docs/devices.md, "What a computer
+     * can do"); a refusal comes back as an answer, never thrown.
+     */
+    setAbility: (deviceId: string, ability: DeviceAbility, on: boolean) => Promise<AbilityAnswer>;
     /** Keep it: a computer waiting to be removed once it is back stays. */
     keep: (deviceId: string) => Promise<DeviceView>;
     /**

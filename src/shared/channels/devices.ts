@@ -10,6 +10,7 @@ import {
   customListedModelSchema,
   customNetworkModeSchema,
 } from "../customApi";
+import { abilityAnswerSchema, deviceAbilitySchema } from "../deviceAbilities";
 import { deviceRestartResultSchema } from "../deviceRestart";
 import {
   computerPresenceSchema,
@@ -297,6 +298,16 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(64), z.string().max(256).nullable()]),
     response: okSchema,
+  },
+  // The captain turning one of a computer's switches, Can control your first
+  // mate or Can take work (docs/devices.md, "What a computer can do"); the
+  // last one left, or one the device lacks the part for, is refused.
+  "inf:devices:set-ability": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), deviceAbilitySchema, z.boolean()]),
+    response: abilityAnswerSchema,
   },
   // This computer's own name and the one chosen for it, which its row in
   // Settings -> Devices renames (docs/devices.md, "A name the person chooses").
