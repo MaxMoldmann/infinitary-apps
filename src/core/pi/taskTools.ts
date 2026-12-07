@@ -31,6 +31,7 @@ import {
 } from "../tasks/taskQuery";
 import {
   CONSTRAINTS_PARAM,
+  checkInto,
   type IntoChecker,
   PLACEMENT_REQUIREMENTS_PARAM,
   RESULT_SCHEMA_PARAM,
@@ -317,14 +318,12 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
       // Automatic creation must not turn an undeclared graph into independent work (INF-143).
       if (params.start_policy === "when-ready" && params.blocked_by === undefined)
         return undeclaredPrerequisites("filed");
-      const into = params.into?.trim()
-        ? await delegate.checkInto?.({
-            into: params.into,
-            ...(params.repo_id ? { repoId: params.repo_id } : {}),
-            ...(params.parent ? { parent: params.parent } : {}),
-            ...(params.branch ? { branch: params.branch } : {}),
-          })
-        : undefined;
+      const into = await checkInto(delegate.checkInto, {
+        into: params.into ?? "",
+        ...(params.repo_id ? { repoId: params.repo_id } : {}),
+        ...(params.parent ? { parent: params.parent } : {}),
+        ...(params.branch ? { branch: params.branch } : {}),
+      });
       if (into && "refused" in into) return { text: `Nothing was filed. ${into.refused}` };
       const basis = params.basis?.trim();
       const shape = {
@@ -351,14 +350,7 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
         ...(params.moment_tag?.trim() ? { side_effect_tag: params.moment_tag.trim() } : {}),
         ...(params.unsafe_data_reader ? { unsafe_data_reader: true } : {}),
         ...(params.branch?.trim() ? { branch: params.branch.trim() } : {}),
-        // Without a checker, as in a test's stand-in, the name is kept as written.
-        ...(into
-          ? into.into
-            ? { into: into.into }
-            : {}
-          : params.into?.trim()
-            ? { into: params.into.trim() }
-            : {}),
+        ...(into && "into" in into && into.into ? { into: into.into } : {}),
       };
       const intent = parseSpawnIntent({
         goal: params.goal,
@@ -834,13 +826,11 @@ export function createTaskTools(delegate: TaskToolsDelegate) {
           ? { decisionCards: params.decision_cards === "project" ? null : params.decision_cards }
           : {}),
       };
-      const into = params.into?.trim()
-        ? await delegate.checkInto?.({
-            into: params.into,
-            task: params.task,
-            ...(params.branch ? { branch: params.branch } : {}),
-          })
-        : undefined;
+      const into = await checkInto(delegate.checkInto, {
+        into: params.into ?? "",
+        task: params.task,
+        ...(params.branch ? { branch: params.branch } : {}),
+      });
       if (into && "refused" in into) return { text: `Nothing changed. ${into.refused}` };
       const edits = {
         task: params.task,

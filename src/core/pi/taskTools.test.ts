@@ -153,6 +153,30 @@ describe("task tools", () => {
     expect(checkInto).toHaveBeenNthCalledWith(2, { into: "release", task: "SCR-3" });
   });
 
+  // Review INF-10247, F8: with no checker wired, nothing vouches for the branch.
+  it("refuses into when no checker is wired, and files or changes nothing", async () => {
+    const { delegate, byName } = toolset();
+    const filed = await byName.get("create_task")?.execute("into4", {
+      title: "Fix the meter",
+      goal: "The meter reads right",
+      user_words: "fix it on hotfix",
+      repo_id: "repo-meter",
+      into: "hotfix",
+    });
+    expect(filed?.content[0]?.text).toBe(
+      "Nothing was filed. into cannot be checked here. Leave into out.",
+    );
+    expect(delegate.plan).not.toHaveBeenCalled();
+    const edited = await byName.get("update_task")?.execute("into5", {
+      task: "SCR-3",
+      into: "hotfix",
+    });
+    expect(edited?.content[0]?.text).toBe(
+      "Nothing changed. into cannot be checked here. Leave into out.",
+    );
+    expect(delegate.update).not.toHaveBeenCalled();
+  });
+
   it("files the branch the host kept for into", async () => {
     const { delegate, byName } = toolset({ checkInto: async () => ({ into: "hotfix" }) });
     await byName.get("create_task")?.execute("into3", {

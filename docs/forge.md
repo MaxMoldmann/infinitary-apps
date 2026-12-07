@@ -63,10 +63,13 @@ Rules and settings from a repository's own `.infinitary` files are still read fr
 The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the start, take `into`: the branch one task starts from and its change goes into, kept with the task's other asks.
 The call refuses, in words naming why, a branch that is not where the project lives (on origin, or in the folder of a project kept on this computer), one under `infinitary-batch/`, the task's own branch, a task with no project, and any task on the personal workspace; a refused call files and changes nothing.
 A branch that is already the project's own keeps nothing, so the task follows its project.
+Without a checker wired to the tool, `into` is refused rather than kept unchecked, and a task naming one cannot move to another repository of its project until `into` is cleared, since it was checked only where it was.
 `branch_from` still sets only where the work starts.
 
 One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in `src/shared/workingBranch.ts`): the task's `into`, else the project's working branch, else the host's default branch.
-The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the review's changed files, the red-check evidence and the write guard all read it.
+The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
+The review's changed files, counted lines and change reading, the pre-change effect check and whether a named commit is on the main line measure from it through `WorkspaceService.taskReviewBase` and the task's id.
+The brief names the task's own pull request only where its delivery opens one where the project lives.
 Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
 A change going into a branch other than the project's working branch opens its own pull request onto it and merges alone at the captain's click, on a batched project too; a batch never carries it.
 `github_write` refuses moving or deleting the branch an open task of that project goes into, as it refuses the working branch.

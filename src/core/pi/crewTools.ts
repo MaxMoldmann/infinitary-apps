@@ -566,6 +566,20 @@ export type IntoChecker = (input: {
   branch?: string;
 }) => Promise<IntoAnswer>;
 
+/**
+ * Runs the check on a written `into`; undefined when none was written. Where
+ * no checker is wired nothing vouches for the branch, so it is refused rather
+ * than kept as written.
+ */
+export async function checkInto(
+  checker: IntoChecker | undefined,
+  input: Parameters<IntoChecker>[0],
+): Promise<IntoAnswer | undefined> {
+  if (!input.into.trim()) return undefined;
+  // i18n-exempt: a tool answer served to the first mate, not shown to a person
+  return checker ? checker(input) : { refused: "into cannot be checked here. Leave into out." };
+}
+
 export const NOTHING_SPAWNED = "Nothing was spawned.";
 
 /**
@@ -761,14 +775,12 @@ export function createCrewTools(delegate: CrewDelegate) {
         };
         return { text: renderHold(hold) };
       }
-      const into = params.into?.trim()
-        ? await delegate.checkInto?.({
-            into: params.into,
-            ...(params.repo_id ? { repoId: params.repo_id } : {}),
-            ...(params.parent ? { parent: params.parent } : {}),
-            ...(params.branch ? { branch: params.branch } : {}),
-          })
-        : undefined;
+      const into = await checkInto(delegate.checkInto, {
+        into: params.into ?? "",
+        ...(params.repo_id ? { repoId: params.repo_id } : {}),
+        ...(params.parent ? { parent: params.parent } : {}),
+        ...(params.branch ? { branch: params.branch } : {}),
+      });
       if (into && "refused" in into) return { text: `${NOTHING_SPAWNED} ${into.refused}` };
       const startAfter = startAfterFrom(params.start_after ?? {});
       const { repairs_batch: repairsBatch, ...shapeRest } = shapeParams;
@@ -782,14 +794,7 @@ export function createCrewTools(delegate: CrewDelegate) {
           : {}),
         ...(params.branch_from ? { branch_from: params.branch_from } : {}),
         ...(params.branch ? { branch: params.branch } : {}),
-        // Without a checker, as in a test's stand-in, the name is kept as written.
-        ...(into
-          ? into.into
-            ? { into: into.into }
-            : {}
-          : params.into?.trim()
-            ? { into: params.into }
-            : {}),
+        ...(into && "into" in into && into.into ? { into: into.into } : {}),
       });
       const intent = parseSpawnIntent({
         goal: params.goal,

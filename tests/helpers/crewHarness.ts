@@ -510,6 +510,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     branchHead: vi.fn(async () => null as string | null),
     reviewChangedFiles: vi.fn(async () => ["src/meter.ts", "tests/meter.test.ts"]),
     reviewChangeReading: vi.fn(async () => "a".repeat(64)),
+    // A task that follows its project's branch has no own base to measure from.
+    taskReviewBase: vi.fn(async () => undefined as string | undefined),
     filesTree: vi.fn(async () => null as string | null),
     changeLines: vi.fn(
       async () => null as import("@core/workspace/workspaceService").ChangeLineCount | null,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
+import { seedProject } from "../workspace/seedProject";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
 
@@ -15,7 +16,7 @@ function setup() {
   const db = freshDatabase();
   let now = 1_000;
   const tasks = new TaskService({ db, now: () => now, strict: true });
-  return { tasks, tick: (ms = 1) => (now += ms) };
+  return { db, tasks, tick: (ms = 1) => (now += ms) };
 }
 
 const requirements = { systems: ["macos" as const], tools: ["xcodebuild"] };
@@ -260,5 +261,40 @@ describe("moving a task by update", () => {
     expect(() => tasks.updateFields("build", { parent: "missing" }, "firstmate")).toThrow(
       'Unknown parent "missing".',
     );
+  });
+});
+
+// A task's own branch was checked only in its first repository (review INF-10247, F3).
+describe("moving work that names its own branch", () => {
+  it("refuses another repository until into is cleared", () => {
+    const { db, tasks } = setup();
+    seedProject(db, {
+      id: "r-app",
+      name: "harbor-ledger",
+      path: "/fleet/harbor-ledger",
+      key: "HBL",
+      addedAt: 2,
+    });
+    seedProject(db, {
+      id: "r-api",
+      name: "harbor-ledger-api",
+      path: "/fleet/harbor-ledger-api",
+      project: "proj-r-app",
+      addedAt: 3,
+    });
+    tasks.create({ id: "hotfix", title: "HOTFIX", prompt: "p", repoId: "r-app" });
+    tasks.updateFields("hotfix", { into: "release-2" }, "firstmate");
+    const before = tasks.get("hotfix");
+
+    expect(() =>
+      tasks.updateFields("hotfix", { repository: "harbor-ledger-api" }, "firstmate"),
+    ).toThrow(
+      "Refused: HBL-1 goes into the branch release-2 of the harbor-ledger repository, so it cannot move to another repository; clear its into first.",
+    );
+    expect(tasks.get("hotfix")).toEqual(before);
+
+    tasks.updateFields("hotfix", { into: "" }, "firstmate");
+    tasks.updateFields("hotfix", { repository: "harbor-ledger-api" }, "firstmate");
+    expect(tasks.get("hotfix")?.repoId).toBe("r-api");
   });
 });

@@ -546,6 +546,7 @@ export const CAPTAIN_OWNED_SHAPE_FIELDS = [
   "side_effect_moment",
   "side_effect_tag",
   "branch",
+  "into",
   "program",
 ] as const satisfies readonly (keyof WorkShape)[];
 

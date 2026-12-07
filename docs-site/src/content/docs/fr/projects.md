@@ -17,7 +17,7 @@ source:
   "#focus-on-one-project":
     "063e21dd28f4633a"
   "#how-changes-reach-your-project":
-    "86a3ef332109e5d6"
+    "5f366a61c0b96fc0"
   "#settings-from-a-projects-files":
     "db63456d6390a9f5"
   "#the-accounts-a-project-uses":
@@ -196,7 +196,7 @@ Laissez-la vide pour utiliser la branche par défaut du projet.
 Un nom qui n'est pas une branche là où le projet vit est refusé, et le travail ne part pas d'une autre branche.
 Une demande de fusion que vous visez vers une autre branche y reste visée.
 Quand vous nommez une branche pour un seul travail, cette tâche part de cette branche et sa modification y va.
-Cette modification ouvre sa propre demande de fusion et est fusionnée seule, même quand le projet fusionne par lots.
+Cette modification ouvre sa propre demande de fusion et est fusionnée seule quand vous l'approuvez, même quand le projet fusionne par lots.
 Les détails de la tâche et sa carte de fusion nomment cette branche.
 **Où vont les modifications** propose :
 

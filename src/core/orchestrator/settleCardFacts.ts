@@ -910,12 +910,7 @@ export class SettleFacts {
             head,
             builtOn?.head,
             // A task's own branch is counted from, as its review reads it.
-            goesIntoOwnBranch(
-              record,
-              record.repoId ? this.options.repos.get(record.repoId) : undefined,
-            ) && record.shape?.into
-              ? await workspace.workingReviewBase(record.repoDir, record.shape.into.trim(), false)
-              : undefined,
+            await workspace.taskReviewBase(record.repoDir, record.id, false),
             batchBases,
           );
       if (!reading) return;

@@ -554,6 +554,21 @@ export class WorkspaceService {
   }
 
   /**
+   * The ref a task's change is measured from when its work goes into a branch
+   * other than its project's (docs/forge.md, "A task's own branch"), passed as
+   * the readers' `defaultBranch`; undefined when it follows its project.
+   */
+  async taskReviewBase(
+    repoDir: string,
+    taskId: string,
+    fetch: boolean,
+  ): Promise<string | undefined> {
+    const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
+    if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
+    return this.workingReviewBase(repoDir, own, fetch);
+  }
+
+  /**
    * The branch a review of a task's branch is measured from when
    * the branch's own remote names another project than this clone's
    * `origin`. A task that started before its project moved stays in the
@@ -1216,17 +1231,18 @@ export class WorkspaceService {
    * Whether `commit` is on the project's main line in `repoDir` (INF-3169's
    * plan, piece 2): reachable from its checked-out HEAD or a tracked
    * integration ref, the same refs `taskWorkStatus` counts as merged. Null
-   * when the commit cannot be found there, so nobody can say. A squash
+   * when the commit cannot be found there, so nobody can say. With a task,
+   * its own branch's line counts in place of the project's. A squash
    * merge's original commits read false; its pull request's merged flag is
    * the fact for those.
    */
-  async commitOnMain(repoDir: string, commit: string): Promise<boolean | null> {
+  async commitOnMain(repoDir: string, commit: string, taskId?: string): Promise<boolean | null> {
     if (!repoDir) return null;
     const sha = await resolveCommit(repoDir, commit);
     if (!sha) return null;
     const refs = await trackedIntegrationRefs(
       { taskId: "", cwd: "", branch: "", repoDir },
-      this.options.workingBranch?.(repoDir),
+      this.options.workingBranch?.(repoDir, taskId),
     );
     for (const ref of ["HEAD", ...refs]) if (await isAncestor(repoDir, sha, ref)) return true;
     return false;

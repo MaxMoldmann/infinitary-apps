@@ -11,7 +11,7 @@ import {
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
-import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { readingBatchBases } from "../batches/line";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -47,8 +47,8 @@ export function taskChangeReader(
         defaultBranch?: string,
         batchBases?: readonly string[],
       ): Promise<string | null>;
-      /** The ref a branch is read at for a review (`workingReviewBase`). */
-      workingReviewBase?(repoDir: string, workingBranch: string, fetch: boolean): Promise<string>;
+      /** The ref a task's own branch is read at for a review (`WorkspaceService.taskReviewBase`). */
+      taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
     };
     repos: {
       get(repoId: string): { batch?: BatchRecord; workingBranch?: string | null } | undefined;
@@ -68,14 +68,12 @@ export function taskChangeReader(
 ): ChangeReader {
   const bases = readingBasesOf(host.repos, record);
   const project = record.repoId ? host.repos.get(record.repoId) : undefined;
-  // A task's own branch is read as the review read it (`Reviews`), so a passed review carries.
-  const ownInto = goesIntoOwnBranch(record, project) ? record.shape?.into?.trim() : undefined;
   return async (repoDir, sha) => {
     const workspace = host.workspace;
-    const ownBase =
-      ownInto && workspace?.workingReviewBase
-        ? await workspace.workingReviewBase(repoDir, ownInto, false).catch(() => undefined)
-        : undefined;
+    // A task's own branch is read as the review read it (`Reviews`), so a passed review carries.
+    const ownBase = await workspace
+      ?.taskReviewBase?.(repoDir, record.id, false)
+      .catch(() => undefined);
     const here = await (workspace
       ? workspace.reviewChangeReading(repoDir, sha, ownBase, bases)
       : readChangeReading(repoDir, sha, {

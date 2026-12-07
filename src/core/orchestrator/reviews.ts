@@ -16,7 +16,7 @@ import type { Slot } from "@shared/modelSlots";
 import { REVIEW_VERDICT_OF_CODE, renderFinding } from "@shared/rigor";
 import { RISK_DIMENSIONS, RISK_WORDS } from "@shared/risk";
 import { shortTaskTitle } from "@shared/taskTitle";
-import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { keepAppToolMentions, renderKeptAppToolMentions } from "../axi/appToolWords";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { capWithOverflow } from "../overflow";
@@ -162,15 +162,11 @@ export class Reviews {
         builtOn = this.options.tasks.graph.startedOn(this.options.tasks.get(builder.id));
       }
       // A task's own branch is read in place of the project's (docs/forge.md, "A task's own branch").
-      const ownInto = goesIntoOwnBranch(
-        builder,
-        builder.repoId ? this.options.repos.get(builder.repoId) : undefined,
-      )
-        ? builder.shape?.into?.trim()
-        : undefined;
-      const ownBase = ownInto
-        ? await this.options.workspace.workingReviewBase(builder.repoDir, ownInto, true)
-        : undefined;
+      const ownBase = await this.options.workspace.taskReviewBase(
+        builder.repoDir,
+        builder.id,
+        true,
+      );
       // Only while the head still builds on it and took in nothing newer from the default branch.
       builtOnHead =
         headSha && builtOn

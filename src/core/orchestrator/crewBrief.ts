@@ -3,8 +3,10 @@ import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
 import type { TurnImage } from "@shared/cards";
+import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { ridingAndMore } from "@shared/pictureSets";
+import { deliveryForRecord, opensPullRequest } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -418,9 +420,14 @@ export class CrewBrief {
       ]);
     }
     const into = record?.shape?.into?.trim();
-    if (into && deliverable === "change") {
-      const project = record?.repoId ? this.options.repos.get(record.repoId) : undefined;
-      sections.push([renderIntoLine({ into, alone: goesIntoOwnBranch(record, project) })]);
+    if (record && into && deliverable === "change") {
+      const project = record.repoId ? this.options.repos.get(record.repoId) : undefined;
+      // Only a delivery that opens a pull request where the project lives has one of its own to open.
+      const alone =
+        goesIntoOwnBranch(record, project) &&
+        opensPullRequest(deliveryForRecord(record, project?.delivery, project)) &&
+        hasChangeRequests(project?.host?.kind);
+      sections.push([renderIntoLine({ into, alone })]);
     }
     if (deliverable === "change") sections.push([CHANGE_AUDIENCE]);
     if (deliverable === "change") {
