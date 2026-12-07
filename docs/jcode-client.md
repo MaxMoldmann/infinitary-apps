@@ -45,6 +45,7 @@ The app's own safe stop refuses the calls the model asks for once it stands, ans
 ## The catalogue
 
 The daemon lists every model of every provider it knows, available or not, as bare ids - `claude-opus-5-5`, `openai/gpt-oss-120b`, `accounts/fireworks/models/kimi-k2p5` - and `runtime_info` reports the provider serving the session beside its routes.
+Some ids carry a bracket suffix for a variant, such as `claude-opus-4-6[1m]` and `gpt-5.6-pro[web]`, so the app reads an id as one opaque string and never trims it.
 The app's own model identity, routing and burn stay on Pi until the account step maps them (`docs/routing.md`, `docs/model-lists.md`).
 
 ## Refusals that become a failed turn
