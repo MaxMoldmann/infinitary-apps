@@ -266,7 +266,7 @@ They read as unknown where the leader cannot be read.
 
 A crewmate stopping a run by its command text (`pkill -f`) or by a process number read from a process list also stops other tasks' runs whose commands match, so the served load guidance names `cancel` as the only way to stop one.
 When a hangup, interrupt, quit, termination or kill signal ends a run, from `cancel` or any other program, the outer wrapper prints one `ended:` line on standard error naming the signal and whether the run's program had started or the run was still waiting in line.
-The admitted group marks a small temporary file just before its program starts, which is how the outer wrapper knows; the outer wrapper removes it when the run ends.
+The admitted group sends its outer wrapper a USR1 signal just before its program starts, which is how the outer wrapper knows; it leaves nothing on disk, so a wrapper killed outright leaves nothing behind.
 A program's own crash or broken pipe is its own exit status and prints nothing.
 
 ## A task that moves

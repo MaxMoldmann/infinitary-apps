@@ -145,10 +145,28 @@ usage() {
 }
 
 group=
-# The file the admitted group marks before its program starts, so the outer
-# wrapper can say whether a signal ended the run before or after that.
-startedFile=
-if [ "${1:-}" = _group ]; then group=1; startedFile=${2:-}; shift 2; fi
+# The outer wrapper's process number: the admitted group signals it just
+# before its program starts, so a signal that later ends the run is said as
+# coming before or after that. A signal leaves nothing on disk when a wrapper
+# is killed outright, as a temporary file would.
+outerWrapper=
+if [ "${1:-}" = _group ]; then group=1; outerWrapper=${2:-}; shift 2; fi
+
+# Signals the outer wrapper only while it is still this group's parent: a
+# wrapper that already ended may have left its number to an unrelated program.
+started_signal() {
+  [ -n "$outerWrapper" ] || return 0
+  parent=
+  if [ -r "/proc/$$/ppid" ]; then
+    read -r parent < "/proc/$$/ppid"
+  elif [ -r "/proc/$$/stat" ]; then
+    parent=$(sed 's/.*) //' "/proc/$$/stat" | cut -d' ' -f2)
+  else
+    parent=$(ps -o ppid= -p "$$" 2>/dev/null | tr -d ' ')
+  fi
+  [ "$parent" = "$outerWrapper" ] && kill -USR1 "$outerWrapper" 2>/dev/null
+  return 0
+}
 [ "${1:-}" = run ] || invalid 'Use run before the resource declarations.'
 shift
 cpu=
@@ -172,9 +190,10 @@ done
 # A nested wrapper stays in the already admitted group. The app checks its
 # identity and refuses a demand larger than the outer declaration.
 if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
-  marker=$(mktemp "${TMPDIR:-/tmp}/infinitary-load-run.XXXXXX" 2>/dev/null) || marker=
+  started=
+  trap 'started=1' USR1
   set -m
-  /bin/bash "$0" _group "$marker" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
+  /bin/bash "$0" _group "$$" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
   child=$!
   set +m
   trap 'kill -INT -- -"$child" 2>/dev/null' INT
@@ -190,15 +209,12 @@ if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
     signal=
     case $code in 129) signal=HUP ;; 130) signal=INT ;; 131) signal=QUIT ;; 137) signal=KILL ;; 143) signal=TERM ;; esac
     if [ -n "$signal" ]; then
-      if [ -z "$marker" ]; then
-        printf 'ended: signal %s from outside the program ended this run\n' "$signal" >&2
-      elif [ -s "$marker" ]; then
+      if [ -n "$started" ]; then
         printf 'ended: signal %s from outside the program ended this run after its program started\n' "$signal" >&2
       else
         printf 'ended: signal %s from outside the program ended this run while it waited in line; its program never started\n' "$signal" >&2
       fi
     fi
-    [ -z "$marker" ] || rm -f "$marker"
     exit "$code"
   done
 fi
@@ -282,7 +298,7 @@ while :; do
           *) printf 'state: running after %s minutes in line; the program starts now\n' "$waited" >&2 ;;
         esac
       fi
-      [ -z "$startedFile" ] || printf 'started\n' > "$startedFile" 2>/dev/null
+      started_signal
       export INFINITARY_LOAD_HOLD=$hold
       # Windows has no native supervisor or launch receipt: the program runs
       # in this job as this leader's child. Git Bash's exec of one of its own
