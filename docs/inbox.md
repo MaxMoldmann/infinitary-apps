@@ -194,7 +194,7 @@ A crewmate turn can be what takes the app down, such as one that runs the comput
   Any turn on the lane that ends, however it ends, but for an update's cut, starts the count again (`InboxStore.answered`), so only ends in a row with no turn answering between count.
   The first mate's lane and the lanes the boot keeps in flight for a computer that runs work never count at the home's own end.
 - **At `CRASH_HOLD_LIMIT` (two) the lane is held** (`InboxStore.holdStuck` with the count): its rows are kept and never attempted, as a lane stuck at its provider is, and `update_task unstick` answers it the same way.
-  A row that reaches the held lane afterwards, such as the end of a job the crash cut, a check's result or a timed wait's end, joins the hold as it began (`InboxStore.enqueue`), so no turn runs on the lane until a steer, an unstick or a move answers it.
+  A row that reaches the held lane afterwards, such as the end of a job the crash cut, a check's result or a timed wait's end, waits with the held rows, never attempted (`InboxStore.pending` and `deliverable`), so no turn runs on the lane until a steer, an unstick or a move answers it.
   Its status reads "The app stopped unexpectedly twice during its turn" (`workPosture.crashHeld`, the `idle` state, on the phone too), its record opens with the same words and what happens next (`recordAttentionOf`), its bar offers no Continue, since Continue would run the held turn again (`recordBarOf`), and the boot's carry-on line leaves it out.
   Its timeline says it was held rather than carried on, once per hold, so the record's Now line no longer reads the carry-on of the launch before (`CrewRenewals.tellCrashHeld`).
   Other lanes, including other tasks on the same computer, go on as before.

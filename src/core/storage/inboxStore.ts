@@ -337,6 +337,17 @@ function placeholders(ids: readonly unknown[]): string {
 /** A cut turn's rows: pending again, the attempt given back, the cut counted (`resetInFlight`). */
 // i18n-exempt: SQL, never shown
 const CUT = "delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts + 1";
+/**
+ * A lane held after the app stopped under its turn twice keeps whatever
+ * reaches it afterwards, such as the end of a job the crash cut, until a
+ * steer, an unstick or a move answers the hold: a turn on it could run what
+ * crashed the app again (docs/inbox.md, "A turn the app stops under twice").
+ * The rows that held it carry the hold; this keeps the later ones with them.
+ */
+// i18n-exempt: SQL, never shown
+const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipient = inbox.recipient
+  AND held.stuck_crashes IS NOT NULL AND held.stuck_at IS NOT NULL
+  AND held.delivered_at IS NULL AND held.escalated_at IS NULL)`;
 
 export class InboxStore {
   private readonly serviceRecipients = new Set([FIRSTMATE_RECIPIENT, SUPERVISION_RECIPIENT]);
@@ -423,17 +434,6 @@ export class InboxStore {
         origin ?? null,
       );
     const id = Number(info.lastInsertRowid);
-    // A lane held after the app stopped under its turn twice keeps whatever
-    // reaches it, such as the end of a job the crash cut, until a steer, an
-    // unstick or a move answers the hold: a turn on it could run what crashed
-    // the app again. The row joins that hold as it began, so the hold is told
-    // once (docs/inbox.md, "A turn the app stops under twice").
-    const crashHold = this.stuck(recipient);
-    if (crashHold?.crashes !== undefined)
-      this.db
-        // i18n-exempt: SQL, never shown
-        .prepare("UPDATE inbox SET stuck_at = ?, stuck_crashes = ? WHERE id = ?")
-        .run(crashHold.since, crashHold.crashes, id);
     if (this.enqueueListeners.size > 0) {
       const row = this.get(id);
       if (row) {
@@ -631,6 +631,7 @@ export class InboxStore {
       .prepare(
         `SELECT * FROM inbox
          WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
+           AND ${NOT_CRASH_HELD}
            AND (next_attempt_at IS NULL OR next_attempt_at <= ?)
            ${options.maxAttempts !== undefined ? "AND attempts < ?" : ""}
          ORDER BY id LIMIT ?`,
@@ -959,7 +960,7 @@ export class InboxStore {
         this.db,
         `SELECT * FROM inbox
          WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
-           AND attempts < ?
+           AND ${NOT_CRASH_HELD} AND attempts < ?
          ORDER BY id`,
       ).all(recipient, maxAttempts) as Row[]
     ).map(fromRow);
