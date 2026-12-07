@@ -116,3 +116,33 @@ describe("the review of work that goes into its own branch, through the supervis
     }
   });
 });
+
+// The crew lines name the branch a task goes into (docs/forge.md, "A task's own
+// branch"; review INF-10247's proof read of into-start).
+describe("the crew prompt of work that goes into its own branch", () => {
+  it("names the task's branch, not the project's working branch, to rebase onto and never push to", async () => {
+    const repo = gitRepo();
+    try {
+      for (const branch of ["staging", "hotfix"]) git(repo.dir, "branch", branch);
+      const { supervisor, repos, sessionSpecs } = setup(fakeCrewmate(), { realWorkspace: true });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr", workingBranch: "staging" });
+      const { started } = await supervisor.intake.commission({
+        title: "Fix the meter",
+        intent: intentOf("fix the meter on hotfix"),
+        repoId: view.id,
+        shape: { into: "hotfix" },
+      });
+      await started;
+      await vi.waitFor(() => expect(sessionSpecs).toHaveLength(1));
+      const prompt = sessionSpecs[0]?.instructions.base ?? "";
+      expect(prompt).toContain("git rebase onto `hotfix`, the branch this task goes into");
+      expect(prompt).toContain(
+        "Never merge a pull request or push to `hotfix`, the branch this task goes into, or to a default branch from your shell",
+      );
+      expect(prompt).not.toContain("`staging`");
+    } finally {
+      repo.dispose();
+    }
+  });
+});
