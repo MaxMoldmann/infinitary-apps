@@ -1,6 +1,5 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { hostEnv, SHELL_CAP_ENV, SHELL_ID_ENV, SHELL_STARTED_ENV, withTaskShell } from "../hostEnv";
@@ -15,6 +14,7 @@ import type { JobRowStore } from "../session/conversationRules";
 import type { TaskShell } from "../session/session";
 import type { AppDatabase } from "../storage/db";
 import { JobStore } from "../storage/jobStore";
+import { isExecutable } from "../userBin";
 import { atUtilityQos } from "../utilityQos";
 
 /**
@@ -147,7 +147,7 @@ export const NO_BASH =
  */
 export function posixBash(
   searchPath: string | undefined,
-  runs: (path: string) => boolean = isProgram,
+  runs: (path: string) => boolean = isExecutable,
 ): string | undefined {
   if (runs("/bin/bash")) return "/bin/bash";
   return (searchPath ?? "")
@@ -155,15 +155,6 @@ export function posixBash(
     .filter((dir) => dir.startsWith("/"))
     .map((dir) => join(dir, "bash"))
     .find(runs);
-}
-
-function isProgram(path: string): boolean {
-  try {
-    accessSync(path, constants.X_OK);
-    return statSync(path).isFile();
-  } catch {
-    return false;
-  }
 }
 
 export class JobManager {
