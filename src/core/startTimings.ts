@@ -34,9 +34,10 @@ export class StartTimings {
 }
 
 /**
- * The moments of a window's launch, in the order a launch reaches them, each
- * with the words its `[launch]` line names it by. The process's start is the
- * zero every moment is counted from.
+ * The moments of a window's launch, in the order a cold launch reaches them,
+ * each with the words its `[launch]` line names it by: a window that opens
+ * beside a run already going may join its first mate before its first frame.
+ * The process's start is the zero every moment is counted from.
  */
 // i18n-exempt: log line words, read in the window's output by whoever measures a launch, never shown
 export const LAUNCH_MARKS = {
