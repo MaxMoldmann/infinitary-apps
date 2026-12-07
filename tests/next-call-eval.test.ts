@@ -212,6 +212,36 @@ describe("the next-call fork", () => {
     expect(forkBefore(recorded, "call-read", "tools", FORK).system).toContain(note);
   });
 
+  it("rewrites the client's recorded prompt snapshot in the commands fork and keeps it in the tools fork", () => {
+    const note = withAppToolWords("tools", () => crewmateBackendNote("claude"));
+    const snapshot: Entry = {
+      type: "attachment",
+      sessionId: SESSION,
+      attachment: {
+        type: "prompt_snapshot",
+        systemPrompt: [shape.system[0]!.text, `${shape.system[1]!.text}\n\n${note}`],
+        tools: shape.tools.map((tool) => ({ name: tool.name })),
+      },
+    };
+    const recorded = [transcript[0]!, snapshot, ...transcript.slice(1)];
+    const served = (arm: "commands" | "tools") =>
+      forkBefore(recorded, "call-read", arm, FORK).entries.find(
+        (entry) => entry.attachment?.type === "prompt_snapshot",
+      )?.attachment;
+    const asCommands = served("commands");
+    expect(asCommands?.systemPrompt?.join("\n")).not.toContain("mcp__infinitary__");
+    expect(asCommands?.systemPrompt?.at(-1)).toContain(
+      withAppToolWords("commands", () => crewmateBackendNote("claude")),
+    );
+    expect(asCommands?.systemPrompt?.at(-1)).toContain("infinitary-forge-axi");
+    // web_read is not bridged, so it stays a typed tool in both arms.
+    expect(asCommands?.tools?.map((tool) => tool.name)).toEqual([
+      "Bash",
+      "mcp__infinitary__web_read",
+    ]);
+    expect(served("tools")).toEqual(snapshot.attachment);
+  });
+
   it("forks a case the same way every time, so its run sheet hashes the same", () => {
     const once = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
     const again = forkBefore(transcript, "call-read", "commands", caseSessionId("github_read-1"));
