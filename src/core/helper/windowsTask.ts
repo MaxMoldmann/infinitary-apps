@@ -497,9 +497,18 @@ export function requestRunStop(
 export const RUN_STOP_READ_MS = 1_000;
 
 /**
+ * How often a run reads its folder while the system tells it of changes
+ * there: a Mac's file change service can drop a change, as when it starts
+ * again, and tells the watch nothing of it, so a stop written then is still
+ * read within ten seconds.
+ */
+export const RUN_STOP_BACKUP_READ_MS = 10_000;
+
+/**
  * A run reads whether a stop was asked of it through its folder as it
- * starts and at each change the system tells it of there, or once a second
- * (`every`) while the system cannot tell it, and stops once one written
+ * starts, at each change the system tells it of there and every ten seconds
+ * besides (`RUN_STOP_BACKUP_READ_MS`), or once a second (`every`) while the
+ * system cannot tell it, and stops once one written
  * after its own start is there: with
  * `anyRun`, on Windows, where no signal asks it, one for whichever
  * runs here (`RUN_STOP_FILE`), and everywhere one naming this run, `run`, by
@@ -556,6 +565,12 @@ export function watchRunStop(
   let ended = false;
   let watcher: FSWatcher | null = null;
   let timer: ReturnType<typeof setInterval> | undefined;
+  let polling = false;
+  const clock = (ms: number) => {
+    clearInterval(timer);
+    timer = setInterval(read, ms);
+    timer.unref?.();
+  };
   const end = () => {
     ended = true;
     watcher?.close();
@@ -566,14 +581,15 @@ export function watchRunStop(
     end();
     stop();
   };
-  // A run at rest wakes for nothing: the folder's changes are told to it, and
-  // only where the system cannot tell them is the folder read on a clock.
+  // A run at rest wakes only for its backup read: the folder's changes are
+  // told to it, and only where the system cannot tell them is the folder read
+  // once a second.
   const poll = () => {
     watcher?.close();
     watcher = null;
-    if (ended || timer) return;
-    timer = setInterval(read, every);
-    timer.unref?.();
+    if (ended || polling) return;
+    polling = true;
+    clock(every);
   };
   const names = anyRun ? [RUN_STOP_FILE, RUN_STOP_FOR_FILE] : [RUN_STOP_FOR_FILE];
   try {
@@ -584,6 +600,7 @@ export function watchRunStop(
       if (name === null || names.some((stopName) => String(name).startsWith(stopName))) read();
     });
     watcher.on("error", poll);
+    if (!polling) clock(RUN_STOP_BACKUP_READ_MS);
   } catch {
     poll();
   }

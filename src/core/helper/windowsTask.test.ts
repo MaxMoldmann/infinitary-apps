@@ -1,6 +1,7 @@
+import { EventEmitter } from "node:events";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { Launchctl } from "./serviceLifecycle";
 import {
@@ -18,6 +19,18 @@ import {
   windowsAccount,
   windowsWord,
 } from "./windowsTask";
+
+// A Mac's file change service can drop a change and tell the watch nothing; a deaf watch stands
+// in for that moment.
+const dropped = vi.hoisted(() => ({ changes: false }));
+vi.mock("node:fs", async (importOriginal) => {
+  const fs = await importOriginal<typeof import("node:fs")>();
+  const watch = ((...args: Parameters<typeof fs.watch>) =>
+    dropped.changes
+      ? Object.assign(new EventEmitter(), { close: () => {} })
+      : fs.watch(...args)) as typeof fs.watch;
+  return { ...fs, default: { ...fs, watch }, watch };
+});
 
 /**
  * The command's start entry on Windows (docs/run.md, "On Windows"; INF-4243's
@@ -315,9 +328,9 @@ describe("a stop asked of the run on Windows", () => {
     },
   );
 
-  // INF-10094: a run at rest reads the folder only when the system tells it of a change there, and
-  // a stop still takes effect within a second.
-  it("stops within a second of the request with no clock of its own", async () => {
+  // INF-10094: a run at rest reads the folder when the system tells it of a change there, and a
+  // stop still takes effect within a second, long before any clock of its own reads it.
+  it("stops within a second of the request, before any clock of its own", async () => {
     const dataDir = scratchDir("windows-stop-");
     const own = { pid: 5151, startedAt: "2026-10-25T17:05:00.000Z" };
     for (const request of [undefined, own]) {
@@ -360,11 +373,34 @@ describe("a stop asked of the run on Windows", () => {
     let stops = 0;
     const end = watchRunStop(dataDir, new Date(Date.now() - 1_000), () => (stops += 1), 10);
     try {
+      // Past the reading a moment after the start, which any run makes.
+      await new Promise((resolve) => setTimeout(resolve, 100));
       mkdirSync(dataDir);
       requestRunStop(dataDir);
       await expect.poll(() => stops).toBe(1);
     } finally {
       end();
+    }
+  });
+
+  // INF-10094: the captain chose a backup read every ten seconds, so a stop written while the
+  // system drops its change is still read.
+  it("reads a stop the system never told it of within ten seconds", () => {
+    const dataDir = scratchDir("windows-stop-");
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "setTimeout", "clearTimeout"] });
+    dropped.changes = true;
+    let stops = 0;
+    const end = watchRunStop(dataDir, new Date(Date.now() - 1_000), () => (stops += 1), 60 * 60_000);
+    try {
+      requestRunStop(dataDir);
+      vi.advanceTimersByTime(9_999);
+      expect(stops).toBe(0);
+      vi.advanceTimersByTime(1);
+      expect(stops).toBe(1);
+    } finally {
+      end();
+      dropped.changes = false;
+      vi.useRealTimers();
     }
   });
 

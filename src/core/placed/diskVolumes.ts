@@ -136,9 +136,9 @@ type VolumeSlot = {
  * round at rest starts no thread: starting one costs tens of milliseconds of
  * processor time, and the disk is read every five seconds while the app
  * rests. A read that has not answered within a round's budget, as on a
- * mount that stopped answering, keeps its thread, as a thread of its own per
- * read did, and the reads after it go to a fresh thread; a kept thread that
- * answers late hands that answer on and ends.
+ * mount that stopped answering, keeps its thread, and the reads after it go
+ * to a fresh thread; a kept thread that answers late hands that answer on and
+ * ends.
  */
 class VolumeThread {
   private slot: VolumeSlot | null = null;
@@ -194,6 +194,10 @@ class VolumeThread {
   }
 }
 
+// Every reader in the process shares one kept thread: an idle thread holds
+// about ten megabytes, and the background keeps more than one reader at rest.
+const volumeThread = new VolumeThread();
+
 type Placed = { device: bigint; mountIdentity: string };
 
 /**
@@ -204,7 +208,6 @@ type Placed = { device: bigint; mountIdentity: string };
  * every folder that is not read itself go through discovery again every `DISK_RECHECK_MS`.
  */
 export class DiskVolumeReader {
-  private readonly thread = new VolumeThread();
   /** Each listed folder's volume, as its own last reading gave it. */
   private readonly placed = new Map<string, Placed>();
   private readonly missing = new Set<string>();
@@ -279,7 +282,7 @@ export class DiskVolumeReader {
 
   private readOwn(path: string, expected: Placed): Promise<void> {
     this.reading.add(path);
-    return this.thread.read(path)
+    return volumeThread.read(path)
       .catch(() => undefined)
       .then((result) => {
         this.reading.delete(path);
