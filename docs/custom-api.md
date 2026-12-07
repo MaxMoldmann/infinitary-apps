@@ -175,7 +175,7 @@ This is a transport lifetime, not the account Pause policy.
    A reply that stops at that allowance having only reasoned (thinking blocks or counted reasoning tokens, with no words or tool call) is asked once more, that request alone, with room to reason: 2,048 output tokens or the smaller documented output cap, inside the same level's 60 seconds; a model that thinks by default spends its first 128 tokens thinking.
    A reply that reasoned to a request whose body carried no reasoning field (no level and no explicit off, `sendsReasoning`), the first try and the retry alike, marks that model **Reasons on its own**, saved beside the check and bound to its fingerprint like the picture result.
    The last sends a tiny synthetic picture of two digits through a tool result; only an exact answer marks that model **Reads pictures**.
-   It replays the model's own first reply from the first level that passed, its signed thinking included, at that level, so a gateway that requires signed thinking before a tool call reads the picture too.
+   It replays the model's own first reply from the first level that passed, its signed thinking included, so a gateway that requires signed thinking before a tool call reads the picture too; the picture request itself names no level.
    A refused, incorrect or timed-out picture answer keeps the successful text check, so Save still succeeds.
    Cancellation still prevents activation.
    The picture result is saved beside the check, bound to its fingerprint; older picture-less checks remain text-only until the next Save, with no startup request.

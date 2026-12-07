@@ -148,7 +148,7 @@ describe("the reported server's case, through Save", () => {
         ).toBe(thinks ? undefined : true);
         if (!thinks)
           // The baseline, the probe that shows no change, two requests per
-          // listed level, and the picture request at the first level, whose reply it replays.
+          // listed level, and the picture request at Off.
           expect(lab.efforts.map(({ effort }) => effort)).toEqual([
             undefined,
             "xhigh",
@@ -156,11 +156,11 @@ describe("the reported server's case, through Save", () => {
             "medium",
             "xhigh",
             "xhigh",
-            "medium",
+            "none",
           ]);
         if (thinks)
           // The baseline, the probe at the highest listed level, two requests per
-          // level, and the picture request at the first level, whose reply it replays.
+          // level, and the picture request at Off.
           expect(lab.efforts.map(({ effort }) => effort)).toEqual([
             undefined,
             "xhigh",
@@ -168,7 +168,7 @@ describe("the reported server's case, through Save", () => {
             "medium",
             "xhigh",
             "xhigh",
-            "medium",
+            "none",
           ]);
       } finally {
         await lab.close();

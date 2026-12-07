@@ -88,8 +88,7 @@ describe("INF-9830 lab: a Claude reasoning profile on Anthropic Messages", () =>
       );
       const sent = generations(server);
       expect(server.refusals).toEqual([]);
-      // Two requests at each of the profile's five levels, then the picture
-      // request, which replays the first level's reply at that level.
+      // Two requests at each of the profile's five levels, then the picture request.
       expect(
         sent.map(
           ({ body }) => (body.output_config as { effort?: string } | undefined)?.effort ?? null,
@@ -105,7 +104,7 @@ describe("INF-9830 lab: a Claude reasoning profile on Anthropic Messages", () =>
         "xhigh",
         "max",
         "max",
-        "low",
+        null,
       ]);
       for (const { beta, body } of sent) {
         expect(beta).toBeUndefined();
@@ -174,8 +173,8 @@ describe("INF-9893 lab, claim 3: a Claude reasoning profile on Chat through a st
       "xhigh",
       "max",
       "max",
-      // The picture request replays the first level's reply at that level.
-      "low",
+      // The picture request sends no level, so the profile's Off.
+      "none",
     ]);
   });
 

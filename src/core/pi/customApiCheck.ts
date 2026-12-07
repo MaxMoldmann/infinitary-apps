@@ -366,10 +366,10 @@ export async function checkCustomApiModel(
       };
       // The model's own first reply at the first level that passed, which the
       // picture request replays: a server that requires signed thinking before
-      // a tool call accepts only a turn it signed.
-      let replayed:
-        | { reply: AssistantMessage; call: ToolCall; reasoning?: CustomListedLevel }
-        | undefined;
+      // a tool call accepts only a turn it signed. The picture request itself
+      // names no level, so it stays the check's look at whether the model
+      // reasons when nothing asks it to.
+      let replayed: { reply: AssistantMessage; call: ToolCall } | undefined;
       const checkLevel = async (reasoning: CustomListedLevel | undefined, step: AbortSignal) => {
         const first = await ask({ ...base, reasoning, context }, step, firstReply);
         firstReply = undefined;
@@ -411,7 +411,7 @@ export async function checkCustomApiModel(
         )
           throw new CustomApiError("incompatible");
         if (step.aborted) throw new CustomApiError(signal?.aborted ? "cancelled" : "timeout");
-        replayed ??= { reply: first, call, ...(reasoning ? { reasoning } : {}) };
+        replayed ??= { reply: first, call };
       };
       const steps = levels.length ? levels : [undefined];
       for (const [index, reasoning] of steps.entries()) {
@@ -462,7 +462,6 @@ export async function checkCustomApiModel(
           const picture = await ask(
             {
               ...base,
-              reasoning: replayed.reasoning,
               readsPictures: true,
               context: normalizeContext({
                 systemPrompt:
