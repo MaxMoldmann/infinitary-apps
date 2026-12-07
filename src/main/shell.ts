@@ -454,7 +454,8 @@ export class Shell {
   /**
    * Control it from here, in this own window once the first mate its work
    * runs for turned its Can control back on (docs/view.md, "A computer that
-   * cannot control"): the window follows that grant as a launch does.
+   * cannot control"): the window follows that grant with no new link, even
+   * one it kept its own first mate beside, which a launch never adopts.
    */
   async controlFromHere(): Promise<boolean> {
     const joined = this.ownShown() && !this.switching ? this.workGrant.open(true) : null;
