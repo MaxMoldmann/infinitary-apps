@@ -264,12 +264,15 @@ async function inFront(app: ElectronApplication): Promise<void> {
   });
 }
 
+/** How long the cover may take to hide the page before the window is minimized instead. */
+const COVER_WAIT_MS = 15_000;
+
 /**
  * The cover ends itself after this long, so a board stopped before it could
- * end the cover never leaves a grey screen behind: longer than the reading
- * at rest it covers.
+ * end the cover never leaves a grey screen behind: longer than the wait for
+ * it and the reading at rest it covers.
  */
-const COVER_LIMIT_S = Math.ceil((SETTLE_MS + REST_MS) / 1000) + 60;
+const COVER_LIMIT_S = Math.ceil((COVER_WAIT_MS + SETTLE_MS + REST_MS) / 1000) + 60;
 
 /**
  * Covers the app's window with another program's window over the whole
@@ -291,8 +294,9 @@ cover.level = $.NSFloatingWindowLevel;
 cover.makeKeyAndOrderFront(null);
 ns.activateIgnoringOtherApps(true);
 for (let s = 0; s < ${COVER_LIMIT_S}; s++) $.NSRunLoop.currentRunLoop.runUntilDate($.NSDate.dateWithTimeIntervalSinceNow(1));`;
+  // Its errors reach the board's own, so a cover that never showed says why.
   const child = spawn("/usr/bin/osascript", ["-l", "JavaScript", "-e", script], {
-    stdio: "ignore",
+    stdio: ["ignore", "ignore", "inherit"],
   });
   return { stop: () => child.kill() };
 }
@@ -421,14 +425,17 @@ async function launchAndRest() {
         while (
           !minimizeOnly &&
           !(await pageHidden(last.app)) &&
-          performance.now() - coveredAt < 5_000
+          performance.now() - coveredAt < COVER_WAIT_MS
         )
           await wait(250);
         const how = (await pageHidden(last.app)) ? "covered" : "minimized";
-        if (how === "minimized")
+        if (how === "minimized") {
+          if (!minimizeOnly)
+            console.error(`[board] the cover left the page shown for ${COVER_WAIT_MS} ms; minimizing`);
           await last.app.evaluate(({ BrowserWindow }) =>
             BrowserWindow.getAllWindows()[0]?.minimize(),
           );
+        }
         const covered = { how, ...(await restReading(last.app, roots)) };
         return {
           launch: { cold: summary(cold), relaunch: summary(relaunch) },
