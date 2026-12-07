@@ -501,6 +501,8 @@ export type DevicesTabViewProps = {
    * the local channels in place of the peer row the first mate's computer drives.
    */
   selfDeviceId?: string;
+  /** True while a controlling computer could not read the first mate's computer's list, so this computer's row stands alone. */
+  thisComputerAlone?: boolean;
   /** Built-in Tailscale statuses for connected desktop computers, keyed by deviceId. */
   deviceTailscales?: Record<string, DeviceTailscale>;
   deviceTailscaleBusy?: Record<string, boolean>;

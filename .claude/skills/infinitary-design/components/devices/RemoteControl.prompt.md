@@ -24,7 +24,7 @@ MacBook Pro keeps its own."
 Devices holds the micro label `CONTROLLING`, the line "What you do here happens on MacBook Pro.
 Its Secrets and voice stay there.", and one row in the Devices list's shape: a `StatusDot`, the name, the mono line "joined today 14:06 · 192.168.1.20", and a small secondary "Leave".
 Under it, a section gap below, is MacBook Pro's own Devices tab, as MacBook Pro shows it: its computers and phones, its ways to add one, and each row's Update and Remove, read and changed there.
-This computer's own built-in Tailscale belongs to this computer, not to the link, so it never stands under `CONTROLLING`: it is on this computer's own row in that list, titled "Tailscale on this computer" (design skill `components/devices/DevicesTab`, "Built-in Tailscale on a row").
+This computer's own built-in Tailscale belongs to this computer, not to the link, so it never stands under `CONTROLLING`: it is on this computer's own row in that list, titled "Tailscale on this computer", which stands alone while MacBook Pro is out of reach (design skill `components/devices/DevicesTab`, "Built-in Tailscale on a row").
 Its intro says "Your first mate lives on MacBook Pro.
 Its tasks and conversation stay there.
 From any computer you add you can control it, and any computer you add can run a project's work.

@@ -10,8 +10,8 @@ import { TailscaleWayRow } from "./DevicesLinks";
  * reads and sets this computer's helper through the local
  * `inf:devices:local-tailscale:*` channels, never the first mate's computer:
  * one `userData/tailscale` state belongs to each computer, whichever first
- * mate it controls. It stands only on this computer's row in the list that
- * computer answers, so it shows only while that list does.
+ * mate it controls. It stands on this computer's row in the list that
+ * computer answers, and on `ThisComputerAlone` while that list cannot be read.
  */
 export function LocalTailscaleRow() {
   const [status, setStatus] = useState<TailscaleStatus | null>(null);
@@ -61,6 +61,30 @@ export function LocalTailscaleRow() {
         onLogout={() => settle(() => window.infinitary.devices.logoutLocalTailscale())}
         onOpenExternal={(url) => void window.infinitary.app.openExternal(url)}
       />
+    </div>
+  );
+}
+
+/**
+ * This computer's row on its own, drawn while the first mate's computer
+ * cannot answer its device list, such as while it is out of reach: built-in
+ * Tailscale is how this computer reaches it from another network, so its
+ * switch must stay where it lives (design skill `components/devices/DevicesTab`,
+ * "Built-in Tailscale on a row").
+ */
+export function ThisComputerAlone({ home }: { home: string }) {
+  return (
+    <div className="fm-devices-row fm-devices-entry" data-this-computer-alone="">
+      <div className="fm-devices-head">
+        <span className="fm-devices-dot" />
+        <span className="fm-devices-text">
+          <span className="fm-devices-name">{m.settingsDevicesThisComputerAlone()}</span>
+          <span className="fm-devices-detail">
+            {m.settingsDevicesThisComputerAloneDetail({ name: home })}
+          </span>
+        </span>
+      </div>
+      <LocalTailscaleRow />
     </div>
   );
 }
