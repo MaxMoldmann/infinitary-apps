@@ -332,6 +332,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       ownName: () => invoke("inf:devices:own-name"),
       rename: (target, name) =>
         readableRequest("inf:devices:rename", () => invoke("inf:devices:rename", target, name)),
+      setAbility: (deviceId, ability, on) =>
+        invoke("inf:devices:set-ability", deviceId, ability, on),
       keep: (deviceId) => invoke("inf:devices:keep", deviceId),
       updateLater: (deviceId) => invoke("inf:devices:update-later", deviceId),
       restart: (deviceId) => invoke("inf:devices:restart", deviceId),
