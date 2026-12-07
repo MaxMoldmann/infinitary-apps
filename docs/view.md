@@ -223,7 +223,7 @@ The window's link (`HomeLink`) reads that close as not allowed rather than out o
 Its work keeps the home's word in `own-abilities.json` beside its grant (`docs/helper.md`), so Infinitary clicked there opens as its own app rather than a view of that home while control is off (`windowFromWork`).
 A window that turned off its own control is cut before its answer comes back, so it says nothing failed (`DeviceAbilities`).
 That own window carries the same words in a strip under the input (`thisMac.workFor`, read by `controlSaidThere` and again as the window comes to the front; `ControlOffNotice`).
-Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant as a launch does, with no new link.
+Once the switch is back on while it runs, the strip reads "This computer can control your first mate on MacBook Pro again." with Control it from here (`inf:devices:control-from-here`), which follows that grant with no new link, even when this window kept its own first mate beside it, which a launch never adopts.
 Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.
 It cannot control it.
 To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
