@@ -7,6 +7,7 @@ import { parseOfferingKey } from "@shared/modelSlots";
 import { desktopConventions } from "@shared/platform";
 import { BATCHED_PULL_REQUESTS_OFFER, FSEVENTSD_WATCH_OFFER } from "@shared/runbooks";
 import type { ComputerSignIns } from "@shared/signIns";
+import { branchWorkGoesInto } from "@shared/workingBranch";
 import { startHomeClaudeCards } from "./accounts/homeClaudeCards";
 import { createOwnAccounts } from "./accounts/ownAccounts";
 import { providerViewsOf } from "./accounts/providerViews";
@@ -252,12 +253,11 @@ export async function createServices(
     appPath: host.app.appDir,
   });
   const namingRule = () => runbooks.naming();
-  const workspace = homeCopyKeeper(
-    paths,
-    namingRule,
-    knownHosts,
-    (repoDir) =>
-      repos.list().find((repo) => resolve(repo.path) === resolve(repoDir))?.workingBranch,
+  const workspace = homeCopyKeeper(paths, namingRule, knownHosts, (repoDir, taskId) =>
+    branchWorkGoesInto(
+      taskId ? tasks.get(taskId) : undefined,
+      repos.list().find((repo) => resolve(repo.path) === resolve(repoDir)),
+    ),
   );
   const settings = new SettingsStore(db, desktopConventions(host.app.platform).dictationKey);
   const pluginRecords = new PluginRecords(db);

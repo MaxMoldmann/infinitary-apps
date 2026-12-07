@@ -24,6 +24,7 @@
   "settleDiscardedPullOpenThen": "Отброшено. Пул-реквест всё ещё открыт там, где размещён проект: {problem}. {followup}",
   "settleDiscarding": "Отбрасывается",
   "settleDiscardingAfterTurn": "Будет отброшено, когда член экипажа закончит текущую работу",
+  "settleIntoBranch": "в {branch}",
   "settleMerging": "Идёт слияние",
   "settleMergingAfterTurn": "Слияние выполнится, когда член экипажа закончит текущую работу",
   "settleMergingChange": "Идёт слияние {change}",
