@@ -380,6 +380,45 @@ describe("a help read in the commands arm", () => {
     // A budget too small for that line still says the answer was cut, within the budget.
     expect(boundedToolText(help, 20).endsWith(SHORT_CUT_LINE)).toBe(true);
   });
+  // Formal verification, a bounded check of docs/account-evaluation.md's rule for a tool's answer:
+  // it never passes its request's bytes, it arrives unchanged when it fits, and a cut one keeps the
+  // start of its text and says it was cut wherever the budget holds the short line.
+  it("serves no answer past its budget, whole when it fits and marked when cut, up to 400 bytes", () => {
+    const texts = [
+      "",
+      "infinitary-task-axi progress --text 'Reading the failed run'",
+      "Groß café, naïve façade: two-byte letters in a line of help.",
+      "日本語のヘルプ: three-byte characters in every place.",
+      "🙂 four-byte 🧭 characters 🚀 between words 🛠️",
+      "x".repeat(300),
+    ];
+    const whole = /\n\[The evaluation cut this answer at [^\]]*: (\d+) of (\d+) bytes shown\.\]$/;
+    for (const text of texts)
+      for (let bytes = 0; bytes <= 400; bytes++) {
+        const out = boundedToolText(text, bytes);
+        const at = `${JSON.stringify(text.slice(0, 12))} at ${bytes} bytes`;
+        expect(Buffer.byteLength(out), at).toBeLessThanOrEqual(bytes);
+        if (Buffer.byteLength(text) <= bytes) {
+          expect(out, at).toBe(text);
+          continue;
+        }
+        const line = whole.exec(out);
+        const short = out.endsWith(SHORT_CUT_LINE);
+        if (bytes >= Buffer.byteLength(SHORT_CUT_LINE))
+          expect(line !== null || short, at).toBe(true);
+        const kept = line
+          ? out.slice(0, line.index)
+          : short
+            ? out.slice(0, -SHORT_CUT_LINE.length)
+            : out;
+        expect(text.startsWith(kept), at).toBe(true);
+        if (line)
+          expect([Number(line[1]), Number(line[2])], at).toEqual([
+            Buffer.byteLength(kept),
+            Buffer.byteLength(text),
+          ]);
+      }
+  });
   it("serves the card command's help whole past the module's per-request budget", async () => {
     const api = await scriptedEndpoint((messages) =>
       messages.at(-1)!.role === "tool"
