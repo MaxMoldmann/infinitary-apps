@@ -685,6 +685,10 @@ test("a window on another computer sets up and unlocks a GNOME Keyring there wit
         });
         fixture.custody.state = "locked";
       });
+      // The stand-in locks without a change notice, and the window may already have read Secrets
+      // again on the save's own notice, before the lock; opening Settings reads the locked store.
+      await page.keyboard.press("Escape");
+      await openSettingsOn(page);
       await expect(form).toHaveAttribute("data-secrets-keyring", "unlock");
       await expect(form).toContainText(SECRETS_KEYRING_WORDS.how(PRO, false));
       await expect(again).toHaveCount(0);
