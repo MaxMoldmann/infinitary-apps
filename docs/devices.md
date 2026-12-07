@@ -42,8 +42,8 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   A Mac's work hears its switches in its welcome and again on each change (`OWN_ABILITIES_LIVE`), keeps them beside its grant (`own-abilities.json`, `docs/helper.md`), and its window then opens with the note that it takes work and cannot control (`docs/view.md`, "A computer that cannot control").
   It approves no secret use while control is off.
   Turning it on lets the next window in, with no new link.
-- **Can take work** off: no new task is placed or moved there - by a project's Runs on, a task's own, the first mate's, a review following its builder, Automatic, Move to or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`; `CrewMachines.takesNewWork`, which `TaskPlacement` and `ComputerMoveEligibility` read) - and each project whose Runs on names it runs on this computer from then on (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
-  Tasks already there finish there.
+- **Can take work** off: no new task is placed or moved there - by a project's Runs on, a task's own, the first mate's, Automatic, Move to or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`; `CrewMachines.takesNewWork`, which `TaskPlacement` and `ComputerMoveEligibility` read) - and each project whose Runs on names it runs on this computer from then on (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
+  Tasks already there finish there, each review of one included, which runs with its builder (docs/helper.md, "Independent reviews").
   Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
 
 No switch waits on another.
