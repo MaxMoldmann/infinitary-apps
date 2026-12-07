@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
@@ -12,6 +13,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
+import { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangeChecks } from "./changeChecks";
 import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
 import { ChangeMerge, type MergeGuard } from "./changeMerge";
@@ -175,5 +177,75 @@ describe("merging a change that goes into its task's own branch", () => {
     expect(outcome.stop).toBe("queue");
     expect(enqueued).toHaveLength(1);
     expect(merges).toEqual([]);
+  });
+});
+
+// Review INF-10247, F2 and C1: a change going into its own branch is
+// measured from that branch, not from the project's, wherever a review,
+// its counted lines, its change reading, the pre-change effect check or
+// Done's merged-commit read looks.
+describe("the review of work that goes into its own branch", () => {
+  it("measures the change from the task's branch and counts that branch's commits as merged", async () => {
+    const dir = scratchDir("infinitary-task-own-branch-review-");
+    const run = (...args: string[]) =>
+      git(dir, "-c", "user.name=Test", "-c", "user.email=test@localhost", ...args);
+    const write = (file: string, text: string) => writeFileSync(join(dir, file), text);
+    run("init", "-q", "-b", "main");
+    run("commit", "-q", "--allow-empty", "-m", "chore: start");
+    for (const branch of ["staging", "hotfix"]) {
+      run("checkout", "-q", "-b", branch, "main");
+      write(`${branch}.txt`, `on ${branch}\n`);
+      run("add", `${branch}.txt`);
+      run("commit", "-q", "-m", `chore: ${branch}'s own work`);
+    }
+    const hotfixWork = run("rev-parse", "hotfix");
+    run("checkout", "-q", "-b", "fm/task-task01", "hotfix");
+    write("meter.ts", "export const a = 1;\nexport const b = 2;\n");
+    run("add", "meter.ts");
+    run("commit", "-q", "-m", "fix: read the meter");
+    const head = run("rev-parse", "HEAD");
+    run("checkout", "-q", "main");
+    const root = scratchDir("infinitary-task-own-branch-copies-");
+    const workspace = new WorkspaceService(
+      {
+        worktreesDir: join(root, "worktrees"),
+        worktreeTrashDir: join(root, "trash"),
+        worktreePoolDir: join(root, "pool"),
+        defaultWorkspaceDir: join(root, "default"),
+      },
+      {
+        pool: false,
+        // The project works on staging; task01 goes into hotfix.
+        workingBranch: (_repo, taskId) => (taskId === "task01" ? "hotfix" : "staging"),
+      },
+    );
+
+    const own = await workspace.taskReviewBase(dir, "task01", false);
+    expect(await workspace.taskReviewBase(dir, "other", false)).toBeUndefined();
+    // Changed files: the task's own file only; from staging, hotfix's own work would count too.
+    expect(await workspace.reviewChangedFiles(dir, head, undefined, own)).toEqual(["meter.ts"]);
+    expect(await workspace.reviewChangedFiles(dir, head)).toEqual(["hotfix.txt", "meter.ts"]);
+    // The pre-change effect check: no commits of its own on hotfix is no change.
+    expect(await workspace.reviewChangedFiles(dir, hotfixWork, undefined, own)).toEqual([]);
+    // Counted lines: meter.ts's two.
+    expect(await workspace.changeLines(dir, head, undefined, own)).toMatchObject({
+      added: 2,
+      deleted: 0,
+    });
+    // The change reading holds when hotfix moves on and the change is brought up to date.
+    const reading = await workspace.reviewChangeReading(dir, head, own, [], false);
+    run("checkout", "-q", "hotfix");
+    write("later.txt", "later on hotfix\n");
+    run("add", "later.txt");
+    run("commit", "-q", "-m", "chore: later work on hotfix");
+    run("checkout", "-q", "-b", "fm/task-task01-updated");
+    run("cherry-pick", head);
+    const updated = run("rev-parse", "HEAD");
+    run("checkout", "-q", "main");
+    expect(reading).not.toBeNull();
+    expect(await workspace.reviewChangeReading(dir, updated, own, [], false)).toBe(reading);
+    // Done's merged-commit read: work on hotfix is on the task's line, not the project's.
+    expect(await workspace.commitOnMain(dir, hotfixWork, "task01")).toBe(true);
+    expect(await workspace.commitOnMain(dir, hotfixWork, "other")).toBe(false);
   });
 });
