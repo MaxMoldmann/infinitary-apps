@@ -39,6 +39,16 @@ const F1 = {
   text: "The held batch's coordination with the other repair belongs to the first mate, not this change.",
   action: "auto-fix" as const,
 };
+// A finding for the captain, which the reviewer puts on its card in a turn
+// of its own after the verdict.
+const ASK = {
+  id: "F2",
+  severity: "warning" as const,
+  file: "src/core/orchestrator/batchRepair.ts",
+  line: 230,
+  text: "Whether the held batch waits for the other repair is the captain's call.",
+  action: "ask-user" as const,
+};
 const HAND_OVER =
   "F1 needs the other repair steered, which only the first mate can do; nothing to commit here.";
 const AGAIN = "Still waiting on the code pass before the live proof; nothing new to commit.";
@@ -46,7 +56,7 @@ const AGAIN = "Still waiting on the code pass before the live proof; nothing new
 type Event = "call" | "ask" | "closing" | "checkBack" | "reverdict";
 
 /** A Careful builder whose open review returned F1 at its committed head. */
-async function reviewedBuilder(options: { card?: boolean } = {}) {
+async function reviewedBuilder(options: { card?: boolean; ask?: boolean } = {}) {
   const repo = gitRepo();
   const builder = fakeCrewmate();
   const reviewer = fakeCrewmate();
@@ -90,7 +100,7 @@ async function reviewedBuilder(options: { card?: boolean } = {}) {
     });
   await reviewTurn({ tasks, specs }, reviewer, 1, reviewId, "F1 needs a hand-over.", {
     code: "findings",
-    findings: [F1],
+    findings: options.ask ? [F1, ASK] : [F1],
   });
   const handoffs = (crew: ReturnType<typeof fakeCrewmate>, stage: string) =>
     [...crew.promptCalls, ...vi.mocked(crew.steer).mock.calls.map(([text]) => text)].filter(
@@ -135,6 +145,20 @@ async function reviewedBuilder(options: { card?: boolean } = {}) {
     builderReports,
     reverdict,
     job,
+    /** The builder's completion card, which puts the merge to the captain. */
+    showMergeCard: async () => {
+      await bindTool(EMIT_CARD_TOOL, specs[0] as CrewmateSpec).run({
+        title: "The repair set merges at the reviewed version",
+        body: `<h3>Why</h3><p>The held batch needs one repair set.</p><h3>What changed</h3><p>The fixes travel together.</p><h3>Before</h3><p>Each fix went alone.</p><h3>After</h3><p>One set carries them.</p><p data-inf-no-picture>Nothing on screen changes.</p>`,
+        actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
+        risk: Object.fromEntries(
+          ["blast", "behavior", "undo", "evidence", "sensitivity", "novelty", "deps"].map(
+            (dimension) => [dimension, { level: "low", why: "One repair file." }],
+          ),
+        ),
+        required_actions: [],
+      });
+    },
     closeReviewCard: async () => {
       const card = env.cardStore.listOpen().find((entry) => entry.taskId === reviewId);
       if (!card) throw new Error("no review card is up");
@@ -199,12 +223,56 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   it("returns no report while the reviewer's own card is up, and the next one once it is closed", async () => {
     const env = await reviewedBuilder({ card: true });
     try {
+      const ops = env.ops.length;
       await env.builderReports("call", AGAIN);
       expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
       await env.closeReviewCard();
       await env.builderReports("call", HAND_OVER);
       expect(env.rereads()).toHaveLength(1);
       expect(env.rereads()[0]).toContain(HAND_OVER);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // A verdict holding a finding for the captain is the captain's turn from
+  // the verdict on: the builder's fix report can land before the reviewer's
+  // card turn puts the question up, and is still not read early (the batch
+  // journey rigor-reviewed.spec.ts saw a same-version re-review from it).
+  it("returns no report while its verdict asks the captain, even before the reviewer's card is up", async () => {
+    const env = await reviewedBuilder({ ask: true });
+    try {
+      expect(env.cardStore.listOpen().filter((card) => card.taskId === env.reviewId)).toEqual([]);
+      const ops = env.ops.length;
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
+      await env.builderReports("call", AGAIN);
+      expect(env.rereads()).toHaveLength(0);
+    } finally {
+      env.repo.dispose();
+    }
+  });
+
+  // The builder's merge card up puts the version to the captain, as on the
+  // captain's "stop the review and merge it" (the batch journey
+  // agents-reach.spec.ts saw each report then re-reviewed): its report then
+  // is not returned.
+  it("returns no report while the builder's merge card is up", async () => {
+    const env = await reviewedBuilder();
+    try {
+      await env.showMergeCard();
+      const ops = env.ops.length;
+      await env.builderReports("call", HAND_OVER);
+      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(ops)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
     } finally {
       env.repo.dispose();
     }

@@ -250,9 +250,12 @@ export const REVIEW_CARD_RULES = reviewCardRules("tools");
  * What the host did with a builder's report for its open review (INF-9867):
  * `returned` it to the reviewer; `due` returns it when the builder's turn
  * ends; `spent` returned one report against this findings verdict already
- * and nothing changed since; `none` returned nothing.
+ * and nothing changed since; `captain` returned nothing because the
+ * decision is the captain's: the verdict holds a question for them, or the
+ * reviewer's question card or the builder's merge card is up; `none`
+ * returned nothing.
  */
-export type ReviewReturn = "returned" | "spent" | "none";
+export type ReviewReturn = "returned" | "spent" | "captain" | "none";
 export type WakeReviewReturn = ReviewReturn | "due";
 
 /** What a builder's report asks of its open review, which last returned findings or blocked. */
@@ -265,6 +268,9 @@ export const REVIEW_NEW_HEAD_NEXT: Record<WakeReviewReturn, string> = {
   // i18n-exempt: served to the first mate in a report wake, stays English
   spent:
     "The host did not return this report to that reviewer: it already returned one report against that verdict, and the builder changed no commit, evidence or validation state since. If this report carries an answer or dispute the reviewer must still read, steer the reviewer with it; otherwise read it for its decision or blocker.",
+  // i18n-exempt: served to the first mate in a report wake, stays English
+  captain:
+    "The host did not return this report to that reviewer: the next decision is the captain's, on the reviewer's question or the builder's merge card. Do not steer the reviewer with it; read it for its decision or blocker.",
   // i18n-exempt: served to the first mate in a report wake, stays English
   none: "The host did not return this report to that reviewer. If it carries an answer or dispute the reviewer must read, steer the reviewer with it; otherwise read it for its decision or blocker.",
 };

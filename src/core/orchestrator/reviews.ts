@@ -1064,15 +1064,35 @@ export class Reviews {
    * review at the version its findings verdict read (INF-9867): `spent`
    * once one report against that verdict was returned. A report that is
    * no `answer` - a check-back or closing words while its work still
-   * moves - is not returned. While the reviewer's own Review finding card
-   * is up, it is the captain's turn, not the reviewer's.
+   * moves - is not returned. It is the captain's turn, not the reviewer's,
+   * while that verdict holds an ask-user finding (from the verdict on, so
+   * a report landing before the reviewer's card turn is not read early),
+   * the reviewer's own Review finding card is up, or the builder's merge
+   * card is: the captain's answer or click decides, and a reread then
+   * would re-review a version the captain holds.
    */
-  answerReturn(builder: TaskRecord, answer: boolean): "due" | "spent" | undefined {
+  answerReturn(builder: TaskRecord, answer: boolean): "due" | "spent" | "captain" | undefined {
     const review = this.openReviewOf(builder.id);
-    if (!review || !answer || this.reviewCardOpen(review.id)) return undefined;
+    if (!review || !answer) return undefined;
     const once = this.answerOnce(review, builder);
     if (!once) return undefined;
+    if (this.captainDecides(review, builder)) return "captain";
     return this.options.inbox.woken(review.id, once) ? "spent" : "due";
+  }
+
+  private captainDecides(review: TaskRecord, builder: TaskRecord): boolean {
+    const verdict = builder.delivery?.liveValidation?.reviews.findLast(
+      (entry) => entry.reviewer === review.id,
+    );
+    if (verdict?.findings?.some((finding) => finding.action === "ask-user")) return true;
+    if (this.reviewCardOpen(review.id)) return true;
+    for (const card of this.host.cards.values())
+      if (
+        card.taskId === builder.id &&
+        card.actions.some((action) => action.effect?.kind === "merge")
+      )
+        return true;
+    return false;
   }
 
   private openReviewOf(builderId: string): TaskRecord | undefined {

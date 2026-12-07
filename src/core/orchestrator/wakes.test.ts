@@ -26,6 +26,7 @@ import {
   reviewFindingsNext,
   SETTLED_FINDINGS_RULES,
   STALL_RECOVERY_GUIDANCE,
+  type WakeReviewReturn,
 } from "./reportWakes";
 import {
   captainTurn,
@@ -506,7 +507,7 @@ describe("renderWake", () => {
       key: string;
       verdict: "findings" | "blocked";
       head?: string;
-      returned?: "returned" | "due" | "spent" | "none";
+      returned?: WakeReviewReturn;
     }) =>
       renderWake({
         facts: {
@@ -524,13 +525,15 @@ describe("renderWake", () => {
     expect(report({ key: "FI3-9", verdict: "findings", head: "0123456789ab" })).toContain(
       `Its open review FI3-9 last returned findings at 0123456. ${REVIEW_NEW_HEAD_NEXT.none}`,
     );
-    for (const returned of ["returned", "due", "spent", "none"] as const)
+    for (const returned of ["returned", "due", "spent", "captain", "none"] as const)
       expect(
         report({ key: "FI3-9", verdict: "findings", head: "0123456789ab", returned }),
       ).toContain(REVIEW_NEW_HEAD_NEXT[returned]);
     expect(REVIEW_NEW_HEAD_NEXT.returned).toContain("not to repeat the handoff.");
     expect(REVIEW_NEW_HEAD_NEXT.spent).toContain("did not return this report");
     expect(REVIEW_NEW_HEAD_NEXT.none).toContain("steer the reviewer");
+    // A report held for the captain's decision is not one to steer the reviewer with.
+    expect(REVIEW_NEW_HEAD_NEXT.captain).toContain("Do not steer the reviewer");
     // INF-9867, the captain's loop-bound choice: the card turn never settles
     // back to the builder a finding its same-version answer disputes.
     expect(
