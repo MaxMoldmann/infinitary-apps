@@ -120,11 +120,16 @@ describe("a first mate card's projects", () => {
     expect(keys(later)).toEqual(["APP"]);
   });
 
-  it("follows a revision that stops naming a task", async () => {
+  // A note revises through its answer line, a decision about no task through
+  // a raised line on the decision filed for it.
+  it.each([
+    { kind: "note", card: { title: "The docs are frozen" } },
+    { kind: "decision", card: { title: "Freeze the docs now?", actions: choices } },
+  ])("follows a $kind about no task revised to stop naming a task", async ({ card }) => {
     const { emit, keys } = await fleet();
-    const id = await emit({ title: "The docs are frozen", related: ["freeze", "copy"] });
-    expect(keys(id)?.sort()).toEqual(["DOC", "WEB"]);
-    await emit({ id, title: "The docs are frozen", related: ["freeze"] });
+    const id = await emit({ ...card, related: ["freeze", "copy"] });
+    expect(keys(id)).toEqual(["DOC", "WEB"]);
+    await emit({ ...card, id, related: ["freeze"] });
     expect(keys(id)).toEqual(["DOC"]);
   });
 

@@ -830,7 +830,7 @@ The card's own task has one door on the card: its key leads the head's meta line
 The first mate's own card (`firstmateOwnCard` in `src/shared/cards.ts`: written by the first mate, its head first mate) draws no key in its head, even a decision whose buttons act on a task, and names its tasks in its words, where each key links (INF-2714).
 Its head names their projects instead (#311): the host stamps `Card.projects` on the stage's snapshot (`firstmateCardProjects`, `src/core/orchestrator/cardProjects.ts`), never on the row - the project of the task its buttons act on (`task_id`), then those of the tasks its newest emit named in `related`, which `emit_card` saves on the card's filing line (`cardRelated`) and a revision replaces, one per project, each with the task that brought it in; a task that no longer resolves drops out.
 The record's related links are not read: every card on the same task shares them and a revision never removes one, so an earlier card's named task would head a later card.
-Named tasks link in one instant, so their projects keep no order among themselves.
+The named projects follow the order the card lists its tasks in `related`.
 `CardProjectParts` (`src/renderer/src/cards/TaskKey.tsx`) draws the first two as project parts before first mate and the rest as `+N`; a part's rest opens the project's summary, and the captain's click or Enter opens the record of its task in front of the card.
 The Cards list's row reads the same as text.
 The first mate declares no project of its own: the captain chose "Only from the tasks its buttons act on or it names", so a card about no task heads as before.
