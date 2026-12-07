@@ -506,11 +506,14 @@ export class StandbyKeeper {
 
   private blobOf(sha256: string, used: string[]): Buffer {
     const blob = join(this.at(BLOBS), sha256);
-    if (!existsSync(blob)) throw new Refused(`the blob ${sha256} it names is not here`);
+    const data = existsSync(blob) ? readFileSync(blob) : null;
+    // A blob this run cannot vouch for counts as here only when its bytes match its name.
+    if (
+      data === null ||
+      (!this.trusted.has(sha256) && createHash("sha256").update(data).digest("hex") !== sha256)
+    )
+      throw new Refused(`the blob ${sha256} it names is not here`);
     used.push(sha256);
-    const data = readFileSync(blob);
-    if (!this.trusted.has(sha256) && createHash("sha256").update(data).digest("hex") !== sha256)
-      throw new Refused(`the blob ${sha256} it names is not whole`);
     return data;
   }
 

@@ -1,7 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import {
   constants,
-  copyFileSync,
   existsSync,
   type FSWatcher,
   lstatSync,
@@ -24,7 +23,6 @@ import {
   STANDBY_LACKS_ORDER,
   STANDBY_PIECE_ORDER,
   type StandbyChange,
-  type StandbyFile,
   type StandbyHeard,
   type StandbyHello,
   type StandbyHome,
