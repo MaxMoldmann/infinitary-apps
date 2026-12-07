@@ -1,6 +1,6 @@
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { expect, type Page, type TestInfo, test } from "@playwright/test";
 import { CREWMATE_TAB_LABEL } from "../../src/shared/crewTranscript";
 import { INFO_TAB_LABEL } from "../../src/shared/taskBrowser";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -98,8 +98,12 @@ async function crewmateTab(page: Page, key: string, id: string) {
   return crewmateView(page, id);
 }
 
-const keep = (path: string, request: Request) =>
+/** A request body in the test's evidence folder, which a passing journeys run keeps. */
+function keep(testInfo: TestInfo, name: string, request: Request): void {
+  const path = testInfo.outputPath("evidence", name);
+  mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, `${JSON.stringify(request, null, 2)}\n`);
+}
 
 // biome-ignore lint/correctness/noEmptyPattern: Playwright requires a destructured fixture signature.
 test("typed words travel as their own text block, and the effort stays medium without the settings file", async ({}, testInfo) => {
@@ -110,7 +114,7 @@ test("typed words travel as their own text block, and the effort stays medium wi
     await test.step("the first mate's typed words are the last text block, the frame before them", async () => {
       await askFirstmate(page, FIRST_MATE_WORDS);
       const request = await requestWith(launched, (texts) => texts.includes(FIRST_MATE_WORDS));
-      keep(testInfo.outputPath("first-mate-request.json"), request);
+      keep(testInfo, "first-mate-request.json", request);
       const texts = lastUserTexts(request);
       expect(texts.length).toBeGreaterThan(1);
       expect(texts.at(-1)).toBe(FIRST_MATE_WORDS);
@@ -132,7 +136,7 @@ test("typed words travel as their own text block, and the effort stays medium wi
         const wake = await requestWith(launched, (texts) =>
           texts.some((text) => text.includes(WAKE_HEADER)),
         );
-        keep(testInfo.outputPath("first-mate-wake-request.json"), wake);
+        keep(testInfo, "first-mate-wake-request.json", wake);
         expect(wake.reasoning_effort).toBe("low");
         return key;
       });
@@ -151,7 +155,7 @@ test("typed words travel as their own text block, and the effort stays medium wi
       await page.keyboard.press("Enter");
       await expect(field).toHaveValue("");
       const request = await requestWith(launched, (texts) => texts.includes(CREW_LINE));
-      keep(testInfo.outputPath("crewmate-request.json"), request);
+      keep(testInfo, "crewmate-request.json", request);
       const texts = lastUserTexts(request);
       const at = texts.indexOf(CREW_LINE);
       expect(at).toBeGreaterThan(0);
@@ -176,7 +180,7 @@ test("a home whose settings file names high effort sends a captain turn at high"
   try {
     await askFirstmate(launched.page, FIRST_MATE_WORDS);
     const request = await requestWith(launched, (texts) => texts.includes(FIRST_MATE_WORDS));
-    keep(testInfo.outputPath("first-mate-high-request.json"), request);
+    keep(testInfo, "first-mate-high-request.json", request);
     expect(request.reasoning_effort).toBe("high");
     expect(lastUserTexts(request).at(-1)).toBe(FIRST_MATE_WORDS);
   } finally {
