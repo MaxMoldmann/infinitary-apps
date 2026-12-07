@@ -105,7 +105,7 @@ function splitPayloads(text: string): string[] {
 
 /** Wording that differs run to run and carries no meaning for matching. */
 export function normalizeWording(text: string): string {
-  return text
+  return withoutWordsMarks(text)
     .replace(/crewmate \d+/g, "crewmate")
     .replace(/\b[A-Z][A-Z0-9]{1,9}-\d+\b/g, "KEY")
     .replace(/\s+/g, " ")

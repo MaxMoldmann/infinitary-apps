@@ -19,6 +19,7 @@ import {
   type CrewTranscript,
 } from "@shared/crewTranscript";
 import type { FmEvent } from "@shared/events";
+import { withoutWordsMarks } from "@shared/servedFrame";
 import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
@@ -260,7 +261,7 @@ type ServedBrief = { text: string; contexts: Readonly<Record<string, unknown>> }
 
 /** A prompt as its session holds it, ends trimmed, named by its text alone. */
 export function promptDigest(prompt: string): string {
-  return createHash("sha256").update(prompt.trim()).digest("hex").slice(0, 32);
+  return createHash("sha256").update(withoutWordsMarks(prompt).trim()).digest("hex").slice(0, 32);
 }
 
 function briefOf(
@@ -311,7 +312,7 @@ export function transcriptLines(
         // The client's own notices - one of its background commands finished,
         // a turn was interrupted - are nobody's words: the record says the rest.
         if (message.commandMode === CLIENT_NOTICE) return;
-        const text = textOf(message.content).trim();
+        const text = userTextOf(message.content).trim();
         if (!text || CLIENT_INTERRUPT_NOTICE.test(text)) return;
         lastPrompt = Math.max(lastPrompt, at);
         // Where the session's read of an input names it (`input_read`'s entry).
@@ -573,7 +574,7 @@ function placeOf(
   const split = typeof at === "number" && at >= 0 && at <= steer.text.length;
   // The record left the files block out at `filesAt`; the prompt holds both sides around it.
   const head = steerHead(steer);
-  const tail = split ? steer.text.slice(at).trim() : "";
+  const tail = split ? withoutWordsMarks(steer.text.slice(at)).trim() : "";
   if (!head && !tail) return undefined;
   for (
     let start = prompt.indexOf(head, from);
@@ -640,7 +641,8 @@ function matched(prompt: string, steers: readonly TaskEvent[], taken: Set<number
 function steerHead(steer: TaskEvent): string {
   const at = steer.data?.filesAt;
   const split = typeof at === "number" && at >= 0 && at <= steer.text.length;
-  return (split ? steer.text.slice(0, at) : steer.text).trim();
+  // A prompt is read without its words marks (`userTextOf`), so the record's text is matched without them.
+  return withoutWordsMarks(split ? steer.text.slice(0, at) : steer.text).trim();
 }
 
 /** The host's lead of a captain's message, before their words; undefined for any other prompt. */
@@ -941,6 +943,18 @@ function textOf(content: unknown): string {
     )
     .filter(Boolean)
     .join("\n");
+}
+
+/**
+ * A user entry's words as the host served them, whichever backend kept it: Pi and Antigravity keep
+ * the one served string with its words marks, the Claude client keeps the text blocks the marks cut
+ * it into (`servedTextBlocks`), so the blocks join with nothing between them and the marks drop.
+ */
+function userTextOf(content: unknown): string {
+  const parts = Array.isArray(content) ? content : [content];
+  return withoutWordsMarks(
+    parts.map((part) => (typeof part === "string" ? part : textOf([part]))).join(""),
+  );
 }
 
 function timeOf(entry: JsonRecord): number | null {

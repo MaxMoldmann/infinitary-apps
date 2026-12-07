@@ -11,7 +11,7 @@ What the first mate and a crewmate are now served:
 - A note the host adds after the words, such as pictures that could not be kept, follows in a block of its own.
 - The blocks joined are the text served before, byte for byte, so no served sentence is added, removed or reworded, and the served frame's segments, headers and origins are unchanged.
 
-The stored input keeps the marks: the inbox row's words, the session record, a read's hash and an order to another computer hold one string, and the readers that take words from a stored input drop the marks first.
+The stored input keeps the marks: the inbox row's words, a Pi or Antigravity session record, a read's hash and an order to another computer hold one string, while a Claude session record holds the text blocks it sent. The readers that take words from a stored input drop the marks first, and the Crewmate transcript joins a user entry's text blocks with nothing between them, so it reads every backend's record alike.
 
 Considered and not built: a typed list of blocks through the session contract. Every session, its stand-ins and the order to another computer would carry a new shape, where a mark in the one string crosses all of them unchanged.
 
