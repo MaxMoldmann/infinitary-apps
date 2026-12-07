@@ -5850,6 +5850,8 @@
 "taskQueueWaitTag" = "Aguardando uma tag que contenha %1$@";
 "taskRecordCrashHeldGuidance" = "Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.";
 "taskRecordCrashHeldNote" = "Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.";
+"taskRecordLeftBacklogHeldFirstmate" = "Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
+"taskRecordLeftBacklogHeldYou" = "Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.";
 "taskStartWaitsTag" = "Ainda não é possível iniciar %1$@: ela começa quando uma das tags do projeto contém todo o trabalho mesclado que ela aguarda.";
 "taskStartWithFirstmate" = "%1$@ já está com seu imediato: ele faz o trabalho com as próprias ferramentas, então nenhum tripulante a inicia.";
 "taskStatusComputerRestarting" = "%1$@ está reiniciando";

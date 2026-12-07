@@ -6070,6 +6070,8 @@ public enum PhoneMessages {
     public static func `taskQueueWaitTag`(`tasks`: String) -> String { PhoneWords.format("taskQueueWaitTag", [`tasks`]) }
     public static func `taskRecordCrashHeldGuidance`() -> String { PhoneWords.format("taskRecordCrashHeldGuidance", []) }
     public static func `taskRecordCrashHeldNote`() -> String { PhoneWords.format("taskRecordCrashHeldNote", []) }
+    public static func `taskRecordLeftBacklogHeldFirstmate`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldFirstmate", []) }
+    public static func `taskRecordLeftBacklogHeldYou`() -> String { PhoneWords.format("taskRecordLeftBacklogHeldYou", []) }
     public static func `taskStartWaitsTag`(`task`: String) -> String { PhoneWords.format("taskStartWaitsTag", [`task`]) }
     public static func `taskStartWithFirstmate`(`task`: String) -> String { PhoneWords.format("taskStartWithFirstmate", [`task`]) }
     public static func `taskStatusComputerRestarting`(`computer`: String) -> String { PhoneWords.format("taskStatusComputerRestarting", [`computer`]) }
@@ -12456,6 +12458,8 @@ extension PhoneWords {
         "taskQueueWaitTag": ["tasks"],
         "taskRecordCrashHeldGuidance": [],
         "taskRecordCrashHeldNote": [],
+        "taskRecordLeftBacklogHeldFirstmate": [],
+        "taskRecordLeftBacklogHeldYou": [],
         "taskStartWaitsTag": ["task"],
         "taskStartWithFirstmate": ["task"],
         "taskStatusComputerRestarting": ["computer"],

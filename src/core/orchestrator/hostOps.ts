@@ -738,6 +738,7 @@ export class HostOps {
     this.core.facts.broadcastCrewCounts();
     this.core.intake.graphChanged();
     if (crashHeld)
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
       return `${handle} left the backlog. The app stopped unexpectedly twice during its turn, so the turn stays held until your first mate steers it, restarts it or moves it.`;
     return `Started ${handle} again from the backlog. Its crewmate carries on in the same conversation.`;
   }

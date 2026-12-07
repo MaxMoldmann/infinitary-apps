@@ -197,6 +197,7 @@ A crewmate turn can be what takes the app down, such as one that runs the comput
   A row that reaches the held lane afterwards, such as the end of a job the crash cut, a check's result or a timed wait's end, waits with the held rows, never attempted (`InboxStore.pending` and `deliverable`), so no turn runs on the lane until a steer, an unstick or a move answers it.
   Its account serving again (`InboxStore.endOutage`) leaves the hold in place, and so does every account switch (`switchTaskAccount`, `movedProvider` with `keepCrashHold`): the host's own off an account that ran out, the switch card's Move or Make active, a pin, and one handed on to another provider's model (`MoveAsk.keepCrashHold`); a move asked for this task, such as `unstick move` or the sign-in card's Move (`TaskMoves.requestMove`), answers it.
   The account-back wake leaves a held task out, since the crash-held wake speaks for it.
+  Start from the backlog takes a held task out of the backlog and holds its left-the-backlog line with the held rows: `start_now` answers that the turn stays held until the first mate steers it, restarts it or moves it, and the record's Activity line says the same (`HostOps.startFromBacklog`, `leaveBacklog` with `crashHeld`).
   Its status reads "The app stopped unexpectedly twice during its turn" (`workPosture.crashHeld`, the `idle` state, on the phone too), its record opens with the same words and what happens next (`recordAttentionOf`), its bar, the task board's menu and the phone's row menu offer no Continue, since Continue would run the held turn again (`recordBarOf`, `boardMenuOf`), the idle ladder's stall card comes up without its Nudge, and the host refuses a Continue sent another way, such as `task continue` or that card's earlier Nudge (`HostOps.continueStuckTask`), and the boot's carry-on line leaves it out.
   Its timeline says it was held rather than carried on, once per hold, so the record's Now line no longer reads the carry-on of the launch before (`CrewRenewals.tellCrashHeld`).
   Other lanes, including other tasks on the same computer, go on as before.
@@ -227,7 +228,7 @@ Nothing routes on the kept copy: it wakes nobody, closes nothing and is not the 
 A started task that went back to the backlog (INF-2062; `docs/task-board.md`, "A started task in the backlog") keeps its lane until Start (`CrewFacts.inBacklog`).
 The host's own rows - a job's result, a check's, a timed wait's end, a closed dependency, a cut turn's carry-on - wait there: a host steer answers `recorded-held`, the sweep serves the lane only up to what a send let through (`CrewFacts.admit`), and the reopen does not announce or carry its turn on.
 A steer the captain or the first mate sends still goes out, as a turn that opens with a line that the task waits in the backlog, and carries what waited with it.
-Start delivers what waited, with one line that the task left the backlog, in the same conversation.
+Start delivers what waited, with one line that the task left the backlog, in the same conversation, unless its turn is crash-held, when everything stays held ("A turn the app stops under twice").
 
 ## A lane behind a hand-over of files
 

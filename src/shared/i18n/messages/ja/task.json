@@ -81,6 +81,8 @@
   "taskQueueWaitTag": "{tasks} を含むタグ待ち",
   "taskRecordCrashHeldGuidance": "このターンがアプリを停止させた可能性があるため、アプリはターンの実行をやめ、メッセージを保持しています。一等航海士が、指示を送るか、新しい会話で再開するか、別のモデルに移すかを選んでいます。",
   "taskRecordCrashHeldNote": "このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。",
+  "taskRecordLeftBacklogHeldFirstmate": "一等航海士がこのタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。",
+  "taskRecordLeftBacklogHeldYou": "このタスクをバックログから再開しました。このタスクのターン中にアプリが予期せず2回停止したため、一等航海士が指示を送るか、再開するか、移すまでターンは保留のままです。",
   "taskStartWaitsTag": "{task} はまだ開始できません。待っているマージ済みの作業すべてをプロジェクトのいずれかのタグが含んだときに開始します。",
   "taskStartWithFirstmate": "{task} はすでに一等航海士が担当しています。自分のツールで作業するので、クルーは開始しません。",
   "taskStatusComputerRestarting": "{computer} は再起動中",

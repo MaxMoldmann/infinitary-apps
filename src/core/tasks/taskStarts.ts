@@ -340,16 +340,23 @@ export class TaskStarts {
       if (record?.status !== "active" || record.backlogSince == null) return false;
       const at = this.writer.now();
       this.writer.patch(id, { backlogSince: null, idleSince: at, updatedAt: at });
+      const actor = input.actor === "captain" ? "captain" : "firstmate";
+      // A crash-held turn stays held (docs/inbox.md), so its line says so.
+      const held = input.crashHeld
+        ? saidLine(
+            said(
+              actor === "captain" ? "taskRecordLeftBacklogHeldYou" : "taskRecordLeftBacklogHeldFirstmate",
+            ),
+          )
+        : undefined;
       this.writer.addEvent({
         taskId: id,
         at,
         actor: input.actor,
         kind: "note",
-        text: leftBacklogActivity(
-          input.actor === "captain" ? "captain" : "firstmate",
-          input.crashHeld === true,
-        ),
+        text: held?.text ?? leftBacklogActivity(actor),
         data: {
+          ...(held ? { said: held.said } : {}),
           backlog: "left",
           waited: at - record.backlogSince,
           ...(input.via ? { via: input.via } : {}),
