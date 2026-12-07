@@ -730,6 +730,8 @@ export type FirstmateApi = {
       pastes: boolean;
       outside: boolean;
     }>;
+    /** Control it from here, once this computer's Can control is on again there (`ThisMac.workFor`). */
+    controlFromHere: () => Promise<{ followed: boolean }>;
     /**
      * Fix it on a Mac's row: its window, connected now, checks its work and
      * sets it up again; `asked` is false when no window of it is connected.

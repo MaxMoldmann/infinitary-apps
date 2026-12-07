@@ -380,6 +380,8 @@ export type DevicesTabViewProps = {
   removing: string | null;
   /** A switch a card's button arrived to turn off, whose question opens on its row. */
   abilityAsk?: { deviceId: string; ability: DeviceAbility } | null;
+  /** The question `abilityAsk` asked for has opened on its row; a later arrival asks again. */
+  onAbilityAsked?: () => void;
   /**
    * The computer whose address question is open: Change address, or Add it
    * by its address for one held on the local network.

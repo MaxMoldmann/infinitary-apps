@@ -4031,10 +4031,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ có thể điều khiển thuyền phó của bạn";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary mở dưới tên %1$@ là của riêng %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Máy này chạy thuyền phó riêng, nên chỉ điều khiển thuyền phó này.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.";
 "settingsDevicesAbilityFixedPhone" = "Điện thoại chỉ điều khiển.";
 "settingsDevicesAbilityFixedRunnerWork" = "Máy tính chạy thuyền phó của bạn luôn nhận công việc.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Máy này chạy thuyền phó của bạn, nên luôn điều khiển được.";
+"settingsDevicesAbilityFixedSameComputer" = "Đây là Infinitary thứ hai trên máy tính của thuyền phó, máy đó đã nhận công việc.";
 "settingsDevicesAbilityKeepOn" = "Giữ bật";
 "settingsDevicesAbilityTurnOff" = "Tắt";
 "settingsDevicesAbilityUnreadable" = "Hiện không đọc được mỗi máy tính được làm gì, nên không có gì thay đổi.";
@@ -6038,6 +6039,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary mất hơn năm phút để đóng, nên bản cập nhật đã dừng và chưa có gì được cài đặt.";
 "viewBrowserAddressUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi nhập địa chỉ ở đây.";
 "viewBrowserHttpUpdateThere" = "Cập nhật Infinitary trên %1$@ trước khi mở trang qua http ở đây.";
+"viewControlOnAgain" = "Máy tính này lại có thể điều khiển thuyền phó của bạn trên %1$@.";
 "viewFromHomeOnly" = "Mục này chỉ có trong Cài đặt trên %1$@. Hãy chọn trên thẻ này ở máy đó.";
 "viewFromHomeOnlyThere" = "Mục này chỉ có trong Cài đặt trên máy tính của thuyền phó. Hãy chọn trên thẻ này ở máy đó.";
 "viewGoogleUpdateThere" = "Cập nhật Infinitary trên %1$@ để đăng nhập Google từ đây.";

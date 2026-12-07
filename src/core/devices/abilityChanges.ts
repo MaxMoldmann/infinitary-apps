@@ -2,6 +2,7 @@ import type { AbilityAnswer, DeviceAbility } from "@shared/deviceAbilities";
 import type { DeviceView } from "@shared/devices";
 import type { FmEvent } from "@shared/events";
 import type { RepoView } from "@shared/repos";
+import { moveProjectsHome } from "./computers";
 
 /**
  * The captain turning one switch of a computer on the list (docs/devices.md,
@@ -30,9 +31,7 @@ export function setDeviceAbility(
   const answer = options.devices.setAbility(deviceId, ability, on);
   if (!answer.ok || !before || was === on) return answer;
   // Tasks already started there finish there; only the next task's place moves.
-  if (ability === "work" && !on)
-    for (const repo of options.repos.list())
-      if (repo.runsOn === deviceId) options.repos.setRunsOn(repo.id, null);
+  if (ability === "work" && !on) moveProjectsHome(options.repos, deviceId);
   const changedOn =
     view && view !== deviceId
       ? options.devices.list().find((device) => device.id === view)?.name

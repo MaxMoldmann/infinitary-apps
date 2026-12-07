@@ -4031,10 +4031,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ puede controlar a tu primer oficial";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary abierto como %1$@ es de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Tiene su propio primer oficial, así que solo controla este.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.";
 "settingsDevicesAbilityFixedPhone" = "Un teléfono solo controla.";
 "settingsDevicesAbilityFixedRunnerWork" = "La computadora que ejecuta a tu primer oficial siempre acepta trabajo.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "Ejecuta a tu primer oficial, así que siempre lo controla.";
+"settingsDevicesAbilityFixedSameComputer" = "Es un segundo Infinitary en la computadora del primer oficial, que ya acepta el trabajo.";
 "settingsDevicesAbilityKeepOn" = "Mantener activado";
 "settingsDevicesAbilityTurnOff" = "Desactivar";
 "settingsDevicesAbilityUnreadable" = "Ahora no se puede leer qué puede hacer cada computadora, así que no cambió nada.";
@@ -6038,6 +6039,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary tardó más de cinco minutos en cerrarse, así que la actualización se detuvo y no se instaló nada.";
 "viewBrowserAddressUpdateThere" = "Actualiza Infinitary en %1$@ antes de escribir una dirección aquí.";
 "viewBrowserHttpUpdateThere" = "Actualiza Infinitary en %1$@ antes de abrir un sitio por http aquí.";
+"viewControlOnAgain" = "Esta computadora puede volver a controlar a tu primer oficial en %1$@.";
 "viewFromHomeOnly" = "Esto solo está en Configuración en %1$@. Elígelo allí en esta tarjeta.";
 "viewFromHomeOnlyThere" = "Esto solo está en Configuración en la computadora de tu primer oficial. Elígelo allí en esta tarjeta.";
 "viewGoogleUpdateThere" = "Actualiza Infinitary en %1$@ para iniciar sesión en Google desde aquí.";

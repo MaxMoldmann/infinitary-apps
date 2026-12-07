@@ -48,3 +48,13 @@ export function resolveTakingWork(asked: string, computers: readonly DeviceView[
     throw new Error(m.devicesTakesNoWork({ device: deviceLabel(device) }));
   return resolved;
 }
+
+/**
+ * What the first mate hears when it names a computer whose Can take work
+ * is off for a new task or a move (docs/devices.md, "What a computer can
+ * do"). Served to the model, so it stays English.
+ */
+export function takesNoNewWorkWords(name: string): string {
+  // i18n-exempt: served to the first mate, whose text stays English
+  return `${name} takes no new work: its Can take work is off in Settings → Devices. Only the captain turns it on there.`;
+}
