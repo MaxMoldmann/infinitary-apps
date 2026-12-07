@@ -220,7 +220,7 @@ export class ComputerLoads {
       const known = this.now() - at <= RESOURCE_READ_TIMEOUT_MS;
       this.held.set(computerId, { snapshot, at, known });
       this.projection?.delete(computerId);
-      // A run's age moves on every reading; only runs that moved change the presentation.
+      // A run's age and its line's free room move on every reading; only runs that moved change the presentation.
       if (
         before?.known !== known ||
         loadRunsKey(before.snapshot.runs) !== loadRunsKey(snapshot.runs)
