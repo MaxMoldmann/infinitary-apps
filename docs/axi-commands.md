@@ -76,7 +76,8 @@ A shell whose command reaches the app only after its limit is already a backgrou
 
 `runTaskAxiCli` (`src/core/axi/cli.ts`) is the shared runtime, built on `axi-sdk-js` 0.1.13, and runs only in the command process; `answerTaskAxiCommand` answers one listed command of a table with the same parsing and words, for the load wrapper's claims and receipts in the app.
 Each tool supplies its name, purpose, version, home callback and command table, and each command its usage, description, accepted flags and callback.
-A flag is either a switch or consumes a value; unknown, repeated and missing-value flags refuse before connecting.
+A flag is a switch, consumes a value, gathers the value of each repeat (`values`), or is a `boolean` switch that also takes a literal `true` or `false` after `=` or as the next argument; unknown flags, a repeat of a flag that gathers no values and a missing value refuse before connecting.
+A tool may give `helpNotes`, which its top-level help and each command's help carry, and set `fullHelp`, which makes its top-level `--help` carry every command's flags and fields too, so one read covers the tool.
 `--` ends flag parsing so subsequent text is content, including literal `--help`.
 Global `--help`, command `--help` and `-v` answer without connecting to a task.
 Unknown commands and invalid arguments answer on stdout with exit 2 (`VALIDATION_ERROR`); a refusal and a connection or operational error use exit 1.

@@ -29,7 +29,7 @@ import {
 } from "./appToolRegistry";
 import { parseAxiArguments, runTaskAxiCli } from "./cli";
 
-// Measured Mac run: 220 seeded cases in three forms, one quoted through bash + PowerShell, complete in ~6 s.
+// Measured Mac run: 220 seeded cases in three forms, two quoted through bash + PowerShell, complete in ~11 s.
 vi.setConfig({ testTimeout: 30_000 });
 
 const AXI_BIN = resolve(__dirname, "../../../resources/axi-bin");
@@ -359,8 +359,9 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
    * tools parses back to the identical parameter object, whether it is
    * written as flags (each boolean bare, as `--no-<flag>`, or with true or
    * false after a space or `=`), as one inline `--input` object, or split
-   * between the two, and whether it is passed straight or, for one form per
-   * case in turn, through bash and PowerShell quoting via the real launchers.
+   * between the two, and whether it is passed straight or through bash and
+   * PowerShell quoting via the real launchers (the flags form in every case,
+   * one of the two `--input` forms in turn).
    * INF-9707's evaluation saw `--side-effect true` and inline `--input` JSON
    * refused.
    */
@@ -408,8 +409,9 @@ describe("schema-driven AXI bridge (INF-9584 part 1, Layer 1)", () => {
           const at = `${form} ${spec.name}#${i}`;
           // 1. Direct parse round-trip.
           expect(parse(argv), `direct ${at}`).toEqual(generated);
-          // Each process spawn costs about 10 ms, so quoting takes one form per case, in turn.
-          if (index !== i % 3) continue;
+          // Each process spawn costs about 10 ms, so quoting takes the flags form in every
+          // case and one of the two --input forms in turn.
+          if (index !== 0 && index !== 1 + (i % 2)) continue;
 
           // 2. Real /bin/bash quoting round-trip.
           const bashArgv = roundTripBash([mapping.verb, ...argv]);

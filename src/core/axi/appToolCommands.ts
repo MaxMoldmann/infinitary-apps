@@ -448,7 +448,8 @@ export function parseAppToolParams(
 
   const input = args.flags["--input"];
   if (typeof input === "string") {
-    // A path never starts with `{` or `[`, so such a value is the call itself.
+    // A value starting with `{` or `[` is read as the call itself, never as a path:
+    // a file whose name starts so is given as `@<file>` or `./<file>`.
     const inline = /^\s*[{[]/.test(input);
     const path = input.startsWith("@") ? input.slice(1) : input;
     // i18n-exempt: served to the crew in English
