@@ -57,6 +57,7 @@
   },
   "devicesFirstMatesAdd": "إضافة نائب قبطان آخر",
   "devicesFirstMatesAnswers": "يستجيب الآن",
+  "devicesFirstMatesCannotControl": "لا يمكنه التحكم فيه",
   "devicesFirstMatesChecking": "جارٍ التحقق…",
   "devicesFirstMatesLineOwn": "نائب القبطان على",
   "devicesFirstMatesLineOwnNamed": "نائب القبطان على {name}",

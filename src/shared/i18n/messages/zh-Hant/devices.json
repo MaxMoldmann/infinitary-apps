@@ -52,6 +52,7 @@
   },
   "devicesFirstMatesAdd": "新增另一位大副",
   "devicesFirstMatesAnswers": "現在有回應",
+  "devicesFirstMatesCannotControl": "無法控制它",
   "devicesFirstMatesChecking": "正在檢查…",
   "devicesFirstMatesLineOwn": "大副：",
   "devicesFirstMatesLineOwnNamed": "{name} 上的大副",

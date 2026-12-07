@@ -54,6 +54,7 @@
   },
   "devicesFirstMatesAdd": "Añadir otro primer oficial",
   "devicesFirstMatesAnswers": "Responde ahora",
+  "devicesFirstMatesCannotControl": "No puede controlarlo",
   "devicesFirstMatesChecking": "Comprobando…",
   "devicesFirstMatesLineOwn": "Tu primer oficial en",
   "devicesFirstMatesLineOwnNamed": "Tu primer oficial en {name}",

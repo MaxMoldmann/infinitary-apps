@@ -52,6 +52,7 @@
   },
   "devicesFirstMatesAdd": "Thêm một thuyền phó khác",
   "devicesFirstMatesAnswers": "Đang phản hồi",
+  "devicesFirstMatesCannotControl": "Không thể điều khiển",
   "devicesFirstMatesChecking": "Đang kiểm tra…",
   "devicesFirstMatesLineOwn": "Thuyền phó của bạn trên",
   "devicesFirstMatesLineOwnNamed": "Thuyền phó của bạn trên {name}",

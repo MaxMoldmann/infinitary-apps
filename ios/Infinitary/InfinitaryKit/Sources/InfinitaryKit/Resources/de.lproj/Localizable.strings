@@ -1335,6 +1335,7 @@
 "devicesCarryRunsOn" = "Läuft auf: %2$@, wo die Aufgaben von %1$@, außer Reichweite, jetzt weiterlaufen";
 "devicesFirstMatesAdd" = "Weiteren ersten Offizier hinzufügen";
 "devicesFirstMatesAnswers" = "Antwortet gerade";
+"devicesFirstMatesCannotControl" = "Kann ihn nicht steuern";
 "devicesFirstMatesChecking" = "Wird geprüft…";
 "devicesFirstMatesLineOwn" = "Dein erster Offizier auf";
 "devicesFirstMatesLineOwnNamed" = "Dein erster Offizier auf %1$@";
@@ -3475,6 +3476,7 @@
 "refuseDevicesOn" = "Geräte ist auf %1$@";
 "refuseEachNewCardWasAlreadyShown" = "Jede neue Karte wurde schon gezeigt";
 "refuseEveryProjectIsShown" = "Alle Projekte werden angezeigt";
+"refuseFirstMateCannotControl" = "Dieser Computer kann ihn nicht steuern";
 "refuseFirstMateShownNow" = "Er wird gerade gezeigt";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary konnte nicht bestätigen, wie diese Kopie installiert wurde";
 "refuseNoCardIsShown" = "Es wird keine Karte angezeigt";

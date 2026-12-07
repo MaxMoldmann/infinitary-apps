@@ -1335,6 +1335,7 @@
 "devicesCarryRunsOn" = "Se ejecuta en: %2$@, donde continúan ahora las tareas de %1$@, fuera de alcance";
 "devicesFirstMatesAdd" = "Añadir otro primer oficial";
 "devicesFirstMatesAnswers" = "Responde ahora";
+"devicesFirstMatesCannotControl" = "No puede controlarlo";
 "devicesFirstMatesChecking" = "Comprobando…";
 "devicesFirstMatesLineOwn" = "Tu primer oficial en";
 "devicesFirstMatesLineOwnNamed" = "Tu primer oficial en %1$@";
@@ -3475,6 +3476,7 @@
 "refuseDevicesOn" = "Dispositivos está en %1$@";
 "refuseEachNewCardWasAlreadyShown" = "Ya se mostró cada tarjeta nueva";
 "refuseEveryProjectIsShown" = "Ya se muestran todos los proyectos";
+"refuseFirstMateCannotControl" = "Este ordenador no puede controlarlo";
 "refuseFirstMateShownNow" = "Ya se muestra";
 "refuseInfinitaryCouldNotConfirmHowThisCopy" = "Infinitary no pudo confirmar cómo se instaló esta copia";
 "refuseNoCardIsShown" = "No se muestra ninguna tarjeta";
