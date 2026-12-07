@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0b967c9a1080225b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -242,18 +242,20 @@ description: كيف تضيف مشروعًا إلى Infinitary، وتضع فيه 
 
 ## إعدادات من ملفات المشروع {#settings-from-a-projects-files}
 
-يستطيع المستودع ضبط **النطاق** و**العناية** و**طلب فحوصات طلبات السحب** الخاصة به في `.infinitary/settings.json` على فرعه الافتراضي.
+يستطيع المستودع ضبط **النطاق** و**العناية** و**طلب فحوصات طلبات السحب** و**فرع العمل** الخاصة به في `.infinitary/settings.json` على فرعه الافتراضي.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 قيمة `rigor` هي `quick` أو `standard` أو `reviewed`، أي **سريع** أو **افتراضي** أو **متأنٍّ**.
+يسمّي `workingBranch` الفرع الذي يدخله العمل الجديد، كما يفعل **فرع العمل**، بينما يبقى الملف نفسه مقروءًا من الفرع الافتراضي.
 
 - يظهر الإعداد الذي يسمّيه الملف في صفحة المشروع ضمن **الإعدادات ← المشاريع** مع الملف والإصدار الذي جاء منه، ولا يتغيّر إلا في الملف.
 - يبقى الإعداد الذي لا يذكره الملف قابلًا للتغيير في الإعدادات، وحذف إعداد من الملف يعيد القيمة التي حفظتها الإعدادات.

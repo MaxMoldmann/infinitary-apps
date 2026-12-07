@@ -215,18 +215,20 @@ Change the line and press **Save**, or turn the switch off to leave it out.
 
 ## Settings from a project's files
 
-A repository can set its own **Scope**, **Rigor** and **Require pull request checks** in `.infinitary/settings.json` on its default branch.
+A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` is `quick`, `standard` or `reviewed`, for **Quick**, **Default** or **Careful**.
+`workingBranch` names the branch new work goes into, as **Working branch** does, while the file itself is still read from the default branch.
 
 - A setting the file names shows on the project's page in **Settings → Projects** with the file and the version it came from, and changes only in the file.
 - A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.

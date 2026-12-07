@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0b967c9a1080225b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -242,18 +242,20 @@ GitHub では、**慎重** の変更は、プロジェクトのチェックが�
 
 ## プロジェクトのファイルからの設定 {#settings-from-a-projects-files}
 
-リポジトリは、デフォルトブランチの `.infinitary/settings.json` で、自身の**範囲**、**慎重さ**、**プルリクエストのチェックを必須にする**を設定できます。
+リポジトリは、デフォルトブランチの `.infinitary/settings.json` で、自身の**範囲**、**慎重さ**、**プルリクエストのチェックを必須にする**、**作業ブランチ**を設定できます。
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` は `quick`、`standard`、`reviewed` のいずれかで、それぞれ**クイック**、**標準**、**慎重**です。
+`workingBranch` は、**作業ブランチ**と同じく新しい作業が入るブランチを指定します。ファイル自体は引き続きデフォルトブランチから読み取られます。
 
 - ファイルが指定した設定は、**設定 → プロジェクト**のプロジェクトのページに、元のファイルとバージョンとともに表示され、ファイルでしか変更できません。
 - ファイルが指定しない設定は、これまでどおり設定で変更できます。ファイルから設定を削除すると、設定に保存されていた値に戻ります。

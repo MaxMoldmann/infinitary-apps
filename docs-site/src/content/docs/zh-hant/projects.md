@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0b967c9a1080225b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -242,18 +242,20 @@ pull request 的描述包含變更說明，沒有隱藏的行。
 
 ## 來自專案檔案的設定 {#settings-from-a-projects-files}
 
-存放庫可以在預設分支的 `.infinitary/settings.json` 中設定自己的**範圍**、**謹慎度**和**要求 pull request 檢查**。
+存放庫可以在預設分支的 `.infinitary/settings.json` 中設定自己的**範圍**、**謹慎度**、**要求 pull request 檢查**和**工作分支**。
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` 取 `quick`、`standard` 或 `reviewed`，分別對應**快速**、**預設**或**謹慎**。
+`workingBranch` 指定新工作進入的分支，與**工作分支**的作用相同；檔案本身仍從預設分支讀取。
 
 - 檔案指定的設定會顯示在**設定 → 專案**的專案頁面上，附帶它來自的檔案和版本，並且只能在檔案中變更。
 - 檔案未指定的設定仍可在設定中變更；從檔案中移除某項設定，會恢復設定中儲存的值。

@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0b967c9a1080225b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -242,18 +242,20 @@ GitHub에서 **신중하게** 변경은 프로젝트의 검사가 검토 기록�
 
 ## 프로젝트 파일에서 오는 설정 {#settings-from-a-projects-files}
 
-저장소는 기본 브랜치의 `.infinitary/settings.json`에서 자신의 **범위**, **주의 수준**, **끌어오기 요청 검사 요구**를 설정할 수 있습니다.
+저장소는 기본 브랜치의 `.infinitary/settings.json`에서 자신의 **범위**, **주의 수준**, **끌어오기 요청 검사 요구**, **작업 브랜치**를 설정할 수 있습니다.
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor`는 `quick`, `standard`, `reviewed` 중 하나이며 각각 **빠르게**, **기본**, **신중하게**입니다.
+`workingBranch`는 **작업 브랜치**처럼 새 작업이 들어갈 브랜치를 지정하며, 파일 자체는 계속 기본 브랜치에서 읽습니다.
 
 - 파일이 지정한 설정은 **설정 → 프로젝트**의 프로젝트 페이지에 가져온 파일과 버전과 함께 표시되며, 파일에서만 바꿀 수 있습니다.
 - 파일이 지정하지 않은 설정은 계속 설정에서 바꿀 수 있고, 파일에서 설정을 지우면 설정에 저장된 값으로 돌아갑니다.

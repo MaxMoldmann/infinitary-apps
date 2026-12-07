@@ -9,7 +9,7 @@ Everything the app grants stays in the app; a file can declare a rule but never 
 
 ```
 .infinitary/
-  settings.json         the repository's scope, rigor and requireChecks
+  settings.json         the repository's scope, rigor, requireChecks and workingBranch
   rules/
     outside-intake.json  the rule's name and when it runs
     outside-intake.md    its prompt, as the first mate gets it
@@ -37,20 +37,23 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
 
 ## Settings
 
-`settings.json` may set three of its own repository's settings, each optional, and an optional `$schema`:
+`settings.json` may set four of its own repository's settings, each optional, and an optional `$schema`:
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The harbour tide tables and their website.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 - `scope`: what work belongs in the repository, as the first mate reads it; at most 4,000 characters.
 - `rigor`: its standing rigor, `quick`, `standard` or `reviewed` (Quick, Default or Careful), which new tasks in it take.
 - `requireChecks`: Require pull request checks; `false` reads as the record that the repository runs none, so its changes merge without waiting for checks.
+- `workingBranch`: its Working branch, the branch new work starts from, is brought up to date with, and is offered onto (`docs/forge.md`, "The working branch"); a git branch name of at most 250 characters.
+  The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
 
 The settings stay with their repository, as in the app: in a project of two repositories, one file sets only its own.
 A key the file names wins over the app's own saved value, which stays beneath it unchanged: removing the key returns the app's value.
@@ -142,11 +145,11 @@ The phone's rule page shows the source line, the waiting change and Apply.
 ## On a merge card
 
 The merge card's host strip says what merging does to the repository's rules, one sentence each, from the paths the change touches under `.infinitary/`, such as "Merging changes the Outside intake rule's prompt."
-A change to `settings.json` says what it does to each setting, such as "Merging sets this repository's rigor to Careful." or "Merging returns this repository's scope to the one saved in the app.", and names only the file when either version is faulty.
+A change to `settings.json` says what it does to each setting, such as "Merging sets this repository's rigor to Careful.", "Merging sets this repository's working branch to staging." or "Merging returns this repository's scope to the one saved in the app.", and names only the file when either version is faulty.
 The paths and settings are read with the change's lines (`WorkspaceService.changeLines`, `projectFolderChanges`).
 
 ## What the first mate hears
 
 The first mate's prompt for a file rule's run names the repository, the file and the commit it was declared at.
 `automation.list` gives each file rule its `source` and any waiting change (`pending`), and `files` lists each repository's faults.
-The scope and rigor the first mate reads for a repository are those in effect; `project-settings`'s current value adds `fileSettings`, what the file sets and any waiting change.
+The scope, rigor and working branch the first mate reads for a repository are those in effect; `project-settings`'s current value adds `fileSettings`, what the file sets and any waiting change.

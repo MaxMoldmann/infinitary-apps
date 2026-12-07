@@ -3428,6 +3428,8 @@ public enum PhoneMessages {
     public static func `projectFilesMergeScopeRemoved`() -> String { PhoneWords.format("projectFilesMergeScopeRemoved", []) }
     public static func `projectFilesMergeSettings`() -> String { PhoneWords.format("projectFilesMergeSettings", []) }
     public static func `projectFilesMergeTimes`(`rule`: String) -> String { PhoneWords.format("projectFilesMergeTimes", [`rule`]) }
+    public static func `projectFilesMergeWorkingBranch`(`branch`: String) -> String { PhoneWords.format("projectFilesMergeWorkingBranch", [`branch`]) }
+    public static func `projectFilesMergeWorkingBranchRemoved`() -> String { PhoneWords.format("projectFilesMergeWorkingBranchRemoved", []) }
     public static func `projectFilesPending`(`commit`: String) -> String { PhoneWords.format("projectFilesPending", [`commit`]) }
     public static func `projectFilesPendingRemoved`(`commit`: String) -> String { PhoneWords.format("projectFilesPendingRemoved", [`commit`]) }
     public static func `projectFilesRuleDelete`(`json`: String, `md`: String) -> String { PhoneWords.format("projectFilesRuleDelete", [`json`, `md`]) }
@@ -9809,6 +9811,8 @@ extension PhoneWords {
         "projectFilesMergeScopeRemoved": [],
         "projectFilesMergeSettings": [],
         "projectFilesMergeTimes": ["rule"],
+        "projectFilesMergeWorkingBranch": ["branch"],
+        "projectFilesMergeWorkingBranchRemoved": [],
         "projectFilesPending": ["commit"],
         "projectFilesPendingRemoved": ["commit"],
         "projectFilesRuleDelete": ["json", "md"],

@@ -19,7 +19,7 @@ source:
   "#how-changes-reach-your-project":
     "0d10fcfd6eaceb04"
   "#settings-from-a-projects-files":
-    "db63456d6390a9f5"
+    "0b967c9a1080225b"
   "#the-accounts-a-project-uses":
     "a5e960276b4c3c6e"
   "#remove-a-project":
@@ -242,18 +242,20 @@ Infinitary 重新启动后会记住你的聚焦。
 
 ## 来自项目文件的设置 {#settings-from-a-projects-files}
 
-仓库可以在默认分支的 `.infinitary/settings.json` 中设置自己的**范围**、**把关**和**要求拉取请求检查**。
+仓库可以在默认分支的 `.infinitary/settings.json` 中设置自己的**范围**、**把关**、**要求拉取请求检查**和**工作分支**。
 
 ```json
 {
   "$schema": "https://docs.getinfinitary.com/schemas/project-settings.schema.json",
   "scope": "The website and its blog.",
   "rigor": "reviewed",
-  "requireChecks": true
+  "requireChecks": true,
+  "workingBranch": "staging"
 }
 ```
 
 `rigor` 取 `quick`、`standard` 或 `reviewed`，分别对应**快速**、**默认**或**谨慎**。
+`workingBranch` 指定新工作进入的分支，与**工作分支**的作用相同；文件本身仍从默认分支读取。
 
 - 文件指定的设置会显示在**设置 → 项目**的项目页面上，附带它来自的文件和版本，并且只能在文件中更改。
 - 文件未指定的设置仍可在设置中更改；从文件中删除某项设置，会恢复设置中保存的值。
