@@ -182374,6 +182374,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     add: string().optional(),
     /** Settings -> Devices updates Firstmate on this computer, added by its address, on arrival. */
     update: string().optional(),
+    /** Settings -> Devices opens this computer's row to turn one of its switches on arrival. */
+    ability: strictObject({ deviceId: string(), ability: deviceAbilitySchema, on: boolean() }).optional(),
     updateNow: string().optional(),
     // Update now; an older view only opens Devices.
     /** Settings -> Devices turns built-in Tailscale on or off on arrival; an older view only opens Devices. */
