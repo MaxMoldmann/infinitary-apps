@@ -91,7 +91,7 @@ export async function raiseAskedOriginCards(core: Core) {
     actions: [{ id: "file", label: "File the picked improvements", default: true }],
   });
   cards.closeOut({ kind: "firstmate" }, "turn-end");
-  await core.dispatch("inf:cards:act", [closedSourceId, "file"]);
+  await core.dispatch("inf:cards:act", [closedSourceId, "file", "chrome"]);
   if (!(await core.dispatch("inf:cards:past", [closedSourceId]))) {
     throw new Error(`Chose source card ${closedSourceId} did not end as a past card`);
   }
