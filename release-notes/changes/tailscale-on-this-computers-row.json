@@ -9,7 +9,7 @@
       "picture": {
         "dark": "tailscale-on-this-computers-row-dark.webp",
         "light": "tailscale-on-this-computers-row-light.webp",
-        "alt": "Settings → Devices on MacBook Air, which controls a first mate on MacBook Pro: MacBook Air's own row in Your devices with Tailscale on this computer and its switch"
+        "alt": "Settings → Devices on Mac mini, which controls a first mate on another computer: Mac mini's own row in Your devices, with Tailscale on this computer and its switch under it"
       },
       "docsSite": [
         "your-other-computers"
