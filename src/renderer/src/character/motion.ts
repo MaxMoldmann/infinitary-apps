@@ -1,64 +1,109 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import { usePresence } from "../ambient/presence";
+import { characterBehindCards, onCharacterBehindCardsChange } from "./behindCards";
 import { onReducedMotionChange, prefersReducedMotion } from "./reducedMotion";
 
+export type AnimationLoopOptions = {
+  /** The home character's loops, which also stop once it has faded behind the card stack. */
+  followsCards?: boolean;
+};
+
 /**
- * Drives a canvas animation loop that pauses when the document is hidden and
- * collapses to a single static frame under prefers-reduced-motion. The mock
- * ran a bare requestAnimationFrame loop; production adds these two behaviors
- * (docs/architecture.md) without touching the drawing math.
- * The preference is read through ./reducedMotion so a review page can
- * simulate it.
+ * Whether a loop's drawing can be seen. Chromium marks the page hidden while
+ * the window is minimized, hidden, covered or on another Space; on a locked
+ * screen, a sleeping display or a screen saver it marks no window hidden, so
+ * the main process's presence reading (src/main/presence.ts) covers those.
  */
-export function useAnimationLoop(frame: (now: number) => void, resetKey: unknown): void {
+function loopSeen(followsCards: boolean): boolean {
+  if (document.hidden || usePresence.getState().away) return false;
+  return !(followsCards && characterBehindCards());
+}
+
+/**
+ * Drives a canvas animation loop that runs only while its drawing can be
+ * seen, and collapses to a single static frame under prefers-reduced-motion.
+ * Each running frame calls `frame(now, true)`. The returned `step` asks for
+ * one `frame(now, false)` soon, only while the loop is stopped because
+ * nothing can be seen: a frame that keeps something other than the picture
+ * current, such as a label, does that and draws nothing. The preference is
+ * read through ./reducedMotion so a review page can simulate it.
+ */
+export function useAnimationLoop(
+  frame: (now: number, paint: boolean) => void,
+  resetKey: unknown,
+  options: AnimationLoopOptions = {},
+): () => void {
   const frameRef = useRef(frame);
   frameRef.current = frame;
+  const followsCards = options.followsCards ?? false;
+  const loop = useRef({ running: false, mounted: false, stepQueued: false });
+
+  const step = useCallback(() => {
+    const state = loop.current;
+    if (state.running || state.stepQueued) return;
+    state.stepQueued = true;
+    // Several facts changing together are one step.
+    queueMicrotask(() => {
+      state.stepQueued = false;
+      if (state.mounted && !state.running) frameRef.current(performance.now(), false);
+    });
+  }, []);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: resetKey is the caller's redraw input
   useEffect(() => {
+    const state = loop.current;
+    state.mounted = true;
     let raf = 0;
-    let running = false;
 
     const tick = (now: number) => {
-      frameRef.current(now);
-      if (running && !prefersReducedMotion()) {
+      frameRef.current(now, true);
+      if (state.running && !prefersReducedMotion()) {
         raf = requestAnimationFrame(tick);
       }
     };
 
     const start = () => {
-      if (running) return;
-      running = true;
+      if (state.running) return;
+      state.running = true;
       raf = requestAnimationFrame(tick);
     };
 
     const stop = () => {
-      running = false;
+      state.running = false;
       cancelAnimationFrame(raf);
     };
 
-    const onVisibility = () => {
-      if (document.hidden) {
-        stop();
-      } else {
-        start();
-      }
+    // Shown again after a stop, the loop draws a fresh frame, so a
+    // reduced-motion still comes back current too.
+    const follow = () => {
+      if (loopSeen(followsCards)) start();
+      else stop();
     };
 
     // A reduced-motion toggle repaints one fresh static frame; turning it off
     // resumes the loop.
     const onMotionChange = () => {
       stop();
-      start();
+      follow();
     };
 
-    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("visibilitychange", follow);
+    const unbindPresence = usePresence.subscribe((now, before) => {
+      if (now.away !== before.away) follow();
+    });
+    const unbindCards = followsCards ? onCharacterBehindCardsChange(follow) : () => undefined;
     const unbindMotion = onReducedMotionChange(onMotionChange);
-    if (!document.hidden) start();
+    follow();
 
     return () => {
       stop();
-      document.removeEventListener("visibilitychange", onVisibility);
+      state.mounted = false;
+      document.removeEventListener("visibilitychange", follow);
+      unbindPresence();
+      unbindCards();
       unbindMotion();
     };
-  }, [resetKey]);
+  }, [resetKey, followsCards]);
+
+  return step;
 }
