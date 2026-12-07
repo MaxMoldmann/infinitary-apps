@@ -1085,14 +1085,9 @@ export class Reviews {
       (entry) => entry.reviewer === review.id,
     );
     if (verdict?.findings?.some((finding) => finding.action === "ask-user")) return true;
-    if (this.reviewCardOpen(review.id)) return true;
-    for (const card of this.host.cards.values())
-      if (
-        card.taskId === builder.id &&
-        card.actions.some((action) => action.effect?.kind === "merge")
-      )
-        return true;
-    return false;
+    return (
+      this.reviewCardOpen(review.id) || this.host.cards.openMergeAction(builder.id) !== undefined
+    );
   }
 
   private openReviewOf(builderId: string): TaskRecord | undefined {

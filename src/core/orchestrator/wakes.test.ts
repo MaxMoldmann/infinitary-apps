@@ -587,6 +587,15 @@ describe("renderWake", () => {
     // only in the passing review's report, and his reply there overturns it.
     for (const stage of ["fix", "ship"] as const)
       expect(REVIEW_HANDOFF_NEXT[stage]).toContain(SETTLED_FINDINGS_RULES);
+    // INF-9867's batch send-back: while the captain decides, a no-commit
+    // answer returns to no reviewer, so the builder restates it after the
+    // captain's answer instead of trusting the reviewer read it.
+    expect(REVIEW_HANDOFF_NEXT.fix).toContain(
+      "it returns to no reviewer, so restate that answer in your report after the captain answers.",
+    );
+    expect(SETTLED_FINDINGS_RULES).toContain(
+      "except while the captain decides, when you restate it after their answer;",
+    );
   });
 
   /** A Firstmate lane holding one raw payload, as a build wrote it to the column. */

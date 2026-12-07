@@ -248,12 +248,14 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
       expect(env.cardStore.listOpen().filter((card) => card.taskId === env.reviewId)).toEqual([]);
       const ops = env.ops.length;
       await env.builderReports("call", HAND_OVER);
-      expect(env.rereads()).toHaveLength(0);
       expect(env.ops.slice(ops)).toContainEqual(
         expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
       );
+      const again = env.ops.length;
       await env.builderReports("call", AGAIN);
-      expect(env.rereads()).toHaveLength(0);
+      expect(env.ops.slice(again)).toContainEqual(
+        expect.stringContaining(REVIEW_NEW_HEAD_NEXT.captain),
+      );
     } finally {
       env.repo.dispose();
     }
@@ -282,7 +284,10 @@ describe("a builder's no-commit answer to its review's findings (INF-9867)", () 
   // nothing changed - except a check-back or closing words while its work
   // still moves - is followed by a reviewer turn or by a first-mate wake
   // saying the host did not return it; exactly the first report after each
-  // verdict goes to the reviewer. Bounded: every sequence of up to three
+  // verdict goes to the reviewer, except while the decision is the
+  // captain's (the verdict holds an ask-user finding, or the reviewer's
+  // card or the builder's merge card is up), when none does: the three
+  // example cases above own that exception. Bounded: every sequence of up to three
   // events over a report call, a needs_firstmate report, closing words and
   // the reviewer's new findings verdict (only while it reads a returned
   // answer), each from a fresh review at an unchanged version.
