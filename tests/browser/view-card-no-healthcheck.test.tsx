@@ -60,7 +60,7 @@ test("a card shown, seen and answered with a note on a view asks its home no hea
   bridge.answer("inf:devices:this-mac", VIEW);
   bridge.answer("inf:app:healthcheck", () => new Promise(() => {}));
   bridge.answer("inf:cards:seen-update", { ok: true });
-  bridge.answer("inf:cards:act", { ok: true });
+  bridge.answer("inf:cards:act", {});
   await openSize();
   await openWindow(bridge);
   // Its key hint joins the name once a note waits in the field.
