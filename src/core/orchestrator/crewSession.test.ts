@@ -596,7 +596,9 @@ it.each([
   expect(spec(false, false)).not.toContain(BROWSE_ONLY_TO_USE);
   expect(spec(true, false)).toContain(browserWords);
   // Only a crewmate with a search tool is told never to search in the browser.
-  expect(spec(true, false).includes(BROWSE_ONLY_TO_USE)).toBe(browserWords.includes(BROWSE_ONLY_TO_USE));
+  expect(spec(true, false).includes(BROWSE_ONLY_TO_USE)).toBe(
+    browserWords.includes(BROWSE_ONLY_TO_USE),
+  );
   // An unsafe data reader has no web, so it is told of no search.
   expect(spec(false, true)).not.toContain("find pages on the web");
 });
