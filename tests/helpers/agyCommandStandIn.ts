@@ -113,7 +113,13 @@ function startHomeServers(): void {
   }
   for (const [name, server] of Object.entries(servers)) {
     if (!server.command) continue;
-    const started = spawn(server.command, server.args ?? [], { stdio: "ignore" });
+    // On Windows, Node ends every child it did not start detached when it
+    // exits (libuv's kill-on-close job), which the program never does; a
+    // detached server outlives the stand-in as the program's own servers do.
+    const started = spawn(server.command, server.args ?? [], {
+      stdio: "ignore",
+      detached: process.platform === "win32",
+    });
     log({ server: name, pid: started.pid });
   }
 }
