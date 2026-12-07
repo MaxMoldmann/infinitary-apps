@@ -23,13 +23,14 @@ function loopSeen(followsCards: boolean): boolean {
  * Drives a canvas animation loop that runs only while its drawing can be
  * seen, and collapses to a single static frame under prefers-reduced-motion.
  * Each running frame calls `frame(now, true, resumed)`, `resumed` true on
- * the first frame after the loop stood still. The returned `step` asks for
+ * the first frame after the loop stood unseen. The returned `step` asks for
  * one `frame(now, false, false)` soon, only while the loop is stopped
  * because nothing can be seen: such a frame keeps something other than the
  * picture current, such as a label, and draws only on a canvas that holds
- * no picture yet. The loop steps once whenever it finds itself unseen, so a
- * canvas that mounted behind the card stack still gets that picture. The preference is read
- * through ./reducedMotion so a review page can simulate it.
+ * no picture yet. The loop steps once whenever it finds itself unseen, so
+ * a canvas that mounted behind the card stack still gets that picture. The
+ * preference is read through ./reducedMotion so a review page can simulate
+ * it.
  */
 export function useAnimationLoop(
   frame: (now: number, paint: boolean, resumed: boolean) => void,
@@ -74,7 +75,6 @@ export function useAnimationLoop(
     };
 
     const stop = () => {
-      if (state.running) state.stood = true;
       state.running = false;
       cancelAnimationFrame(raf);
     };
@@ -84,6 +84,9 @@ export function useAnimationLoop(
     const follow = () => {
       if (loopSeen(followsCards)) start();
       else {
+        // Only standing unseen makes the next frame a resumed one: a
+        // restart for a new resetKey or a motion toggle is not a gap.
+        state.stood = true;
         stop();
         step();
       }
