@@ -24,6 +24,8 @@ import { Runbooks } from "./runbooks";
  *
  * The rule, in one sentence: the card and the pull request say proved only
  * when a rule declares method proof, and never say verified or guaranteed.
+ * A second rule (INF-10192): they say found and fixed only when a rule lists
+ * a bug in fixed, whatever alsoCovers holds.
  * A property test over generated rules in both data shapes with a fixed
  * seed; the rules' own words never use a claim word, so any claim word is the
  * templates'.
@@ -205,7 +207,7 @@ const LISTED: { rules: Rule[] } = {
 };
 
 describe("the Formal verification runbook's card sections", () => {
-  it("say proved only for a declared proof, and never verified or guaranteed", () => {
+  it("say proved only for a declared proof, never verified or guaranteed, and found and fixed only for a fixed list", () => {
     const next = seededRandom(SEED);
     let proofs = 0;
     for (let index = 0; index < CASES; index++) {
@@ -222,6 +224,9 @@ describe("the Formal verification runbook's card sections", () => {
         const context = `case ${index} (seed ${SEED}) on the ${where}: ${JSON.stringify(rules)}`;
         expect(/\bproved\b/i.test(text), context).toBe(declaresProof);
         expect(/\b(verified|guaranteed)\b/i.test(text), context).toBe(false);
+        // INF-10192: found and fixed credits only the fixed list, never alsoCovers.
+        if (where !== "foot")
+          expect(/found and fixed/i.test(text), context).toBe(rules.some((each) => each.fixed));
       }
     }
     expect(proofs).toBeGreaterThan(0);
