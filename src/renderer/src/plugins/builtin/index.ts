@@ -10,7 +10,6 @@ import {
   type RunbookPanelGate,
   runbookGatesOf,
 } from "@shared/surfaces";
-import { lazy } from "react";
 import { useShellStore } from "../../app/store";
 import { isView } from "../../devices/viewWords";
 import {
@@ -18,6 +17,18 @@ import {
   type FramedPanelContent,
   framedCardBody,
 } from "../../personal/FramedPanelBody";
+import { AppearanceTab } from "../../settings/AppearanceTab";
+import { AutomationTab } from "../../settings/AutomationTab";
+import { DevicesTab } from "../../settings/DevicesTab";
+import { GeneralTab } from "../../settings/GeneralTab";
+import { IntegrationsTab } from "../../settings/IntegrationsTab";
+import { KeyboardTab } from "../../settings/KeyboardTab";
+import { PanelsTab } from "../../settings/PanelsTab";
+import { ProjectsTab } from "../../settings/ProjectsTab";
+import { RunbooksTab } from "../../settings/RunbooksTab";
+import { SecretsTab } from "../../settings/SecretsTab";
+import { SubscriptionsTab } from "../../settings/SubscriptionsTab";
+import { UsageTab } from "../../settings/UsageTab";
 import { type PanelSource, type PluginBindings, sidePanelBinding } from "../contributions";
 import type { PluginHost } from "../host";
 import { panelRail } from "../panelRail";
@@ -121,48 +132,6 @@ export function recordTemplate(taskId: string, knowledge = false): FrameTemplate
     script: recordScript,
   };
 }
-
-// Each Settings section's code loads the first time the section opens, never
-// with the window, whose first frame needs none of it (docs/renderer.md,
-// "What the first frame loads").
-const AppearanceTab = lazy(() =>
-  import("../../settings/AppearanceTab").then((module) => ({ default: module.AppearanceTab })),
-);
-const AutomationTab = lazy(() =>
-  import("../../settings/AutomationTab").then((module) => ({ default: module.AutomationTab })),
-);
-const DevicesTab = lazy(() =>
-  import("../../settings/DevicesTab").then((module) => ({ default: module.DevicesTab })),
-);
-const GeneralTab = lazy(() =>
-  import("../../settings/GeneralTab").then((module) => ({ default: module.GeneralTab })),
-);
-const IntegrationsTab = lazy(() =>
-  import("../../settings/IntegrationsTab").then((module) => ({ default: module.IntegrationsTab })),
-);
-const KeyboardTab = lazy(() =>
-  import("../../settings/KeyboardTab").then((module) => ({ default: module.KeyboardTab })),
-);
-const PanelsTab = lazy(() =>
-  import("../../settings/PanelsTab").then((module) => ({ default: module.PanelsTab })),
-);
-const ProjectsTab = lazy(() =>
-  import("../../settings/ProjectsTab").then((module) => ({ default: module.ProjectsTab })),
-);
-const RunbooksTab = lazy(() =>
-  import("../../settings/RunbooksTab").then((module) => ({ default: module.RunbooksTab })),
-);
-const SecretsTab = lazy(() =>
-  import("../../settings/SecretsTab").then((module) => ({ default: module.SecretsTab })),
-);
-const SubscriptionsTab = lazy(() =>
-  import("../../settings/SubscriptionsTab").then((module) => ({
-    default: module.SubscriptionsTab,
-  })),
-);
-const UsageTab = lazy(() =>
-  import("../../settings/UsageTab").then((module) => ({ default: module.UsageTab })),
-);
 
 export const builtinBindings: PluginBindings = {
   settingsSections: {
