@@ -52,8 +52,16 @@ export function beginRunNote(
         options.log?.(`could not write the run note: ${(error as Error).message}`);
         break;
       }
+      try {
+        rmSync(path, { force: true });
+      } catch (removing) {
+        // Such as a note another program holds open on Windows: like a note
+        // that cannot be written, it reads as a clean end.
+        // i18n-exempt: a log line, never shown
+        options.log?.(`could not replace the run note: ${(removing as Error).message}`);
+        break;
+      }
       endedUnexpectedly = true;
-      rmSync(path, { force: true });
     }
   }
   let ended = !written;

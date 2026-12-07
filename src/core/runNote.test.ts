@@ -3,7 +3,7 @@
  * under twice"): each process notes that it started and clears the note when
  * it stops in order, so its next start knows the last run ended unexpectedly.
  */
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../tests/helpers/scratchDirs";
@@ -36,5 +36,17 @@ describe("the run note", () => {
     expect(note.endedUnexpectedly).toBe(false);
     note.end();
     expect(lines).toEqual([expect.stringContaining("could not write the run note")]);
+  });
+
+  it("reads a clean end, and starts, where the note left behind cannot be removed", () => {
+    // Something already at the note's path that a plain remove refuses, as a
+    // file another program holds open refuses one on Windows.
+    const dir = scratchDir("infinitary-run-note-stuck-");
+    mkdirSync(join(dir, RUN_NOTE_FILE));
+    const lines: string[] = [];
+    const note = beginRunNote(dir, { log: (line) => lines.push(line) });
+    expect(note.endedUnexpectedly).toBe(false);
+    note.end();
+    expect(lines).toEqual([expect.stringContaining("could not replace the run note")]);
   });
 });

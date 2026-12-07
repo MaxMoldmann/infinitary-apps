@@ -158038,6 +158038,35 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Its turn may be what brought the app down, so the app stopped running it and keeps its message. Your first mate is choosing whether to steer it, restart it in a new conversation or move it to another model.`;
   }
+  function taskRecordCrashHeldNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `موقوفة ولم تُستأنف، لأن التطبيق توقّف فجأة مرتين أثناء دورها.`;
+      case "de":
+        return `Angehalten statt fortgesetzt, weil die App während ihres Zugs zweimal unerwartet beendet wurde.`;
+      case "es":
+        return `Retenida en lugar de continuar, porque la app se cerró de forma inesperada dos veces durante su turno.`;
+      case "fr":
+        return `Retenue au lieu de reprendre, car l'app s'est arrêtée de façon inattendue deux fois pendant son tour.`;
+      case "ja":
+        return `このタスクのターン中にアプリが予期せず2回停止したため、続行せずに保留しています。`;
+      case "ko":
+        return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.`;
+      case "pt-BR":
+        return `Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.`;
+      case "vi":
+        return `Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.`;
+      case "zh-Hans":
+        return `已暂停而未继续，因为应用在它的回合中意外停止了两次。`;
+      case "zh-Hant":
+        return `已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。`;
+      case "en-XA":
+        return `[Ĥéļð, ñöţ çáŕŕîéð öñ, ƀéçáûšé ţĥé áþþ šţöþþéð ûñéẋþéçţéðļý ţŵîçé ðûŕîñĝ îţš ţûŕñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Held, not carried on, because the app stopped unexpectedly twice during its turn.‬`;
+    }
+    return `Held, not carried on, because the app stopped unexpectedly twice during its turn.`;
+  }
   function taskStartWaitsTag(input2) {
     const task = input2.task;
     switch (currentLanguage()) {
@@ -172898,6 +172927,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     taskQueueWaitSinceUnrecorded,
     taskQueueWaitTag,
     taskRecordCrashHeldGuidance,
+    taskRecordCrashHeldNote,
     taskStartWaitsTag,
     taskStartWithFirstmate,
     taskStatusComputerRestarting,
@@ -178024,6 +178054,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "taskQueueWaitSinceUnrecorded": ["wait"],
     "taskQueueWaitTag": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
+    "taskRecordCrashHeldNote": [],
     "taskStartWaitsTag": ["task"],
     "taskStartWithFirstmate": ["task"],
     "taskStatusComputerRestarting": ["computer"],
@@ -201378,7 +201409,11 @@ ${startersHtml()}`;
     const backlog = task.status === "active" && task.backlogSince !== void 0;
     const blocked = !backlog && (task.blockedBy.length > 0 || task.flags.blocked);
     const startable = backlog || task.status === "open" && !parent && task.firstmate !== "handed" && (task.startPolicy === "on-request" || blocked);
-    const next2 = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : mark === "interrupted" ? "continue" : null;
+    const next2 = mark === "waiting" ? task.waitingCardId || task.requiredAction && task.requiredAction.state !== "blocked" ? "show-card" : null : mark === "starting" ? "starting" : !work ? null : startable ? task.startNotice ? "try-again" : "start" : (
+      // A held turn crashed the app twice: Continue would replay it, and the
+      // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
+      mark === "interrupted" && !task.workPosture?.crashHeld ? "continue" : null
+    );
     return {
       end: mark === "starting" ? null : end,
       next: next2,

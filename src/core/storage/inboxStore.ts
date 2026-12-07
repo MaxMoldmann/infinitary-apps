@@ -423,6 +423,17 @@ export class InboxStore {
         origin ?? null,
       );
     const id = Number(info.lastInsertRowid);
+    // A lane held after the app stopped under its turn twice keeps whatever
+    // reaches it, such as the end of a job the crash cut, until a steer, an
+    // unstick or a move answers the hold: a turn on it could run what crashed
+    // the app again. The row joins that hold as it began, so the hold is told
+    // once (docs/inbox.md, "A turn the app stops under twice").
+    const crashHold = this.stuck(recipient);
+    if (crashHold?.crashes !== undefined)
+      this.db
+        // i18n-exempt: SQL, never shown
+        .prepare("UPDATE inbox SET stuck_at = ?, stuck_crashes = ? WHERE id = ?")
+        .run(crashHold.since, crashHold.crashes, id);
     if (this.enqueueListeners.size > 0) {
       const row = this.get(id);
       if (row) {
@@ -1028,6 +1039,16 @@ export class InboxStore {
           .all(...keep) as { id: number }[]
       ).map((row) => row.id);
       const held = this.countCuts(ids, options.unexpected === true);
+      // A stop in order breaks every lane's run of unexpected ends, a lane
+      // waiting out its grace included; a held lane keeps its count until it
+      // is answered, and a kept lane's turn went on on another computer.
+      if (options.unexpected !== true)
+        this.db
+          .prepare(
+            // i18n-exempt: SQL, never shown
+            `UPDATE inbox SET crashes = 0 WHERE crashes > 0 AND stuck_at IS NULL${kept}`,
+          )
+          .run(...keep);
       const reset = this.db
         .prepare(`UPDATE inbox SET ${CUT} WHERE delivered_at IS NOT NULL${kept}`)
         .run(...keep).changes;

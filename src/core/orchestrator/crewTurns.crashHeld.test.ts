@@ -24,6 +24,8 @@ import { RESTART_REPLAY_NOTE, type TypedWake } from "./wakes";
 fakeCrewTimersEachTest();
 
 const QUIT = "The other computer quit before this turn finished, so its messages go again.";
+const HELD_NOTE =
+  "Held, not carried on, because the app stopped unexpectedly twice during its turn.";
 
 describe("a crewmate turn the app stops under twice", () => {
   const { clock, hostClock, clockedSetup } = idleLadderHarness();
@@ -145,7 +147,7 @@ describe("a crewmate turn the app stops under twice", () => {
 
   it("holds the lane after the app itself ended unexpectedly twice under its turn, and tells the first mate at boot", async () => {
     const crewmate = fakeCrewmate();
-    const { supervisor, db, paths, workspace, cardStore } = clockedSetup(crewmate);
+    const { supervisor, db, tasks, paths, workspace, cardStore } = clockedSetup(crewmate);
     const { taskId } = await supervisor.intake.commission({
       title: "Publish",
       intent: intentOf("Dispatch the release workflow"),
@@ -181,6 +183,35 @@ describe("a crewmate turn the app stops under twice", () => {
     expect(crashHeld(wakes)[0]?.facts).toMatchObject({ kind: "crash-held", crashes: 2 });
     expect(crashHeld(wakes)[0]?.facts).not.toHaveProperty("computer");
     expect(new InboxStore(db).allFor(taskId)).toHaveLength(1);
+    // The record's Now line says it is held, once, however often the boot asks.
+    running.turns.tellCrashHolds();
+    await settle();
+    const heldLines = tasks.timeline(taskId).filter((event) => event.text === HELD_NOTE);
+    expect(heldLines).toHaveLength(1);
+    expect(tasks.restartObservation(taskId)?.text).toBe(HELD_NOTE);
+
+    // A job the crash cut ends on the held lane: it is kept with the hold, and nothing runs.
+    running.watch.deliverJobResult(taskId, {
+      facts: {
+        kind: "job-exit",
+        to: "crewmate",
+        jobId: "j1",
+        command: "pnpm test",
+        exitCode: null,
+        interrupted: "crash",
+        durationMs: 1000,
+      },
+    });
+    passGrace();
+    await running.watch.sweepInbox(clock.now);
+    await settle();
+    expect(bootCrewmate.promptCalls).toEqual([]);
+    expect(new InboxStore(db).allFor(taskId)).toHaveLength(2);
+    expect(new InboxStore(db).stuck(taskId)).toMatchObject({ crashes: 2 });
+    // Each boot's ask names the same hold, which the first mate's lane keeps once.
+    const onces = crashHeld(wakes).map((wake) => wake.once);
+    expect(onces[0]).toMatch(/^crash-held:\d+$/);
+    expect(new Set(onces).size).toBe(1);
     running.disposeAll();
   });
 });

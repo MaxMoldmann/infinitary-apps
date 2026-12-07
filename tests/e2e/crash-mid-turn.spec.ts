@@ -122,6 +122,13 @@ test("a crewmate turn the app stops under twice in a row is held with its messag
       await expect(recordCard(app.page).locator("[data-record-attention-title]")).toHaveText(
         m.taskPostureCrashHeld(),
       );
+      // Its Now line says it is held, and its bar offers no Continue, which would run the turn again.
+      await expect(recordCard(app.page).locator('[data-task-fact="now"]')).toContainText(
+        m.taskRecordCrashHeldNote(),
+      );
+      await expect(
+        recordCard(app.page).getByRole("button", { name: m.recordContinue(), exact: true }),
+      ).toHaveCount(0);
       // The release note's hero pair, taken once, on a run that keeps a task's evidence.
       if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR)
         await heroShot(app.app, app.page, {

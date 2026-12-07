@@ -1,3 +1,4 @@
+import { englishOf, said } from "@shared/i18n/said";
 import { capWithOverflow } from "../overflow";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { TaskService } from "../tasks/taskService";
@@ -89,6 +90,21 @@ export class CrewRenewals {
     const record = this.core.options.tasks.get(taskId);
     const held = this.core.options.inbox.stuck(taskId);
     if (!record || TaskService.isClosed(record) || held?.crashes === undefined) return;
+    // The record's Now line says it is held, in place of the carry-on the
+    // launch before wrote; written once per hold, since every boot asks again.
+    const noted = this.core.options.tasks.restartObservation(taskId);
+    if (!noted || noted.at < held.since) {
+      const fact = said("taskRecordCrashHeldNote");
+      this.core.options.tasks.note(taskId, englishOf(fact), {
+        news: true,
+        feed: false,
+        data: {
+          journal: true,
+          restartOutcome: { reopenedAt: held.since, outcome: "waiting", reason: "crash-held" },
+          said: fact,
+        },
+      });
+    }
     const machine = this.core.facts.machineOf(taskId);
     this.core.routeCrewEvent(
       taskId,
