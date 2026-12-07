@@ -422,6 +422,8 @@ jobs:
       - id: covers
         name: Read whether the request holds the change's journeys
         if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        # A chooser that cannot read the list marks nothing, and the journeys still run.
+        continue-on-error: true
         run: node scripts/journey-status.ts covers --files "$NAMED" --platforms "$PLATFORMS"
         env:
           NAMED: ${{ inputs.files }}

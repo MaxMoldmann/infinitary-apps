@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, mkdtempSync, rmSync, symlinkSync } from "node:fs";
+import { appendFileSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,12 +10,12 @@ import { affected, named, requested } from "./affected-journeys.ts";
  * chooser names pass at its version (docs/testing.md, "What a task branch
  * requests"; INF-10224's weekly audit, the captain's pick "Hold a change until
  * the journeys its chooser names pass"). The app reads commit statuses on a
- * branch's head, and a pending one keeps the change from green
+ * branch's head, and a failed one keeps the change from green
  * (docs/forge.md, "Batches of your own").
  *
  *   node scripts/journey-status.ts branch --base <change base>
  *
- * ci.yml's code checks: post the status pending on the pushed commit naming
+ * ci.yml's code checks: post the status failed on the pushed commit naming
  * how many journeys `affected-journeys.ts --request` lists, post nothing when
  * it lists none, and post success instead when an earlier version's proof
  * still holds ("A later version keeps a run's proof").
@@ -51,8 +51,8 @@ function git(args: string[], cwd = ROOT, env?: NodeJS.ProcessEnv): string {
   return execFileSync("git", args, { cwd, encoding: "utf8", env, maxBuffer: 256 * 1024 * 1024 });
 }
 
-function requestList(base: string, head: string): string[] {
-  return [...requested(affected(base, head)).keys()].sort();
+function requestList(base: string, head: string, tree = false): string[] {
+  return [...requested(affected(base, head, { tree })).keys()].sort();
 }
 
 type Status = { context: string; state: string; description?: string | null; target_url?: string | null };
@@ -64,7 +64,8 @@ function api() {
   if (!token || !repo) throw new Error("GITHUB_TOKEN and GITHUB_REPOSITORY name where the status goes");
   const url = `${process.env.GITHUB_API_URL ?? "https://api.github.com"}/repos/${repo}`;
   const call = async (method: string, path: string, body?: unknown): Promise<unknown> => {
-    const request = () => fetch(`${url}${path}`, {
+    const request = () =>
+      fetch(`${url}${path}`, {
       method,
       headers: {
         accept: "application/vnd.github+json",
@@ -74,13 +75,22 @@ function api() {
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
-    // The proved version's chooser runs between calls for longer than a server
-    // keeps an idle connection, so fetch can reuse one the server already
-    // closed and fail with no answer; every call here reads or sets one
-    // status, so asking again on a new connection changes nothing twice.
-    const response = await request().catch(() => request());
-    if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}: ${await response.text()}`);
-    return response.json() as Promise<unknown>;
+    // Every call reads or sets one status, so asking again changes nothing
+    // twice. It asks again after a connection the server closed while the
+    // proved version's chooser ran, and after a server error, which GitHub
+    // answers on run lists several times a week, waiting 1, 4 and 9 seconds
+    // as journeys.yml's github-script steps do.
+    for (let attempt = 1; ; attempt++) {
+      const response = await request().catch((error: unknown) => error);
+      const failed = response instanceof Response ? response.status >= 500 : true;
+      if (failed && attempt <= 3) {
+        await new Promise((done) => setTimeout(done, attempt * attempt * 1000));
+        continue;
+      }
+      if (!(response instanceof Response)) throw response;
+      if (!response.ok) throw new Error(`${method} ${path} answered ${response.status}: ${await response.text()}`);
+      return response.json() as Promise<unknown>;
+    }
   };
   return {
     token,
@@ -88,7 +98,7 @@ function api() {
       const read = (await call("GET", `/commits/${sha}/status?per_page=100`)) as { statuses?: Status[] };
       return read.statuses?.find((status) => status.context === STATUS);
     },
-    post: (sha: string, state: "pending" | "success", description: string, target?: string) =>
+    post: (sha: string, state: "failure" | "success", description: string, target?: string) =>
       call("POST", `/statuses/${sha}`, {
         state,
         context: STATUS,
@@ -113,7 +123,9 @@ function api() {
  * by that version's own chooser in a worktree of it, as journeys.yml read it.
  */
 function listAt(version: string): string[] {
-  const dir = mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), "proved-"));
+  // Its real path: the chooser runs only when its own path matches the one it was started by,
+  // and a temporary folder can sit behind a link, as macOS's does.
+  const dir = realpathSync(mkdtempSync(join(process.env.RUNNER_TEMP ?? tmpdir(), "proved-")));
   git(["worktree", "add", "-q", "--detach", dir, version]);
   try {
     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
@@ -167,32 +179,66 @@ async function branch(base: string): Promise<void> {
     return;
   }
   const branchName = process.env.GITHUB_REF_NAME ?? git(["rev-parse", "--abbrev-ref", "HEAD"]).trim();
+  try {
+    const kept = await keptProof(github, branchName, head, listed);
+    if (kept) {
+      console.log(`${kept.description} (${kept.link}).`);
+      await github.post(head, "success", kept.description, kept.link);
+      return;
+    }
+  } catch (error) {
+    // An earlier proof that cannot be read is no proof: the change asks for its request again.
+    console.log(`Could not read an earlier proof, so none holds: ${error instanceof Error ? error.message : String(error)}`);
+  }
+  // A covering request that passed while the earlier proof was weighed has
+  // marked this version already; failure posted now would replace its success.
+  if ((await github.status(head))?.state === "success") {
+    console.log(`"${STATUS}" turned success on ${head} meanwhile.`);
+    return;
+  }
+  // Failure, not pending: the app's check watch wakes a waiting crewmate when
+  // a check fails, and a pending one would hold the wake until its two-hour
+  // bound (INF-10364's review, the captain's pick "Show the status red until
+  // the journeys pass").
+  const description = `Request journeys.yml for the ${listed.length} journeys affected-journeys.ts --request lists at this version`;
+  console.log(description);
+  await github.post(head, "failure", description);
+}
+
+/**
+ * The newest earlier proof on the branch, when it still holds at `head`
+ * ("A later version keeps a run's proof"); an older proved version differs
+ * from this one by more, so only the newest is weighed.
+ */
+async function keptProof(
+  github: ReturnType<typeof api>,
+  branchName: string,
+  head: string,
+  listed: readonly string[],
+): Promise<{ description: string; link: string } | undefined> {
   for (const run of await github.passingRequests(branchName)) {
     if (run.head_sha === head) continue;
     const proof = await github.status(run.head_sha);
     if (proof?.state !== "success") continue;
-    // The newest proved version decides; an older one differs from this version by more.
-    const proved = have(run.head_sha, github.token) ? listAt(run.head_sha) : undefined;
-    if (!proved) {
+    if (!have(run.head_sha, github.token)) {
       console.log(`The proved version ${run.head_sha} can no longer be fetched, so its proof cannot be read.`);
-      break;
+      return undefined;
     }
-    const since = requestList(run.head_sha, head);
-    if (proofHolds(listed, proved, since)) {
-      const link = proof.target_url ?? run.html_url;
-      const description = `${listed.length} journeys proved at ${run.head_sha.slice(0, 7)}; later files reach none of them`;
-      console.log(`${description} (${link}).`);
-      await github.post(head, "success", description, link);
-      return;
-    }
+    const proved = listAt(run.head_sha);
+    // The files that differ from the proved version, read tree to tree, so a
+    // rebase brings in only main's newer files, never the change's own edits again.
+    const since = requestList(run.head_sha, head, true);
+    if (proofHolds(listed, proved, since))
+      return {
+        description: `${listed.length} journeys proved at ${run.head_sha.slice(0, 7)}; later files reach none of them`,
+        link: proof.target_url ?? run.html_url,
+      };
     console.log(
       `The proof at ${run.head_sha} does not hold: it proved ${proved.length} journeys, ${uncovered(listed, proved).length} listed now are not among them, and the files since reach ${since.filter((file) => proved.includes(file)).length} of them.`,
     );
-    break;
+    return undefined;
   }
-  const description = `Request journeys.yml for the ${listed.length} journeys affected-journeys.ts --request lists at this version`;
-  console.log(description);
-  await github.post(head, "pending", description);
+  return undefined;
 }
 
 function covers(files: string, platforms: string): void {
