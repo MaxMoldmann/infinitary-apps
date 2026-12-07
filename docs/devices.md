@@ -928,9 +928,10 @@ The step line says where the copy stands once for each order answered.
 
 ### Out of reach before the stop
 
-Before the stop, a destination out of reach pauses the copy rather than failing the move: each order on its way is asked again once that computer is back in reach, so the copy carries on where it was (`OutgoingHomeMove.ask`).
+Before the stop, a destination out of reach pauses the copy rather than failing the move: each order on its way is asked again once that computer is back in reach, and never sooner than `ASK_AGAIN_MS` after it failed, so the copy carries on where it was (`OutgoingHomeMove.ask`).
 Meanwhile the step line says the copy waits for that computer, with where the copy stood (`devicesMoveWaitingInCopy`), and Cancel the move stays; a Cancel ends the move at once.
 Before it stops anything, the old home asks that computer `inf:home:ready` once more, so a destination out of reach as the copy ends holds the move before the stop rather than failing it after.
+Since a pause can last days, that answer is read as the Ready list reads it: a first mate running there, or another app version there, fails the move before the stop with the Ready list's own words, so two computers never both run the first mate.
 The stop and everything after it keep their own rules (below, "The stop"): out of reach there, the final copy fails the move and the first mate starts again here.
 
 ### What an earlier move left
@@ -941,8 +942,10 @@ A new move to that computer reads what earlier moves left there in its Ready lis
 The destination takes a file an earlier move left with the same path, size and SHA-256 into the new move's folder by a rename, and removes a copy of that path with other bytes; only what it lacks crosses.
 A small file is hashed from the bytes already read for its pack; a larger one is hashed from its copy in `home-moving/` before it is asked; a database's copy is taken new, so it always crosses.
 The last pass at the stop asks nothing, since what changed then crosses anyway.
-An earlier move here is one whose folder holds neither the arrival, nor `arriving.json`, nor the move's list of files, with no order of its being answered: a move that reached the stop is left for its own old home, since only this computer's answer to it decides where the first mate runs.
-Once a move arrives, or its old home sends its abandon with `cancelled` because the captain cancelled it, the destination removes every earlier move's folder, off the event loop's thread, with a lock made for that move alone; a lock an earlier move made that a new move uses moves to the new move's folder first, so it stays.
+A holds order that fails for another reason than out of reach or a Cancel counts every file it asked as lacking, so they cross then; an earlier move whose list of files will not open is passed over.
+An earlier move here is one whose folder holds neither the arrival, nor `arriving.json`, nor the move's list of files, with no order of its being answered and no takeover laying out its files there (`IncomingHomeMove.filesOf` to the end of its arrive): a move that reached the stop is left for its own old home, since only this computer's answer to it decides where the first mate runs.
+Once a move arrives, or its old home sends its abandon with `cancelled` because the captain cancelled it, the destination removes every earlier move's folder, off the event loop's thread.
+A lock an earlier move made stays: it is this computer's lock from then on, which a later move or the copy kept here may have sealed Secrets to.
 
 ### The stop
 

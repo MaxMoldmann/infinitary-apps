@@ -138,6 +138,8 @@ export class IncomingHomeMove {
   private readonly abandoning = new Map<string, Promise<{ dropped: boolean }>>();
   /** The takeovers among the arrives: each project is cloned again from where it lives. */
   private readonly fromCopy = new Set<string>();
+  /** Takeovers laying out their files here, which no move may take from or remove. */
+  private readonly layingOut = new Set<string>();
   /** Each move's list of what arrived whole, open while its files arrive. */
   private readonly received = new Map<string, ReceivedList>();
   /** This process's own mark on what it noted arrived whole (`ReceivedList`). */
@@ -191,7 +193,6 @@ export class IncomingHomeMove {
     const held = await readStandbyLock(custody);
     if (held === "unavailable") return { key: null };
     let key = held?.publicKey;
-    if (key) this.adoptLockMade(move, key);
     if (!key) {
       const made = makeLock();
       const bytes = Buffer.from(JSON.stringify(made));
@@ -206,27 +207,6 @@ export class IncomingHomeMove {
     }
     const half = hybrid ? await keepHalf(custody) : undefined;
     return { key, ...(half && half !== "unavailable" ? { pq: half.publicKey } : {}) };
-  }
-
-  /**
-   * The lock an earlier unfinished move made, which this move uses now: its
-   * note moves to this move's folder, so removing that earlier folder never
-   * takes away the lock this move's Secrets are sealed to, and this move's
-   * own abandon removes it.
-   */
-  private adoptLockMade(move: string, key: string): void {
-    for (const earlier of this.unfinished(move)) {
-      const file = join(this.dirOf(earlier), LOCK_MADE_FILE);
-      try {
-        const made = JSON.parse(readFileSync(file, "utf8")) as { key?: unknown };
-        if (made.key !== key) continue;
-        mkdirSync(this.dirOf(move), { recursive: true, mode: 0o700 });
-        renameSync(file, join(this.dirOf(move), LOCK_MADE_FILE));
-        return;
-      } catch {
-        // No lock made for that move, or one this move does not use.
-      }
-    }
   }
 
   /** A lock made for a move that did not finish goes, while it is still the one made then. */
@@ -256,7 +236,10 @@ export class IncomingHomeMove {
    */
   takeOver(order: { move: string; homeNumber: number; manifestSha256: string }): Promise<Arrived> {
     this.fromCopy.add(order.move);
-    return this.arrive(order).finally(() => this.fromCopy.delete(order.move));
+    return this.arrive(order).finally(() => {
+      this.fromCopy.delete(order.move);
+      this.layingOut.delete(order.move);
+    });
   }
 
   /**
@@ -282,8 +265,12 @@ export class IncomingHomeMove {
     return null;
   }
 
-  /** Where a takeover lays out its files before it arrives. */
+  /**
+   * Where a takeover lays out its files before it arrives; from this ask on,
+   * until its arrive ends, the folder is the takeover's alone.
+   */
   filesOf(move: string): string {
+    this.layingOut.add(move);
     return join(this.dirOf(move), "files");
   }
 
@@ -362,7 +349,8 @@ export class IncomingHomeMove {
    * The moves whose folders here were left by a move that never reached the
    * stop (docs/devices.md, "What an earlier move left"): neither arrived nor
    * arriving, with no list of files, which the old home sends only after it
-   * stopped, and with no order of theirs being answered. A move that reached
+   * stopped, with no order of theirs being answered, and no takeover laying
+   * out its files there (`filesOf`). A move that reached
    * the stop is left for its own old home, since only this computer's answer
    * to it decides whether the first mate starts again there.
    */
@@ -375,7 +363,12 @@ export class IncomingHomeMove {
     }
     return names.filter((name) => {
       if (name === except || !homeMoveIdSchema.safeParse(name).success) return false;
-      if (this.arriving.has(name) || this.abandoning.has(name) || this.fromCopy.has(name))
+      if (
+        this.arriving.has(name) ||
+        this.abandoning.has(name) ||
+        this.fromCopy.has(name) ||
+        this.layingOut.has(name)
+      )
         return false;
       const dir = this.dirOf(name);
       if (existsSync(join(dir, ARRIVED_FILE)) || existsSync(join(dir, ARRIVING_FILE))) return false;
@@ -397,7 +390,9 @@ export class IncomingHomeMove {
 
   /**
    * Removes every folder an earlier unfinished move left, once `move`
-   * arrived or the captain cancelled it, each with a lock made for it alone.
+   * arrived or the captain cancelled it. A lock made for such a move stays:
+   * it is this computer's lock now, which a later move or the copy kept here
+   * may have sealed Secrets to.
    * The files go off the event loop's thread, since a folder may hold a
    * million of them.
    */
@@ -407,7 +402,6 @@ export class IncomingHomeMove {
         this.closeReceived(earlier);
         for (const [asking, lists] of this.earlier)
           if (lists.some((each) => each.dir === this.dirOf(earlier))) this.closeEarlier(asking);
-        await this.dropLockMade(earlier);
         await rm(this.dirOf(earlier), { recursive: true, force: true });
         // i18n-exempt: a line of the work log, not shown
         this.options.log(`removed what an earlier move left: ${earlier}`);
@@ -436,10 +430,18 @@ export class IncomingHomeMove {
     const received = this.receivedOf(order.move);
     let earlier = this.earlier.get(order.move);
     if (!earlier) {
-      earlier = this.unfinished(order.move).map((move) => ({
-        dir: this.dirOf(move),
-        list: new ReceivedList(join(this.dirOf(move), RECEIVED_FILE), this.run),
-      }));
+      earlier = [];
+      for (const move of this.unfinished(order.move))
+        try {
+          earlier.push({
+            dir: this.dirOf(move),
+            list: new ReceivedList(join(this.dirOf(move), RECEIVED_FILE), this.run),
+          });
+        } catch (caught) {
+          // Its list will not open: this move takes nothing from it, and sends those files.
+          // i18n-exempt: a line of the work log, not shown
+          this.options.log(`could not read what an earlier move left: ${String(caught)}`);
+        }
       this.earlier.set(order.move, earlier);
     }
     const left = earlier;

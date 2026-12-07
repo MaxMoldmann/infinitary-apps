@@ -674,8 +674,13 @@ export class OutgoingHomeMove {
       const projects = await this.sendProjects(running);
       list = new MoveList(join(this.host.stagingDir, running.move, LIST_FILE));
       await this.sendRecord(running, list, false);
-      // The destination answers now, or the move waits for it before it stops anything.
-      await this.ask(running, HOME_READY_ORDER, []);
+      // The destination answers now, or the move waits for it before it stops
+      // anything; a pause can last days, so the Ready list's lines that keep
+      // two computers from both running the first mate are read again here.
+      const facts = homeMoveFactsSchema.parse(await this.ask(running, HOME_READY_ORDER, []));
+      if (facts.firstMateRunning) throw new Error(words.firstMateThere(running.name));
+      if (facts.appVersion !== this.host.appVersion)
+        throw new Error(words.version(running.name, facts.appVersion, this.host.appVersion));
       if (running.cancelled) throw new Cancelled();
       // The stop: nothing the first mate does changes the record from here.
       running.frozen = true;
@@ -1335,8 +1340,11 @@ export class OutgoingHomeMove {
         counted?.done,
         counted?.total,
       );
-      while (!running.cancelled && !this.host.inReach(running.to))
-        await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS));
+      // One wait at least: a cut connection fails its asks at once while it
+      // still reads in reach until its socket closes, which only a turn of
+      // the event loop lets happen.
+      do await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN_MS));
+      while (!running.cancelled && !this.host.inReach(running.to));
       if (!running.cancelled)
         this.say(running, "copying", words.copying(running.name), counted?.done, counted?.total);
     })().finally(() => {
@@ -1345,10 +1353,19 @@ export class OutgoingHomeMove {
     return running.away;
   }
 
-  /** Which of these files the destination lacks for this move, by their place in the list. */
+  /**
+   * Which of these files the destination lacks for this move, by their place
+   * in the list; every one, when it could not say, so they cross now rather
+   * than wait for the stop.
+   */
   private async lacks(running: Running, files: RecordFile[]): Promise<number[]> {
-    const answer = await this.ask(running, HOME_HOLDS_ORDER, [{ move: running.move, files }]);
-    return homeMoveOrders[HOME_HOLDS_ORDER].response.parse(answer).lacks;
+    try {
+      const answer = await this.ask(running, HOME_HOLDS_ORDER, [{ move: running.move, files }]);
+      return homeMoveOrders[HOME_HOLDS_ORDER].response.parse(answer).lacks;
+    } catch (caught) {
+      if (caught instanceof Cancelled) throw caught;
+      return files.map((_, index) => index);
+    }
   }
 
   /**

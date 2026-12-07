@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   HOME_ABANDON_ORDER,
   HOME_HOLDS_ORDER,
+  HOME_LOCK_ORDER,
   HOME_MOVE_MANIFEST,
   HOME_MOVE_MANIFEST_LINES,
   HOME_PACK_ORDER,
@@ -12,15 +13,19 @@ import {
   type RecordFile,
 } from "@shared/homeMove";
 import { describe, expect, it, vi } from "vitest";
+import { disposableCustody } from "../../../tests/helpers/disposableCustody";
 import {
   destination,
   filesUnder,
   finished,
   move,
   oldHome,
+  ROOMY,
+  VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
 import { DeviceOutOfReachError } from "../connection/connection";
-import { HOME_ARRIVING_DIR } from "./arriving";
+import { readStandbyLock } from "../standby/lock";
+import { HOME_ARRIVING_DIR, IncomingHomeMove } from "./arriving";
 import { sha256Of } from "./packs";
 import { HOME_MOVE_WORDS } from "./words";
 
@@ -167,6 +172,78 @@ describe("a move picks up where it stopped", () => {
     expect(differing(to, written)).toEqual([]);
     const evidenceCrossings = crossings.filter((path) => path.startsWith(evidencePath("")));
     expect(evidenceCrossings.sort()).toEqual([...written.keys()].map(evidencePath).sort());
+  });
+
+  it("waits a turn before asking again when a cut connection fails its asks while it still reads in reach", async () => {
+    const old = oldHome();
+    const written = evidence(old, 40);
+    const to = destination();
+    let packs = 0;
+    let away = false;
+    const { outgoing, progress } = move(old, to, {
+      // The socket's close event has not come yet: the destination still reads in reach.
+      inReach: () => true,
+      ask: async (_id, channel, args) => {
+        if (channel === HOME_PACK_ORDER && ++packs === 8) {
+          away = true;
+          // Only a timer firing brings it back, which a loop of microtasks never lets happen.
+          setTimeout(() => {
+            away = false;
+          }, 50);
+        }
+        if (away) throw new DeviceOutOfReachError();
+        return answer(to, channel, args);
+      },
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(differing(to, written)).toEqual([]);
+  });
+
+  it("fails before the stop when a first mate started on the destination while the copy ran", async () => {
+    const old = oldHome();
+    evidence(old, 4);
+    const to = destination();
+    let readies = 0;
+    const { outgoing, progress, held } = move(old, to, {
+      ask: async (_id, channel, args) => {
+        const reply = await answer(to, channel, args);
+        if (channel === HOME_READY_ORDER && ++readies > 1)
+          return { ...(reply as object), firstMateRunning: true };
+        return reply;
+      },
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({
+      stage: "failed",
+      text: HOME_MOVE_WORDS.failed("Mac mini", HOME_MOVE_WORDS.firstMateThere("Mac mini")),
+    });
+    expect(progress.some((step) => step.stage === "stopping")).toBe(false);
+    expect(held).toEqual([]);
+  });
+
+  it("sends every file before the stop when the destination cannot say what it holds", async () => {
+    const old = oldHome();
+    const written = evidence(old, 40);
+    const to = destination();
+    // An earlier move left part of the record there, so the next one asks what it holds.
+    await interruptedMove(old, to, 6);
+    const beforeStop: string[] = [];
+    const { outgoing, progress } = move(old, to, {
+      speaksResume: () => true,
+      ask: async (_id, channel, args) => {
+        if (channel === HOME_HOLDS_ORDER) throw new Error("An earlier list will not open.");
+        const stopped = progress.some((step) => step.stage === "stopping");
+        if (channel === HOME_PACK_ORDER && !stopped) beforeStop.push(...delivered(args));
+        return answer(to, channel, args);
+      },
+    });
+    await outgoing.start("mini");
+    expect(await finished(progress)).toMatchObject({ stage: "moved" });
+    expect(differing(to, written)).toEqual([]);
+    expect(beforeStop.filter((path) => path.startsWith(evidencePath(""))).sort()).toEqual(
+      [...written.keys()].map(evidencePath).sort(),
+    );
   });
 
   it("ends a move cancelled while it waits for the destination, and the first mate never stops", async () => {
@@ -399,5 +476,53 @@ describe("what an earlier move left, in every case up to two folders", () => {
       if (existsSync(join(root, current))) failures.push(`${name}: the cancelled move stayed`);
     }
     expect(failures).toEqual([]);
+  });
+});
+
+describe("what a later move leaves alone on the destination", () => {
+  it("keeps a takeover's files while it lays them out, and the lock an earlier move made, when another move is cancelled", async () => {
+    const to = destination();
+    const lock = disposableCustody();
+    const root = arriving(to);
+    const incoming = new IncomingHomeMove({
+      homeData: to.homeData,
+      arrivingDir: root,
+      homeDir: to.homeDir,
+      claudeDir: null,
+      appVersion: VERSION,
+      addresses: () => ["192.168.1.30:47213"],
+      background: true,
+      free: () => ROOMY,
+      startHome: async () => true,
+      lock,
+      log: () => {},
+    });
+    to.incoming = incoming;
+    const bytes = Buffer.from("the crewmate's conversation as the copy kept here holds it\n");
+    const file: RecordFile = {
+      path: "crewmates/task-1/sessions/one.jsonl",
+      size: bytes.length,
+      sha256: sha256Of(bytes),
+    };
+    // An earlier move that asked this computer's lock, then never reached the stop.
+    const earlier = randomUUID();
+    const { key } = (await answer(to, HOME_LOCK_ORDER, [{ move: earlier }])) as { key: string };
+    expect(key).toEqual(expect.any(String));
+    // A takeover from the copy kept here, laying out its files.
+    const takeover = randomUUID();
+    const laid = join(incoming.filesOf(takeover), ...file.path.split("/"));
+    mkdirSync(join(laid, ".."), { recursive: true });
+    writeFileSync(laid, bytes);
+
+    const current = randomUUID();
+    const { lacks } = (await answer(to, HOME_HOLDS_ORDER, [{ move: current, files: [file] }])) as {
+      lacks: number[];
+    };
+    expect(lacks).toEqual([0]);
+    await answer(to, HOME_ABANDON_ORDER, [{ move: current, cancelled: true }]);
+    await vi.waitFor(() => expect(existsSync(join(root, earlier))).toBe(false));
+    expect(readFileSync(laid).equals(bytes)).toBe(true);
+    const held = await readStandbyLock(lock);
+    expect(held !== "unavailable" && held?.publicKey).toBe(key);
   });
 });
