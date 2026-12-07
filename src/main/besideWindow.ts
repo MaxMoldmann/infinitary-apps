@@ -376,7 +376,7 @@ export class BesideWindow {
    * Follows the start the window did not wait for: one the service manager
    * could not take lets the agent go, so a start it gives later never runs
    * beside this window's own first mate, and the app starts again with its
-   * own first mate, as it always ran where the command cannot start.
+   * own first mate.
    */
   private async followStart(): Promise<void> {
     const { starting, starter } = this.options.beside;

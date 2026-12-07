@@ -19,8 +19,8 @@ function launchd(startsAt: number) {
   return { launchctl, readAt };
 }
 
-// The approved plan's window-first part: launchd's start is read again at a short backoff
-// instead of every 250 ms, so a job that starts at load is seen started within milliseconds.
+// The approved plan's window-first part: launchd's start is read again at a short backoff, so a
+// job that starts at load is seen started within milliseconds.
 describe("watching a job launchd loaded start", () => {
   it("reads again after 10, 20 and 40 ms, doubling up to 250 ms", async () => {
     vi.useFakeTimers({ now: 0 });
