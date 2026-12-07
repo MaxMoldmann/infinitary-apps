@@ -89,7 +89,7 @@ auto_background_timeout_ms = 0
   return {
     factory,
     advance: clock.advance,
-    binding: { backend: "jcode", home: instanceHome },
+    binding: { backend: "jcode" },
     foreignBinding: { backend: "claude", accountId: "acct_claude" },
     model: { provider: PROVIDER, id: MODEL },
     homeDir,

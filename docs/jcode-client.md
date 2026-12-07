@@ -38,7 +38,7 @@ A changed served instruction starts a new conversation, as it does on Claude, be
 The record is the app's own copy in the Pi session dialect, read by the one reader (`src/core/storage/sessionReader.ts`): its history at each turn's end, and the stream's tool calls, in a file named for the session under the task's sessions folder.
 Jcode's own store is never read by the app.
 
-A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected` and one the turn never took comes back from `pending_soft_interrupts`.
+A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected`; the session keeps each steer it sent and hands back, at the turn's end, the ones no such event named, as `takeUndeliveredSteers`.
 A stop is the daemon's `cancel`.
 The app's own safe stop refuses the calls the model asks for once it stands, answering them with the blocked words, and cuts the turn when the calls already running have finished.
 

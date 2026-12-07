@@ -327,6 +327,9 @@ export class JcodeSession implements ModelSession {
     ]);
     options?.signal?.removeEventListener("abort", withdraw);
     if (outcome === "withdrawn") {
+      // The stop was withdrawn, so the turn carries on as it was: calls the
+      // model asks for next run, and a later steer is delivered.
+      if (turn.stop === current) turn.stop = undefined;
       options?.waiting?.(this.runningCalls());
       return "withdrawn";
     }
@@ -387,6 +390,15 @@ export class JcodeSession implements ModelSession {
       if (resumed) {
         this.id = resumed.session_id;
         this.openedServed = this.served?.text;
+        // The SDK's tool policy and its callbacks belong to the connection
+        // that registered them and are not saved with the transcript, so a
+        // resumed conversation registers them again: without this none of the
+        // app's tools runs, and the daemon's default policy turns its own
+        // swarm, browser, schedule, memory, todo and search tools back on.
+        await instance.client.configureTools(this.id, {
+          enabled: [...JCODE_CODING_TOOLS],
+          custom: this.customTools(),
+        });
       } else {
         const created = await instance.client.createSession({
           workingDir: this.spec.cwd,
@@ -449,6 +461,9 @@ export class JcodeSession implements ModelSession {
     if (this.served.text === (this.openedServed ?? "")) return;
     const from = this.id;
     await this.letGoSession();
+    // The next open starts an instance of its own, so the one this conversation
+    // ran is stopped first: two daemons on one home are unsupported.
+    await this.dropInstance();
     // A system prompt is fixed when a session is created, so the next open
     // creates one; the previous conversation stays named in the renewal.
     this.conversation = undefined;
@@ -699,7 +714,12 @@ export class JcodeSession implements ModelSession {
 
   private async refreshRecord(): Promise<void> {
     if (!this.record || !this.client || !this.id) return;
-    const history: HistoryMessage[] = await this.client.getHistory(this.id).catch(() => []);
+    const history: HistoryMessage[] | undefined = await this.client
+      .getHistory(this.id)
+      .catch(() => undefined);
+    // A read that failed says nothing about the conversation: syncing an empty
+    // list would reset the record's cursor and rewrite every row after it.
+    if (!history) return;
     this.record.sync(history);
   }
 
@@ -738,16 +758,20 @@ export class JcodeSession implements ModelSession {
   private async letGo(): Promise<void> {
     this.lettingGo ??= (async () => {
       await this.letGoSession();
-      const instance = this.instance;
-      this.instance = undefined;
-      if (instance) {
-        await stopJcodeInstance(instance).catch((error: unknown) =>
-          // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
-          this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
-        );
-      }
+      await this.dropInstance();
     })().finally(() => this.onStopped());
     await this.lettingGo;
+  }
+
+  /** Stop the instance this session runs, and forget it. */
+  private async dropInstance(): Promise<void> {
+    const instance = this.instance;
+    this.instance = undefined;
+    if (!instance) return;
+    await stopJcodeInstance(instance).catch((error: unknown) =>
+      // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
+      this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
+    );
   }
 }
 

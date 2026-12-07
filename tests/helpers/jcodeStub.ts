@@ -13,7 +13,13 @@ import { createServer, type Server, type ServerResponse } from "node:http";
 
 export type StubReply =
   | { text: string }
-  | { tool: string; answer: string; args?: Record<string, unknown> }
+  /**
+   * `repeat` asks for one more call once the conversation already holds a tool
+   * result, which a resumed conversation always does; the handler that runs
+   * that call is what such a case measures. It clears itself with the call it
+   * asks for, so the turn ends on `answer` rather than calling again forever.
+   */
+  | { tool: string; answer: string; args?: Record<string, unknown>; repeat?: boolean }
   | "loop"
   | "hang"
   | { refuse: 401 | 403 };
@@ -130,8 +136,11 @@ export async function startJcodeStub(): Promise<StubApi> {
     };
     if (
       script === "loop" ||
-      (typeof script === "object" && "tool" in script && !hasToolResult(body))
+      (typeof script === "object" &&
+        "tool" in script &&
+        (script.repeat === true || !hasToolResult(body)))
     ) {
+      if (typeof script === "object" && "tool" in script) script.repeat = false;
       const wanted = script === "loop" ? "look_up" : script.tool;
       const name = toolNameIn(body, wanted) ?? wanted;
       response.write(
