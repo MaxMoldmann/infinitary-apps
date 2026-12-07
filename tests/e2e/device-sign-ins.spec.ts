@@ -1110,7 +1110,10 @@ test("a custom API added on a computer is kept there and its model can be placed
   if (!port) throw new Error("The stand-in provider did not start.");
   const api = await startCustomApiFixture(port, undefined, {
     object: "list",
-    data: [{ id: "operator-model", context_length: 8192, max_completion_tokens: 1024 }],
+    // A crewmate prompt is never sent past its model's window (docs/inbox.md, "The honest
+    // retry"), and this journey runs a crewmate turn on the model, so it lists a window that
+    // holds one.
+    data: [{ id: "operator-model", context_length: 200_000, max_completion_tokens: 4096 }],
   });
   try {
     await openIntelligence(page);
