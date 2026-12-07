@@ -6,11 +6,13 @@ A batch's reading where no check ran now counts as passed only on a host with no
 
 The new first mate `batch-no-checks` wake is this rule's one first mate home.
 It goes once for each batch version that has waited two hours with no check started.
-It names the batch's pull request and version, how long it waited and its changes' task keys, and three ways out: the captain turns off Require pull request checks for a project whose pull requests run none (`app_change` project-settings `requireChecks` false, on their words); a crewmate whose evidence shows that declares it with `check_change` absentChecks project true; or, where the host never started checks that exist, the batch is stopped with `app_change` project-batch-control once the host runs again.
+It names the batch's pull request and version, how long it waited and its changes' task keys, and three ways out: the captain turns off Require pull request checks for a project whose pull requests run none (`app_change` project-settings `requireChecks` false, on their words); a crewmate whose evidence shows that declares it with `check_change` absentChecks project true; or, where the host never started checks that exist, the batch is stopped with `app_change` project-batch-control once the host runs again, which also pauses new batches, and the line started again with start-now.
 The first mate core and its tool descriptions are unchanged, so its fixed context does not grow.
 
-The crewmate's words change beside it, each in its one home: the delivery runbook's absence sentence, the `check_change` absentChecks description (and the bridged `infinitary-change-axi check --absent-checks` help that shares it), the empty reading's words on a pushed branch, the watch's timed-out wake on a pushed branch, and the words a batched branch hears once its batch opens.
+The crewmate's words change beside it, each in its one home: the delivery runbook's absence sentence, the `check_change` absentChecks description (and the bridged `infinitary-change-axi check --absent-checks` help that shares it), the empty reading's words on a pushed branch, and the watch's timed-out wake on a pushed branch.
 Each now says a pushed branch's declaration covers that branch only, since its batch pull request runs the project's pull request checks, and that project true needs the project's pull requests to run none.
+`open_change`'s answer once it confirms a story on a pushed branch (`BATCH_OPEN_WORDS.confirmed`) adds that the declaration covers the branch only and the batch pull request runs the project's pull request checks.
+The first mate's reading of a pushed branch with no check started, which a merge's refusal serves, gains the same branch words in place of "If this pull request runs no checks ... for the whole project when its default branch runs none"; it is a host answer, not the core or a tool description.
 
 Served sentences removed or altered (`node scripts/served-sentences.ts`):
 

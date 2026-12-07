@@ -18865,8 +18865,8 @@ ${events}` : prompt;
     /**
      * When the app last pushed `head` or the host confirmed the batch's pull request, whichever
      * is later, so a reading where no check ran counts as no checks only a minute later
-     * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the next pass keeps
-     * the time it read the batch, so that batch too waits its minute.
+     * (`batchRunsNoChecks`). Absent on a batch saved before it was kept: the first pass that
+     * reads no check started there keeps its own time, so that batch too waits its minute.
      */
     pushed: number().optional(),
     hold: batchHoldSchema.optional(),

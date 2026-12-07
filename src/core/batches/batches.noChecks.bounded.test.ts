@@ -1,6 +1,7 @@
 import type { BatchChange } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { failed, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
+import { BRANCH, HEAD, home, TASK } from "../../../tests/helpers/ownBatchChangeHome";
 import type { ForgeCheck } from "../forge";
 
 // Intent: outside issue #355 and INF-10303's plan, with the captain's answers "Only the
@@ -9,9 +10,10 @@ import type { ForgeCheck } from "../forge";
 // a reading where no check ran - none at all, or only skipped ones - only when its project's
 // host runs no checks, or the project is recorded as running no pull request checks and at
 // least a minute has passed since the app pushed the batch's version or opened its pull
-// request; any other reading merges only when every check passed or was skipped.
+// request, whatever its members declared for their own pushed branches; any other reading
+// merges only when every check passed or was skipped.
 //
-// Bounded check: every combination below, run on the real Batches over its stand-in host.
+// Bounded checks: every combination below, run on the real Batches over its stand-in host.
 
 const CHANGES: BatchChange[] = [
   {
@@ -85,4 +87,65 @@ describe("when a batch merges with no check run (bounded check)", () => {
     expect(cases).toBe(80);
     expect(outcomes).toEqual([]);
   }, 30_000);
+});
+
+// The same rule over a crewmate's declaration that its pushed branch runs no checks, made
+// through the real check_change on the app's own records: the cause of #355 was a batch
+// counting its members' declarations, so this check varies one beside the project's record.
+describe("when a batch merges with no check run, whatever its members declared (bounded check)", () => {
+  it("never counts a member's declaration for its own branch as the batch running no checks", async () => {
+    const outcomes: string[] = [];
+    let cases = 0;
+    for (const declared of [false, true])
+      for (const record of [false, true])
+        for (const [name, reading] of Object.entries(READINGS)) {
+          const at = home();
+          // The pushed branch ran no check, as a project whose workflows run on pull requests.
+          at.forge.states = [];
+          await at.confirmed();
+          if (declared)
+            expect(
+              await at.service.checkTool.checkForCrew(TASK, {
+                absentChecks: {
+                  headSha: HEAD,
+                  evidence:
+                    "The project's lint workflow runs on pull requests and on pushes to main only.",
+                  localGate: "pnpm lint passed at this version.",
+                },
+              }),
+            ).toContain("Absence evidence stored for this version.");
+          if (record) at.repos.configure(REPO, { requireChecks: false });
+          at.guard();
+          await at.batches.enqueue(REPO, {
+            taskId: TASK,
+            branch: BRANCH,
+            head: HEAD,
+            title: "fix(parser): read dates with a time zone",
+            body: "- Dates with a time zone are read as written.",
+            at: 10_000,
+          });
+          await at.pass();
+          at.forge.report(reading.checks, "clean");
+          let since = 0;
+          let mergedBefore = false;
+          for (const elapsed of ELAPSED) {
+            cases++;
+            at.advance(elapsed - since);
+            since = elapsed;
+            await at.pass();
+            const merged = at.forge.calls.some((call) => call.startsWith("putIn"));
+            const expected: boolean =
+              mergedBefore ||
+              reading.ran === "passed" ||
+              (reading.ran === "none" && record && elapsed >= 60_000);
+            if (merged !== expected)
+              outcomes.push(
+                `declared ${declared}, record ${record}, ${name}, ${elapsed} ms: merged ${merged}, expected ${expected}`,
+              );
+            mergedBefore = merged;
+          }
+        }
+    expect(cases).toBe(80);
+    expect(outcomes).toEqual([]);
+  }, 60_000);
 });

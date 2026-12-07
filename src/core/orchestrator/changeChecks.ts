@@ -759,8 +759,9 @@ export class ChangeChecks {
 
   /**
    * Whether the task's crew declared that its own change at `head` runs no
-   * checks at all: what its batch reads before it calls no checks green
-   * (docs/forge.md, "Batches of your own").
+   * checks at all, or the project is recorded as running none. A batch never
+   * reads it: a declaration covers its own branch (docs/forge.md, "A project
+   * with no checks").
    */
   declaredAbsent(taskId: string, head: string): boolean {
     const located = this.context.locate(taskId);
@@ -1092,6 +1093,11 @@ function emptyWords(audience: Audience, branch: boolean): string[] {
   if (audience === "crewmate") {
     return [
       `No check has started at this version, and nothing declares that it has none. If checks are still to start, end your turn: the app is watching and wakes you when they finish, or when its watch ends with none started. If this pull request runs no checks, declare that now with ${appTool("check_change")} absentChecks (its version, the evidence and the local gate run at it), and the reading then says no checks; add project true when the evidence shows the project's default branch runs none, so its later changes need no declaration. If you have no such evidence, report that this pull request has no checks and nothing to declare instead of waiting; an empty reading alone stays pending.`,
+    ];
+  }
+  if (branch) {
+    return [
+      "No check has started at this version of the pushed branch, and nothing declares that it has none. The host is watching in case checks start, and wakes the crewmate when they finish or when its watch ends with none started. If the project runs no checks on a pushed branch, the crewmate ends the wait by declaring that with check_change absentChecks, or by reporting that it has no evidence to declare; an empty reading alone stays pending. That declaration covers this branch only: its batch pull request runs the project's pull request checks and merges once they pass. Only where the project's pull requests run no checks either do its batches merge with none, once the crewmate declares project true or, on the captain's word, project-settings requireChecks false records it.",
     ];
   }
   return [

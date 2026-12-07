@@ -233,7 +233,7 @@ describe("a change of a project that gets batches of the person's own", () => {
   // Outside issue #355, INF-10303's plan spec 2: the words that led crewmates to declare their
   // pushed branch runs no checks now say that declaration covers the branch, and that the batch
   // pull request runs the project's pull request checks.
-  it("tells its crewmate, while no check has started on its pushed branch, that a declaration covers that branch and the batch pull request runs the project's checks", async () => {
+  it("tells its crewmate and the first mate, while no check has started on its pushed branch, that a declaration covers that branch and the batch pull request runs the project's checks", async () => {
     const at = home();
     at.forge.states = [];
     await at.confirmed();
@@ -242,6 +242,13 @@ describe("a change of a project that gets batches of the person's own", () => {
       "That declaration covers this branch only: its batch pull request runs the project's pull request checks and merges once they pass. Add project true only when the evidence shows the project's pull requests run no checks either",
     );
     expect(said).not.toContain("If this pull request runs no checks");
+    // The first mate's reading of the same branch, as the merge's refusal serves it.
+    const refused = await at.service.merges.merge(TASK, at.guard());
+    expect(refused).toMatchObject({ ok: false, stop: "checks" });
+    expect(refused.ok ? "" : refused.text).toContain(
+      "That declaration covers this branch only: its batch pull request runs the project's pull request checks and merges once they pass. Only where the project's pull requests run no checks either do its batches merge with none",
+    );
+    expect(refused.ok ? "" : refused.text).not.toContain("If this pull request runs no checks");
 
     // Its watch ends with none started, and the wake says the same of the pushed branch.
     const steers: TypedWake[] = [];
