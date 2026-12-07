@@ -430,6 +430,7 @@ export class JcodeSession implements ModelSession {
   /** Every prompt the daemon serves: the app's own, then the working copy's instructions. */
   private instructions(): string {
     const project = projectInstructions(this.spec.cwd);
+    // i18n-exempt: prompt text served to the model, which stays English (docs/i18n.md).
     const projectText = project
       ? `\n\nThe working copy's own instructions are at ${project.path}:\n\n${project.content}`
       : "";
@@ -471,6 +472,7 @@ export class JcodeSession implements ModelSession {
     const sessionId = this.id;
     const client = this.client;
     void client.cancel(sessionId).catch((error: unknown) => {
+      // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
       this.deps.log?.(`a Jcode cancel did not take: ${String(error)}`);
       this.turn.kind === "running" && this.endTurn();
     });
@@ -740,6 +742,7 @@ export class JcodeSession implements ModelSession {
       this.instance = undefined;
       if (instance) {
         await stopJcodeInstance(instance).catch((error: unknown) =>
+          // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
           this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
         );
       }
