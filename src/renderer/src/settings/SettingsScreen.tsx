@@ -1,7 +1,7 @@
 import type { ThisMac } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import type { CommandId } from "@shared/keyboard";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, Suspense, useEffect, useId, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import { useShellStore } from "../app/store";
 import { useRestLabel } from "../design";
@@ -211,7 +211,10 @@ export function SettingsScreen() {
                   {thisMac.homeUpdates && <HomeUpdateRow mac={thisMac} />}
                 </div>
               ) : (
-                <tab.Component key={tab.id} />
+                // A section's code loads the first time it opens (plugins/builtin).
+                <Suspense key={tab.id} fallback={null}>
+                  <tab.Component />
+                </Suspense>
               )}
             </div>
           )}

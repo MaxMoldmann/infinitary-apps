@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef } from "react";
 import { guardStrayFileDrops } from "../attachments/strayDrops";
 import { closeCardFind, useCardFind } from "../cards/cardFind";
 import { markShellPainted } from "../design/reveals";
@@ -13,7 +13,6 @@ import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
 import { PeekSummary } from "../plugins/point/PeekSummary";
 import { Rail } from "../plugins/Rail";
 import { useRailLayout } from "../plugins/railStore";
-import { SettingsScreen } from "../settings/SettingsScreen";
 import { CommandSearch } from "./CommandSearch";
 import { cardReadyForCommands, cardStage } from "./cardStage";
 import { followDictationKey } from "./dictationKey";
@@ -37,6 +36,12 @@ import { followShellCommands } from "./shellCommands";
 import { isHeldEntry, LIST_LEAST, listRests, shownEntry, stackOf } from "./stack";
 import { useShellStore } from "./store";
 import { TopBar } from "./TopBar";
+
+// Settings loads the first time it opens: the first frame draws only the
+// home view (docs/renderer.md, "What the first frame loads").
+const SettingsScreen = lazy(() =>
+  import("../settings/SettingsScreen").then((module) => ({ default: module.SettingsScreen })),
+);
 
 export function App() {
   useEffect(() => guardStrayFileDrops(), []);
@@ -221,7 +226,11 @@ export function App() {
           }}
         >
           {home && <HomeScreen />}
-          {view === "settings" && <SettingsScreen />}
+          {view === "settings" && (
+            <Suspense fallback={null}>
+              <SettingsScreen />
+            </Suspense>
+          )}
         </div>
         {home && <Rail side="right" panels={rails.right} theme={theme} />}
       </div>
