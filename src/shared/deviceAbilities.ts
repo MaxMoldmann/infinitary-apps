@@ -23,8 +23,11 @@ export type DeviceAbility = z.infer<typeof deviceAbilitySchema>;
  * - `phone`: a phone only controls, so it never takes work.
  * - `another-user`: another user on the first mate's computer; Infinitary
  *   opened as that user is its own, so it never controls.
- * - `own-first-mate`: it runs a first mate of its own, so it joined to
- *   control this one only.
+ * - `own-first-mate`: it runs a first mate of its own, or takes work for
+ *   another, so it joined to control this one only; the join does not say
+ *   which.
+ * - `same-computer`: a second app on the first mate's own computer, whose
+ *   work is the first mate's own, so it only controls.
  * - `joined-before`: it joined before a computer could both control and take
  *   work, so it lacks the other part until it is added again.
  * - `runs-first-mate`: the first mate's own computer always controls it.
@@ -34,6 +37,7 @@ export const abilityFixedSchema = z.enum([
   "phone",
   "another-user",
   "own-first-mate",
+  "same-computer",
   "joined-before",
   "runs-first-mate",
   "runner-work",
@@ -58,7 +62,7 @@ export const deviceAbilitiesSchema = z.strictObject({
 });
 export type DeviceAbilities = z.infer<typeof deviceAbilitiesSchema>;
 
-/** What the captain chose for one device: absent for a switch never turned off. */
+/** The two switches chosen for one device: each on for a part it has until it is turned off. */
 export type AbilityChoice = { control: boolean; work: boolean };
 
 /** Whether a device of this kind has the window part, which controls. */
@@ -127,7 +131,9 @@ export function fixedFor(
   if (ability === "work") {
     if (kindHasWork(device.kind)) return undefined;
     if (device.phone) return "phone";
-    return device.ownFirstMate ? "own-first-mate" : "joined-before";
+    if (device.ownFirstMate) return "own-first-mate";
+    // Adding it again changes nothing there: that computer's work is the first mate's own.
+    return device.onThisMac ? "same-computer" : "joined-before";
   }
   if (kindHasControl(device.kind)) return undefined;
   return device.onThisMac ? "another-user" : "joined-before";

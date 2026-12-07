@@ -811,6 +811,15 @@ export const deviceChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
+  // Control it from here, in a computer's own window once the first mate its
+  // work runs for turned its Can control back on (docs/view.md, "A computer
+  // that cannot control"): false when nothing waits to be followed.
+  "inf:devices:control-from-here": {
+    effect: "change",
+    surface: "host",
+    request: z.tuple([]),
+    response: z.strictObject({ followed: z.boolean() }),
+  },
   "inf:devices:follow-added": {
     effect: "change",
     surface: "host",

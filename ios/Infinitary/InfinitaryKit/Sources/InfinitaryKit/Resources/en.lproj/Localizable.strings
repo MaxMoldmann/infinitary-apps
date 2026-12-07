@@ -4043,10 +4043,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ can control your first mate";
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary opened as %1$@ is %1$@'s own.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Joined before computers could do both. Add it again to change this.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "It runs a first mate of its own, so it only controls this one.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "It runs a first mate of its own or takes work for another, so it only controls this one.";
 "settingsDevicesAbilityFixedPhone" = "A phone only controls.";
 "settingsDevicesAbilityFixedRunnerWork" = "The computer that runs your first mate always takes work.";
 "settingsDevicesAbilityFixedRunsFirstMate" = "It runs your first mate, so it always controls it.";
+"settingsDevicesAbilityFixedSameComputer" = "It is a second Infinitary on the first mate's computer, which already takes the work.";
 "settingsDevicesAbilityKeepOn" = "Keep it on";
 "settingsDevicesAbilityTurnOff" = "Turn off";
 "settingsDevicesAbilityUnreadable" = "What each computer may do cannot be read right now, so nothing changed.";
@@ -6068,6 +6069,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary took more than five minutes to close, so the update stopped and nothing was installed.";
 "viewBrowserAddressUpdateThere" = "Update Infinitary on %1$@ before typing an address here.";
 "viewBrowserHttpUpdateThere" = "Update Infinitary on %1$@ before opening a site over http here.";
+"viewControlOnAgain" = "This computer can control your first mate on %1$@ again.";
 "viewFromHomeOnly" = "This is in Settings on %1$@ only. Choose it on this card there.";
 "viewFromHomeOnlyThere" = "This is in Settings on your first mate's computer only. Choose it on this card there.";
 "viewGoogleUpdateThere" = "Update Infinitary on %1$@ to sign in to Google from here.";

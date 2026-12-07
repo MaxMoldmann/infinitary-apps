@@ -2,7 +2,12 @@ import { z } from "zod";
 import { appFollowReportSchema } from "./appFollow";
 import { shortCommit } from "./buildIdentity";
 import { commandNoticeSchema } from "./commandNotice";
-import { type DeviceAbilities, deviceAbilitiesSchema } from "./deviceAbilities";
+import {
+  type DeviceAbilities,
+  deviceAbilitiesSchema,
+  kindHasControl,
+  kindHasWork,
+} from "./deviceAbilities";
 import { COMPUTER, HERE } from "./deviceNames";
 import { inLanguage } from "./i18n/current.ts";
 import { SOURCE_LANGUAGE } from "./i18n/languages.ts";
@@ -32,7 +37,7 @@ export type DeviceKind = z.infer<typeof deviceKindSchema>;
 
 /** Whether a device of this kind may control this Firstmate. */
 export function deviceControls(kind: DeviceKind): boolean {
-  return kind !== "work";
+  return kindHasControl(kind);
 }
 
 /**
@@ -41,7 +46,7 @@ export function deviceControls(kind: DeviceKind): boolean {
  * Whether the first mate may give it a task is `deviceTakesWork`.
  */
 export function deviceRunsWork(kind: DeviceKind): boolean {
-  return kind !== "view";
+  return kindHasWork(kind);
 }
 
 /**
@@ -54,14 +59,6 @@ export function deviceTakesWork(device: {
   abilities?: DeviceAbilities | undefined;
 }): boolean {
   return deviceRunsWork(device.kind) && device.abilities?.work.on !== false;
-}
-
-/** Whether a device may control this first mate now: it has the window part and its Can control is on. */
-export function deviceControlsNow(device: {
-  kind: DeviceKind;
-  abilities?: DeviceAbilities | undefined;
-}): boolean {
-  return deviceControls(device.kind) && device.abilities?.control.on !== false;
 }
 
 /**
@@ -878,6 +875,11 @@ export const deviceViewSchema = z.strictObject({
 });
 export type DeviceView = z.infer<typeof deviceViewSchema>;
 
+/** What placement reads of a listed computer beside its name: its own name, user and switches. */
+export type ListedDevice = Partial<
+  Pick<DeviceView, "ownName" | "user" | "onThisMac" | "abilities">
+>;
+
 /**
  * What Carry its tasks on answered (docs/devices.md, "Joined again"): how
  * many started tasks began moving, and one line for each that stayed, with
@@ -1263,6 +1265,14 @@ export const thisMacSchema = z.discriminatedUnion("role", [
      */
     command: commandNoticeSchema.optional(),
     /**
+     * This computer's work takes work for the first mate on `name`, which
+     * turned off its Can control your first mate (docs/view.md, "A computer
+     * that cannot control"): with `control` false the window says so; once
+     * it is turned back on while this window runs, `control` is true and the
+     * window offers Control it from here, with no new link.
+     */
+    workFor: z.strictObject({ name: z.string().min(1).max(256), control: z.boolean() }).optional(),
+    /**
      * The window stands beside Infinitary started by a command, which runs
      * the first mate in a program of its own (docs/run.md, "Quit and Stop"):
      * quitting closes only the window, and Settings → General offers Stop.
@@ -1277,6 +1287,11 @@ export const thisMacSchema = z.discriminatedUnion("role", [
     joinedAt: z.number().int().nonnegative(),
     contact: viewContactSchema,
     readOnly: z.enum(["newer-there", "older-there"]).nullable(),
+    /**
+     * This window's own entry on the first mate's list, so its Devices
+     * tab tells which row it is (docs/devices.md, "What a computer can do").
+     */
+    deviceId: z.string().min(1).max(64).optional(),
     /**
      * The first mate there refused this computer's window because its Can
      * control your first mate is off (docs/devices.md, "What a computer can

@@ -4043,10 +4043,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ 可以控制你的大副";
 "settingsDevicesAbilityFixedAnotherUser" = "以 %1$@ 身份打开的 Infinitary 属于 %1$@ 自己。";
 "settingsDevicesAbilityFixedJoinedBefore" = "它在电脑能同时做两件事之前加入。重新添加即可更改。";
-"settingsDevicesAbilityFixedOwnFirstMate" = "它运行着自己的大副，所以只控制这一个。";
+"settingsDevicesAbilityFixedOwnFirstMate" = "它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。";
 "settingsDevicesAbilityFixedPhone" = "手机只能控制。";
 "settingsDevicesAbilityFixedRunnerWork" = "运行你的大副的电脑始终接工作。";
 "settingsDevicesAbilityFixedRunsFirstMate" = "它运行你的大副，所以始终可以控制。";
+"settingsDevicesAbilityFixedSameComputer" = "这是大副所在电脑上的第二个 Infinitary，那台电脑已经在接工作。";
 "settingsDevicesAbilityKeepOn" = "保持开启";
 "settingsDevicesAbilityTurnOff" = "关闭";
 "settingsDevicesAbilityUnreadable" = "暂时无法读取每台电脑可以做什么，所以没有任何更改。";
@@ -6068,6 +6069,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary 关闭用了超过五分钟，因此更新已停止，未安装任何内容。";
 "viewBrowserAddressUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在这里输入地址。";
 "viewBrowserHttpUpdateThere" = "请先更新 %1$@ 上的 Infinitary，才能在这里通过 http 打开网站。";
+"viewControlOnAgain" = "这台电脑又可以控制 %1$@ 上的大副了。";
 "viewFromHomeOnly" = "这只在 %1$@ 的设置里。请在那里的这张卡片上选择。";
 "viewFromHomeOnlyThere" = "这只在大副的电脑的设置里。请在那里的这张卡片上选择。";
 "viewGoogleUpdateThere" = "请更新 %1$@ 上的 Infinitary，才能从这里登录 Google。";

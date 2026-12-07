@@ -42,12 +42,12 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   A Mac's work hears its switches in its welcome and again on each change (`OWN_ABILITIES_LIVE`), keeps them beside its grant (`own-abilities.json`, `docs/helper.md`), and its window then opens with the note that it takes work and cannot control (`docs/view.md`, "A computer that cannot control").
   It approves no secret use while control is off.
   Turning it on lets the next window in, with no new link.
-- **Can take work** off: no new task is placed there - by a project's Runs on, a task's own, Automatic or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`) - and each project whose Runs on names it runs on this computer from then on (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
+- **Can take work** off: no new task is placed or moved there - by a project's Runs on, a task's own, the first mate's, a review following its builder, Automatic, Move to or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`; `CrewMachines.takesNewWork`, which `TaskPlacement` and `ComputerMoveEligibility` read) - and each project whose Runs on names it runs on this computer from then on (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
   Tasks already there finish there.
   Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
 
 No switch waits on another.
-A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own takes no work; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
+A switch is fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
 Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
 Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
 Every way of adding a computer turns both on.

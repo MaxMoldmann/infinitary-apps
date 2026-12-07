@@ -4043,10 +4043,11 @@
 "settingsDevicesAbilityControlNamed" = "%1$@ は一等航海士を操作できる";
 "settingsDevicesAbilityFixedAnotherUser" = "%1$@ として開いた Infinitary は %1$@ 自身のものです。";
 "settingsDevicesAbilityFixedJoinedBefore" = "コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。";
-"settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士を実行しているため、こちらは操作だけを行います。";
+"settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。";
 "settingsDevicesAbilityFixedPhone" = "スマートフォンは操作だけを行います。";
 "settingsDevicesAbilityFixedRunnerWork" = "一等航海士を実行するコンピューターは常に作業を引き受けます。";
 "settingsDevicesAbilityFixedRunsFirstMate" = "一等航海士を実行しているため、常に操作できます。";
+"settingsDevicesAbilityFixedSameComputer" = "一等航海士のコンピューター上の2つ目の Infinitary です。作業はそのコンピューターがすでに引き受けています。";
 "settingsDevicesAbilityKeepOn" = "オンのままにする";
 "settingsDevicesAbilityTurnOff" = "オフにする";
 "settingsDevicesAbilityUnreadable" = "各コンピューターにできることを今は読み取れないため、何も変更されていません。";
@@ -6068,6 +6069,7 @@
 "updateWindowsShutdownTimeout" = "Infinitary の終了に5分以上かかったため、アップデートを中止し、何もインストールしませんでした。";
 "viewBrowserAddressUpdateThere" = "ここにアドレスを入力するには、%1$@ の Infinitary をアップデートしてください。";
 "viewBrowserHttpUpdateThere" = "ここで http のサイトを開くには、%1$@ の Infinitary をアップデートしてください。";
+"viewControlOnAgain" = "このコンピューターから %1$@ の一等航海士をまた操作できます。";
 "viewFromHomeOnly" = "これは %1$@ の設定にしかありません。そちらでこのカードから選んでください。";
 "viewFromHomeOnlyThere" = "これは一等航海士のコンピューターの設定にしかありません。そちらでこのカードから選んでください。";
 "viewGoogleUpdateThere" = "ここから Google にサインインするには、%1$@ の Infinitary をアップデートしてください。";

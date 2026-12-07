@@ -405,6 +405,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       setUpHere: (reads) => invoke("inf:devices:set-up-here", reads),
       openSharing: () => invoke("inf:devices:open-sharing"),
       followAdded: () => invoke("inf:devices:follow-added"),
+      controlFromHere: () => invoke("inf:devices:control-from-here"),
       fixWork: (deviceId) => invoke("inf:devices:fix-work", deviceId),
       updateApp: (deviceId) => invoke("inf:devices:update-app", deviceId),
       signIns: () => invoke("inf:devices:sign-ins"),

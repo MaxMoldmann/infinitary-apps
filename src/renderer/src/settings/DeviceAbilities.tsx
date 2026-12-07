@@ -6,6 +6,7 @@ import type {
 import { type DeviceView, deviceLabel, namesInWords, userDisplayName } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { useEffect, useRef, useState } from "react";
+import { useShellStore } from "../app/store";
 import { Button, Switch } from "../design";
 import { useFirstMateName } from "../devices/useFirstMatePlace";
 
@@ -28,6 +29,8 @@ function fixedLine(fixed: AbilityFixed, label: string, user: string | undefined)
       });
     case "own-first-mate":
       return m.settingsDevicesAbilityFixedOwnFirstMate();
+    case "same-computer":
+      return m.settingsDevicesAbilityFixedSameComputer();
     case "joined-before":
       return m.settingsDevicesAbilityFixedJoinedBefore();
     case "runs-first-mate":
@@ -64,6 +67,7 @@ export function DeviceAbilities({
   device,
   abilities,
   askFirst,
+  onAskedFirst,
   onAskRemove,
   homeLabel,
 }: {
@@ -72,11 +76,17 @@ export function DeviceAbilities({
   abilities: Abilities;
   /** A card's button arrived to turn this switch off: its question opens at once. */
   askFirst?: DeviceAbility | undefined;
+  /** Its question opened: the arrival is spent, so going back to Devices asks nothing. */
+  onAskedFirst?: (() => void) | undefined;
   onAskRemove?: (deviceId: string) => void;
   /** How the first mate's own computer's row names it, for that row. */
   homeLabel?: string;
 }) {
   const firstMateName = useFirstMateName();
+  // Only asked in that computer's own window is it the one in use now.
+  const ownEntry = useShellStore((s) =>
+    s.thisMac?.role === "view" ? s.thisMac.deviceId : undefined,
+  );
   const place = firstMateName ?? m.placeThisComputer();
   const label = device ? deviceLabel(device) : (homeLabel ?? place);
   const [asking, setAsking] = useState<Asking | null>(null);
@@ -90,10 +100,12 @@ export function DeviceAbilities({
     return !other.on;
   };
 
-  // Opened once per arrival; a later list read keeps the question as it is.
+  // Opened once per arrival, which is then spent; a later list read keeps the question as it is.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the arrival alone opens it.
   useEffect(() => {
-    if (!askFirst || !device || !abilities[askFirst].on || abilities[askFirst].fixed) return;
+    if (!askFirst) return;
+    onAskedFirst?.();
+    if (!device || !abilities[askFirst].on || abilities[askFirst].fixed) return;
     setAsking({ ability: askFirst, last: lastIf(askFirst) });
   }, [askFirst]);
 
@@ -138,7 +150,7 @@ export function DeviceAbilities({
     return [
       m.settingsDevicesControlOffAsk({ device: label }),
       ...(device?.system === "macos" ? [m.settingsDevicesControlOffSecrets()] : []),
-      ...(device?.controlling ? [m.settingsDevicesControlOffHere()] : []),
+      ...(device && device.id === ownEntry ? [m.settingsDevicesControlOffHere()] : []),
     ];
   };
 
