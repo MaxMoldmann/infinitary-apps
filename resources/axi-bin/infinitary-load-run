@@ -191,18 +191,27 @@ done
 # identity and refuses a demand larger than the outer declaration.
 if [ -z "$group" ] && [ -z "${INFINITARY_LOAD_HOLD:-}" ]; then
   started=
-  trap 'started=1' USR1
+  trapped=
+  trap 'started=1; trapped=1' USR1
   set -m
   /bin/bash "$0" _group "$$" run --processors "$cpu" --memory-mib "$memory" -- "$@" <&0 &
   child=$!
   set +m
-  trap 'kill -INT -- -"$child" 2>/dev/null' INT
-  trap 'kill -TERM -- -"$child" 2>/dev/null' TERM
-  trap 'kill -HUP -- -"$child" 2>/dev/null' HUP
+  trap 'trapped=1; kill -INT -- -"$child" 2>/dev/null' INT
+  trap 'trapped=1; kill -TERM -- -"$child" 2>/dev/null' TERM
+  trap 'trapped=1; kill -HUP -- -"$child" 2>/dev/null' HUP
   while :; do
+    trapped=
     wait "$child"
     code=$?
     kill -0 "$child" 2>/dev/null && continue
+    # A trap ends the wait with its own 128+signal, and the run may have ended
+    # before the line above looked; waiting again reads the run's own status,
+    # which bash keeps for an ended child it has not yet reported.
+    if [ -n "$trapped" ]; then
+      wait "$child"
+      code=$?
+    fi
     # A signal that ends a run, from this task's cancel or any other program,
     # is said once, so a crewmate never reads it as its program failing.
     # A program's own crash or broken pipe is its own exit and goes unsaid.

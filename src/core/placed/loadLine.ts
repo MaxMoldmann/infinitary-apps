@@ -882,6 +882,9 @@ export class LoadLine {
     const state = current.state;
     let signal: LoadCancel["signal"] = same ? "TERM" : "none";
     this.cancelling.add(hold);
+    // A held claim from the ended wrapper may wake on a table read before the
+    // signal and would join the line again, as a caller-ended group's would.
+    this.left.add(`${held.pid}:${held.started}`);
     try {
       if (same) {
         const stop = this.options.stopGroup ?? stopLoadGroup(this.jobs());

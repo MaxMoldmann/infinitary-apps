@@ -215,7 +215,7 @@ It deletes only the captain's explicit picks, after reading each owner's status 
 ## A whole group's lifetime
 
 A reservation belongs to the whole process group, not the requesting HTTP connection, model turn or group leader.
-The app checks group existence without sending a terminating or scheduling signal; only the task's own `cancel` sends one ("Cancelling a run").
+The line checks group existence without sending a terminating or scheduling signal; a run takes one from the app only through its task's own `cancel` ("Cancelling a run") or, once the task has closed, the sweep of programs that still hold its folders ([Leftover programs](leftover-programs.md)).
 A completed process-table reading also detects an ended group or a reused group identifier with a different birth stamp.
 The line releases a declaration only after the registered group ends.
 A descendant that survives its leader therefore keeps its hold and explicit task attribution, including after an app restart.
@@ -255,10 +255,10 @@ Programs that never declare a run stay visible through measured resource use; th
 
 `infinitary-load-axi cancel <id>` stops one of the task's own runs, waiting or running, by the id the bare command lists.
 The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
-It reads the process table first and signals only a group whose leader still has the saved birth stamp, so a reused process number is never signalled; a group that already ended just leaves the line.
+It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
 The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds); on Windows the app ends the run's job at once.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
-This is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
+While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 
 The bare command prints the app's view of the task's runs and then, for each run, its command and folder.
 Those two are read in the crewmate's own shell from the run's group leader (the waiting wrapper or the running supervisor), only for groups the app names as this task's, so the program and its arguments still never cross the task channel.
