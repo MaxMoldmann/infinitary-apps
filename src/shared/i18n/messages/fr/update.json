@@ -29,6 +29,14 @@
   "updateSourceNotAsked": "Infinitary n’a pas pu transmettre la mise à jour ; rien n’a changé.",
   "updateSourceNotMoved": "Cette copie n’a pas pu avancer jusqu’à {to} ; elle est donc restée sur {from}.",
   "updateSourceNothingToTake": "Aucune mise à jour ne peut être prise par cette copie pour l’instant.",
+  "updateSourcePatchStopped": "{item} ne s’est pas appliqué sur {files} ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à {intent}.",
+  "updateSourcePatchUnproven": "{item} s’est appliqué, mais sa vérification a échoué ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "Cette copie porte {count} correctif local, qu’elle applique de nouveau après la mise à jour.",
+    "many": "Cette copie porte {count} de correctifs locaux, qu’elle applique de nouveau après la mise à jour.",
+    "other": "Cette copie porte {count} correctifs locaux, qu’elle applique de nouveau après la mise à jour."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "{branch} a encore {count} commit plus récent, jusqu’à {commit}.",

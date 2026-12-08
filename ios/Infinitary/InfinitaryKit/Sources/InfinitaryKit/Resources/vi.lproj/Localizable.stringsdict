@@ -3125,6 +3125,20 @@
       <string>%1$@ có %3$ld commit mới hơn, tới %2$@.</string>
     </dict>
   </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Bản sao này mang %1$ld bản vá cục bộ, và áp dụng lại chúng sau khi cập nhật.</string>
+    </dict>
+  </dict>
   <key>updateSourceStillAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

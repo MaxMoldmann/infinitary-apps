@@ -27,6 +27,12 @@
   "updateSourceNotAsked": "Infinitary 無法交出這次更新，因此沒有任何變更。",
   "updateSourceNotMoved": "這份副本無法往前移到 {to}，因此仍停在 {from}。",
   "updateSourceNothingToTake": "這份副本現在沒有可以採用的更新。",
+  "updateSourcePatchStopped": "{item} 在 {files} 處無法套用，因此這份副本回到它原先執行的狀態。它是為了{intent}。",
+  "updateSourcePatchUnproven": "{item} 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了{intent}。",
+  "updateSourcePatches": {
+    "plural": "count",
+    "other": "這份副本帶有 {count} 個本機補丁，更新後會重新套用它們。"
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "other": "{branch} 仍有 {count} 個較新的提交，最新到 {commit}。"

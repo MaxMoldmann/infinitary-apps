@@ -29,6 +29,14 @@
   "updateSourceNotAsked": "O Infinitary não conseguiu repassar a atualização, então nada mudou.",
   "updateSourceNotMoved": "Esta cópia não conseguiu avançar até {to}, então continuou em {from}.",
   "updateSourceNothingToTake": "Agora não há nenhuma atualização que esta cópia possa receber.",
+  "updateSourcePatchStopped": "O {item} não foi aplicado em {files}, então esta cópia voltou ao que executava. Ele serve para {intent}.",
+  "updateSourcePatchUnproven": "O {item} foi aplicado, mas a verificação dele falhou, então esta cópia voltou ao que executava. Ele serve para {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "Esta cópia carrega {count} patch local, que aplica de novo depois de atualizar.",
+    "many": "Esta cópia carrega {count} de patches locais, que aplica de novo depois de atualizar.",
+    "other": "Esta cópia carrega {count} patches locais, que aplica de novo depois de atualizar."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "O {branch} ainda tem {count} commit mais recente, até {commit}.",

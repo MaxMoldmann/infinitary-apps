@@ -27,6 +27,12 @@
   "updateSourceNotAsked": "Infinitary はアップデートを引き渡せなかったため、何も変わっていません。",
   "updateSourceNotMoved": "このコピーは {to} へ進めなかったため、{from} のままです。",
   "updateSourceNothingToTake": "このコピーがいま取り込めるアップデートはありません。",
+  "updateSourcePatchStopped": "{item} は {files} で適用できなかったため、このコピーは実行していた状態に戻りました。これは {intent} ためのものです。",
+  "updateSourcePatchUnproven": "{item} は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは {intent} ためのものです。",
+  "updateSourcePatches": {
+    "plural": "count",
+    "other": "このコピーはローカルのパッチを {count} 件持ち、更新後に再び適用します。"
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "other": "{branch} にはまだ新しいコミットが {count} 件あります（{commit} まで）。"

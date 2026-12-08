@@ -93,6 +93,12 @@ export const updateStatusSchema = z.object({
     .object({
       branch: z.string(),
       behind: z.number().int().min(0),
+      /**
+       * How many local patches the copy carries (docs/local-patches.md), so
+       * the row can say the update re-applies them. Absent for a copy with
+       * no queue, and from an older core.
+       */
+      patches: z.number().int().min(0).optional(),
       held: z.enum(["edited", "ahead"]).optional(),
     })
     .optional(),

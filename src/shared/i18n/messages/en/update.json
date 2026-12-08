@@ -28,6 +28,13 @@
   "updateSourceNotAsked": "Infinitary could not hand the update over, so nothing changed.",
   "updateSourceNotMoved": "This copy could not move forward to {to}, so it stayed on {from}.",
   "updateSourceNothingToTake": "There is no update this copy can take now.",
+  "updateSourcePatchStopped": "{item} did not apply at {files}, so this copy went back to what it ran. It is there to {intent}.",
+  "updateSourcePatchUnproven": "{item} applied, but its check failed, so this copy went back to what it ran. It is there to {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "This copy carries {count} local patch, which it applies again after updating.",
+    "other": "This copy carries {count} local patches, which it applies again after updating."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "{branch} still has {count} newer commit, up to {commit}.",

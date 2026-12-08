@@ -6294,6 +6294,8 @@
 "updateSourceNotAsked" = "Infinitary không thể chuyển giao bản cập nhật, nên chưa có gì thay đổi.";
 "updateSourceNotMoved" = "Bản sao này không thể tiến lên %2$@, nên vẫn ở %1$@.";
 "updateSourceNothingToTake" = "Hiện không có bản cập nhật nào mà bản sao này có thể nhận.";
+"updateSourcePatchStopped" = "%3$@ không áp dụng được ở %1$@, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để %2$@.";
+"updateSourcePatchUnproven" = "%2$@ đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để %1$@.";
 "updateSourceUpToDate" = "Đã cập nhật mới nhất với %1$@.";
 "updateWindowsChannelNotPutBack" = "Infinitary không thể khôi phục kênh cập nhật đã theo dõi trước đó, nên hãy kiểm tra kênh trong Cài đặt → Chung.";
 "updateWindowsInstallFailed" = "Trình cài đặt đã dừng trước khi hoàn tất, nên bản sao này được giữ nguyên.";

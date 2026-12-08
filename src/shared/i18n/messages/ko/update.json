@@ -27,6 +27,12 @@
   "updateSourceNotAsked": "Infinitary가 업데이트를 넘기지 못해 아무것도 바뀌지 않았어요.",
   "updateSourceNotMoved": "이 사본을 {to}(으)로 옮기지 못해 {from}에 그대로 있어요.",
   "updateSourceNothingToTake": "지금 이 사본이 받을 수 있는 업데이트가 없어요.",
+  "updateSourcePatchStopped": "{item}이(가) {files}에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 {intent} 위한 것이에요.",
+  "updateSourcePatchUnproven": "{item}이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 {intent} 위한 것이에요.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "other": "이 사본에는 로컬 패치가 {count}개 있으며, 업데이트한 뒤 다시 적용해요."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "other": "{branch}에 아직 새 커밋이 {count}개 있어요({commit}까지)."
