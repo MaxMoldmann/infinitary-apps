@@ -49,7 +49,7 @@ import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fse
 import { LoadLine } from "../placed/loadLine";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
-import { readProcesses } from "../placed/processResources";
+import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
 import { WorkDevices } from "../placed/workDevices";
 import { hostPlatform, thisDeviceSystem } from "../platform";
@@ -228,7 +228,7 @@ export async function startHomeDevices(options: {
           : fseventsdSampler(
               withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
             ),
-      processes: readProcesses,
+      processes: readProcessPass,
       disk: {
         pauses: diskPausesAt(paths.userData),
         discovery: host.diskDiscovery,
