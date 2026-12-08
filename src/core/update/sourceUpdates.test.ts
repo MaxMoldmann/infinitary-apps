@@ -148,8 +148,19 @@ describe("a copy run from source", () => {
     run(copy, "commit", "--quiet", "-m", "mine");
     const mine = run(copy, "rev-parse", "HEAD");
     const saved = await saveQueue(
-      { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
-      { name: "own-runner", intent: "run my own runner", prove: "", retires: "when it merges upstream" },
+      {
+        root: copy,
+        git: execGit(copy),
+        install: async () => 0,
+        prove: async () => 0,
+        say: () => undefined,
+      },
+      {
+        name: "own-runner",
+        intent: "run my own runner",
+        prove: "",
+        retires: "when it merges upstream",
+      },
     );
     expect(saved.ok).toBe(true);
     const to = advance("two\n");
