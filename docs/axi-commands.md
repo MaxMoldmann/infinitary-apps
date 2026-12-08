@@ -288,7 +288,8 @@ First mate text keeps tool names.
 
 ### The switch
 
-Each runtime a crewmate runs on (Claude, Pi, Antigravity) has its own switch with an alpha setting and a release setting (`APP_TOOL_COMMANDS_SWITCH` in `src/core/axi/appToolSwitch.ts`): a build whose version `isAlphaVersion` reads as an alpha reads the alpha setting, and every other build the release setting.
+Each runtime a crewmate runs on that has a switch (Claude, Pi and Antigravity) has its own, with an alpha setting and a release setting (`APP_TOOL_COMMANDS_SWITCH` in `src/core/axi/appToolSwitch.ts`): a build whose version `isAlphaVersion` reads as an alpha reads the alpha setting, and every other build the release setting.
+Jcode, the fourth crewmate runtime, has no switch and always serves tools words.
 Every setting is off, which serves crewmates exactly the tools they had before the switch.
 `INFINITARY_APP_TOOL_COMMANDS` turns runtimes on whatever the build, for a test or evaluation run: `all`, or a comma-separated list such as `claude,pi`; it never turns a runtime off.
 `CrewSessions.openCrewmate` reads the switch for the binding's backend when a crewmate's conversation opens and records the words mode on the task's runtime.
