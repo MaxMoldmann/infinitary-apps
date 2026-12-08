@@ -4,6 +4,8 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { writeStarterSession } from "../../src/core/update/devStarter";
+import { queueDigest, queueSummary } from "../../src/core/update/localPatches";
+import { execGit, saveQueue } from "../../scripts/local-patches";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { UPDATE_STEP_WORDS, UPDATE_WORDS } from "../../src/shared/updateWords";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -98,6 +100,70 @@ test("a copy run from source updates from the keyboard, handing the update to it
 // command is refused in command search, with the reason beside it.
 // Fixture: the same throwaway project with a clone up to date, and an isolated app.
 // Completion: the refused row and no request in the starter folder.
+/**
+ * The same throwaway project as `sourceCopy`, with one change of the copy's
+ * own saved as a local patch queue item (docs/local-patches.md).
+ */
+async function sourceCopyWithPatches(behind: number) {
+  const copySource = sourceCopy(behind);
+  const { copy } = copySource;
+  writeFileSync(join(copy, "own.txt"), "mine\n");
+  git(copy, "add", "own.txt");
+  git(copy, "commit", "--quiet", "-m", "my own change");
+  const own = git(copy, "rev-parse", "HEAD");
+  const saved = await saveQueue(
+    { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
+    { name: "own-runner", intent: "run my own runner", prove: "", retires: "when it merges upstream" },
+  );
+  if (!saved.ok) throw new Error(saved.message);
+  writeStarterSession(copySource.starter, {
+    root: copy,
+    commit: own,
+    edited: false,
+    lockDigest: "",
+    patches: queueSummary(copy),
+  });
+  return { ...copySource, own, digest: queueDigest(copy) };
+}
+
+// INA-20's approved plan (the captain's "Both now"): a copy that keeps its own
+// changes as local patches is offered Update and restart, says how many it
+// carries, and the update it hands over names that queue.
+// Fixture: a throwaway project and a clone of it one commit behind, with a
+// change of the copy's own saved as one queue item, and an isolated app.
+// Completion: the row's words for the queue, and the request in the starter folder.
+test("a copy that carries local patches updates from the keyboard, naming its queue", async () => {
+  const { copy, own, to, starter, digest } = await sourceCopyWithPatches(1);
+  const launched = await launchApp({
+    withMockProvider: true,
+    env: { INFINITARY_DEV_STARTER: starter },
+  });
+  const { app, page } = launched;
+  try {
+    await runFromSearch(app, page, "updates.show");
+    const panel = page.locator("[data-update-channel]");
+    await expect(panel.locator("[data-update-line]")).toContainText(m.updateSourcePatches({ count: 1 }));
+    await expect(panel.locator("[data-update-line]")).toContainText(
+      m.updateSourceAvailable({ branch: "main", count: 1, commit: to.slice(0, 7) }),
+    );
+    await expect(panel.locator("[data-update-line]")).toContainText(UPDATE_STEP_WORDS.restarts);
+    await expect(panel).toContainText(m.shellUpdateSource({ branch: "main" }));
+    await regionShot(panel, test.info().outputPath("source-update-patches-dark.png"));
+    const child = app.process();
+    const exited = once(child, "exit");
+    await page.keyboard.press("Enter");
+    await exited;
+    // The request names the queue the row offered on, so the starter applies that one.
+    expect(JSON.parse(readFileSync(join(starter, "update.json"), "utf8"))).toEqual({
+      from: own,
+      to,
+      patches: digest,
+    });
+  } finally {
+    await launched.close();
+  }
+});
+
 test("a copy run from source that is up to date refuses the update command, saying why", async () => {
   const { starter } = sourceCopy(0);
   const launched = await launchApp({
