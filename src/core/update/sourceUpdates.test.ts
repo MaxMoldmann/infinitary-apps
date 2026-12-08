@@ -6,6 +6,8 @@ import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { StarterSession } from "./devStarter";
+import { execGit, saveQueue } from "../../../scripts/local-patches.ts";
+import { queueDigest } from "./localPatches";
 import { compareUrlOf, createSourceUpdateChecker } from "./sourceUpdates";
 import { type CrewWorkForUpdate, createUpdateSaving } from "./updateWork";
 
@@ -137,6 +139,31 @@ describe("a copy run from source", () => {
     const status = await checker(copy).updates.checkNow();
     expect(status).toMatchObject({ updateAvailable: true, source: { behind: 1, held: "ahead" } });
     expect(status.install).toBeUndefined();
+  });
+
+  it("offers the update on a copy whose own commit is its local patch queue, naming the queue", async () => {
+    const { copy, advance } = project();
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "mine");
+    const mine = run(copy, "rev-parse", "HEAD");
+    const saved = await saveQueue(
+      { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
+      { name: "own-runner", intent: "run my own runner", prove: "", retires: "when it merges upstream" },
+    );
+    expect(saved.ok).toBe(true);
+    const to = advance("two\n");
+    const { updates, request } = checker(copy);
+    const status = await updates.checkNow();
+    expect(status).toMatchObject({
+      updateAvailable: true,
+      install: { asksPassword: false, restarts: true },
+      source: { behind: 1, patches: 1 },
+    });
+    expect(status.source?.held).toBeUndefined();
+    expect(await updates.install()).toMatchObject({ ok: true });
+    // The request names the queue it was offered on, so the starter re-applies that one.
+    expect(request()).toEqual({ from: mine, to, patches: queueDigest(copy) });
   });
 
   it("says why a copy on no branch, or on a branch that follows none, cannot update", async () => {

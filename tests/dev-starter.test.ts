@@ -1,9 +1,11 @@
 import { execFile, execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { type DevStarterDeps, runDevStarter } from "../scripts/dev-starter.ts";
+import { execGit, saveQueue } from "../scripts/local-patches.ts";
+import { queueSummary } from "../src/core/update/localPatches.ts";
 import {
   markStarted,
   readStarterSession,
@@ -75,6 +77,10 @@ async function starter(
     session,
     git: async (args) =>
       (await promisify(execFile)("git", ["-C", copy, ...args], { env: GIT_ENV })).stdout,
+    lockfile: async () => {
+      ran.push("lockfile");
+      return 0;
+    },
     install: async () => {
       ran.push("install");
       // Ctrl-C reaches pnpm install too, which ends as failed.
@@ -118,6 +124,36 @@ const asksUpdate =
     requestSourceUpdate(session, { from: seen.commit, to });
     return 0;
   };
+
+/**
+ * An app on a copy that carries local patches asks for the update its row
+ * offered, naming the queue it was offered on (docs/local-patches.md).
+ */
+const asksPatchUpdate =
+  (to: string): App =>
+  (session, seen) => {
+    markStarted(session);
+    const patches = seen.patches?.digest;
+    if (!patches) throw new Error("the app asked for a patched update with no queue in its session");
+    requestSourceUpdate(session, { from: seen.commit, to, patches });
+    return 0;
+  };
+
+/** Saves the copy's own commit as one queue item, as `pnpm local:patches save` does. */
+async function saveOwnChange(copy: string, from: string) {
+  const answer = await saveQueue(
+    { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
+    {
+      name: "jcode-runtime",
+      intent: "run model sessions through Jcode",
+      prove: "",
+      retires: "when it merges upstream",
+      from,
+    },
+  );
+  if (!answer.ok) throw new Error(answer.message);
+  return queueSummary(copy);
+}
 /** An app that reaches its main process and is closed by the person. */
 const closes: App = (session) => {
   markStarted(session);
@@ -208,6 +244,39 @@ describe("pnpm dev's starter", () => {
     const ended = await starter(folder, [() => 4]);
     expect(ended).toMatchObject({ code: 4, ran: ["start without updates"], head: null });
     expect(ended.said.join("\n")).toContain("Git cannot read this copy");
+  });
+
+  it("carries the copy's local patches across the update the app asked for", async () => {
+    const { copy, from, to } = copyBehind(false);
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "my own change");
+    const queue = await saveOwnChange(copy, from);
+    const ended = await starter(copy, [asksPatchUpdate(to), closes]);
+    expect(ended.code).toBe(0);
+    expect(ended.seen[0]?.patches).toEqual(queue);
+    expect(ended.seen[1]?.last).toMatchObject({ outcome: "updated", to, installed: false });
+    expect(git(copy, ["rev-parse", "HEAD~1"])).toBe(to);
+    expect(ended.head).not.toBe(from);
+    expect(readFileSync(join(copy, "own.txt"), "utf8")).toBe("mine\n");
+  });
+
+  it("goes back naming the patch when one does not come across the update", async () => {
+    const { copy, from, to } = copyBehind(false);
+    writeFileSync(join(copy, "README.md"), "my own line\n");
+    run(copy, "commit", "--quiet", "-am", "my own change");
+    const own = run(copy, "rev-parse", "HEAD");
+    await saveOwnChange(copy, from);
+    // The upstream commit changes the same file the copy's patch does.
+    writeFileSync(join(copy, "README.md"), "two\n");
+    const ended = await starter(copy, [asksPatchUpdate(to), closes]);
+    expect(ended.seen[1]?.last).toMatchObject({
+      outcome: "went-back",
+      step: "patches",
+      patch: { name: "jcode-runtime", files: ["README.md"], reason: "conflict" },
+    });
+    // The copy runs again exactly as it did, its own commit included.
+    expect(ended.head).toBe(own);
   });
 
   it("starts an app that crashes after it started again on the new commit, without going back", async () => {

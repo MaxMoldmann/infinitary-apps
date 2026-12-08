@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "patch-queue-prove-example",
+      "reason": "Corrects the example proving command on the developer page about the local patch queue; the app does not change."
+    }
+  ]
+}
