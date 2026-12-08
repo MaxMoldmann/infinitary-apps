@@ -123,7 +123,11 @@ export async function readReceiptProcess(pid: number): Promise<ProcessReading | 
 
 const linuxConfig = new Map<string, Promise<number | undefined>>();
 
-/** A positive whole number of the host's configuration, read once. */
+/**
+ * A positive whole number of the host's configuration, read once it reads;
+ * a failed read is asked again at the next pass, since PAGESIZE decides
+ * whether the table can be read at all.
+ */
 function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefined> {
   let value = linuxConfig.get(name);
   if (!value) {
@@ -136,7 +140,11 @@ function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefi
         const number = Number(stdout.trim());
         return Number.isSafeInteger(number) && number > 0 ? number : undefined;
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .then((number) => {
+        if (number === undefined) linuxConfig.delete(name);
+        return number;
+      });
     linuxConfig.set(name, value);
   }
   return value;

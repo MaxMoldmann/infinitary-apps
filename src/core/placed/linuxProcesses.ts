@@ -86,8 +86,6 @@ class ProcThread {
   private lastId = 0;
 
   constructor(private readonly lost: (thread: ProcThread) => void) {
-    // An idle reader never keeps the process alive; a pass under way does, through its timer.
-    this.worker.unref();
     this.worker.on("message", (answer: Answer) => {
       this.waiting.get(answer.id)?.(answer);
       this.waiting.delete(answer.id);
@@ -99,6 +97,9 @@ class ProcThread {
     };
     this.worker.on("error", end);
     this.worker.on("exit", end);
+    // An idle reader never keeps the process alive; a pass under way does, through its timer.
+    // Last: adding a "message" listener refs the worker's port again.
+    this.worker.unref();
   }
 
   read(timeoutMs: number): Promise<Answer | undefined> {
