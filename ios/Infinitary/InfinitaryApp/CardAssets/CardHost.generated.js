@@ -9578,6 +9578,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산`;
       case "pt-BR":
         return `Orçamento`;
+      case "ru":
+        return `Бюджет`;
       case "vi":
         return `Ngân sách`;
       case "zh-Hans":
@@ -9607,6 +9609,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `선택 사항이에요. 모든 컴퓨터에서 각 모델의 가격으로 세어, 정한 금액에 맞춰 이 연결에서 선원들의 작업 속도를 조절해요. 한도 리더를 설정하면 한도 리더가 우선해요.`;
       case "pt-BR":
         return `Opcional. Ajusta o ritmo da tripulação nesta conexão a um valor que você escolhe, contado pelo preço de cada modelo em todos os computadores. Um leitor de franquia, quando definido, prevalece.`;
+      case "ru":
+        return `Необязательно. Распределяет работу экипажа на этом подключении в пределах выбранной вами суммы, считая по цене каждой модели на всех компьютерах. Если задано чтение лимита, действует оно.`;
       case "vi":
         return `Không bắt buộc. Điều chỉnh nhịp làm việc của thủy thủ đoàn trên kết nối này theo số tiền bạn chọn, tính từ giá của từng mô hình trên mọi máy tính. Nếu có trình đọc hạn mức, trình đọc hạn mức được ưu tiên.`;
       case "zh-Hans":
@@ -28280,6 +28284,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `+${count}`;
       case "pt-BR":
         return `+${count}`;
+      case "ru":
+        return `+${count}`;
       case "vi":
         return `+${count}`;
       case "zh-Hans":
@@ -28355,6 +28361,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `Mais ${count} projetos`;
         }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `ещё ${count} проект`;
+          case "few":
+            return `ещё ${count} проекта`;
+          case "many":
+            return `ещё ${count} проектов`;
+          default:
+            return `ещё ${count} проекта`;
+        }
       case "vi":
         switch (pluralCategory(input2.count)) {
           default:
@@ -28409,6 +28426,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `프로젝트 ${key}`;
       case "pt-BR":
         return `Projeto ${key}`;
+      case "ru":
+        return `Проект ${key}`;
       case "vi":
         return `Dự án ${key}`;
       case "zh-Hans":
@@ -34909,6 +34928,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${provider}의 지출 예산을 다 썼어요: ${spent}.`;
       case "pt-BR":
         return `O orçamento de gastos em ${provider} acabou: ${spent}.`;
+      case "ru":
+        return `У провайдера ${provider} исчерпан бюджет расходов: ${spent}.`;
       case "vi":
         return `Ngân sách chi tiêu cho ${provider} đã dùng hết: ${spent}.`;
       case "zh-Hans":
@@ -35476,6 +35497,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서 재촉하기가 없어요. 방향을 잡을지, 다시 시작할지, 옮길지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então não há Cutucar: seu imediato escolhe se a orienta, reinicia ou move.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому кнопки «Nudge» нет: ваш старпом решает, направить её, перезапустить или перенести.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên không có Nhắc: thuyền phó của bạn chọn chỉ dẫn, khởi động lại hay chuyển nó.`;
       case "zh-Hans":
@@ -37281,6 +37304,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지출 예산 설정`;
       case "pt-BR":
         return `Definir um orçamento de gastos`;
+      case "ru":
+        return `Задать бюджет расходов`;
       case "vi":
         return `Đặt ngân sách chi tiêu`;
       case "zh-Hans":
@@ -37310,6 +37335,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산, 지출, 비용, 달러, 돈, 제한, 결제, OpenRouter, Bedrock`;
       case "pt-BR":
         return `orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock`;
+      case "ru":
+        return `бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock`;
       case "vi":
         return `ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock`;
       case "zh-Hans":
@@ -79943,6 +79970,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 ${branch}(으)로 설정됩니다.`;
       case "pt-BR":
         return `A mesclagem define o branch de trabalho deste repositório como ${branch}.`;
+      case "ru":
+        return `Слияние установит для этого репозитория рабочую ветку ${branch}.`;
       case "vi":
         return `Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành ${branch}.`;
       case "zh-Hans":
@@ -79972,6 +80001,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `병합하면 이 저장소의 작업 브랜치가 앱에 저장된 브랜치로 돌아갑니다.`;
       case "pt-BR":
         return `A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.`;
+      case "ru":
+        return `Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.`;
       case "vi":
         return `Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.`;
       case "zh-Hans":
@@ -103834,6 +103865,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 연결의 모델이 모두 무료라서 예산으로 셀 것이 없어요.`;
       case "pt-BR":
         return `Todos os modelos desta conexão são Grátis, então um orçamento não tem o que contar.`;
+      case "ru":
+        return `У всех моделей этого подключения указано «Бесплатно», поэтому бюджету нечего считать.`;
       case "vi":
         return `Mọi mô hình trên kết nối này đều Miễn phí, nên ngân sách không có gì để tính.`;
       case "zh-Hans":
@@ -103863,6 +103896,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `미국 달러`;
       case "pt-BR":
         return `Dólares americanos`;
+      case "ru":
+        return `Доллары США`;
       case "vi":
         return `Đô la Mỹ`;
       case "zh-Hans":
@@ -103892,6 +103927,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `25나 12.50처럼 미국 달러로 금액을 입력하세요.`;
       case "pt-BR":
         return `Digite um valor em dólares americanos, como 25 ou 12.50.`;
+      case "ru":
+        return `Введите сумму в долларах США, например 25 или 12.50.`;
       case "vi":
         return `Nhập một số tiền bằng đô la Mỹ, chẳng hạn 25 hoặc 12.50.`;
       case "zh-Hans":
@@ -103922,6 +103959,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `최소 ${amount}`;
       case "pt-BR":
         return `pelo menos ${amount}`;
+      case "ru":
+        return `не менее ${amount}`;
       case "vi":
         return `ít nhất ${amount}`;
       case "zh-Hans":
@@ -103951,6 +103990,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `취소`;
       case "pt-BR":
         return `Cancelar`;
+      case "ru":
+        return `Отмена`;
       case "vi":
         return `Hủy`;
       case "zh-Hans":
@@ -103980,6 +104021,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `매일`;
       case "pt-BR":
         return `Dia`;
+      case "ru":
+        return `День`;
       case "vi":
         return `Ngày`;
       case "zh-Hans":
@@ -104009,6 +104052,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `모든 컴퓨터에서 받은 답장마다 추정 비용을 더해 세요. 이 컴퓨터 시간으로 자정, 월요일 또는 1일부터 세요.`;
       case "pt-BR":
         return `Contado pelo custo estimado de cada resposta em todos os computadores, a partir da meia-noite, da segunda-feira ou do dia 1º no horário deste computador.`;
+      case "ru":
+        return `Считается по оценочной стоимости каждого ответа на всех компьютерах — с полуночи, с понедельника или с 1-го числа по времени этого компьютера.`;
       case "vi":
         return `Tính từ chi phí ước tính của từng câu trả lời trên mọi máy tính, bắt đầu từ nửa đêm, thứ Hai hoặc ngày 1 theo giờ của máy tính này.`;
       case "zh-Hans":
@@ -104038,6 +104083,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Infinitary는 이 계정의 한도를 읽지 않아요. 예산을 정하면 선원들이 구독처럼 정한 금액에 맞춰 작업 속도를 조절하고, 예산을 다 쓰면 계정을 일시 중지해요.`;
       case "pt-BR":
         return `O Infinitary não lê nenhuma franquia desta conta. Um orçamento deixa a tripulação ajustar o ritmo do trabalho a um valor que você escolhe, como faz com uma assinatura, e pausa a conta quando o orçamento acaba.`;
+      case "ru":
+        return `Infinitary не читает лимит этого аккаунта. Бюджет позволяет экипажу распределять работу в пределах выбранной вами суммы, как с подпиской, и приостанавливает аккаунт, когда бюджет исчерпан.`;
       case "vi":
         return `Infinitary không đọc được hạn mức nào cho tài khoản này. Ngân sách giúp thủy thủ đoàn điều chỉnh nhịp làm việc theo số tiền bạn chọn, giống như với một gói đăng ký, và tạm dừng tài khoản khi đã tiêu hết ngân sách.`;
       case "zh-Hans":
@@ -104068,6 +104115,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산: ${spent}`;
       case "pt-BR":
         return `Orçamento: ${spent}`;
+      case "ru":
+        return `Бюджет: ${spent}`;
       case "vi":
         return `Ngân sách: ${spent}`;
       case "zh-Hans":
@@ -104097,6 +104146,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `지출 예산`;
       case "pt-BR":
         return `Orçamento de gastos`;
+      case "ru":
+        return `Бюджет расходов`;
       case "vi":
         return `Ngân sách chi tiêu`;
       case "zh-Hans":
@@ -104126,6 +104177,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `정한 금액에 맞춰 선원들의 작업 속도 조절`;
       case "pt-BR":
         return `Ajuste o ritmo da tripulação a um valor que você define`;
+      case "ru":
+        return `Работа экипажа в пределах заданной вами суммы`;
       case "vi":
         return `Điều chỉnh nhịp làm việc của thủy thủ đoàn theo số tiền bạn đặt`;
       case "zh-Hans":
@@ -104155,6 +104208,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `매월`;
       case "pt-BR":
         return `Mês`;
+      case "ru":
+        return `Месяц`;
       case "vi":
         return `Tháng`;
       case "zh-Hans":
@@ -104185,6 +104240,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `먼저 모든 모델에 가격을 넣거나 무료로 표시하세요: ${models}`;
       case "pt-BR":
         return `Primeiro, dê um preço ou Grátis a cada modelo: ${models}`;
+      case "ru":
+        return `Сначала укажите цену или «Бесплатно» для каждой модели: ${models}`;
       case "vi":
         return `Trước hết, hãy đặt giá hoặc Miễn phí cho mọi mô hình: ${models}`;
       case "zh-Hans":
@@ -104215,6 +104272,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산 ${budget}: 아직 가격이 매겨진 답장이 없어서 배분에 반영하지 않아요`;
       case "pt-BR":
         return `Orçamento ${budget}: ainda sem resposta com preço, então a distribuição não o conta`;
+      case "ru":
+        return `Бюджет ${budget}: ответов с ценой пока нет, поэтому при выборе модели он не учитывается`;
       case "vi":
         return `Ngân sách ${budget}: chưa có câu trả lời nào có giá, nên việc phân bổ chưa tính đến nó`;
       case "zh-Hans":
@@ -104244,6 +104303,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일부 답장에 가격이나 토큰 수가 없었어요`;
       case "pt-BR":
         return `algumas respostas não tinham preço nem contagem de tokens`;
+      case "ru":
+        return `у некоторых ответов не было цены или числа токенов`;
       case "vi":
         return `một số câu trả lời không có giá hoặc số token`;
       case "zh-Hans":
@@ -104274,6 +104335,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `하루 ${amount}`;
       case "pt-BR":
         return `${amount} por dia`;
+      case "ru":
+        return `${amount} в день`;
       case "vi":
         return `${amount} mỗi ngày`;
       case "zh-Hans":
@@ -104304,6 +104367,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `월 ${amount}`;
       case "pt-BR":
         return `${amount} por mês`;
+      case "ru":
+        return `${amount} в месяц`;
       case "vi":
         return `${amount} mỗi tháng`;
       case "zh-Hans":
@@ -104334,6 +104399,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `주 ${amount}`;
       case "pt-BR":
         return `${amount} por semana`;
+      case "ru":
+        return `${amount} в неделю`;
       case "vi":
         return `${amount} mỗi tuần`;
       case "zh-Hans":
@@ -104363,6 +104430,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `주기`;
       case "pt-BR":
         return `A cada`;
+      case "ru":
+        return `Период`;
       case "vi":
         return `Mỗi`;
       case "zh-Hans":
@@ -104392,6 +104461,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산 삭제`;
       case "pt-BR":
         return `Remover orçamento`;
+      case "ru":
+        return `Удалить бюджет`;
       case "vi":
         return `Gỡ ngân sách`;
       case "zh-Hans":
@@ -104421,6 +104492,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산 저장`;
       case "pt-BR":
         return `Salvar orçamento`;
+      case "ru":
+        return `Сохранить бюджет`;
       case "vi":
         return `Lưu ngân sách`;
       case "zh-Hans":
@@ -104452,6 +104525,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `오늘 ${amount} 중 ${spent}`;
       case "pt-BR":
         return `${spent} de ${amount} hoje`;
+      case "ru":
+        return `${spent} из ${amount} сегодня`;
       case "vi":
         return `${spent} trên ${amount} hôm nay`;
       case "zh-Hans":
@@ -104483,6 +104558,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이번 달 ${amount} 중 ${spent}`;
       case "pt-BR":
         return `${spent} de ${amount} neste mês`;
+      case "ru":
+        return `${spent} из ${amount} в этом месяце`;
       case "vi":
         return `${spent} trên ${amount} tháng này`;
       case "zh-Hans":
@@ -104514,6 +104591,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이번 주 ${amount} 중 ${spent}`;
       case "pt-BR":
         return `${spent} de ${amount} nesta semana`;
+      case "ru":
+        return `${spent} из ${amount} на этой неделе`;
       case "vi":
         return `${spent} trên ${amount} tuần này`;
       case "zh-Hans":
@@ -104544,6 +104623,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${account}의 지출 예산`;
       case "pt-BR":
         return `Orçamento de gastos de ${account}`;
+      case "ru":
+        return `Бюджет расходов для аккаунта ${account}`;
       case "vi":
         return `Ngân sách chi tiêu cho ${account}`;
       case "zh-Hans":
@@ -104573,6 +104654,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `매주`;
       case "pt-BR":
         return `Semana`;
+      case "ru":
+        return `Неделя`;
       case "vi":
         return `Tuần`;
       case "zh-Hans":
@@ -104602,6 +104685,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산`;
       case "pt-BR":
         return `Orçamento`;
+      case "ru":
+        return `Бюджет`;
       case "vi":
         return `Ngân sách`;
       case "zh-Hans":
@@ -114395,6 +114480,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `그곳에서 다른 Google 계정으로 로그인하려면 ${here}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${here} para fazer login lá com outra conta do Google.`;
+      case "ru":
+        return `Обновите Infinitary на ${here}, чтобы войти там с другим аккаунтом Google.`;
       case "vi":
         return `Cập nhật Infinitary trên ${here} để đăng nhập bằng tài khoản Google khác ở đó.`;
       case "zh-Hans":
@@ -148977,6 +149064,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${here}에 있는 이 행의 자체 폴더로 로그인합니다. 그곳 터미널의 Antigravity는 그대로 유지됩니다`;
       case "pt-BR":
         return `Entra na pasta própria desta linha em ${here}; o Antigravity do terminal de lá continua como está`;
+      case "ru":
+        return `Вход сохраняется в собственной папке этой строки на ${here}; Antigravity в терминале там остаётся как есть`;
       case "vi":
         return `Đăng nhập vào thư mục riêng của hàng này trên ${here}; Antigravity trong terminal ở đó vẫn giữ nguyên`;
       case "zh-Hans":
@@ -162326,6 +162415,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합 후 시작을 누르기를 기다려요`;
       case "pt-BR":
         return `depois desta mesclagem, aguarda você pressionar Iniciar`;
+      case "ru":
+        return `после слияния ждёт, пока вы нажмёте «Запустить»`;
       case "vi":
         return `sau khi gộp, chờ bạn nhấn Bắt đầu`;
       case "zh-Hans":
@@ -162355,6 +162446,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 병합을 기다린 뒤 시작을 누르기를 기다려요. 이 병합을 막지 않아요.`;
       case "pt-BR":
         return `Aguarda esta mesclagem e depois que você pressione Iniciar. Não segura esta mesclagem.`;
+      case "ru":
+        return `Она ждёт, пока это изменение будет слито, а затем — пока вы нажмёте «Запустить». Это слияние она не задерживает.`;
       case "vi":
         return `Đang chờ thay đổi này được gộp, rồi chờ bạn nhấn Bắt đầu. Không giữ lần gộp này lại.`;
       case "zh-Hans":
@@ -162385,6 +162478,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사의 판단: ${verdict}`;
       case "pt-BR":
         return `Parecer do seu imediato: ${verdict}`;
+      case "ru":
+        return `Вердикт вашего старпома: ${verdict}`;
       case "vi":
         return `Nhận định của thuyền phó: ${verdict}`;
       case "zh-Hans":
@@ -169466,6 +169561,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 어떻게 이어 갈지는 일등항해사가 정해요.`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela, então seu imediato escolhe como ela continua.`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên thuyền phó của bạn chọn cách tiếp tục.`;
       case "zh-Hans":
@@ -169850,6 +169947,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈췄어요`;
       case "pt-BR":
         return `O app parou de forma inesperada duas vezes durante a vez dela`;
+      case "ru":
+        return `Приложение дважды неожиданно остановилось во время её хода`;
       case "vi":
         return `Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ`;
       case "zh-Hans":
@@ -170321,6 +170420,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 턴 때문에 앱이 멈췄을 수 있어서, 앱이 턴 실행을 멈추고 메시지를 보관하고 있어요. 일등항해사가 방향을 알려 줄지, 새 대화에서 다시 시작할지, 다른 모델로 옮길지 고르고 있어요.`;
       case "pt-BR":
         return `Talvez a vez dela seja o que derrubou o app, então o app parou de executá-la e guarda a mensagem. Seu imediato está escolhendo se vai orientá-la, reiniciá-la em uma conversa nova ou movê-la para outro modelo.`;
+      case "ru":
+        return `Возможно, приложение остановилось именно из-за её хода, поэтому оно перестало его выполнять и сохранило сообщение этого хода. Ваш старпом решает, направить её, перезапустить в новом разговоре или перенести на другую модель.`;
       case "vi":
         return `Có thể chính lượt này đã làm ứng dụng dừng, nên ứng dụng ngừng chạy lượt đó và giữ lại tin nhắn. Thuyền phó của bạn đang chọn giữa việc định hướng, khởi động lại trong một cuộc trò chuyện mới hoặc chuyển sang mô hình khác.`;
       case "zh-Hans":
@@ -170350,6 +170451,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 이어서 하지 않고 멈춰 두었어요.`;
       case "pt-BR":
         return `Retida em vez de continuar, porque o app parou de forma inesperada duas vezes durante a vez dela.`;
+      case "ru":
+        return `Задержана, а не продолжена, потому что приложение дважды неожиданно остановилось во время её хода.`;
       case "vi":
         return `Đang giữ lại thay vì tiếp tục, vì ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ.`;
       case "zh-Hans":
@@ -170379,6 +170482,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `일등항해사가 이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Seu imediato iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Ваш старпом снова запустил эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Thuyền phó của bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -170408,6 +170513,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `이 작업을 백로그에서 다시 시작했어요. 이 작업의 턴 중에 앱이 예기치 않게 두 번 멈춰서, 일등항해사가 방향을 알려 주거나 다시 시작하거나 옮길 때까지 턴은 멈춰 둔 상태로 있어요.`;
       case "pt-BR":
         return `Você iniciou esta tarefa de novo a partir do seu backlog. O app parou de forma inesperada duas vezes durante a vez dela, então a vez continua retida até seu imediato orientá-la, reiniciá-la ou movê-la.`;
+      case "ru":
+        return `Вы снова запустили эту задачу из бэклога. Приложение дважды неожиданно остановилось во время её хода, поэтому ход задержан, пока ваш старпом не направит её, не перезапустит или не перенесёт.`;
       case "vi":
         return `Bạn đã bắt đầu lại tác vụ này từ kho chờ. Ứng dụng đã dừng bất ngờ hai lần trong lượt của tác vụ, nên lượt đó vẫn được giữ lại cho đến khi thuyền phó của bạn định hướng, khởi động lại hoặc chuyển nó.`;
       case "zh-Hans":
@@ -174441,6 +174548,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `예산: ${spent}`;
       case "pt-BR":
         return `Orçamento: ${spent}`;
+      case "ru":
+        return `Бюджет: ${spent}`;
       case "vi":
         return `Ngân sách: ${spent}`;
       case "zh-Hans":
@@ -178475,6 +178584,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `여기서 다른 컴퓨터의 Google 계정을 바꾸려면 ${mac}의 Infinitary를 업데이트하세요.`;
       case "pt-BR":
         return `Atualize o Infinitary em ${mac} para trocar daqui a conta do Google de outro computador.`;
+      case "ru":
+        return `Обновите Infinitary на компьютере ${mac}, чтобы отсюда менять аккаунт Google другого компьютера.`;
       case "vi":
         return `Cập nhật Infinitary trên ${mac} để đổi tài khoản Google của máy tính khác từ đây.`;
       case "zh-Hans":
