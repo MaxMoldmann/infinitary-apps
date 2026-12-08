@@ -52,13 +52,13 @@ describe("the Antigravity chip without Antigravity CLI", () => {
       /<\/button><a href="https:\/\/antigravity.google\/docs\/getting-started\/\?tab=cli"[^>]*data-connect-install="google-antigravity"[^>]*>Install Antigravity CLI<\/a>/,
     );
     expect(html).toContain(
-      "aria-description=\"Antigravity CLI (agy) isn&#x27;t installed on Mac mini. Install it to use your Google AI plan here. Google&#x27;s Antigravity app and IDE don&#x27;t include it.\"",
+      'aria-description="Antigravity CLI (agy) isn&#x27;t installed on Mac mini. Install it to use your Google AI plan here. Google&#x27;s Antigravity app and IDE don&#x27;t include it."',
     );
   });
 
   it("says Google's Antigravity app or IDE is there without Antigravity CLI", () => {
     expect(chips(true)).toContain(
-      "aria-description=\"Google&#x27;s Antigravity app or IDE is on Mac mini, but Antigravity CLI (agy), which Infinitary runs, isn&#x27;t. Install it to use your Google AI plan here.\"",
+      'aria-description="Google&#x27;s Antigravity app or IDE is on Mac mini, but Antigravity CLI (agy), which Infinitary runs, isn&#x27;t. Install it to use your Google AI plan here."',
     );
   });
 });

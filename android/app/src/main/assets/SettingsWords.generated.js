@@ -17819,6 +17819,12 @@ ${events}` : prompt;
       return ANTIGRAVITY_SIGN_IN_WORDS.notNow;
     }
   };
+  const unavailableSchema = object({
+    note: string(),
+    detail: string(),
+    link: object({ label: string(), url: string() }).optional(),
+    appFound: boolean().optional()
+  });
   const providerViewSchema = object({
     id: string(),
     name: string(),
@@ -17835,8 +17841,13 @@ ${events}` : prompt;
      * sentence for it and `authTypes` is empty: `note` is the short line on the
      * chip, `detail` the sentence behind it. A Claude account runs the Claude
      * Code the person installed (F14), so a Mac without it says so here.
+     * `link` is where the person installs what is missing, drawn beside the
+     * chip; `appFound` says the provider's own desktop app is there without
+     * the program Infinitary runs (Antigravity's app or IDE without `agy`), so
+     * the home can say so in its own words for another computer. A computer
+     * built before either (`unavailable-install-link.md`) sends neither.
      */
-    unavailable: object({ note: string(), detail: string() }).optional(),
+    unavailable: unavailableSchema.optional(),
     connected: boolean(),
     activeAuthType: _enum(["oauth", "api_key"]).optional(),
     billedPerToken: boolean()
@@ -17888,7 +17899,10 @@ ${events}` : prompt;
       backend: "pi",
       roles: ["firstmate", "crewmate"],
       accountMode: "spread",
-      crewSearch: null
+      // The app's own tool on the Codex backend's search (`createWebSearchTool`,
+      // src/core/pi/codexSearch.ts; INF-10079's plan, part 2).
+      crewSearch: { tool: "web_search" }
+      // i18n-exempt: a tool's own name
     },
     {
       id: "xai",
@@ -18735,8 +18749,9 @@ ${events}` : prompt;
      * ran (docs/forge.md, "A change rebuilt on an open batch"), and the
      * changes, by task and approved version, that version carries. It goes
      * right behind those changes, carried as its own difference from `head`,
-     * and is left out, never carried whole, once any of them is neither ahead
-     * of it at that version nor merged at it.
+     * never whole; once any of them is neither ahead of it at that version nor
+     * merged at it, that difference still goes while it combines, and the
+     * change is left out for its crewmate to rebuild only when it clashes.
      */
     onBatch: object({
       head: string(),
@@ -20083,6 +20098,21 @@ ${events}` : prompt;
        */
       signInAttempts: literal(true).optional(),
       homeUsageTaskSort: literal(true).optional(),
+      /**
+       * What this Mac's cards ask of the first mate there, read from its latest
+       * welcome so showing, seeing or answering a card asks nothing more
+       * (docs/view.md, "What the cards there read"): notes on a card
+       * (`card-annotations`), a note's place (`card-note-places`), a button
+       * that carries the field (`choice-attachments`), the Crewmate tab's
+       * files (`crewmate-tab-files`), the exact update seen
+       * (`card-current-update-seen`) and shared card drafts (`card-drafts`).
+       */
+      cardAnnotations: literal(true).optional(),
+      notePlaces: literal(true).optional(),
+      choiceAttachments: literal(true).optional(),
+      crewmateFiles: literal(true).optional(),
+      seenUpdates: literal(true).optional(),
+      cardDrafts: literal(true).optional(),
       heardAt: number().int().nonnegative().nullable(),
       caughtUp: number().int().nonnegative(),
       /**
@@ -21162,8 +21192,9 @@ ${events}` : prompt;
     custom: array(customApiViewSchema).max(32).optional(),
     /**
      * The models each account there can serve, as that computer read them.
-     * A provider this Mac's catalog does not list (OpenRouter, a custom
-     * connection) is routed from this list. Absent from a computer older
+     * A model this Mac's catalog does not list (OpenRouter's, a custom
+     * connection's, one a paused account here no longer adds) is routed
+     * from this list. Absent from a computer older
      * than `CUSTOM_API_SIGN_INS_SINCE`.
      */
     served: array(computerServedAccountSchema).max(64).optional()
@@ -22968,6 +22999,12 @@ ${events}` : prompt;
       actor: _enum(["captain", "firstmate"]).optional(),
       /** The panel the captain changed it in, by its title (docs/ui-plugins.md, "Changing settings"). */
       panel: string().optional(),
+      /**
+       * The whole line as a fact, its lead included (`doneSaid` on the
+       * action), worded where it is shown (docs/i18n.md, "Saved facts");
+       * `text` stays the action's English words without the lead.
+       */
+      said: saidSchema.optional(),
       /**
        * The captain's settled run this line belongs to (docs/orchestrator-contract.md,
        * "Settled runs"): a later step of the same run rewrites the run's line

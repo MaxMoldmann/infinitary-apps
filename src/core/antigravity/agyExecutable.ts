@@ -85,7 +85,9 @@ export function antigravityAppFound(
 ): boolean {
   if ((options.platform ?? hostPlatform()) !== "darwin") return false;
   const list = options.listFolder ?? listFolder;
+  // i18n-exempt: folder names on disk, never shown
   const folders = ["/Applications", ...(env.HOME ? [posix.join(env.HOME, "Applications")] : [])];
+  // i18n-exempt: bundle names on disk, never shown
   return folders.some((folder) =>
     list(folder).some((name) => name.startsWith("Antigravity") && name.endsWith(".app")),
   );

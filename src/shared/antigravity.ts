@@ -87,7 +87,8 @@ export const ANTIGRAVITY_SIGN_IN_WARNING: SignInWarning = {
  * tab: the program Infinitary runs, which Google installs apart from its
  * Antigravity desktop app and IDE.
  */
-export const ANTIGRAVITY_CLI_INSTALL_URL = "https://antigravity.google/docs/getting-started/?tab=cli";
+export const ANTIGRAVITY_CLI_INSTALL_URL =
+  "https://antigravity.google/docs/getting-started/?tab=cli";
 
 /** The note beside the disabled Antigravity chip while no program is installed. */
 export function antigravityChipInstallNote(): string {

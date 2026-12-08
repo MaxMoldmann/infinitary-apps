@@ -275,7 +275,7 @@
   text-decoration: none;
   border-radius: var(--radius-s);
   padding: 1px 3px;
-  margin-right: 2px;
+  margin-inline-end: 2px;
 }
 .fm-connect-chips[data-connect-chips="stage"] .fm-connect-chip-link {
   font-size: var(--text-sm);
