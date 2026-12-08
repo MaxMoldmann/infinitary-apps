@@ -3,9 +3,9 @@ import { once } from "node:events";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { execGit, saveQueue } from "../../scripts/local-patches";
 import { writeStarterSession } from "../../src/core/update/devStarter";
 import { queueDigest, queueSummary } from "../../src/core/update/localPatches";
-import { execGit, saveQueue } from "../../scripts/local-patches";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { UPDATE_STEP_WORDS, UPDATE_WORDS } from "../../src/shared/updateWords";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -144,7 +144,7 @@ async function sourceCopyWithPatches(behind: number) {
 // change of the copy's own saved as one queue item, and an isolated app.
 // Completion: the row's words for the queue, and the request in the starter folder.
 test("a copy that carries local patches updates from the keyboard, naming its queue", async () => {
-  const { copy, own, to, starter, digest } = await sourceCopyWithPatches(1);
+  const { own, to, starter, digest } = await sourceCopyWithPatches(1);
   const launched = await launchApp({
     withMockProvider: true,
     env: { INFINITARY_DEV_STARTER: starter },
@@ -162,6 +162,10 @@ test("a copy that carries local patches updates from the keyboard, naming its qu
     await expect(panel.locator("[data-update-line]")).toContainText(UPDATE_STEP_WORDS.restarts);
     await expect(panel).toContainText(m.shellUpdateSource({ branch: "main" }));
     await regionShot(panel, test.info().outputPath("source-update-patches-dark.png"));
+    // Check for updates comes first, then the update itself, which the row offers.
+    await expect(panel.getByRole("button", { name: UPDATE_WORDS.check })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(panel.getByRole("button", { name: UPDATE_WORDS.restart })).toBeFocused();
     const child = app.process();
     const exited = once(child, "exit");
     await page.keyboard.press("Enter");
