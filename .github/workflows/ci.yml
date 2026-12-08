@@ -133,7 +133,9 @@ jobs:
       # which reached-tests-wide-parts runs; empty when they take no more.
       reach-parts: ${{ steps.reach-parts.outputs.later }}
       # How many journeys the change requests with no proof yet, and at which
-      # version; empty when the step posted success or nothing.
+      # version, for hold-for-journeys; empty when the list is empty, when an
+      # earlier proof holds, or when the step skips on a batch's or a practice
+      # version.
       journeys: ${{ steps.journeys.outputs.hold }}
       journeys-head: ${{ steps.journeys.outputs.head }}
     steps:
