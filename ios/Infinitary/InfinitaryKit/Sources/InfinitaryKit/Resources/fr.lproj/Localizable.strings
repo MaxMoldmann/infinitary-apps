@@ -7852,6 +7852,8 @@
 "updateSourceNotAsked" = "Infinitary n’a pas pu transmettre la mise à jour ; rien n’a changé.";
 "updateSourceNotMoved" = "Cette copie n’a pas pu avancer jusqu’à %2$@ ; elle est donc restée sur %1$@.";
 "updateSourceNothingToTake" = "Aucune mise à jour ne peut être prise par cette copie pour l’instant.";
+"updateSourcePatchStopped" = "%3$@ ne s’est pas appliqué sur %1$@ ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à %2$@.";
+"updateSourcePatchUnproven" = "%2$@ s’est appliqué, mais sa vérification a échoué ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à %1$@.";
 "updateSourceUpToDate" = "À jour avec %1$@.";
 "updateStartReturned" = "remise dans la file - Infinitary sur %1$@ doit être mis à jour avant qu’elle puisse démarrer ; elle démarre d’elle-même dès qu’il l’est";
 "updateStartWaits" = "%1$@ attend que Infinitary sur %3$@ soit mis à jour. Elle démarre d’elle-même dès qu’il l’est, et ne s’exécute jamais sur %2$@ à la place.";

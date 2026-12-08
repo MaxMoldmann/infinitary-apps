@@ -1,8 +1,10 @@
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { REMOTE_TIMEOUT_MS, git as runGit } from "../workspace/git";
 import { requestSourceUpdate, type StarterSession } from "./devStarter";
+import { queueCarriesHead, queueSummary } from "./localPatches";
 import type { UpdateChecker } from "./updateChecker";
 import { type UpdateSaving, withUpdateWork } from "./updateWork";
 
@@ -56,6 +58,12 @@ type SourceRead =
       ahead: number;
       edited: boolean;
       compareUrl: string | null;
+      /** How many local patches the copy carries; none for a copy with no queue. */
+      patches: number;
+      /** The copy's own commit is that queue fully applied, so an update carries its changes across. */
+      carried: boolean;
+      /** The queue's digest, which the request that hands the update over names. */
+      queueDigest: string;
     };
 
 const short = (commit: string) => commit.slice(0, 7);
@@ -84,6 +92,12 @@ export function wentBackWords(last: StarterSession["last"]): string | undefined 
   const words = { from: short(last.from), to: short(last.to) };
   if (last.step === "move") return m.updateSourceNotMoved(words);
   if (last.step === "install") return m.updateSourceInstallFailed(words);
+  if (last.step === "patches" && last.patch) {
+    const patch = { item: last.patch.name, intent: last.patch.intent };
+    return last.patch.reason === "prove"
+      ? m.updateSourcePatchUnproven(patch)
+      : m.updateSourcePatchStopped({ ...patch, files: formatList(last.patch.files) });
+  }
   return m.updateSourceBuildFailed(words);
 }
 
@@ -135,6 +149,7 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
       .map(Number);
     const edited = (await git(["status", "--porcelain", "--untracked-files=no"])).trim() !== "";
     const remoteUrl = (await quiet(["remote", "get-url", remote])) ?? "";
+    const queue = queueSummary(root);
     return {
       kind: "following",
       head,
@@ -144,6 +159,9 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
       ahead: ahead ?? 0,
       edited,
       compareUrl: compareUrlOf(remoteUrl, head, target),
+      patches: queue.count,
+      carried: queue.count > 0 && queueCarriesHead(root, head),
+      queueDigest: queue.digest,
     };
   }
 
@@ -173,7 +191,7 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
     copy.kind === "following" &&
     copy.behind > 0 &&
     !copy.edited &&
-    copy.ahead === 0 &&
+    (copy.ahead === 0 || copy.carried) &&
     !!options.end;
 
   function statusOf(copy: SourceRead): UpdateStatus {
@@ -193,12 +211,13 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
       return { ...base, problem: lastProblem ?? m.updateSourceNoUpstream({ branch: copy.branch }) };
     const held: NonNullable<UpdateStatus["source"]>["held"] = copy.edited
       ? "edited"
-      : copy.ahead > 0
+      : copy.ahead > 0 && !copy.carried
         ? "ahead"
         : undefined;
     const source: UpdateStatus["source"] = {
       branch: copy.upstream,
       behind: copy.behind,
+      ...(copy.patches > 0 ? { patches: copy.patches } : {}),
       ...(copy.behind > 0 && held ? { held } : {}),
     };
     if (copy.behind === 0)
@@ -269,7 +288,11 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
       return { ok: false, later: true, problem: UPDATE_LATER };
     }
     try {
-      requestSourceUpdate(options.starterDir, { from: copy.head, to: copy.target });
+      requestSourceUpdate(options.starterDir, {
+        from: copy.head,
+        to: copy.target,
+        ...(copy.carried ? { patches: copy.queueDigest } : {}),
+      });
     } catch {
       installing = false;
       // Nothing changed: the work the save stopped carries on.

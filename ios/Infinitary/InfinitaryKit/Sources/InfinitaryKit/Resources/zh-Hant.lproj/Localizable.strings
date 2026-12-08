@@ -7852,6 +7852,8 @@
 "updateSourceNotAsked" = "Infinitary 無法交出這次更新，因此沒有任何變更。";
 "updateSourceNotMoved" = "這份副本無法往前移到 %2$@，因此仍停在 %1$@。";
 "updateSourceNothingToTake" = "這份副本現在沒有可以採用的更新。";
+"updateSourcePatchStopped" = "%3$@ 在 %1$@ 處無法套用，因此這份副本回到它原先執行的狀態。它是為了%2$@。";
+"updateSourcePatchUnproven" = "%2$@ 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了%1$@。";
 "updateSourceUpToDate" = "已與 %1$@ 同步。";
 "updateStartReturned" = "已回到佇列 - %1$@ 上的 Infinitary 需要先更新才能開始；更新後它會自動開始";
 "updateStartWaits" = "%1$@ 在等 %3$@ 上的 Infinitary 更新。更新後它會自動開始，絕不會改在%2$@上執行。";

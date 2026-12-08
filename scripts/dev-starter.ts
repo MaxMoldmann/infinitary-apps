@@ -22,6 +22,8 @@ import {
   takeStarted,
   writeStarterSession,
 } from "../src/core/update/devStarter.ts";
+import { queueDigest, queueSummary } from "../src/core/update/localPatches.ts";
+import { type QueueDeps, runShell, updateQueue } from "./local-patches.ts";
 
 /** What changes which packages `pnpm install` puts in place. */
 export const PACKAGE_FILES = ["pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml", "patches"];
@@ -31,10 +33,12 @@ export type DevStarterDeps = {
   root: string;
   /** The starter's private folder, named to the app. */
   session: string;
-  /** Runs git in the copy and answers its output, throwing when it fails. */
-  git: (args: string[]) => Promise<string>;
+  /** Runs git in the copy and answers its output, throwing when it fails; `input` becomes its standard input. */
+  git: (args: string[], input?: string) => Promise<string>;
   /** `pnpm install --frozen-lockfile` in the copy; its exit code. */
   install: () => Promise<number>;
+  /** `pnpm install --lockfile-only` in the copy, for a local patch that changes packages; its exit code. */
+  lockfile: () => Promise<number>;
   /** The generated files a start needs (`predev`); its exit code. */
   prepare: () => Promise<number>;
   /**
@@ -96,7 +100,7 @@ type Moved =
   | { ok: false; outcome: StarterOutcome | null };
 
 /** Moves the copy forward to the asked commit, or back where it was when a step fails. */
-async function update(deps: DevStarterDeps, request: SourceUpdateRequest): Promise<Moved> {
+async function updateByMerge(deps: DevStarterDeps, request: SourceUpdateRequest): Promise<Moved> {
   const { from, to } = request;
   const notMoved: StarterOutcome = { outcome: "went-back", from, to, step: "move" };
   const head = (await deps.git(["rev-parse", "HEAD"])).trim();
@@ -132,6 +136,73 @@ async function update(deps: DevStarterDeps, request: SourceUpdateRequest): Promi
   return { ok: true, outcome: { outcome: "updated", from, to, installed: reinstall }, reinstall };
 }
 
+
+/** What the tool needs to drive this copy's queue, from the starter's own programs. */
+function queueDeps(deps: DevStarterDeps): QueueDeps {
+  return {
+    root: deps.root,
+    git: deps.git,
+    install: deps.lockfile,
+    prove: (command) => runShell(command, deps.root),
+    say: deps.say,
+  };
+}
+
+/**
+ * Moves the copy forward with the local patches it carries re-applied on the
+ * new commit (docs/local-patches.md): what Update and restart does on a copy
+ * someone keeps their own changes in. A patch that does not come across puts
+ * the copy back where it ran and is named, so the app starts as it was and
+ * says which patch needs the person's hand.
+ */
+async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequest): Promise<Moved> {
+  const { from, to } = request;
+  const notMoved: StarterOutcome = { outcome: "went-back", from, to, step: "move" };
+  if ((await deps.git(["rev-parse", "HEAD"])).trim() !== from || queueDigest(deps.root) !== request.patches || (await edited(deps))) {
+    deps.say("This copy or its patches changed after the update was offered, so nothing was moved.");
+    return { ok: true, outcome: notMoved, reinstall: false };
+  }
+  deps.say(`Updating this copy from ${short(from)} to ${short(to)}, carrying its local patches.`);
+  const moved = await updateQueue(queueDeps(deps), { to, rollbackOnConflict: true });
+  if (!moved.ok) {
+    deps.say(`${moved.message}. This copy stays where it ran.`);
+    const patch =
+      moved.name !== undefined
+        ? {
+            name: moved.name,
+            files: moved.files ?? [],
+            intent: moved.intent ?? "",
+            reason: moved.reason === "conflict" ? ("conflict" as const) : moved.reason === "prove" ? ("prove" as const) : ("install" as const),
+          }
+        : undefined;
+    return { ok: true, outcome: { outcome: "went-back", from, to, step: "patches", ...(patch ? { patch } : {}) }, reinstall: false };
+  }
+  const reinstall = (await packagesChanged(deps, from, to)) || moved.packages;
+  if (reinstall) {
+    deps.say("The packages changed, so pnpm install runs.");
+    if ((await deps.install()) !== 0) {
+      deps.say(`Installing packages for ${short(to)} failed, so this copy goes back to ${short(from)}.`);
+      const back = await goBack(deps, from, true);
+      return back
+        ? { ok: true, outcome: { outcome: "went-back", from, to, step: "install" }, reinstall: false }
+        : { ok: false, outcome: null };
+    }
+  }
+  if ((await deps.prepare()) !== 0) {
+    deps.say(`Preparing ${short(to)} failed, so this copy goes back to ${short(from)}.`);
+    const back = await goBack(deps, from, reinstall);
+    return back
+      ? { ok: true, outcome: { outcome: "went-back", from, to, step: "build" }, reinstall: false }
+      : { ok: false, outcome: null };
+  }
+  return { ok: true, outcome: { outcome: "updated", from, to, installed: reinstall }, reinstall };
+}
+
+/** Moves the copy forward: across the local patch queue it carries, or as a fast-forward. */
+async function update(deps: DevStarterDeps, request: SourceUpdateRequest): Promise<Moved> {
+  return request.patches === undefined ? updateByMerge(deps, request) : updateWithPatches(deps, request);
+}
+
 /** Runs the app from the copy until it ends without asking for an update; the exit code. */
 export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
   let last: StarterOutcome | undefined;
@@ -150,11 +221,13 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
       deps.say(`Git cannot read this copy, so it starts without updates: ${String(error)}`);
       return deps.start(false);
     }
+    const queue = queueSummary(deps.root);
     writeStarterSession(deps.session, {
       root: deps.root,
       commit,
       edited: await edited(deps),
       lockDigest: await lockDigest(deps.root),
+      ...(queue.count > 0 ? { patches: queue } : {}),
       ...(last ? { last } : {}),
     });
     // Nothing left from an earlier start counts for this one.

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-patches",
+      "reason": "Internal: a copy of the project run from source keeps its own changes as a named patch queue and re-applies them when Update and restart moves it forward, so the person who maintains such a copy (and ran it from the project's own source) stops maintaining them by hand; an installed app, its releases and its update row are unchanged."
+    }
+  ]
+}
