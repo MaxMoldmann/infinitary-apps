@@ -165,6 +165,23 @@ export function withoutLockfileHunks(patch: string): string {
   return kept.join("\n");
 }
 
+/**
+ * The mailbox patch without the commits that carry no change once their
+ * lockfile hunks are gone: an item whose commit only changed a lockfile has
+ * nothing to apply, and an empty patch would stop `git am`.
+ */
+export function withoutEmptyCommits(patch: string): string {
+  const sections: string[][] = [];
+  for (const line of patch.split("\n")) {
+    if (/^From [a-f0-9]{40,64} /.test(line) || sections.length === 0) sections.push([line]);
+    else sections[sections.length - 1]?.push(line);
+  }
+  return sections
+    .filter((section) => section.some((line) => line.startsWith("diff --git ")))
+    .map((section) => section.join("\n"))
+    .join("\n");
+}
+
 /** The tracked files a failed apply left in conflict, or the item's own when git names none. */
 async function conflictFiles(deps: QueueDeps, files: string[]): Promise<string[]> {
   const unmerged = await quiet(deps, ["diff", "--name-only", "--diff-filter=U"]);
@@ -428,12 +445,18 @@ export async function saveQueue(
   const upstream = input.from ?? (await followedCommit(deps));
   if (!upstream)
     return { ok: false, message: "This copy follows no branch, so it has no upstream to save its changes against." };
-  const base = (await deps.git(["merge-base", upstream, "HEAD"])).trim();
+  // What is new since the last save; without one, everything since the branch the copy follows.
+  const lastSaved = state.good?.head ?? "";
+  const sinceLastSave =
+    lastSaved !== "" && (await quiet(deps, ["merge-base", "--is-ancestor", lastSaved, "HEAD"])) !== null;
+  const base = sinceLastSave ? lastSaved : (await deps.git(["merge-base", upstream, "HEAD"])).trim();
   const commits = (await deps.git(["rev-list", "--reverse", `${base}..HEAD`])).trim();
   if (!commits) return { ok: false, message: "This copy has no commits of its own to save." };
   const files = (await deps.git(["diff", "--name-only", base, "HEAD"])).trim().split("\n").filter(Boolean);
   const stamped = (await deps.git(["format-patch", "--no-signature", "--stdout", `${base}..HEAD`])).trimEnd();
-  const patch = withoutLockfileHunks(stamped);
+  const patch = withoutEmptyCommits(withoutLockfileHunks(stamped));
+  if (!patch.includes("diff --git "))
+    return { ok: false, message: "This change only touches a lockfile, so there is nothing to carry: it is regenerated." };
   const saved: LocalPatchItem = {
     name: input.name,
     intent: input.intent.trim(),
@@ -587,6 +610,8 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
   const upstream = following
     ? await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`)
     : new Map<string, string>();
+  // What an update already found upstream stays found, whichever commit the copy is on now.
+  for (const [name, commit] of Object.entries(state.retired)) if (!upstream.has(name)) upstream.set(name, commit);
   const head = (await deps.git(["rev-parse", "HEAD"])).trim();
   lines.push(`This copy is at ${short(head)}${following ? `, following ${following.branch}` : ""}.`);
   lines.push(
@@ -603,7 +628,7 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
   for (const [index, item] of items.entries()) {
     const path = paths[index];
     const ids = path ? await patchIds(deps, readFileSync(path.patch, "utf8")) : [];
-    const carries = ids.map((id) => upstream.get(id)).find((commit) => commit !== undefined);
+    const carries = state.retired[item.name] ?? ids.map((id) => upstream.get(id)).find((commit) => commit !== undefined);
     lines.push(
       [
         `${path?.name ?? item.name}: ${item.intent}.`,
