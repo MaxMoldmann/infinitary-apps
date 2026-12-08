@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   abortQueue,
   backQueue,
@@ -23,6 +23,9 @@ import { scratchDir } from "./helpers/scratchDirs";
 // Fixture: real throwaway git repositories - a project where it lives (a bare
 // repository), the person's own clone, and the tool over the clone's own git.
 // Completion: the commits, files and state the tool leaves in the clone.
+
+// Real git in throwaway repositories: the tool's own work, measured at about a second a case.
+vi.setConfig({ testTimeout: 30_000 });
 
 const GIT_ENV = {
   ...process.env,
@@ -95,7 +98,10 @@ const saved = (copy: string, over: { name?: string; intent?: string; prove?: str
 
 describe("the local patch queue", () => {
   it("saves the copy's own commits as one named item, kept out of git", async () => {
-    const { copy } = copyWithOwnChange({ "own.txt": "mine\n", "pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}\n" });
+    const { copy } = copyWithOwnChange({
+      "own.txt": "mine\n",
+      "pnpm-lock.yaml": "lockfileVersion: '9.0'\nimporters: {}\n",
+    });
     const answer = await saved(copy);
     expect(answer).toMatchObject({ ok: true, name: "jcode-runtime", file: "01-jcode-runtime" });
     const queue = readQueue(copy);
@@ -108,9 +114,9 @@ describe("the local patch queue", () => {
       packages: true,
     });
     // The lockfile's hunk is never carried: the tool regenerates it instead.
-    expect(readFileSync(join(copy, "local-patches/items/01-jcode-runtime.patch"), "utf8")).not.toContain(
-      "pnpm-lock.yaml",
-    );
+    expect(
+      readFileSync(join(copy, "local-patches/items/01-jcode-runtime.patch"), "utf8"),
+    ).not.toContain("pnpm-lock.yaml");
     // The folder is the copy's own business, so no tracked file changes.
     expect(readFileSync(join(copy, ".git/info/exclude"), "utf8")).toContain("local-patches/");
     expect(run(copy, "status", "--porcelain", "--untracked-files=all")).toBe("");
@@ -131,7 +137,9 @@ describe("the local patch queue", () => {
   });
 
   it("stops naming the item, its file and its intent, and abort puts the copy back exactly", async () => {
-    const { copy, advance } = copyWithOwnChange({ "package.json": '{\n  "name": "x",\n  "mine": true\n}\n' });
+    const { copy, advance } = copyWithOwnChange({
+      "package.json": '{\n  "name": "x",\n  "mine": true\n}\n',
+    });
     await saved(copy);
     const before = run(copy, "rev-parse", "HEAD");
     const digest = queueDigest(copy);
@@ -145,7 +153,10 @@ describe("the local patch queue", () => {
       files: ["package.json"],
       intent: "run model sessions through Jcode",
     });
-    expect(readQueueState(copy)).toMatchObject({ phase: "stopped", stopped: { name: "jcode-runtime" } });
+    expect(readQueueState(copy)).toMatchObject({
+      phase: "stopped",
+      stopped: { name: "jcode-runtime" },
+    });
     expect(await abortQueue(control.deps)).toMatchObject({ ok: true });
     expect(run(copy, "rev-parse", "HEAD")).toBe(before);
     expect(run(copy, "status", "--porcelain", "--untracked-files=no")).toBe("");
@@ -164,7 +175,11 @@ describe("the local patch queue", () => {
     const carrying = run(seed, "rev-parse", "HEAD");
     const control = tool(copy);
     const answer = await updateQueue(control.deps);
-    expect(answer).toMatchObject({ ok: true, applied: [], retired: [{ name: "jcode-runtime", commit: carrying }] });
+    expect(answer).toMatchObject({
+      ok: true,
+      applied: [],
+      retired: [{ name: "jcode-runtime", commit: carrying }],
+    });
     expect(run(copy, "rev-parse", "HEAD")).toBe(carrying);
     expect(await statusQueue(control.deps)).toMatchObject({ lines: expect.any(Array) });
     expect((await statusQueue(tool(copy).deps)).lines.join("\n")).toContain(
@@ -185,14 +200,19 @@ describe("the local patch queue", () => {
   });
 
   it("continues a stopped item once its conflict is resolved, and back returns to the good state", async () => {
-    const { copy, advance } = copyWithOwnChange({ "package.json": '{\n  "name": "x",\n  "mine": true\n}\n' });
+    const { copy, advance } = copyWithOwnChange({
+      "package.json": '{\n  "name": "x",\n  "mine": true\n}\n',
+    });
     await saved(copy);
     const control = tool(copy);
     advance({ "package.json": '{\n  "name": "x",\n  "theirs": true\n}\n' }, "upstream package");
     expect(await updateQueue(control.deps)).toMatchObject({ ok: false, reason: "conflict" });
     const good = run(copy, "rev-parse", "HEAD");
     // The person resolves it the way they resolve any conflict, then continues.
-    writeFileSync(join(copy, "package.json"), '{\n  "name": "x",\n  "mine": true,\n  "theirs": true\n}\n');
+    writeFileSync(
+      join(copy, "package.json"),
+      '{\n  "name": "x",\n  "mine": true,\n  "theirs": true\n}\n',
+    );
     run(copy, "add", "package.json");
     const resumed = await continueQueue(control.deps);
     expect(resumed).toMatchObject({ ok: true, to: expect.any(String) });
@@ -236,7 +256,10 @@ describe("the local patch queue", () => {
     cpSync(aside, queue, { recursive: true });
     expect(queueDigest(copy)).toBe(digest);
     const target = advance({ "README.md": "one\ntwo\nthree\nfour\nfive\n" }, "upstream five");
-    expect(await updateQueue(tool(copy).deps)).toMatchObject({ ok: true, applied: ["jcode-runtime"] });
+    expect(await updateQueue(tool(copy).deps)).toMatchObject({
+      ok: true,
+      applied: ["jcode-runtime"],
+    });
     expect(readFileSync(join(copy, "README.md"), "utf8")).toContain("five");
     expect(run(copy, "rev-parse", "HEAD~1")).toBe(target);
   });

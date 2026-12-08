@@ -112,8 +112,19 @@ async function sourceCopyWithPatches(behind: number) {
   git(copy, "commit", "--quiet", "-m", "my own change");
   const own = git(copy, "rev-parse", "HEAD");
   const saved = await saveQueue(
-    { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
-    { name: "own-runner", intent: "run my own runner", prove: "", retires: "when it merges upstream" },
+    {
+      root: copy,
+      git: execGit(copy),
+      install: async () => 0,
+      prove: async () => 0,
+      say: () => undefined,
+    },
+    {
+      name: "own-runner",
+      intent: "run my own runner",
+      prove: "",
+      retires: "when it merges upstream",
+    },
   );
   if (!saved.ok) throw new Error(saved.message);
   writeStarterSession(copySource.starter, {
@@ -142,7 +153,9 @@ test("a copy that carries local patches updates from the keyboard, naming its qu
   try {
     await runFromSearch(app, page, "updates.show");
     const panel = page.locator("[data-update-channel]");
-    await expect(panel.locator("[data-update-line]")).toContainText(m.updateSourcePatches({ count: 1 }));
+    await expect(panel.locator("[data-update-line]")).toContainText(
+      m.updateSourcePatches({ count: 1 }),
+    );
     await expect(panel.locator("[data-update-line]")).toContainText(
       m.updateSourceAvailable({ branch: "main", count: 1, commit: to.slice(0, 7) }),
     );

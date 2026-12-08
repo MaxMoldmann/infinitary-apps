@@ -4,7 +4,8 @@
  * runs electron-vite as its child and names a private folder of its own in
  * `INFINITARY_DEV_STARTER`. It writes `session.json` there before each
  * start: the copy it runs, the commit, whether tracked files are edited,
- * the lockfile's digest and how the last update it ran ended. The app
+ * the lockfile's digest, the local patch queue's digest and count
+ * (docs/local-patches.md) and how the last update it ran ended. The app
  * marks `started` once its main process runs, and an update it was asked
  * for leaves `update.json` before the app quits; the starter then moves
  * the copy and starts it again.
