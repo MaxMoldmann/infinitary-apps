@@ -168,9 +168,10 @@ describe("the local patch queue", () => {
   it("names the upstream commit that already carries an item and skips it", async () => {
     const { copy, seed, remote } = copyWithOwnChange();
     await saved(copy);
-    const mine = run(copy, "rev-parse", "HEAD");
-    // Upstream makes the same change itself, as a cherry-pick of the copy's commit.
-    run(seed, "cherry-pick", "--quiet", mine);
+    // Upstream makes the same change itself, so git's patch id matches the item's.
+    writeFileSync(join(seed, "own.txt"), "mine\n");
+    run(seed, "add", "own.txt");
+    run(seed, "commit", "--quiet", "-m", "the same change, upstream");
     run(seed, "push", "--quiet", remote, "main");
     const carrying = run(seed, "rev-parse", "HEAD");
     const control = tool(copy);
@@ -233,6 +234,11 @@ describe("the local patch queue", () => {
     await saved(copy, { name: "second-concern" });
     expect(readQueue(copy).map((item) => item.name)).toEqual(["own-runner", "second-concern"]);
     const target = advance({ "README.md": "one\ntwo\nthree\nfour\n" }, "upstream four");
+    // The copy updates first, so both items sit on the new commit before one is retired.
+    expect(await updateQueue(tool(copy).deps)).toMatchObject({
+      ok: true,
+      applied: ["own-runner", "second-concern"],
+    });
     const dropped = await dropQueue(tool(copy).deps, "own-runner");
     expect(dropped).toMatchObject({ ok: true, applied: ["second-concern"] });
     expect(readQueue(copy).map((item) => item.name)).toEqual(["second-concern"]);

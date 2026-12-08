@@ -2,7 +2,7 @@ import { execFile, execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { type DevStarterDeps, runDevStarter } from "../scripts/dev-starter.ts";
 import { execGit, saveQueue } from "../scripts/local-patches.ts";
 import { queueSummary } from "../src/core/update/localPatches.ts";
@@ -18,6 +18,9 @@ import { scratchDir } from "./helpers/scratchDirs";
 // forward to the commit the app asked for, runs pnpm install only when the
 // packages changed, starts the app again, and goes back to the commit
 // before when the new one does not install, build or start.
+
+// Real git in real copies, and a case that carries a patch through a whole update: about 3 s of work.
+vi.setConfig({ testTimeout: 20_000 });
 
 const GIT_ENV = {
   ...process.env,
@@ -75,8 +78,11 @@ async function starter(
   const deps: DevStarterDeps = {
     root: copy,
     session,
-    git: async (args) =>
-      (await promisify(execFile)("git", ["-C", copy, ...args], { env: GIT_ENV })).stdout,
+    // `input` is git's standard input, which the local patch queue's `git patch-id` reads.
+    git: async (args, input) =>
+      input === undefined
+        ? (await promisify(execFile)("git", ["-C", copy, ...args], { env: GIT_ENV })).stdout
+        : execFileSync("git", ["-C", copy, ...args], { env: GIT_ENV, encoding: "utf8", input }),
     lockfile: async () => {
       ran.push("lockfile");
       return 0;
@@ -274,8 +280,7 @@ describe("pnpm dev's starter", () => {
     run(copy, "commit", "--quiet", "-am", "my own change");
     const own = run(copy, "rev-parse", "HEAD");
     await saveOwnChange(copy, from);
-    // The upstream commit changes the same file the copy's patch does.
-    writeFileSync(join(copy, "README.md"), "two\n");
+    // The upstream commit changes the same file the copy's patch does, so the patch meets it.
     const ended = await starter(copy, [asksPatchUpdate(to), closes]);
     expect(ended.seen[1]?.last).toMatchObject({
       outcome: "went-back",
