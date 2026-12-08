@@ -2252,3 +2252,4 @@ The fixture removes its disposable user and manager; it changes no person's star
 
 `ci.yml` accepts `workflow_dispatch` for branch validation without triggering any Mac job.
 It runs the same Linux gate as a pull request, and the unit, integration and probe cohorts only with the `sweep` input set to `true`; a successful unit job can be rerun individually to collect required consecutive passes without starting unrelated Mac workflows.
+
