@@ -134,7 +134,8 @@ const asksPatchUpdate =
   (session, seen) => {
     markStarted(session);
     const patches = seen.patches?.digest;
-    if (!patches) throw new Error("the app asked for a patched update with no queue in its session");
+    if (!patches)
+      throw new Error("the app asked for a patched update with no queue in its session");
     requestSourceUpdate(session, { from: seen.commit, to, patches });
     return 0;
   };
@@ -142,7 +143,13 @@ const asksPatchUpdate =
 /** Saves the copy's own commit as one queue item, as `pnpm local:patches save` does. */
 async function saveOwnChange(copy: string, from: string) {
   const answer = await saveQueue(
-    { root: copy, git: execGit(copy), install: async () => 0, prove: async () => 0, say: () => undefined },
+    {
+      root: copy,
+      git: execGit(copy),
+      install: async () => 0,
+      prove: async () => 0,
+      say: () => undefined,
+    },
     {
       name: "jcode-runtime",
       intent: "run model sessions through Jcode",

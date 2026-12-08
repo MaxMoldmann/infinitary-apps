@@ -317,14 +317,22 @@ describe("the update ladder", () => {
     expect(step(source)?.line).toBe(
       `${m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })} Checked just now. ${UPDATE_STEP_WORDS.restarts} ${m.updateSourcePatches({ count: 2 })}`,
     );
-    const upToDate = { ...source, updateAvailable: false, notice: m.updateSourceUpToDate({ branch: "main" }) };
+    const upToDate = {
+      ...source,
+      updateAvailable: false,
+      notice: m.updateSourceUpToDate({ branch: "main" }),
+    };
     expect(step(upToDate)?.line).toBe(
       `${m.updateSourceUpToDate({ branch: "main" })} ${m.updateSourcePatches({ count: 2 })}`,
     );
     for (const language of CATALOG_LANGUAGES) {
       const line = inLanguage(language, () => step(source)?.line ?? "");
       expect(line).toContain(inLanguage(language, () => m.updateSourcePatches({ count: 2 })));
-      expect(line).toContain(inLanguage(language, () => m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })));
+      expect(line).toContain(
+        inLanguage(language, () =>
+          m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" }),
+        ),
+      );
     }
   });
 

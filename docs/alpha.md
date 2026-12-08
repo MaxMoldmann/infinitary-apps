@@ -222,7 +222,7 @@ The Mac updater asks once the download is done and before native installation; t
 
 A copy run by `pnpm dev` updates from where the project lives instead of from a release, through a starter that stays as the app's parent (`scripts/dev.ts`, `scripts/dev-starter.ts`).
 The starter makes a private folder for each run and names it to the app in `INFINITARY_DEV_STARTER` (`src/core/update/devStarter.ts`); the app's children never inherit it (`hostEnv`).
-Before each start it writes the session there: the copy's commit, whether a tracked file differs from it, the lockfile's digest and how its last update ended.
+Before each start it writes the session there: the copy's commit, whether a tracked file differs from it, the lockfile's digest, the local patch queue's digest and count where the copy carries one, and how its last update ended.
 The app marks the folder once its main process runs, and an app the starter started keeps running when its last window closes, as the installed app does.
 
 Daily `pnpm dev` runs from a clone of the person's own, never from the project's folder the app manages: after each merge the app fast-forwards that folder (`docs/task-record.md`), which would move the code under the running app, and the app would then read itself up to date and never offer Update and restart.
