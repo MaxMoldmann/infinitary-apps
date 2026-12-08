@@ -19652,6 +19652,12 @@ ${events}` : prompt;
     source: object({
       branch: string(),
       behind: number().int().min(0),
+      /**
+       * How many local patches the copy carries (docs/local-patches.md), so
+       * the row can say the update re-applies them. Absent for a copy with
+       * no queue, and from an older core.
+       */
+      patches: number().int().min(0).optional(),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
     /**

@@ -183978,6 +183978,168 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `There is no update this copy can take now.`;
   }
+  function updateSourcePatchStopped(input2) {
+    const files = input2.files;
+    const intent = input2.intent;
+    const item = input2.item;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${item} لم يُطبَّق عند ${files}، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "de":
+        return `${item} ließ sich bei ${files} nicht anwenden, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
+      case "es":
+        return `${item} no se pudo aplicar en ${files}, así que esta copia volvió a lo que ejecutaba. Sirve para ${intent}.`;
+      case "fr":
+        return `${item} ne s’est pas appliqué sur ${files} ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à ${intent}.`;
+      case "ja":
+        return `${item} は ${files} で適用できなかったため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
+      case "ko":
+        return `${item}이(가) ${files}에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pt-BR":
+        return `O ${item} não foi aplicado em ${files}, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "vi":
+        return `${item} không áp dụng được ở ${files}, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
+      case "zh-Hans":
+        return `${item} 在 ${files} 处无法应用，因此这份副本回到了它原先运行的状态。它是为了${intent}。`;
+      case "zh-Hant":
+        return `${item} 在 ${files} 處無法套用，因此這份副本回到它原先執行的狀態。它是為了${intent}。`;
+      case "en-XA":
+        return `[${item} ðîð ñöţ áþþļý áţ ${files}, šö ţĥîš çöþý ŵéñţ ƀáçķ ţö ŵĥáţ îţ ŕáñ. Îţ îš ţĥéŕé ţö ${intent}. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${item}‮ did not apply at ‬${files}‮, so this copy went back to what it ran. It is there to ‬${intent}‮.‬`;
+    }
+    return `${item} did not apply at ${files}, so this copy went back to what it ran. It is there to ${intent}.`;
+  }
+  function updateSourcePatchUnproven(input2) {
+    const intent = input2.intent;
+    const item = input2.item;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${item} طُبِّق، لكن فحصه فشل، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "de":
+        return `${item} ließ sich anwenden, aber seine Prüfung ist fehlgeschlagen, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
+      case "es":
+        return `${item} se aplicó, pero su comprobación falló, así que esta copia volvió a lo que ejecutaba. Sirve para ${intent}.`;
+      case "fr":
+        return `${item} s’est appliqué, mais sa vérification a échoué ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à ${intent}.`;
+      case "ja":
+        return `${item} は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
+      case "ko":
+        return `${item}이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pt-BR":
+        return `O ${item} foi aplicado, mas a verificação dele falhou, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "vi":
+        return `${item} đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
+      case "zh-Hans":
+        return `${item} 已应用，但它的检查失败，因此这份副本回到了它原先运行的状态。它是为了${intent}。`;
+      case "zh-Hant":
+        return `${item} 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了${intent}。`;
+      case "en-XA":
+        return `[${item} áþþļîéð, ƀûţ îţš çĥéçķ ƒáîļéð, šö ţĥîš çöþý ŵéñţ ƀáçķ ţö ŵĥáţ îţ ŕáñ. Îţ îš ţĥéŕé ţö ${intent}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${item}‮ applied, but its check failed, so this copy went back to what it ran. It is there to ‬${intent}‮.‬`;
+    }
+    return `${item} applied, but its check failed, so this copy went back to what it ran. It is there to ${intent}.`;
+  }
+  function updateSourcePatches(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+          case "one":
+            return `تحمل هذه النسخة رقعة محلية واحدة، وتطبّقها من جديد بعد التحديث.`;
+          case "two":
+            return `تحمل هذه النسخة رقعتين محليتين، وتطبّقهما من جديد بعد التحديث.`;
+          case "few":
+            return `تحمل هذه النسخة ${count} رقعات محلية، وتطبّقها من جديد بعد التحديث.`;
+          case "many":
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+          default:
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Diese Kopie trägt ${count} eigenen Patch, den sie nach der Aktualisierung erneut anwendet.`;
+          default:
+            return `Diese Kopie trägt ${count} eigene Patches, die sie nach der Aktualisierung erneut anwendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esta copia lleva ${count} parche local, que vuelve a aplicar tras actualizarse.`;
+          case "many":
+            return `Esta copia lleva ${count} de parches locales, que vuelve a aplicar tras actualizarse.`;
+          default:
+            return `Esta copia lleva ${count} parches locales, que vuelve a aplicar tras actualizarse.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Cette copie porte ${count} correctif local, qu’elle applique de nouveau après la mise à jour.`;
+          case "many":
+            return `Cette copie porte ${count} de correctifs locaux, qu’elle applique de nouveau après la mise à jour.`;
+          default:
+            return `Cette copie porte ${count} correctifs locaux, qu’elle applique de nouveau après la mise à jour.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このコピーはローカルのパッチを ${count} 件持ち、更新後に再び適用します。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 사본에는 로컬 패치가 ${count}개 있으며, 업데이트한 뒤 다시 적용해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esta cópia carrega ${count} patch local, que aplica de novo depois de atualizar.`;
+          case "many":
+            return `Esta cópia carrega ${count} de patches locais, que aplica de novo depois de atualizar.`;
+          default:
+            return `Esta cópia carrega ${count} patches locais, que aplica de novo depois de atualizar.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Bản sao này mang ${count} bản vá cục bộ, và áp dụng lại chúng sau khi cập nhật.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `这份副本带有 ${count} 个本地补丁，更新后会重新应用它们。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `這份副本帶有 ${count} 個本機補丁，更新後會重新套用它們。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ţĥîš çöþý çáŕŕîéš ${count} ļöçáļ þáţçĥ, ŵĥîçĥ îţ áþþļîéš áĝáîñ áƒţéŕ ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ţĥîš çöþý çáŕŕîéš ${count} ļöçáļ þáţçĥéš, ŵĥîçĥ îţ áþþļîéš áĝáîñ áƒţéŕ ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮This copy carries ‬${count}‮ local patch, which it applies again after updating.‬`;
+          default:
+            return `‮This copy carries ‬${count}‮ local patches, which it applies again after updating.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `This copy carries ${count} local patch, which it applies again after updating.`;
+      default:
+        return `This copy carries ${count} local patches, which it applies again after updating.`;
+    }
+  }
   function updateSourceStillAvailable(input2) {
     const branch = input2.branch;
     const commit = input2.commit;
@@ -193732,6 +193894,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateSourceNotAsked,
     updateSourceNotMoved,
     updateSourceNothingToTake,
+    updateSourcePatchStopped,
+    updateSourcePatchUnproven,
+    updateSourcePatches,
     updateSourceStillAvailable,
     updateSourceUpToDate,
     updateWindowsChannelNotPutBack,
@@ -199119,6 +199284,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateSourceNotAsked": [],
     "updateSourceNotMoved": ["from", "to"],
     "updateSourceNothingToTake": [],
+    "updateSourcePatchStopped": ["files", "intent", "item"],
+    "updateSourcePatchUnproven": ["intent", "item"],
+    "updateSourcePatches": ["count"],
     "updateSourceStillAvailable": ["branch", "commit", "count"],
     "updateSourceUpToDate": ["branch"],
     "updateWindowsChannelNotPutBack": [],
@@ -208654,6 +208822,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     source: object({
       branch: string(),
       behind: number().int().min(0),
+      /**
+       * How many local patches the copy carries (docs/local-patches.md), so
+       * the row can say the update re-applies them. Absent for a copy with
+       * no queue, and from an older core.
+       */
+      patches: number().int().min(0).optional(),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
     /**

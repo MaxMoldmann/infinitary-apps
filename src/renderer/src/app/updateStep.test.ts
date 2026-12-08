@@ -317,13 +317,17 @@ describe("the update ladder", () => {
     expect(step(source)?.line).toBe(
       `${m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })} Checked just now. ${UPDATE_STEP_WORDS.restarts} ${m.updateSourcePatches({ count: 2 })}`,
     );
+    // A state with nothing offered says it too, so the row never hides what the copy carries.
+    expect(step({ ...source, install: undefined })?.line).toContain(
+      m.updateSourcePatches({ count: 2 }),
+    );
     const upToDate = {
       ...source,
       updateAvailable: false,
       notice: m.updateSourceUpToDate({ branch: "main" }),
     };
     expect(step(upToDate)?.line).toBe(
-      `${m.updateSourceUpToDate({ branch: "main" })} ${m.updateSourcePatches({ count: 2 })}`,
+      `${m.updateSourceUpToDate({ branch: "main" })} Checked just now. ${m.updateSourcePatches({ count: 2 })}`,
     );
     for (const language of CATALOG_LANGUAGES) {
       const line = inLanguage(language, () => step(source)?.line ?? "");
