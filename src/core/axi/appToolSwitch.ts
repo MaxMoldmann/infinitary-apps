@@ -21,7 +21,7 @@ import type { AppToolWordsMode } from "./appToolWords";
  * them (part 10).
  */
 
-/** The runtimes a crewmate runs on, each with its own switch. */
+/** The runtimes a crewmate runs on that have a switch; Jcode runs on tools alone. */
 export type AppToolRuntime = "claude" | "pi" | "antigravity";
 
 export type AppToolSwitch = Readonly<
