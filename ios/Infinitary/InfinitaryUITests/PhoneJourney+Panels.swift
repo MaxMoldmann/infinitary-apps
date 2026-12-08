@@ -378,13 +378,15 @@ extension PhoneJourney {
     /// tally the computer wrote while the phone was away (41, over the 42 the press left), with no further write.
     /// Completion: the home read the board again (a re-read, not a replay) and the panel shows Tally 41; a press brings
     /// it back to 42 for the steps after.
-    func verifyPanelAfterReread(tally: (Int) -> XCUIElement, add: XCUIElement) async throws {
+    func verifyPanelAfterReread(tally: @escaping (Int) -> XCUIElement, add: XCUIElement) async throws {
         _ = try await home("offline")
         _ = try await home("panel-write")
-        let boardsBefore = try XCTUnwrap((try await home("routing-state", method: "GET"))["readings"] as? [String: Any])["boards"] as? Int
+        let before = try await home("routing-state", method: "GET")
+        let boardsBefore = try XCTUnwrap(before["readings"] as? [String: Any])["boards"] as? Int
         _ = try await home("online")
         XCTAssertTrue(tally(41).waitForPresence(timeout: 30), app.debugDescription)
-        let boardsAfter = try XCTUnwrap((try await home("routing-state", method: "GET"))["readings"] as? [String: Any])["boards"] as? Int
+        let after = try await home("routing-state", method: "GET")
+        let boardsAfter = try XCTUnwrap(after["readings"] as? [String: Any])["boards"] as? Int
         XCTAssertGreaterThan(try XCTUnwrap(boardsAfter), try XCTUnwrap(boardsBefore), "The phone came back with a re-read, not a replay")
         tapOnPhone(add, repeatDiscarded: false)
         XCTAssertTrue(tally(42).waitForPresence(timeout: 20), app.debugDescription)
