@@ -98,3 +98,4 @@ The Jcode change is the queue's first user.
 Its items go in the order its commits were made, one concern each: the runtime beside Pi, its config line, its docs, its tests.
 Each gets its own intent and the command that proves it on a new base, and its `retires` names the upstream change that will make it unnecessary, such as the fence merging upstream.
 Once an item's change merges upstream, the next update names the commit that carries it and skips it, and `pnpm local:patches drop <name>` retires it for good.
+The skip is decided by the commits the update moves over: an item still in the queue after its change has moved into history applies again on the update after that, so drop it once upstream carries it.
