@@ -1,6 +1,6 @@
 import { inLanguage } from "@shared/i18n/current";
-import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import * as m from "@shared/i18n/messages.generated";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import type { UpdateStatus } from "@shared/update";
 import {
   UPDATE_LATER,
