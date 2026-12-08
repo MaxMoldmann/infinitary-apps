@@ -7135,6 +7135,8 @@
 "updateSourceNotAsked" = "Infinitary はアップデートを引き渡せなかったため、何も変わっていません。";
 "updateSourceNotMoved" = "このコピーは %2$@ へ進めなかったため、%1$@ のままです。";
 "updateSourceNothingToTake" = "このコピーがいま取り込めるアップデートはありません。";
+"updateSourcePatchStopped" = "%3$@ は %1$@ で適用できなかったため、このコピーは実行していた状態に戻りました。これは %2$@ ためのものです。";
+"updateSourcePatchUnproven" = "%2$@ は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは %1$@ ためのものです。";
 "updateSourceUpToDate" = "%1$@ と同じ状態です。";
 "updateStartReturned" = "キューに戻りました - 開始する前に %1$@ の Infinitary をアップデートする必要があります。アップデートされると自動で開始します";
 "updateStartWaits" = "%1$@ は %3$@ の Infinitary がアップデートされるのを待っています。アップデートされると自動で開始し、代わりに %2$@ で実行されることはありません。";

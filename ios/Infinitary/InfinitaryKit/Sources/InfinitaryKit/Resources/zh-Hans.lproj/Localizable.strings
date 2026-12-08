@@ -7135,6 +7135,8 @@
 "updateSourceNotAsked" = "Infinitary 无法移交这次更新，因此没有任何改动。";
 "updateSourceNotMoved" = "这份副本无法前移到 %2$@，因此仍停留在 %1$@。";
 "updateSourceNothingToTake" = "这份副本现在没有可以采用的更新。";
+"updateSourcePatchStopped" = "%3$@ 在 %1$@ 处无法应用，因此这份副本回到了它原先运行的状态。它是为了%2$@。";
+"updateSourcePatchUnproven" = "%2$@ 已应用，但它的检查失败，因此这份副本回到了它原先运行的状态。它是为了%1$@。";
 "updateSourceUpToDate" = "已与 %1$@ 保持同步。";
 "updateStartReturned" = "已回到队列 - %1$@ 上的 Infinitary 需要先更新才能开始；更新后它会自己开始";
 "updateStartWaits" = "%1$@ 在等 %3$@ 上的 Infinitary 更新。更新后它会自己开始，绝不会改在%2$@上运行。";

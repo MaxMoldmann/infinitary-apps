@@ -7135,6 +7135,8 @@
 "updateSourceNotAsked" = "Infinitary could not hand the update over, so nothing changed.";
 "updateSourceNotMoved" = "This copy could not move forward to %2$@, so it stayed on %1$@.";
 "updateSourceNothingToTake" = "There is no update this copy can take now.";
+"updateSourcePatchStopped" = "%3$@ did not apply at %1$@, so this copy went back to what it ran. It is there to %2$@.";
+"updateSourcePatchUnproven" = "%2$@ applied, but its check failed, so this copy went back to what it ran. It is there to %1$@.";
 "updateSourceUpToDate" = "Up to date with %1$@.";
 "updateStartReturned" = "returned to the queue - Infinitary on %1$@ must be updated before it can start; it starts by itself once it is";
 "updateStartWaits" = "%1$@ waits for Infinitary on %3$@ to be updated. It starts by itself once it is, and never runs on %2$@ instead.";

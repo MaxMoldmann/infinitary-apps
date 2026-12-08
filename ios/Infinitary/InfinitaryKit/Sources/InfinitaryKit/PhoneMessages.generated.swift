@@ -7394,6 +7394,9 @@ public enum PhoneMessages {
     public static func `updateSourceNotAsked`() -> String { PhoneWords.format("updateSourceNotAsked", []) }
     public static func `updateSourceNotMoved`(`from`: String, `to`: String) -> String { PhoneWords.format("updateSourceNotMoved", [`from`, `to`]) }
     public static func `updateSourceNothingToTake`() -> String { PhoneWords.format("updateSourceNothingToTake", []) }
+    public static func `updateSourcePatchStopped`(`files`: String, `intent`: String, `item`: String) -> String { PhoneWords.format("updateSourcePatchStopped", [`files`, `intent`, `item`]) }
+    public static func `updateSourcePatchUnproven`(`intent`: String, `item`: String) -> String { PhoneWords.format("updateSourcePatchUnproven", [`intent`, `item`]) }
+    public static func `updateSourcePatches`(`count`: Int) -> String { PhoneWords.format("updateSourcePatches", [`count`]) }
     public static func `updateSourceStillAvailable`(`branch`: String, `commit`: String, `count`: Int) -> String { PhoneWords.format("updateSourceStillAvailable", [`branch`, `commit`, `count`]) }
     public static func `updateSourceUpToDate`(`branch`: String) -> String { PhoneWords.format("updateSourceUpToDate", [`branch`]) }
     public static func `updateStartReturned`(`name`: String) -> String { PhoneWords.format("updateStartReturned", [`name`]) }
@@ -14930,6 +14933,9 @@ extension PhoneWords {
         "updateSourceNotAsked": [],
         "updateSourceNotMoved": ["from", "to"],
         "updateSourceNothingToTake": [],
+        "updateSourcePatchStopped": ["files", "intent", "item"],
+        "updateSourcePatchUnproven": ["intent", "item"],
+        "updateSourcePatches": ["count"],
         "updateSourceStillAvailable": ["branch", "commit", "count"],
         "updateSourceUpToDate": ["branch"],
         "updateStartReturned": ["name"],
@@ -15329,6 +15335,7 @@ extension PhoneWords {
         "uiTaskResourceRunProgramEnded": "processes",
         "uiTaskResourceRunWaited": "minutes",
         "updateSourceAvailable": "count",
+        "updateSourcePatches": "count",
         "updateSourceStillAvailable": "count",
         "wrappedRunUnit": "count",
     ]

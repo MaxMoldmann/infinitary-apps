@@ -42,9 +42,20 @@ export const starterOutcomeSchema = z.discriminatedUnion("outcome", [
     to: commitSchema,
     /**
      * Where it stopped: `move` left the copy where it was, `install` and
-     * `build` returned it to `from` after the copy had moved.
+     * `build` returned it to `from` after the copy had moved, and `patches`
+     * returned it to `from` when one of its local patches did not come across
+     * (docs/local-patches.md).
      */
-    step: z.enum(["move", "install", "build"]),
+    step: z.enum(["move", "install", "build", "patches"]),
+    /** The local patch the update stopped on, when it stopped at one. */
+    patch: z
+      .object({
+        name: z.string(),
+        files: z.array(z.string()),
+        intent: z.string(),
+        reason: z.enum(["conflict", "prove", "install"]),
+      })
+      .optional(),
   }),
 ]);
 export type StarterOutcome = z.infer<typeof starterOutcomeSchema>;
@@ -58,12 +69,26 @@ export const starterSessionSchema = z.object({
   edited: z.boolean(),
   /** The SHA-256 of `pnpm-lock.yaml` at that start, in hex. */
   lockDigest: z.string(),
+  /**
+   * The local patch queue this copy carries (docs/local-patches.md): how
+   * many items it holds and their digest, so the app can offer an update
+   * across them and name the queue it offered.
+   */
+  patches: z.object({ digest: z.string(), count: z.number().int().min(0) }).optional(),
   last: starterOutcomeSchema.optional(),
 });
 export type StarterSession = z.infer<typeof starterSessionSchema>;
 
-/** The update the app asks of the starter: move the copy from `from` forward to `to`. */
-export const sourceUpdateRequestSchema = z.object({ from: commitSchema, to: commitSchema });
+/**
+ * The update the app asks of the starter: move the copy from `from` forward
+ * to `to`, re-applying the local patch queue when the copy carries one, by
+ * the digest the app offered on.
+ */
+export const sourceUpdateRequestSchema = z.object({
+  from: commitSchema,
+  to: commitSchema,
+  patches: z.string().optional(),
+});
 export type SourceUpdateRequest = z.infer<typeof sourceUpdateRequestSchema>;
 
 /** Replaces a file whole, so a reader never sees half of it. */
