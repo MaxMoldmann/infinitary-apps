@@ -361,6 +361,8 @@ export async function updateQueue(
           : "An update is under way in this copy.",
     };
   const from = (await deps.git(["rev-parse", "HEAD"])).trim();
+  // A queue copied into this copy from elsewhere is kept untracked here too.
+  if (itemPaths(deps.root).length > 0) await keepQueueUntracked(deps);
   // Read before the fetch, so the item upstream already carries is found in what the fetch brought.
   const following = await followedCommit(deps);
   const target = await targetCommit(deps, options);

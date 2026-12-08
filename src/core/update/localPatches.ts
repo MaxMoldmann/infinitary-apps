@@ -189,6 +189,5 @@ export function queueSummary(root: string): { count: number; digest: string } {
  * app from offering an update that would drop it.
  */
 export function queueCarriesHead(root: string, head: string): boolean {
-  const state = readQueueState(root);
-  return state?.good !== null && state?.good !== undefined && state.good.head === head;
+  return readQueueState(root)?.good?.head === head;
 }
