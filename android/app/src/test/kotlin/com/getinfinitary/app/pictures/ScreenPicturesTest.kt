@@ -47,7 +47,7 @@ class ScreenPicturesTest(private val screen: PicturedScreen, private val variant
 
     private object Xhdpi : RoborazziComposeSetupOption {
         override fun configure(configBuilder: RoborazziComposeSetupOption.ConfigBuilder) {
-            configBuilder.addRobolectricQualifier("xhdpi")
+            configBuilder.addRobolectricQualifier("mdpi")
         }
     }
 
