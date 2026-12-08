@@ -66,19 +66,42 @@ for (const signal of ["SIGTERM", "SIGHUP"] as const)
     child?.kill(signal);
   });
 
+/**
+ * Git in the copy, answering its output; `input` becomes its standard input,
+ * which the local patch queue's `git patch-id` reads (docs/local-patches.md).
+ */
+function gitIn(args: string[], input?: string): Promise<string> {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
+  if (input === undefined)
+    return promisify(execFile)("git", ["-C", root, ...args], { env, maxBuffer: 16 * 1024 * 1024 }).then(
+      (answer) => answer.stdout,
+    );
+  return new Promise((done, fail) => {
+    const child = spawn("git", ["-C", root, ...args], { env });
+    let out = "";
+    let err = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      out += chunk.toString();
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      err += chunk.toString();
+    });
+    child.once("error", fail);
+    child.once("close", (code) =>
+      code === 0 ? done(out) : fail(new Error(err.trim() || `git ${args.join(" ")} answered ${code}`)),
+    );
+    child.stdin.end(input);
+  });
+}
+
 let code = 1;
 try {
   code = await runDevStarter({
     root,
     session,
-    git: async (args) =>
-      (
-        await promisify(execFile)("git", ["-C", root, ...args], {
-          env: { ...process.env, GIT_TERMINAL_PROMPT: "0" },
-          maxBuffer: 16 * 1024 * 1024,
-        })
-      ).stdout,
+    git: (args, input) => gitIn(args, input),
     install: () => run(pnpm[0], [...pnpm[1], "install", "--frozen-lockfile"]),
+    lockfile: () => run(pnpm[0], [...pnpm[1], "install", "--lockfile-only"]),
     prepare: () => run(pnpm[0], [...pnpm[1], "run", "predev"]),
     start: (updates) =>
       run(

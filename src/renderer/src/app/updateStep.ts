@@ -170,7 +170,7 @@ export function updateStep(
       primary: { action: "check", label: UPDATE_WORDS.retry, disabled: pressed.busy },
       ...(fromSource(status) ? {} : { secondary: releasesPage() }),
     };
-  const found = status.notice === undefined ? null : nothingNewerWords(status);
+  const found = status.notice === undefined ? null : withPatches(nothingNewerWords(status), status);
   return {
     state: "current",
     line: statusProblem ?? (found && checked ? `${found} ${checked}` : found),
@@ -204,7 +204,7 @@ function offeredStep(
   };
   const found = checkFailed
     ? `${updateWorded(UPDATE_PROBLEMS.checkFailed)} ${stillAvailable(status, version)}`
-    : [available(status, version), read.checked].filter(Boolean).join(" ");
+    : [withPatches(available(status, version), status), read.checked].filter(Boolean).join(" ");
   // The version in the line opens its page; a source commit's only where that page exists.
   const linked = fromSource(status) && !status.releaseUrl ? {} : { version };
   const offer = { ...linked, ...(status.upgradeCommand ? { command: status.upgradeCommand } : {}) };
@@ -283,6 +283,15 @@ const SOURCE_HELD = {
   edited: () => m.updateSourceEdited(),
   ahead: (branch: string) => m.updateSourceAhead({ branch }),
 } as const;
+
+/**
+ * A copy that keeps its own changes as local patches says so in the row that
+ * offers its update, since the update re-applies them (docs/local-patches.md).
+ */
+function withPatches(line: string, status: UpdateStatus): string {
+  const count = status.source?.patches ?? 0;
+  return count > 0 ? `${line} ${m.updateSourcePatches({ count })}` : line;
+}
 
 /** What a read found, as a release or, for a copy run from source, as newer commits. */
 function available(status: UpdateStatus, version: string): string {
