@@ -4,9 +4,9 @@ import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { describe, expect, it, vi } from "vitest";
+import { execGit, saveQueue } from "../../../scripts/local-patches.ts";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { StarterSession } from "./devStarter";
-import { execGit, saveQueue } from "../../../scripts/local-patches.ts";
 import { queueDigest } from "./localPatches";
 import { compareUrlOf, createSourceUpdateChecker } from "./sourceUpdates";
 import { type CrewWorkForUpdate, createUpdateSaving } from "./updateWork";
@@ -220,7 +220,7 @@ describe("a copy run from source", () => {
       },
     });
     expect((await updates.checkNow()).source?.behind).toBe(0);
-    let letGo = () => undefined as void;
+    let letGo: () => void = () => undefined;
     hold = new Promise<void>((resolve) => {
       letGo = resolve;
     });
