@@ -6017,6 +6017,8 @@
 "updateSourceNotAsked" = "Infinitary 無法交出這次更新，因此沒有任何變更。";
 "updateSourceNotMoved" = "這份副本無法往前移到 %2$@，因此仍停在 %1$@。";
 "updateSourceNothingToTake" = "這份副本現在沒有可以採用的更新。";
+"updateSourcePatchStopped" = "%3$@ 在 %1$@ 處無法套用，因此這份副本回到它原先執行的狀態。它是為了%2$@。";
+"updateSourcePatchUnproven" = "%2$@ 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了%1$@。";
 "updateSourceUpToDate" = "已與 %1$@ 同步。";
 "updateWindowsChannelNotPutBack" = "Infinitary 無法還原先前使用的更新通道，請在 設定 → 一般 中檢查通道。";
 "updateWindowsInstallFailed" = "安裝程式在完成前停止，因此保留了這份副本。";

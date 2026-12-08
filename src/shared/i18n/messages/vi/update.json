@@ -27,6 +27,12 @@
   "updateSourceNotAsked": "Infinitary không thể chuyển giao bản cập nhật, nên chưa có gì thay đổi.",
   "updateSourceNotMoved": "Bản sao này không thể tiến lên {to}, nên vẫn ở {from}.",
   "updateSourceNothingToTake": "Hiện không có bản cập nhật nào mà bản sao này có thể nhận.",
+  "updateSourcePatchStopped": "{item} không áp dụng được ở {files}, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để {intent}.",
+  "updateSourcePatchUnproven": "{item} đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "other": "Bản sao này mang {count} bản vá cục bộ, và áp dụng lại chúng sau khi cập nhật."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "other": "{branch} vẫn còn {count} commit mới hơn, tới {commit}."

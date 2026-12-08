@@ -1,0 +1,777 @@
+#!/usr/bin/env node
+/**
+ * The local patch queue's tool (docs/local-patches.md): a copy of the
+ * project run from source keeps the changes of its own as named patches in
+ * `local-patches/` and re-applies them after each update, so `pnpm dev`'s
+ * Update and restart moves the copy forward with its changes carried.
+ *
+ *   pnpm local:patches save <name> --intent <phrase> [--prove <command>] [--retires <how>]
+ *   pnpm local:patches update [--to <commit>] [--no-prove] [--no-install] [--rollback]
+ *   pnpm local:patches status
+ *   pnpm local:patches continue
+ *   pnpm local:patches abort
+ *   pnpm local:patches back
+ *   pnpm local:patches drop <name>
+ *
+ * The folder is untracked, and the tool adds it to `.git/info/exclude`, so
+ * no tracked file changes and an upstream update never sees it. Each item is
+ * one concern: a mailbox patch and a metadata file naming its intent, the
+ * files it touches, the command that proves it and how upstream will make it
+ * obsolete. `update` fetches the followed branch, resets the copy to its new
+ * commit and applies each item with `git am -3`, so git's three-way merge
+ * does the carrying. A lockfile's hunk is never carried: an item that
+ * changes packages has its lockfile regenerated instead. An item the new
+ * commit already carries is skipped, named by the commit that carries it.
+ * A conflict stops the update naming the item, its file and its intent, and
+ * `continue` finishes it once the person has resolved it; `abort` puts the
+ * copy back exactly as it was, and `back` returns to the last good state.
+ *
+ * The queue is the only state: `local-patches/` copied aside and put back
+ * makes an update run the same way again.
+ */
+import { execFile, spawn } from "node:child_process";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  emptyState,
+  isLockfile,
+  isPackagePath,
+  itemPaths,
+  LOCAL_PATCH_ITEMS,
+  LOCAL_PATCH_STATE,
+  type LocalPatchItem,
+  type LocalPatchState,
+  queueDir,
+  readQueue,
+  readQueueState,
+} from "../src/core/update/localPatches.ts";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+
+/** What the tool runs, given to it so tests can stand in for git, install and prove. */
+export type QueueDeps = {
+  /** The copy of the project the queue belongs to. */
+  root: string;
+  /** Git in the copy; `input` becomes its standard input. */
+  git: (args: string[], input?: string) => Promise<string>;
+  /** Regenerates the lockfile after an item that changes packages; its exit code. */
+  install: () => Promise<number>;
+  /** Runs a command in the copy, as a person's proving command runs; its exit code. */
+  prove: (command: string) => Promise<number>;
+  /** A line for the person at the terminal. */
+  say: (line: string) => void;
+};
+
+type Outcome =
+  | {
+      ok: true;
+      from: string;
+      to: string;
+      applied: string[];
+      retired: { name: string; commit: string }[];
+      packages: boolean;
+    }
+  | {
+      ok: false;
+      reason: "busy" | "nothing" | "move" | "conflict" | "prove" | "install";
+      message: string;
+      name?: string;
+      files?: string[];
+      intent?: string;
+    };
+
+const short = (commit: string) => commit.slice(0, 7);
+
+async function quiet(deps: QueueDeps, args: string[]): Promise<string | null> {
+  try {
+    return (await deps.git(args)).trim();
+  } catch {
+    return null;
+  }
+}
+
+function writeWhole(path: string, text: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, text);
+}
+
+function writeState(root: string, state: LocalPatchState): void {
+  writeWhole(join(queueDir(root), LOCAL_PATCH_STATE), `${JSON.stringify(state, null, 2)}\n`);
+}
+
+/**
+ * Keeps the queue out of git in this copy alone, so it is never committed
+ * and no upstream update carries it: `.git/info/exclude` is the copy's own
+ * file and is never fetched.
+ */
+async function keepQueueUntracked(deps: QueueDeps): Promise<void> {
+  const gitDir = (await deps.git(["rev-parse", "--absolute-git-dir"])).trim();
+  const path = join(gitDir, "info", "exclude");
+  const line = "local-patches/";
+  const text = existsSync(path) ? readFileSync(path, "utf8") : "";
+  if (text.split(/\r?\n/).includes(line)) return;
+  writeWhole(path, `${text}${text && !text.endsWith("\n") ? "\n" : ""}${line}\n`);
+}
+
+/**
+ * git's patch id for a mailbox patch's commits, one per commit: the same
+ * id an upstream commit with the same change has, whatever its base, which
+ * is how an item upstream already carries is found.
+ */
+export async function patchIds(deps: QueueDeps, text: string): Promise<string[]> {
+  const out = await deps.git(["patch-id", "--stable"], text);
+  return out
+    .split("\n")
+    .map((line) => line.trim().split(/\s+/)[0] ?? "")
+    .filter((id) => /^[a-f0-9]{40,64}$/.test(id));
+}
+
+/** Each upstream commit by the patch id of the change it makes, over `range`. */
+export async function upstreamPatchIds(deps: QueueDeps, range: string): Promise<Map<string, string>> {
+  const found = new Map<string, string>();
+  let log: string;
+  try {
+    log = await deps.git(["log", "--no-merges", "-p", range]);
+  } catch {
+    return found;
+  }
+  const out = await deps.git(["patch-id", "--stable"], log);
+  for (const line of out.split("\n")) {
+    const [id, commit] = line.trim().split(/\s+/);
+    if (id && commit) found.set(id, commit);
+  }
+  return found;
+}
+
+/**
+ * A mailbox patch without its lockfile hunks: the lockfile is regenerated
+ * against the new base instead of merged, since it changes on both sides of
+ * almost every upstream commit.
+ */
+export function withoutLockfileHunks(patch: string): string {
+  const lines = patch.split("\n");
+  const kept: string[] = [];
+  let skipping = false;
+  for (const line of lines) {
+    if (line.startsWith("diff --git ")) {
+      const path = /^diff --git a\/(.+?) b\//.exec(line)?.[1] ?? "";
+      skipping = isLockfile(path);
+    } else if (skipping && (/^-- $/.test(line) || /^From [a-f0-9]{7,} /.test(line))) {
+      skipping = false;
+    }
+    if (!skipping) kept.push(line);
+  }
+  return kept.join("\n");
+}
+
+/** The tracked files a failed apply left in conflict, or the item's own when git names none. */
+async function conflictFiles(deps: QueueDeps, files: string[]): Promise<string[]> {
+  const unmerged = await quiet(deps, ["diff", "--name-only", "--diff-filter=U"]);
+  return unmerged ? unmerged.split("\n") : files;
+}
+
+async function upstreamOf(deps: QueueDeps): Promise<{ remote: string; merge: string; branch: string } | null> {
+  const branch = await quiet(deps, ["symbolic-ref", "--quiet", "--short", "HEAD"]);
+  if (!branch) return null;
+  const remote = await quiet(deps, ["config", `branch.${branch}.remote`]);
+  const merge = await quiet(deps, ["config", `branch.${branch}.merge`]);
+  return remote && merge ? { remote, merge, branch } : null;
+}
+
+/** The commit `@{upstream}` names now, or null on a copy following no branch. */
+async function followedCommit(deps: QueueDeps): Promise<string | null> {
+  return quiet(deps, ["rev-parse", "--verify", "@{upstream}"]);
+}
+
+/**
+ * Puts the copy back where the update found it, exactly: git's apply
+ * abandoned, the head reset to the saved commit. The queue files never
+ * change during an update, so this is the whole of it.
+ */
+async function restoreSaved(deps: QueueDeps, state: LocalPatchState): Promise<boolean> {
+  if (!state.saved) return false;
+  await quiet(deps, ["am", "--abort"]);
+  await deps.git(["reset", "--hard", "--quiet", state.saved.head]);
+  writeState(deps.root, {
+    ...state,
+    phase: "idle",
+    saved: null,
+    stopped: null,
+  });
+  return true;
+}
+
+/** Resolves the commit an update moves to: the followed branch's, fetched, or the one named. */
+async function targetCommit(deps: QueueDeps, options: { to?: string }): Promise<string | null> {
+  if (options.to) {
+    return options.to === "FETCH_HEAD"
+      ? (await deps.git(["rev-parse", "FETCH_HEAD"])).trim()
+      : (await deps.git(["rev-parse", "--verify", `${options.to}^{commit}`])).trim();
+  }
+  const following = await upstreamOf(deps);
+  if (!following) return null;
+  await deps.git(["fetch", "--quiet", "--no-tags", following.remote, following.merge]);
+  return (await deps.git(["rev-parse", "FETCH_HEAD"])).trim();
+}
+
+type ApplyOptions = {
+  from: string;
+  target: string;
+  upstream: string;
+  start: number;
+  prove: boolean;
+  install: boolean;
+  /** The starter's update puts the copy back when an item conflicts; the terminal leaves it to resolve. */
+  rollbackOnConflict: boolean;
+};
+
+/**
+ * Applies the queue's items from `start` on, proving each one, and records
+ * the state the copy ends in. A conflict, a failing install or a failing
+ * proving command stops it: the copy then holds what the update put there
+ * until the person continues it or puts it back.
+ */
+async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: ApplyOptions): Promise<Outcome> {
+  const items = readQueue(deps.root);
+  const paths = itemPaths(deps.root);
+  const carried = await upstreamPatchIds(deps, `${options.upstream}..${options.target}`);
+  const applied: string[] = [];
+  const retired: { name: string; commit: string }[] = [];
+  let packages = false;
+  let next = options.start;
+
+  const stop = async (failure: Extract<Outcome, { ok: false }>, rollback: boolean): Promise<Outcome> => {
+    const stopped: LocalPatchState["stopped"] = failure.name
+      ? {
+          name: failure.name,
+          files: failure.files ?? [],
+          intent: failure.intent ?? "",
+          reason: failure.reason === "conflict" ? "conflict" : failure.reason === "prove" ? "prove" : "install",
+        }
+      : null;
+    if (rollback) {
+      await restoreSaved(deps, { ...state, stopped });
+      return failure;
+    }
+    writeState(deps.root, {
+      ...state,
+      phase: stopped ? "stopped" : "updating",
+      stopped,
+      retired: Object.fromEntries(retired.map((item) => [item.name, item.commit])),
+    });
+    return failure;
+  };
+
+  for (; next < items.length; next++) {
+    const item = items[next];
+    const path = paths[next];
+    if (!item || !path) continue;
+    const ids = await patchIds(deps, readFileSync(path.patch, "utf8"));
+    const carries = ids.map((id) => carried.get(id)).find((commit) => commit !== undefined);
+    if (carries) {
+      retired.push({ name: item.name, commit: carries });
+      deps.say(`${item.name} is already in ${short(options.target)}, carried by ${short(carries)}: skipped.`);
+      continue;
+    }
+    deps.say(`Applying ${item.name}.`);
+    try {
+      await deps.git(["am", "-3", "--quiet", path.patch]);
+    } catch {
+      const files = await conflictFiles(deps, item.files);
+      deps.say(`${item.name} did not apply: ${files.join(", ") || "a file it touches"}.`);
+      deps.say(`It is there to ${item.intent}.`);
+      deps.say(
+        options.rollbackOnConflict
+          ? "This copy goes back to what it ran."
+          : `Resolve the conflict, stage it, then run pnpm local:patches continue; pnpm local:patches abort puts the copy back as it was.`,
+      );
+      return stop(
+        { ok: false, reason: "conflict", message: `${item.name} did not apply`, name: item.name, files, intent: item.intent },
+        options.rollbackOnConflict,
+      );
+    }
+    applied.push(item.name);
+    if (item.packages) {
+      packages = true;
+      if (options.install) {
+        deps.say("The item changes packages, so the lockfile is regenerated.");
+        if ((await deps.install()) !== 0) {
+          const failure: Outcome = {
+            ok: false,
+            reason: "install",
+            message: `Installing packages after ${item.name} failed`,
+            name: item.name,
+            files: item.files,
+            intent: item.intent,
+          };
+          return stop(failure, true);
+        }
+        await deps.git(["add", "-A"]);
+        if (await quiet(deps, ["diff", "--cached", "--name-only"]))
+          await deps.git(["commit", "--amend", "--no-edit", "--quiet"]);
+      }
+    }
+    if (item.prove && options.prove) {
+      deps.say(`Proving ${item.name}: ${item.prove}`);
+      if ((await deps.prove(item.prove)) !== 0) {
+        const failure: Outcome = {
+          ok: false,
+          reason: "prove",
+          message: `${item.name} applied but its proving command failed`,
+          name: item.name,
+          files: item.files,
+          intent: item.intent,
+        };
+        deps.say(`Its proving command failed, so this copy goes back to what it ran.`);
+        await restoreSaved(deps, { ...state, stopped: null });
+        return failure;
+      }
+    }
+  }
+
+  const head = (await deps.git(["rev-parse", "HEAD"])).trim();
+  writeState(deps.root, {
+    version: 1,
+    phase: "idle",
+    good: { upstream: options.target, head },
+    saved: null,
+    stopped: null,
+    retired: Object.fromEntries(retired.map((item) => [item.name, item.commit])),
+  });
+  return { ok: true, from: options.from, to: options.target, applied, retired, packages };
+}
+
+/**
+ * Moves the copy to the followed branch's new commit and carries the queue
+ * across it: the whole of Update and restart on a copy that carries patches.
+ */
+export async function updateQueue(
+  deps: QueueDeps,
+  options: { to?: string; prove?: boolean; install?: boolean; rollbackOnConflict?: boolean } = {},
+): Promise<Outcome> {
+  const state = readQueueState(deps.root) ?? emptyState();
+  if (state.phase !== "idle")
+    return {
+      ok: false,
+      reason: "busy",
+      message:
+        state.phase === "stopped"
+          ? "An update is stopped at a patch: continue it or abort it first."
+          : "An update is under way in this copy.",
+    };
+  const from = (await deps.git(["rev-parse", "HEAD"])).trim();
+  // Read before the fetch, so the item upstream already carries is found in what the fetch brought.
+  const following = await followedCommit(deps);
+  const target = await targetCommit(deps, options);
+  if (!target) return { ok: false, reason: "move", message: "This copy follows no branch to update from." };
+  const before = following ?? (await quiet(deps, ["merge-base", from, target])) ?? from;
+  const edited = (await quiet(deps, ["--no-optional-locks", "status", "--porcelain", "--untracked-files=no"])) ?? "";
+  if (edited !== "") return { ok: false, reason: "move", message: "This copy has edited files, so nothing was moved." };
+
+  if (target === from) {
+    deps.say(`This copy is already at ${short(from)}.`);
+    writeState(deps.root, { ...state, phase: "idle", good: { upstream: before, head: from }, saved: null, stopped: null });
+    return { ok: true, from, to: from, applied: [], retired: [], packages: false };
+  }
+
+  deps.say(`Updating this copy from ${short(from)} to ${short(target)}.`);
+  // Recorded before anything moves, so a copy left mid-update can be put back exactly.
+  const updating: LocalPatchState = {
+    ...state,
+    phase: "updating",
+    saved: { head: from, upstream: before, target },
+    stopped: null,
+    retired: {},
+  };
+  writeState(deps.root, updating);
+  // This copy's own git config alone: a resolution made once resolves itself next time.
+  await quiet(deps, ["config", "rerere.enabled", "true"]);
+  await quiet(deps, ["config", "rerere.autoupdate", "true"]);
+  try {
+    await deps.git(["reset", "--hard", "--quiet", target]);
+  } catch (error) {
+    await restoreSaved(deps, updating);
+    return { ok: false, reason: "move", message: `This copy could not move to ${short(target)}: ${String(error)}` };
+  }
+  return applyFrom(deps, updating, {
+    from,
+    target,
+    upstream: before,
+    start: 0,
+    prove: options.prove ?? true,
+    install: options.install ?? true,
+    rollbackOnConflict: options.rollbackOnConflict ?? false,
+  });
+}
+
+/**
+ * Saves the copy's own commits as one queue item: its mailbox patch, its
+ * metadata, and the state naming what the copy holds now.
+ */
+export async function saveQueue(
+  deps: QueueDeps,
+  input: { name: string; intent: string; prove: string; retires: string; from?: string },
+): Promise<{ ok: true; name: string; file: string; files: string[] } | { ok: false; message: string }> {
+  const state = readQueueState(deps.root) ?? emptyState();
+  if (state.phase !== "idle")
+    return { ok: false, message: "An update is under way or stopped at a patch; finish it first." };
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(input.name))
+    return { ok: false, message: "A name is a few lowercase words joined by hyphens, such as jcode-runtime." };
+  if (!input.intent.trim()) return { ok: false, message: "Say what the change is for, with --intent." };
+  if (!input.retires.trim()) return { ok: false, message: "Say how upstream retires it, with --retires." };
+  const paths = itemPaths(deps.root);
+  if (paths.some((item) => item.name.replace(/^\d+-/, "") === input.name))
+    return { ok: false, message: `The queue already holds ${input.name}.` };
+  const upstream = input.from ?? (await followedCommit(deps));
+  if (!upstream)
+    return { ok: false, message: "This copy follows no branch, so it has no upstream to save its changes against." };
+  const base = (await deps.git(["merge-base", upstream, "HEAD"])).trim();
+  const commits = (await deps.git(["rev-list", "--reverse", `${base}..HEAD`])).trim();
+  if (!commits) return { ok: false, message: "This copy has no commits of its own to save." };
+  const files = (await deps.git(["diff", "--name-only", base, "HEAD"])).trim().split("\n").filter(Boolean);
+  const stamped = (await deps.git(["format-patch", "--no-signature", "--stdout", `${base}..HEAD`])).trimEnd();
+  const patch = withoutLockfileHunks(stamped);
+  const saved: LocalPatchItem = {
+    name: input.name,
+    intent: input.intent.trim(),
+    files,
+    prove: input.prove.trim(),
+    retires: input.retires.trim(),
+    packages: files.some(isPackagePath),
+    commits: [],
+  };
+  const ids = await patchIds(deps, patch);
+  const subjects = (await deps.git(["log", "--format=%s", "--reverse", `${base}..HEAD`])).trim().split("\n");
+  saved.commits = ids.map((patchId, index) => ({ subject: subjects[index] ?? "", patchId }));
+  const number = String(paths.length + 1).padStart(2, "0");
+  const stem = `${number}-${input.name}`;
+  const dir = join(queueDir(deps.root), LOCAL_PATCH_ITEMS);
+  writeWhole(join(dir, `${stem}.patch`), `${patch}\n`);
+  writeWhole(join(dir, `${stem}.json`), `${JSON.stringify(saved, null, 2)}\n`);
+  await keepQueueUntracked(deps);
+  writeState(deps.root, {
+    ...state,
+    phase: "idle",
+    good: { upstream, head: (await deps.git(["rev-parse", "HEAD"])).trim() },
+  });
+  return { ok: true, name: input.name, file: stem, files };
+}
+
+/**
+ * Finishes a stopped update once its conflict is resolved: git applies the
+ * rest of the item, its proving command runs, and the queue continues.
+ */
+export async function continueQueue(
+  deps: QueueDeps,
+  options: { prove?: boolean; install?: boolean } = {},
+): Promise<Outcome> {
+  const state = readQueueState(deps.root);
+  if (!state || state.phase !== "stopped" || !state.stopped)
+    return { ok: false, reason: "nothing", message: "No update is stopped at a patch." };
+  if (state.stopped.reason !== "conflict")
+    return { ok: false, reason: "nothing", message: "This update did not stop at a conflict; run update again." };
+  const unmerged = await quiet(deps, ["diff", "--name-only", "--diff-filter=U"]);
+  if (unmerged)
+    return { ok: false, reason: "conflict", message: `Still in conflict: ${unmerged.split("\n").join(", ")}.` };
+  try {
+    await deps.git(["am", "--continue"], "");
+  } catch {
+    const files = await conflictFiles(deps, state.stopped.files);
+    writeState(deps.root, { ...state, stopped: { ...state.stopped, files } });
+    return {
+      ok: false,
+      reason: "conflict",
+      message: `${state.stopped.name} still does not apply`,
+      name: state.stopped.name,
+      files,
+      intent: state.stopped.intent,
+    };
+  }
+  const items = readQueue(deps.root);
+  const index = items.findIndex((item) => item.name === state.stopped?.name);
+  const item = items[index];
+  if (item?.prove && (options.prove ?? true)) {
+    deps.say(`Proving ${item.name}: ${item.prove}`);
+    if ((await deps.prove(item.prove)) !== 0) {
+      deps.say("Its proving command failed, so this copy goes back to what it ran.");
+      await restoreSaved(deps, { ...state, stopped: null });
+      return {
+        ok: false,
+        reason: "prove",
+        message: `${item.name} applied but its proving command failed`,
+        name: item.name,
+        files: item.files,
+        intent: item.intent,
+      };
+    }
+  }
+  const moved = state.saved;
+  if (!moved) return { ok: false, reason: "move", message: "This update does not say what it moved to." };
+  return applyFrom(deps, { ...state, phase: "updating" }, {
+    from: moved.head,
+    target: moved.target,
+    upstream: moved.upstream,
+    start: index + 1,
+    prove: options.prove ?? true,
+    install: options.install ?? true,
+    rollbackOnConflict: false,
+  });
+}
+
+/** Puts the copy back exactly where the stopped or failed update found it. */
+export async function abortQueue(deps: QueueDeps): Promise<{ ok: true } | { ok: false; message: string }> {
+  const state = readQueueState(deps.root);
+  if (!state || !state.saved) return { ok: false, message: "No update is under way in this copy." };
+  if (!(await restoreSaved(deps, state))) return { ok: false, message: "No state to put back." };
+  deps.say(`This copy is back at ${short(state.saved.head)}, as it was before the update.`);
+  return { ok: true };
+}
+
+/** Restores the last state an update finished in, whatever the copy holds now. */
+export async function backQueue(deps: QueueDeps): Promise<{ ok: true } | { ok: false; message: string }> {
+  const state = readQueueState(deps.root);
+  if (!state?.good) return { ok: false, message: "No update has finished in this copy yet, so there is nothing to go back to." };
+  await quiet(deps, ["am", "--abort"]);
+  await deps.git(["reset", "--hard", "--quiet", state.good.head]);
+  writeState(deps.root, { ...state, phase: "idle", saved: null, stopped: null });
+  deps.say(`This copy is back at ${short(state.good.head)}, the last state an update finished in.`);
+  return { ok: true };
+}
+
+/** Retires one item: its patch and metadata go, and the queue is applied again without it. */
+export async function dropQueue(
+  deps: QueueDeps,
+  name: string,
+  options: { prove?: boolean; install?: boolean } = {},
+): Promise<Outcome> {
+  const state = readQueueState(deps.root) ?? emptyState();
+  if (state.phase !== "idle") return { ok: false, reason: "busy", message: "Finish the update under way first." };
+  const path = itemPaths(deps.root).find((item) => item.name.replace(/^\d+-/, "") === name || item.name === name);
+  if (!path) return { ok: false, reason: "nothing", message: `The queue holds no ${name}.` };
+  rmSync(path.patch, { force: true });
+  rmSync(path.meta, { force: true });
+  deps.say(`${path.name.replace(/^\d+-/, "")} left the queue.`);
+  const base = state.good?.upstream ?? (await followedCommit(deps));
+  if (!base) return { ok: false, reason: "move", message: "This copy follows no branch to re-apply the queue onto." };
+  const from = (await deps.git(["rev-parse", "HEAD"])).trim();
+  const applying: LocalPatchState = {
+    ...state,
+    phase: "updating",
+    saved: { head: from, upstream: base, target: base },
+    stopped: null,
+  };
+  writeState(deps.root, applying);
+  await quiet(deps, ["am", "--abort"]);
+  await deps.git(["reset", "--hard", "--quiet", base]);
+  return applyFrom(deps, applying, {
+    from,
+    target: base,
+    upstream: base,
+    start: 0,
+    prove: options.prove ?? true,
+    install: options.install ?? true,
+    rollbackOnConflict: false,
+  });
+}
+
+/** What the queue holds and where the copy stands, item by item, for the person at the terminal. */
+export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; upstream: Map<string, string> }> {
+  const state = readQueueState(deps.root) ?? emptyState();
+  const items = readQueue(deps.root);
+  const paths = itemPaths(deps.root);
+  const lines: string[] = [];
+  const following = await upstreamOf(deps);
+  const upstream = following
+    ? await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`)
+    : new Map<string, string>();
+  const head = (await deps.git(["rev-parse", "HEAD"])).trim();
+  lines.push(`This copy is at ${short(head)}${following ? `, following ${following.branch}` : ""}.`);
+  lines.push(
+    state.good
+      ? `The last update finished at ${short(state.good.head)}, on ${short(state.good.upstream)}.`
+      : "No update has finished in this copy yet.",
+  );
+  if (state.phase === "stopped" && state.stopped)
+    lines.push(
+      `Stopped at ${state.stopped.name} (${state.stopped.files.join(", ")}): it is there to ${state.stopped.intent}.`,
+    );
+  else if (state.phase === "updating") lines.push("An update is under way.");
+  lines.push(`The queue holds ${items.length} ${items.length === 1 ? "item" : "items"}, in this order:`);
+  for (const [index, item] of items.entries()) {
+    const path = paths[index];
+    const ids = path ? await patchIds(deps, readFileSync(path.patch, "utf8")) : [];
+    const carries = ids.map((id) => upstream.get(id)).find((commit) => commit !== undefined);
+    lines.push(
+      [
+        `${path?.name ?? item.name}: ${item.intent}.`,
+        `Files: ${item.files.join(", ") || "none tracked"}.`,
+        item.prove ? `Proves: ${item.prove}.` : "No proving command.",
+        `Retires ${item.retires}.`,
+        carries ? `Upstream already carries it, in ${short(carries)}.` : "Upstream does not carry it yet.",
+      ].join(" "),
+    );
+  }
+  return { lines, upstream };
+}
+
+/** The command line, as `pnpm local:patches` runs it: a command, an optional name, then flags. */
+function parse(argv: string[]): { command: string; name: string; flags: Map<string, string | true> } {
+  const [command = "status", ...rest] = argv;
+  const flags = new Map<string, string | true>();
+  let name = "";
+  for (let index = 0; index < rest.length; index++) {
+    const word = rest[index] ?? "";
+    if (word.startsWith("--")) {
+      const at = word.indexOf("=");
+      if (at > 2) {
+        flags.set(word.slice(2, at), word.slice(at + 1));
+        continue;
+      }
+      const key = word.slice(2);
+      const next = rest[index + 1];
+      if (next !== undefined && !next.startsWith("--")) {
+        flags.set(key, next);
+        index++;
+      } else flags.set(key, true);
+    } else if (!name) name = word;
+  }
+  return { command, name, flags };
+}
+
+const flagText = (flags: Map<string, string | true>, key: string): string => {
+  const value = flags.get(key);
+  return typeof value === "string" ? value : "";
+};
+
+/** The tool as a person runs it in their copy. */
+export async function runLocalPatches(argv: string[], root: string = ROOT): Promise<number> {
+  const deps: QueueDeps = {
+    root,
+    git: execGit(root),
+    install: () => runCommand("pnpm", ["install", "--lockfile-only"], root),
+    prove: (command) => runShell(command, root),
+    say: (line) => console.log(line),
+  };
+  const { command, name, flags } = parse(argv);
+  const prove = !flags.has("no-prove");
+  const install = !flags.has("no-install");
+  switch (command) {
+    case "save": {
+      const saved = await saveQueue(deps, {
+        name,
+        intent: flagText(flags, "intent"),
+        prove: flagText(flags, "prove"),
+        retires: flagText(flags, "retires") || "when upstream makes the change itself",
+        ...(flagText(flags, "from") ? { from: flagText(flags, "from") } : {}),
+      });
+      if (!saved.ok) {
+        console.error(saved.message);
+        return 1;
+      }
+      deps.say(`${saved.file} saved: ${saved.files.length} files.`);
+      return 0;
+    }
+    case "update":
+    case "drop":
+    case "continue": {
+      const outcome =
+        command === "update"
+          ? await updateQueue(deps, {
+              to: flagText(flags, "to") || undefined,
+              prove,
+              install,
+              rollbackOnConflict: flags.has("rollback"),
+            })
+          : command === "drop"
+            ? await dropQueue(deps, name, { prove, install })
+            : await continueQueue(deps, { prove, install });
+      if (!outcome.ok) {
+        console.error(outcome.message);
+        return outcome.reason === "conflict" ? 2 : 1;
+      }
+      const retired = outcome.retired.map((item) => `${item.name} (upstream ${short(item.commit)})`);
+      deps.say(
+        `This copy is at ${short(outcome.to)} with ${outcome.applied.length} ${
+          outcome.applied.length === 1 ? "item" : "items"
+        } applied${retired.length ? `, and ${retired.join(", ")} skipped` : ""}.`,
+      );
+      return 0;
+    }
+    case "abort":
+    case "back": {
+      const answered = command === "abort" ? await abortQueue(deps) : await backQueue(deps);
+      if (!answered.ok) {
+        console.error(answered.message);
+        return 1;
+      }
+      return 0;
+    }
+    case "status": {
+      const { lines } = await statusQueue(deps);
+      for (const line of lines) deps.say(line);
+      return 0;
+    }
+    default: {
+      console.error(
+        "pnpm local:patches save <name> --intent <phrase> | update | continue | abort | back | status | drop <name>",
+      );
+      return 1;
+    }
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  process.exitCode = await runLocalPatches(process.argv.slice(2));
+}
+
+/** Runs one program in the copy, its output reaching the terminal; its exit code. */
+export function runCommand(file: string, args: string[], root: string): Promise<number> {
+  return new Promise((done) => {
+    const child = spawn(file, args, { cwd: root, stdio: "inherit", shell: process.platform === "win32" });
+    child.once("error", () => done(1));
+    child.once("close", (code) => done(code ?? 1));
+  });
+}
+
+/** Runs one command through this computer's shell; its exit code. */
+export function runShell(command: string, root: string): Promise<number> {
+  return new Promise((done) => {
+    const file = process.platform === "win32" ? "cmd" : "sh";
+    const args = process.platform === "win32" ? ["/c", command] : ["-c", command];
+    const child = spawn(file, args, { cwd: root, stdio: "inherit" });
+    child.once("error", () => done(1));
+    child.once("close", (code) => done(code ?? 1));
+  });
+}
+
+/** Git in the copy, as the tool's command line runs it. */
+export function execGit(root: string): (args: string[], input?: string) => Promise<string> {
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_EDITOR: "true" };
+  return (args, input) =>
+    input === undefined
+      ? new Promise((done, fail) =>
+          execFile(
+            "git",
+            ["-C", root, ...args],
+            { env, maxBuffer: 64 * 1024 * 1024 },
+            (error, stdout) => (error ? fail(error) : done(stdout)),
+          ),
+        )
+      : new Promise((done, fail) => {
+          const child = spawn("git", ["-C", root, ...args], { env });
+          let out = "";
+          let err = "";
+          child.stdout.on("data", (chunk: Buffer) => {
+            out += chunk.toString();
+          });
+          child.stderr.on("data", (chunk: Buffer) => {
+            err += chunk.toString();
+          });
+          child.once("error", fail);
+          child.once("close", (code) =>
+            code === 0 ? done(out) : fail(new Error(err.trim() || `git ${args.join(" ")} answered ${code}`)),
+          );
+          child.stdin.end(input);
+        });
+}

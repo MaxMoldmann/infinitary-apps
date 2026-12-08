@@ -238,6 +238,11 @@ The starter moves the copy forward only when it is still on the offered commit a
 It runs `pnpm install --frozen-lockfile` when the lockfile, `package.json`, `pnpm-workspace.yaml` or `patches/` changed, then `predev`, and starts the app again.
 A commit whose packages do not install, whose `predev` fails or whose app ends before its main process runs moves the copy back to the commit before, installs and prepares that one again, and starts it; the app then says why it went back.
 An app that crashes after its main process ran is not moved back.
+A copy that keeps changes of its own keeps them as a local patch queue (`docs/local-patches.md`).
+The starter writes the queue's digest and its count into the session, and the app offers Update and restart on such a copy when the copy's own commit is that queue applied, saying in the row how many patches it carries.
+The request names the digest it was offered on; the starter applies the queue on the new commit with the tool's own `update`, so each item's intent, proving command and retirement rule apply there too.
+A patch that does not come across puts the copy back where it ran, starts it again, and the update row names the patch, its file and what it is for.
+The app never writes the queue: adding, dropping and resolving one is the person's, at the terminal.
 A clean starter run names its commit in the build's identity (`readSelfSource`), still mutable, since the copy can change.
 Every other run from source, journeys among them, keeps the simulated update; `INFINITARY_SIMULATE_UPDATE=1` gives a starter run the simulated one too.
 

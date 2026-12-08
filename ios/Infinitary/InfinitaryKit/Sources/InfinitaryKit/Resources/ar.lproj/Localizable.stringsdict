@@ -5379,6 +5379,30 @@
       <string>في %1$@ %3$ld إيداع أحدث، حتى %2$@.</string>
     </dict>
   </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تحمل هذه النسخة %1$ld رقعة محلية، وتطبّقها من جديد بعد التحديث.</string>
+      <key>one</key>
+      <string>تحمل هذه النسخة رقعة محلية واحدة، وتطبّقها من جديد بعد التحديث.</string>
+      <key>two</key>
+      <string>تحمل هذه النسخة رقعتين محليتين، وتطبّقهما من جديد بعد التحديث.</string>
+      <key>few</key>
+      <string>تحمل هذه النسخة %1$ld رقعات محلية، وتطبّقها من جديد بعد التحديث.</string>
+      <key>many</key>
+      <string>تحمل هذه النسخة %1$ld رقعة محلية، وتطبّقها من جديد بعد التحديث.</string>
+      <key>other</key>
+      <string>تحمل هذه النسخة %1$ld رقعة محلية، وتطبّقها من جديد بعد التحديث.</string>
+    </dict>
+  </dict>
   <key>updateSourceStillAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

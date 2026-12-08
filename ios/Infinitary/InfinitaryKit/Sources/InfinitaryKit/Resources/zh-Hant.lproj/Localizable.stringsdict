@@ -3139,6 +3139,20 @@
       <string>%1$@ 有 %3$ld 個較新的提交，最新到 %2$@。</string>
     </dict>
   </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>這份副本帶有 %1$ld 個本機補丁，更新後會重新套用它們。</string>
+    </dict>
+  </dict>
   <key>updateSourceStillAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -6017,6 +6017,8 @@
 "updateSourceNotAsked" = "Infinitary could not hand the update over, so nothing changed.";
 "updateSourceNotMoved" = "This copy could not move forward to %2$@, so it stayed on %1$@.";
 "updateSourceNothingToTake" = "There is no update this copy can take now.";
+"updateSourcePatchStopped" = "%3$@ did not apply at %1$@, so this copy went back to what it ran. It is there to %2$@.";
+"updateSourcePatchUnproven" = "%2$@ applied, but its check failed, so this copy went back to what it ran. It is there to %1$@.";
 "updateSourceUpToDate" = "Up to date with %1$@.";
 "updateWindowsChannelNotPutBack" = "Infinitary could not put back the update channel it followed before, so check the channel in Settings → General.";
 "updateWindowsInstallFailed" = "The installer stopped before it finished, so this copy was kept.";

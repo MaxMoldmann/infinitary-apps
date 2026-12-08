@@ -4035,6 +4035,24 @@
       <string>%1$@ a %3$ld commits plus récents, jusqu’à %2$@.</string>
     </dict>
   </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Cette copie porte %1$ld correctif local, qu’elle applique de nouveau après la mise à jour.</string>
+      <key>many</key>
+      <string>Cette copie porte %1$ld de correctifs locaux, qu’elle applique de nouveau après la mise à jour.</string>
+      <key>other</key>
+      <string>Cette copie porte %1$ld correctifs locaux, qu’elle applique de nouveau après la mise à jour.</string>
+    </dict>
+  </dict>
   <key>updateSourceStillAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

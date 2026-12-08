@@ -3587,6 +3587,22 @@
       <string>%1$@ hat %3$ld neuere Commits, bis %2$@.</string>
     </dict>
   </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Diese Kopie trägt %1$ld eigenen Patch, den sie nach der Aktualisierung erneut anwendet.</string>
+      <key>other</key>
+      <string>Diese Kopie trägt %1$ld eigene Patches, die sie nach der Aktualisierung erneut anwendet.</string>
+    </dict>
+  </dict>
   <key>updateSourceStillAvailable</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

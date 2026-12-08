@@ -6019,6 +6019,8 @@
 "updateSourceNotAsked" = "Infinitary가 업데이트를 넘기지 못해 아무것도 바뀌지 않았어요.";
 "updateSourceNotMoved" = "이 사본을 %2$@(으)로 옮기지 못해 %1$@에 그대로 있어요.";
 "updateSourceNothingToTake" = "지금 이 사본이 받을 수 있는 업데이트가 없어요.";
+"updateSourcePatchStopped" = "%3$@이(가) %1$@에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 %2$@ 위한 것이에요.";
+"updateSourcePatchUnproven" = "%2$@이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 %1$@ 위한 것이에요.";
 "updateSourceUpToDate" = "%1$@와(과) 같은 상태예요.";
 "updateWindowsChannelNotPutBack" = "Infinitary가 이전에 따르던 업데이트 채널로 되돌릴 수 없습니다. 설정 → 일반에서 채널을 확인하세요.";
 "updateWindowsInstallFailed" = "설치 프로그램이 완료되기 전에 멈춰 이 사본을 그대로 유지했습니다.";

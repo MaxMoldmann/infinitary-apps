@@ -6017,6 +6017,8 @@
 "updateSourceNotAsked" = "O Infinitary não conseguiu repassar a atualização, então nada mudou.";
 "updateSourceNotMoved" = "Esta cópia não conseguiu avançar até %2$@, então continuou em %1$@.";
 "updateSourceNothingToTake" = "Agora não há nenhuma atualização que esta cópia possa receber.";
+"updateSourcePatchStopped" = "O %3$@ não foi aplicado em %1$@, então esta cópia voltou ao que executava. Ele serve para %2$@.";
+"updateSourcePatchUnproven" = "O %2$@ foi aplicado, mas a verificação dele falhou, então esta cópia voltou ao que executava. Ele serve para %1$@.";
 "updateSourceUpToDate" = "Em dia com o %1$@.";
 "updateWindowsChannelNotPutBack" = "O Infinitary não conseguiu restaurar o canal de atualização que seguia antes; confira o canal em Ajustes → Geral.";
 "updateWindowsInstallFailed" = "O instalador parou antes de terminar, então esta cópia foi mantida.";

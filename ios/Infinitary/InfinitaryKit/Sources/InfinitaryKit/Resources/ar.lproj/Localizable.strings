@@ -6017,6 +6017,8 @@
 "updateSourceNotAsked" = "تعذّر على Infinitary تسليم التحديث، لذا لم يتغيّر شيء.";
 "updateSourceNotMoved" = "تعذّر على هذه النسخة التقدّم إلى %2$@، لذا بقيت على %1$@.";
 "updateSourceNothingToTake" = "لا يوجد الآن تحديث يمكن لهذه النسخة أخذه.";
+"updateSourcePatchStopped" = "%3$@ لم يُطبَّق عند %1$@، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل %2$@.";
+"updateSourcePatchUnproven" = "%2$@ طُبِّق، لكن فحصه فشل، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل %1$@.";
 "updateSourceUpToDate" = "محدّثة مع %1$@.";
 "updateWindowsChannelNotPutBack" = "تعذّر على Infinitary إعادة قناة التحديث التي كان يتبعها من قبل، لذا تحقّق من القناة في الإعدادات ← عام.";
 "updateWindowsInstallFailed" = "توقّف المثبّت قبل أن يكتمل، لذا أُبقيت هذه النسخة.";

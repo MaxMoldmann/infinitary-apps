@@ -28,6 +28,13 @@
   "updateSourceNotAsked": "Infinitary konnte das Update nicht übergeben, daher hat sich nichts geändert.",
   "updateSourceNotMoved": "Diese Kopie konnte nicht zu {to} vorrücken und ist daher bei {from} geblieben.",
   "updateSourceNothingToTake": "Für diese Kopie gibt es gerade kein Update, das sie übernehmen kann.",
+  "updateSourcePatchStopped": "{item} ließ sich bei {files} nicht anwenden, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, {intent}.",
+  "updateSourcePatchUnproven": "{item} ließ sich anwenden, aber seine Prüfung ist fehlgeschlagen, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "Diese Kopie trägt {count} eigenen Patch, den sie nach der Aktualisierung erneut anwendet.",
+    "other": "Diese Kopie trägt {count} eigene Patches, die sie nach der Aktualisierung erneut anwendet."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "{branch} hat noch {count} neueren Commit, bis {commit}.",

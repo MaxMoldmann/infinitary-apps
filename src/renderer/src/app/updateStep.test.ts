@@ -1,3 +1,5 @@
+import { inLanguage } from "@shared/i18n/current";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateStatus } from "@shared/update";
 import {
@@ -298,6 +300,32 @@ describe("the update ladder", () => {
     expect(step({ ...held, source: { branch: "main", behind: 1, held: "ahead" } })?.line).toBe(
       `${m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })} Checked just now. ${m.updateSourceAhead({ branch: "main" })}`,
     );
+  });
+
+  // INA-20's approved plan (the captain's "Both now"): a copy that keeps its own
+  // changes as local patches says so in the row that offers its update, in the
+  // words of every language the catalog has.
+  it("says a source copy carries its local patches, in every catalog language", () => {
+    const source: UpdateStatus = {
+      ...OFFERED,
+      currentVersion: "1a2b3c4",
+      latestVersion: "5d6e7f8",
+      releaseUrl: null,
+      channelChoice: undefined,
+      source: { branch: "main", behind: 1, patches: 2 },
+    };
+    expect(step(source)?.line).toBe(
+      `${m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })} Checked just now. ${UPDATE_STEP_WORDS.restarts} ${m.updateSourcePatches({ count: 2 })}`,
+    );
+    const upToDate = { ...source, updateAvailable: false, notice: m.updateSourceUpToDate({ branch: "main" }) };
+    expect(step(upToDate)?.line).toBe(
+      `${m.updateSourceUpToDate({ branch: "main" })} ${m.updateSourcePatches({ count: 2 })}`,
+    );
+    for (const language of CATALOG_LANGUAGES) {
+      const line = inLanguage(language, () => step(source)?.line ?? "");
+      expect(line).toContain(inLanguage(language, () => m.updateSourcePatches({ count: 2 })));
+      expect(line).toContain(inLanguage(language, () => m.updateSourceAvailable({ branch: "main", count: 1, commit: "5d6e7f8" })));
+    }
   });
 
   // INF-5635's approved plan, piece 2, review finding f-source-release-link: a copy run
