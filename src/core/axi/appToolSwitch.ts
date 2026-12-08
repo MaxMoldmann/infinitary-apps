@@ -31,7 +31,7 @@ import type { AppToolWordsMode } from "./appToolWords";
  * captain's seat answer (INF-9709, `first-mate-stays`).
  */
 
-/** The runtimes a crewmate or the first mate runs on, each with its own switch. */
+/** The runtimes a crewmate or the first mate runs on, each with its own switch; Jcode runs on tools alone. */
 export type AppToolRuntime = "claude" | "pi" | "antigravity";
 
 /** Who reads the switch: a crewmate or the first mate, each with its own row per runtime. */
