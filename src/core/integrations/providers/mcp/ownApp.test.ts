@@ -16,6 +16,8 @@ import { TaskService } from "../../../tasks/taskService";
 import { atUtilityQos } from "../../../utilityQos";
 import { IntegrationSettingsStore, IntegrationsService } from "../../index";
 import { mcpIntegration } from "./mcpIntegration";
+import { exchangeForm } from "./ownApp";
+import type { McpSavedSignIn } from "./store";
 
 /**
  * Signing in to a web MCP server with the person's own app (INF-6451's
@@ -225,5 +227,79 @@ describe("an MCP server that signs in only with the person's own app", () => {
     expect(world.pages).toEqual([]);
     expect(world.service.view().integrations).toEqual([]);
     expect(await world.secrets.entries()).toEqual([]);
+  });
+});
+
+/**
+ * The rule the Secrets broker's `exchange` keeps (docs/integrations.md, "An
+ * app of the person's own"): the kept app secret is added only to a trade of
+ * a code for keys for that app and its resource, back to the fixed return
+ * address, carrying no field such a trade does not send. Every case below:
+ * each of the trade's six fields absent, right or wrong, with and without
+ * one foreign field, for a sign-in with and without a kept secret.
+ */
+describe("the trade a kept app secret is added to", () => {
+  const returnTo = mcpOwnAppReturn(47613);
+  const signIn: McpSavedSignIn = {
+    id: "mcp-notes",
+    issuer: "https://sign-in.example",
+    resource: "https://notes.example/",
+    token: "https://sign-in.example/token",
+    clientId: APP_ID,
+    clientAuth: "client_secret_post",
+    clientKey: "secret-ref-1",
+    signedInAt: 1,
+    ownApp: true,
+  };
+  const fields: [name: string, right: string, wrong: unknown][] = [
+    ["grant_type", "authorization_code", "refresh_token"],
+    ["code", "code-7f3a", ""],
+    ["code_verifier", "verifier-9c1d", 42],
+    ["redirect_uri", returnTo, "https://elsewhere.example/callback"],
+    ["client_id", APP_ID, "another-app"],
+    ["resource", "https://notes.example/", "https://elsewhere.example/"],
+  ];
+  // Fields that may be left out of a trade; the others must be there and right.
+  const optional = new Set(["code_verifier", "client_id", "resource"]);
+
+  it("is added only to a whole trade back to the fixed return address, for every case", () => {
+    let cases = 0;
+    let accepted = 0;
+    for (let combo = 0; combo < 3 ** fields.length; combo++) {
+      for (const foreign of [undefined, ["client_secret", "x"], ["scope", "chat:write"]] as const) {
+        for (const kept of [true, false]) {
+          const sent: Record<string, unknown> = {};
+          let whole = kept && foreign === undefined;
+          let state = combo;
+          for (const [name, right, wrong] of fields) {
+            const pick = state % 3;
+            state = Math.floor(state / 3);
+            if (pick === 1) sent[name] = right;
+            if (pick === 2) {
+              sent[name] = wrong;
+              whole = false;
+            }
+            if (pick === 0 && !optional.has(name)) whole = false;
+          }
+          if (foreign) sent[foreign[0]] = foreign[1];
+          const form = exchangeForm(
+            sent,
+            kept ? signIn : { ...signIn, clientKey: undefined },
+            returnTo,
+          );
+          cases++;
+          if (!whole) {
+            expect(form, JSON.stringify({ sent, kept })).toBeUndefined();
+            continue;
+          }
+          accepted++;
+          const { client_id: _id, ...rest } = sent;
+          expect(form, JSON.stringify(sent)).toEqual(rest);
+        }
+      }
+    }
+    // 3^6 field cases, three foreign-field cases, kept or not; 2^3 of them are whole trades.
+    expect(cases).toBe(729 * 3 * 2);
+    expect(accepted).toBe(8);
   });
 });
