@@ -1,3 +1,4 @@
+// Live proof of the journey status: a comment only.
 import { expect, test } from "@playwright/test";
 import { READING_MS } from "../../src/renderer/src/app/lastTurnFade";
 import { askFirstmate, mateBubble, olderRound } from "./lastTurn";
