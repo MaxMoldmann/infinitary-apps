@@ -369,6 +369,7 @@ Observe, in development and alpha builds, shows a first mate's call as `app_comm
 ### The switch
 
 Crewmates and the first mate each have a row per runtime (Claude, Pi, Antigravity), with an alpha setting and a release setting (`APP_TOOL_COMMANDS_SWITCH` in `src/core/axi/appToolSwitch.ts`): a build whose version `isAlphaVersion` reads as an alpha reads the alpha setting, and every other build the release setting.
+Jcode, the fourth crewmate runtime, has no switch and always serves tools words.
 Every alpha setting is on: an alpha build serves every runtime's crewmates and first mate commands.
 A release build serves commands to Claude crewmates only, and the tools they had before the switch to Pi and Antigravity crewmates and to the first mate on every runtime.
 Claude crewmates passed every bar of the evaluation's rules on the second day of alpha work and Pi crewmates missed four, Antigravity crewmates ran no work to judge, and the first mate keeps alpha on and release off by the captain's own answer.
