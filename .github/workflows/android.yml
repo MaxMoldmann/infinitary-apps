@@ -13,6 +13,8 @@ name: android
 # Gradle's cache is saved only from main, so a branch reads main's cache and never fills it with its own.
 run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.affected && inputs.parts == '' && 'android · affected request' || 'android' }}
 on:
+  push:
+    branches: [tmp/measure-android-lane]
   workflow_dispatch:
     inputs:
       affected:
@@ -95,7 +97,7 @@ jobs:
           if-no-files-found: ignore
 
   request:
-    if: ${{ inputs.journeys }}
+    if: ${{ inputs.journeys || github.event_name == 'push' }}
     name: ${{ format('{0} · Choose the Android journeys (Linux)', inputs.trigger || 'Manual request') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
