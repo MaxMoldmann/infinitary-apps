@@ -107,7 +107,10 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 
 ## باقة Google AI عبر Antigravity {#your-google-ai-plan-through-antigravity}
 
-إذا كان Antigravity من Google مثبّتًا على حاسوبك، فإن **إضافة حساب** تعرض أيضًا **Antigravity**، ليعمل أفراد طاقمك على نماذج Gemini في باقة Google AI الخاصة بك.
+إذا كان Antigravity CLI ‏(`agy`) من Google مثبّتًا على حاسوبك، فإن **إضافة حساب** تعرض أيضًا **Antigravity**، ليعمل أفراد طاقمك على نماذج Gemini في باقة Google AI الخاصة بك.
+يشغّل Infinitary ‏Antigravity CLI، وتثبّته Google منفصلًا عن تطبيق Antigravity وبيئة التطوير IDE.
+من دونه يظهر زر **Antigravity** باهتًا مع **ثبّت Antigravity CLI أولًا**، ويفتح الرابط **ثبّت Antigravity CLI** بجانبه [صفحة التثبيت من Google](https://antigravity.google/docs/getting-started/?tab=cli).
+على جهاز Mac فيه تطبيق Antigravity أو IDE دون Antigravity CLI، يقول ذلك ما يظهر عند التوقف على الزر.
 
 يمكن أيضًا لجهاز كمبيوتر مقترن ينفّذ العمل استخدام تثبيت Antigravity وتسجيل الدخول إلى Google الخاصين به.
 بعد تحديث الجهازين، اختر **Antigravity** ضمن خيارات إضافة الحساب لذلك الكمبيوتر.
