@@ -256,7 +256,10 @@ Programs that never declare a run stay visible through measured resource use; th
 `infinitary-load-axi cancel <id>` stops one of the task's own runs, waiting or running, by the id the bare command lists.
 The app finds the hold only among the asking task's runs: a hold of another task answers exactly as one that does not exist, so a task can never stop, or learn of, another task's run.
 It reads the process table first and never signals a group whose leader carries another birth stamp than the saved one, a reused process number; a group whose leader has ended but whose other processes live on still takes the signals, since its number cannot have been reused while the group exists, and a group that already ended just leaves the line.
-The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds); on Windows the app ends the run's job at once.
+The whole group takes a termination signal, and a kill if it is still there after `CANCEL_GRACE_MS` (5 seconds).
+Windows has no signals: the termination ends every program in the run's job with status 143 except its leader, the wrapper, which then exits with that status itself, and the kill ends the whole job.
+Git Bash starts that wrapper from a stand-in program outside the job, which reports a wrapper ended from outside as exiting 0, so ending the leader at once would leave the outer wrapper unable to say the run was cancelled.
+A waiting wrapper that outlives the termination asks the line again and reads that its task cancelled the run and its program never started.
 The cancelled run leaves the line and keeps no place in it, and the answer says whether its program had started and which signal ended it.
 While its task is open this is the only path by which the app stops a run: the line itself never kills, pauses or slows running work.
 

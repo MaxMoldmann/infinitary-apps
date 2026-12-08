@@ -225,6 +225,7 @@ type Native = {
   assign: (job: Handle, process: Handle) => number;
   queryJob: (job: Handle, kind: number, info: Buffer, size: number, returned: number[]) => number;
   terminateJob: (job: Handle, exitCode: number) => number;
+  terminateProcess: (process: Handle, exitCode: number) => number;
 };
 
 let native: Native | undefined;
@@ -275,6 +276,10 @@ function system(): Native {
     // i18n-exempt: a native function signature, never shown to a person.
     terminateJob: kernel32.func(
       "int32_t __stdcall TerminateJobObject(void *job, uint32_t exitCode)",
+    ),
+    // i18n-exempt: a native function signature, never shown to a person.
+    terminateProcess: kernel32.func(
+      "int32_t __stdcall TerminateProcess(void *process, uint32_t exitCode)",
     ),
   } as Native;
   return native;
@@ -620,14 +625,23 @@ export class WindowsJobs {
   }
 
   /**
-   * Ends every program in the job kept under `pid`, for a task cancelling its
-   * own run; the exit status is the one a terminated shell program reports.
+   * Ends the programs in the job kept under `pid`, for a task cancelling its
+   * own run: every one but the leader, or with `leaderToo` the whole job. The
+   * exit status is the one a terminated shell program reports.
    */
-  stop(pid: number): boolean {
+  stop(pid: number, leaderToo: boolean): boolean {
     const held = this.jobs.get(pid);
     if (!held) return false;
     try {
-      return system().terminateJob(held.handle, CANCELLED_EXIT) !== 0;
+      if (leaderToo) return system().terminateJob(held.handle, CANCELLED_EXIT) !== 0;
+      const members = jobMembers(held.handle);
+      if (!members) return false;
+      for (const member of members)
+        if (member !== pid)
+          withProcess(member, PROCESS_TERMINATE, (process) =>
+            system().terminateProcess(process, CANCELLED_EXIT),
+          );
+      return true;
     } catch {
       return false;
     }

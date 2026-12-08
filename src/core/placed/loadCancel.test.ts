@@ -188,7 +188,14 @@ describe("a cancelled run keeps no place", () => {
           state: "waiting",
           signal: "TERM",
         });
-        if (heldEnded) expect(await heldEnded).not.toBe("joined again");
+        // A wrapper the table still lists, as on Windows where the waiting wrapper outlives
+        // the termination and asks again, reads why it may not join.
+        if (heldEnded)
+          expect(await heldEnded).toBe(
+            passAt === "during the grace"
+              ? "The run's process is not running; nothing started."
+              : "This task cancelled the run while it waited in line, so it left the line; its program never started.",
+          );
         if (passAt === "after the answer") f.pass();
         expect(f.line.snapshot().runs.map((run) => run.taskId)).toEqual(["A", "C"]);
 
