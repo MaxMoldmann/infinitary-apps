@@ -30,7 +30,7 @@ class WordsOnDeviceJourney {
     @Test
     fun wordsACountInLatinDigitsInEnglishAndArabic() {
         speak("en")
-        assertEquals("Add 1234 shown", PhoneMessages.`accountsCustomApiAddShown`(1234))
+        assertEquals("Add 1,234 shown", PhoneMessages.`accountsCustomApiAddShown`(1234))
         val arabic = speak("ar")
         assertEquals("أضف النماذج المعروضة (1,234)", PhoneMessages.`accountsCustomApiAddShown`(1234))
         assertEquals(LayoutDirection.RTL, arabic.resources.configuration.layoutDirection)
