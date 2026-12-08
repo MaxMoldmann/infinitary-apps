@@ -1,5 +1,5 @@
 import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { dirname, join } from "node:path";
@@ -124,6 +124,8 @@ async function stepAfterRebase(at: ReturnType<typeof project>) {
   open = server;
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const port = (server.address() as AddressInfo).port;
+  const outputs = join(scratchDir("journey-status-outputs-"), "outputs");
+  writeFileSync(outputs, "");
   const code = await new Promise<number | null>((done) => {
     const child = spawn(
       process.execPath,
@@ -142,21 +144,23 @@ async function stepAfterRebase(at: ReturnType<typeof project>) {
           GITHUB_REPOSITORY: "meter/app",
           GITHUB_API_URL: `http://127.0.0.1:${port}`,
           GITHUB_REF_NAME: "inf/meter",
+          GITHUB_OUTPUT: outputs,
         },
       },
     );
     child.on("exit", done);
   });
-  return { head, code, posted };
+  return { head, code, posted, outputs: readFileSync(outputs, "utf8") };
 }
 
 describe("an earlier journey proof across a rebase (scripts/journey-status.ts)", () => {
   it("keeps the proof after a rebase onto a main change that reaches no proved journey", async () => {
     const at = project();
     at.write({ "docs/meter.md": "# Meter\n\nHow to read it.\n" });
-    const { head, code, posted } = await stepAfterRebase(at);
+    const { head, code, posted, outputs } = await stepAfterRebase(at);
     expect(code).toBe(0);
     expect(head).not.toBe(at.proved);
+    expect(outputs).toBe("");
     expect(posted).toEqual([
       {
         sha: head,
@@ -171,16 +175,10 @@ describe("an earlier journey proof across a rebase (scripts/journey-status.ts)",
   it("drops the proof after a rebase onto a main change that reaches the proved journey", async () => {
     const at = project();
     at.write({ "src/meter.ts": "export function reading(): number {\n  return 2;\n}\n" });
-    const { head, code, posted } = await stepAfterRebase(at);
+    const { head, code, posted, outputs } = await stepAfterRebase(at);
     expect(code).toBe(0);
-    expect(posted).toEqual([
-      {
-        sha: head,
-        state: "failure",
-        context: STATUS,
-        description:
-          "Request journeys.yml for the 1 journeys affected-journeys.ts --request lists at this version",
-      },
-    ]);
+    // ci.yml's last job posts the failure from these, once the other jobs pass.
+    expect(posted).toEqual([]);
+    expect(outputs).toBe(`hold=1\nhead=${head}\n`);
   });
 });

@@ -15,10 +15,12 @@ import { affected, named, requested } from "./affected-journeys.ts";
  *
  *   node scripts/journey-status.ts branch --base <change base>
  *
- * ci.yml's code checks: post the status failed on the pushed commit naming
- * how many journeys `affected-journeys.ts --request` lists, post nothing when
- * it lists none, and post success instead when an earlier version's proof
- * still holds ("A later version keeps a run's proof").
+ * ci.yml's code checks: when `affected-journeys.ts --request` lists journeys
+ * and no earlier version's proof still holds ("A later version keeps a run's
+ * proof"), write `hold=<how many>` and `head=<version>` to the step's
+ * outputs, for ci.yml's last job to post the status failed once the branch
+ * check's other jobs passed; post success when an earlier proof holds, and
+ * nothing when it lists none.
  *
  *   node scripts/journey-status.ts covers --files "<named>" --platforms <p>
  *
@@ -98,7 +100,7 @@ function api() {
       const read = (await call("GET", `/commits/${sha}/status?per_page=100`)) as { statuses?: Status[] };
       return read.statuses?.find((status) => status.context === STATUS);
     },
-    post: (sha: string, state: "failure" | "success", description: string, target?: string) =>
+    post: (sha: string, state: "success", description: string, target?: string) =>
       call("POST", `/statuses/${sha}`, {
         state,
         context: STATUS,
@@ -191,18 +193,19 @@ async function branch(base: string): Promise<void> {
     console.log(`Could not read an earlier proof, so none holds: ${error instanceof Error ? error.message : String(error)}`);
   }
   // A covering request that passed while the earlier proof was weighed has
-  // marked this version already; failure posted now would replace its success.
+  // marked this version already, and holding it again would hide that.
   if ((await github.status(head))?.state === "success") {
     console.log(`"${STATUS}" turned success on ${head} meanwhile.`);
     return;
   }
-  // Failure, not pending: the app's check watch wakes a waiting crewmate when
-  // a check fails, and a pending one would hold the wake until its two-hour
-  // bound (INF-10364's review, the captain's pick "Show the status red until
-  // the journeys pass").
-  const description = `Request journeys.yml for the ${listed.length} journeys affected-journeys.ts --request lists at this version`;
-  console.log(description);
-  await github.post(head, "failure", description);
+  // ci.yml's last job posts the failure once every branch check job passed:
+  // failed, not pending, so the check watch wakes a waiting crewmate (a
+  // pending status holds the wake until its two-hour bound), and only then,
+  // so the crewmate is woken once, when the request is due (INF-10364's
+  // review, the captain's picks "Show the status red until the journeys
+  // pass" and "Turn it red from a last job once checks pass").
+  console.log(`No proof holds at ${head}: the branch check's last job holds it for ${listed.length} journeys once its other jobs pass.`);
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `hold=${listed.length}\nhead=${head}\n`);
 }
 
 /**

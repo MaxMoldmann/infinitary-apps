@@ -301,6 +301,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     expect(setup).toHaveLength(5 * (BRANCH_CHECK.length + 2) + 5);
     gated.push(...setup);
     for (const [id, job] of Object.entries(ci.jobs)) {
+      // The last job runs no gate step: it posts the journey status once the
+      // gate's jobs passed, as "the journeys the change requests" below holds.
+      if (id === "hold-for-journeys") continue;
       // INF-5493, INF-8593: the parts past the ones that start at once alone
       // wait, for the code checks' count of them, which says whether they
       // start: the wide machines below.
@@ -1233,9 +1236,10 @@ if (refused.length > 0) {
 });
 
 // INF-10224's weekly audit, the captain's pick "Hold a change until the
-// journeys its chooser names pass": the code checks post the status pending
-// on a pushed branch and journeys.yml posts it success (docs/testing.md,
-// "What a task branch requests").
+// journeys its chooser names pass": the branch check's last job posts the
+// status failed once its other jobs pass, and journeys.yml posts it success
+// (docs/testing.md, "What a task branch requests"; INF-10364's review, the
+// captain's pick "Turn it red from a last job once checks pass").
 describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
   const STEP = "Journeys the change requests";
   type Job = {
@@ -1276,7 +1280,8 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
       Object.entries(jobs).flatMap(([id, job]) =>
         job.permissions?.statuses === "write" ? [id] : [],
       );
-    expect(writers(ci.jobs)).toEqual(["code-checks"]);
+    expect(writers(ci.jobs)).toEqual(["code-checks", "hold-for-journeys"]);
+    expect(ci.jobs["hold-for-journeys"]?.permissions).toEqual({ statuses: "write" });
     expect(ci.jobs["code-checks"]?.permissions).toEqual({
       contents: "read",
       actions: "read",
@@ -1284,6 +1289,47 @@ describe("the journeys the change requests (ci.yml, journeys.yml)", () => {
     });
     expect(writers(journeys.jobs)).toEqual(["mark-the-change-proved"]);
     expect(journeys.jobs["mark-the-change-proved"]?.permissions).toEqual({ statuses: "write" });
+  });
+
+  it("holds the change only after every other branch check job passed", () => {
+    const ci = loadYamlFile(".github/workflows/ci.yml") as { jobs: Record<string, Job> };
+    const hold = ci.jobs["hold-for-journeys"];
+    const branchCheck = [
+      "code-checks",
+      "reached-tests",
+      "reached-tests-parts",
+      "reached-tests-wide-parts",
+      "browser-tests",
+      "build",
+    ];
+    expect([...(hold?.needs ?? [])].sort()).toEqual([...branchCheck].sort());
+    expect(hold?.steps?.[0]?.with?.script).toContain(`context: status`);
+    expect(hold?.steps?.[0]?.with?.script).toContain(`const status = '${STATUS}'`);
+    expect(hold?.steps?.[0]?.with?.script).toContain("state: 'failure'");
+    const holds = (journeys: string, results: Record<string, string> = {}) =>
+      workflowValue(
+        hold?.if ?? "",
+        {
+          needs: Object.fromEntries(
+            branchCheck.map((id) => [
+              id,
+              {
+                result: results[id] ?? (id === "reached-tests-wide-parts" ? "skipped" : "success"),
+                outputs: id === "code-checks" ? { journeys } : {},
+              },
+            ]),
+          ),
+        },
+        { success: false, failure: false, always: true, cancelled: false },
+      );
+    expect(holds("3")).toBe(true);
+    expect(holds("3", { "reached-tests-wide-parts": "success" })).toBe(true);
+    // No journey without a proof: the step posted success or nothing.
+    expect(holds("")).toBe(false);
+    // A failed or cancelled job already holds the change; its repair is a new version.
+    expect(holds("3", { build: "failure" })).toBe(false);
+    expect(holds("3", { "reached-tests": "cancelled" })).toBe(false);
+    expect(holds("3", { "code-checks": "failure" })).toBe(false);
   });
 
   it("marks the change proved only after a covering request's journey jobs all passed", () => {
