@@ -183,7 +183,13 @@ test("an Antigravity chip shows Google's terms first, and Sign in with Google ad
       // (docs/antigravity-client.md, "Signing in" and "The allowance").
       await expect
         .poll(() => started(agy.log()))
-        .toEqual([["acp", "--gemini-dir"], ["acp", "--login"], { code: CODE }, ["usage", "--json"], ["-p", "/usage"]]);
+        .toEqual([
+          ["acp", "--gemini-dir"],
+          ["acp", "--login"],
+          { code: CODE },
+          ["usage", "--json"],
+          ["-p", "/usage"],
+        ]);
       // The report's Gemini weekly limit, 98% left, is the account's allowance.
       await expect
         .poll(async () => {
