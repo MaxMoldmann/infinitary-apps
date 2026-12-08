@@ -130,14 +130,14 @@ describe("the batch's confirm", () => {
     const failed = (jobs: string) => ({ failures: { outputs: { jobs } } });
     const hostedGroup =
       "Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 2/6)";
-    const freezeGroup =
+    const projectMacGroup =
       "Merge batch · Desktop checks / Merge batch · Desktop journeys (Mac; group 6/6)";
     const on = (platform: string, jobs: string) =>
       workflowString(runsOn, { matrix: { platform }, vars, needs: failed(jobs) });
     expect(on("mac", hostedGroup)).toBe("macos-15");
-    // Batch #796: the freeze journey's group runs on the project's Mac, so
-    // its failure is confirmed there too.
-    expect(on("mac", `${hostedGroup}\n${freezeGroup}`)).toBe("mini-mac-release-split");
+    // Batches #796 and #805: the desktop lane's last group runs on the
+    // project's Mac, so its failure is confirmed there too.
+    expect(on("mac", `${hostedGroup}\n${projectMacGroup}`)).toBe("mini-mac-release-split");
     expect(on("linux", hostedGroup)).toBe("ubuntu-24.04");
     // A Linux test group's own confirm, on the hosted Linux the batch's test groups take.
     expect(groupConfirm["runs-on"]).toBe("ubuntu-24.04");

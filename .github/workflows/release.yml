@@ -766,7 +766,7 @@ jobs:
       hosted: true
       profile: ${{ needs.resolve.outputs.channel }}
       # The Mac lanes, a dry run's too, run in the groups a merge batch's do:
-      # on GitHub's Macs, and the freeze journey's on the project's, in the
+      # on GitHub's Macs, and the sixth desktop group on the project's, in the
       # release_split queue for a publishing run (docs/testing.md, "Each Mac
       # job's kind and size").
       mac_runner: &cut-mac macos-15

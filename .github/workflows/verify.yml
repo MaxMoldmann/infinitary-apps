@@ -459,8 +459,8 @@ jobs:
     # release that names its own queue for the desktop lanes; a caller's
     # native_runner comes before it (the batch and the alpha pass GitHub's
     # Mac as both inputs, so every one of their Mac lanes runs there but
-    # desktop-6, which keeps the project's Mac: its freeze journey's
-    # processor-time line is the project Mac's).
+    # desktop-6, which keeps the project's Mac: its journeys run too near
+    # a fixed line on GitHub's, PROJECT_MAC_JOURNEYS in tests/e2e/lanes.ts).
     runs-on: ${{ matrix.lane == 'linux-checks' && (inputs.hosted && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').checks || vars.LINUX_RUNNER || 'ubuntu-24.04') || matrix.lane == 'desktop-6' && (inputs.project_mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15') || startsWith(matrix.lane, 'desktop-') && (inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15') || inputs.native_runner || fromJSON(vars.MAC_QUEUES || '{}').native || inputs.mac_runner || fromJSON(vars.MAC_QUEUES || '{}').split || fromJSON(vars.MAC_QUEUES || '{}').journeys || fromJSON(vars.MAC_QUEUES || '{}').check || vars.MAC_RUNNER || 'macos-15' }}
     # Every crewmate works under "Application Support". The gate here does
     # too, so a check that only fails from a path with a space fails here

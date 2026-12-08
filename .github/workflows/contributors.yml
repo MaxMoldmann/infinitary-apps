@@ -89,7 +89,7 @@ jobs:
       mac_runner: macos-15
       native_runner: macos-15
       # An outside pull request reaches none of the project's own Macs, so
-      # the freeze journey's desktop group runs on GitHub's too.
+      # the sixth desktop group runs on GitHub's too.
       project_mac_runner: macos-15
 
   # Each edited journey file three rounds and then by itself (the run-alone

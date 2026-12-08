@@ -123,7 +123,8 @@ describe("a release's own queues", () => {
       workflowValue(update?.["runs-on"] ?? "", { inputs: { runner: passed(id, "runner") }, vars });
     // Every Mac lane of verify's, each a job of its own (INF-2779), starts in
     // one place: GitHub's Macs, a dry run's too (the captain's pick on INF-9932),
-    // but the freeze journey's desktop group, on the project's Mac (batch #796).
+    // but the desktop lane's last group, on the project's Mac (batches #796
+    // and #805).
     const lanePlace = (lane: string) =>
       workflowValue(verifyLane?.["runs-on"] ?? "", {
         matrix: { lane },
@@ -139,7 +140,7 @@ describe("a release's own queues", () => {
       .map(lanePlace);
     return {
       verify: new Set(verify).size === 1 ? verify[0] : verify,
-      freeze: lanePlace(PROJECT_MAC_GROUP),
+      projectMac: lanePlace(PROJECT_MAC_GROUP),
       sign: workflowValue(release.release?.["runs-on"] ?? "", { needs, vars }),
       update: updateIn("update"),
       publish: workflowValue(release.publish?.["runs-on"] ?? "", { needs, vars }),
@@ -149,7 +150,7 @@ describe("a release's own queues", () => {
   it("sends a publishing run's Mac jobs to the release queues of their place kind", () => {
     expect(placed("false", { ...ordinary, ...queues })).toEqual({
       verify: "macos-15",
-      freeze: "mini-mac-release-any",
+      projectMac: "mini-mac-release-any",
       sign: "mini-mac-release-real",
       update: "mini-mac-release-virtual",
       publish: "mini-mac-release-virtual",
@@ -166,7 +167,7 @@ describe("a release's own queues", () => {
   it("keeps a dry run on the ordinary queues, so a rehearsal never takes a release's place", () => {
     expect(placed("true", { ...ordinary, ...queues })).toEqual({
       verify: "macos-15",
-      freeze: "mini-mac-any",
+      projectMac: "mini-mac-any",
       sign: "mini-mac-real",
       update: "mini-mac-virtual",
       publish: "mini-mac-virtual",
@@ -176,7 +177,7 @@ describe("a release's own queues", () => {
   it("keeps today's routing while the release kinds are unset", () => {
     const today = {
       verify: "macos-15",
-      freeze: "mini-mac-any",
+      projectMac: "mini-mac-any",
       sign: "mini-mac-real",
       update: "mini-mac-virtual",
       publish: "mini-mac-virtual",
@@ -184,7 +185,7 @@ describe("a release's own queues", () => {
     expect(placed("false", ordinary)).toEqual(today);
     expect(placed("true", ordinary)).toEqual(today);
     expect(workflowValue(testflight?.["runs-on"] ?? "", { vars: ordinary })).toBe("mini-mac-real");
-    expect(placed("false", {})).toEqual({ ...today, freeze: "macos-15", sign: "macos-15" });
+    expect(placed("false", {})).toEqual({ ...today, projectMac: "macos-15", sign: "macos-15" });
     // With only the ordinary kinds named, a publishing run goes where a dry run goes.
     const plain = {
       MAC_QUEUES: JSON.stringify({
@@ -195,7 +196,7 @@ describe("a release's own queues", () => {
     };
     const ordinaryKinds = {
       verify: "macos-15",
-      freeze: "mini-mac-split",
+      projectMac: "mini-mac-split",
       sign: "mini-mac-sign",
       update: "mini-mac-light",
       publish: "mini-mac-light",
@@ -341,7 +342,9 @@ describe("each Mac job's kind", () => {
   // in enough groups to end near the Linux lanes, so the compute Macs' places
   // are left to phone checks, whatever MAC_QUEUES names. Batch #796 sent the
   // move back: the freeze journey reached its processor-time line on GitHub's
-  // Mac, so the desktop lane's last group keeps the project's Mac.
+  // Mac, and batch #805 sent it back again when the quiet messages journey
+  // reached its time limit there, so the desktop lane's last group keeps the
+  // project's Mac.
   const placeCall = (
     file: "batch-checks.yml" | "release.yml",
     named: Record<string, string>,
@@ -389,7 +392,7 @@ describe("each Mac job's kind", () => {
   };
 
   it.each(["batch-checks.yml", "release.yml"] as const)(
-    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the freeze journey's on the project's",
+    "runs the Mac lanes of %s on GitHub's Macs in twelve groups and the last desktop group on the project's",
     (file) => {
       const compute = {
         native: "macos-15",
@@ -417,9 +420,9 @@ describe("each Mac job's kind", () => {
           "desktop-5",
           "desktop-6",
         ]);
-        const { "linux-checks": linux, [PROJECT_MAC_GROUP]: freeze, ...mac } = placed;
+        const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
-        expect(freeze).toBe(project);
+        expect(projectMac).toBe(project);
         expect(new Set(Object.values(mac))).toEqual(new Set(["macos-15"]));
       }
       // An allocation retry asks for the one group GitHub never placed, on the same Macs.

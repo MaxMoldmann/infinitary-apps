@@ -194,8 +194,8 @@ jobs:
 
   # The alpha's full check on the batch's version, without the phone check:
   # hosted Linux, and the Mac lanes on GitHub's Macs, split into enough
-  # groups to end near the Linux lanes, but for the freeze journey's desktop
-  # group on the project's Mac (docs/testing.md, "The swept batch").
+  # groups to end near the Linux lanes, but for the sixth desktop group, the
+  # journeys GitHub's Mac runs too close to a fixed line, on the project's Mac (docs/testing.md, "The swept batch").
   sweep:
     needs: batch
     name: ${{ format('{0} · Desktop checks', inputs.trigger) }}

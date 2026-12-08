@@ -107,9 +107,8 @@ describe("journeyGroup", () => {
   // than weigh every file the same.
   it("balances a lane GitHub's Mac has no times for by the project Mac's times", () => {
     const split = { platform: "mac-hosted", lane: "desktop", count: 6 } as const;
-    const files = laneFiles("desktop").filter(
-      (file) => !file.endsWith("/main-thread-freeze.spec.ts"),
-    );
+    const projectMac = journeyGroup({ ...split, index: split.count }, timings);
+    const files = laneFiles("desktop").filter((file) => !projectMac.includes(file));
     const recorded = files.filter((file) => timings.mac[file] !== undefined);
     expect(recorded.length).toBeGreaterThan(0);
     const unrecorded = {
@@ -136,22 +135,32 @@ describe("journeyGroup", () => {
     expect(journeyGroup({ ...split, index: 1 }, hosted)).toHaveLength(1);
   });
 
-  // Batch #796 sent back the move of the desktop lane to GitHub's Macs: the
-  // freeze journey reached its 250 ms processor-time line there (275 ms) on
-  // main's code, while the project's Macs read 48 to 50 ms.
-  it("keeps the freeze journey in the last desktop group on GitHub's Mac, and out of the rest", () => {
-    const freeze = "tests/e2e/main-thread-freeze.spec.ts";
-    expect(laneFiles("desktop")).toContain(freeze);
+  // Batches sent back the move of the desktop lane to GitHub's Macs twice:
+  // #796 because the freeze journey reached its 250 ms processor-time line
+  // there (275 ms) on main's code, while the project's Macs read 48 to 50 ms,
+  // and #805 because the quiet messages journey reached its 60-second limit
+  // there, against about 34 s on the project's Macs. The bedrock provider,
+  // ambient music and agent hover journeys took at least 54 s of that limit
+  // on GitHub's Mac in the same trials.
+  it("keeps the journeys GitHub's Mac runs too near a line in the last desktop group, and out of the rest", () => {
+    const kept = [
+      "tests/e2e/agent-hover-sidebar.spec.ts",
+      "tests/e2e/ambient-music.spec.ts",
+      "tests/e2e/bedrock-provider.spec.ts",
+      "tests/e2e/main-thread-freeze.spec.ts",
+      "tests/e2e/quiet-messages.spec.ts",
+    ];
+    for (const file of kept) expect(laneFiles("desktop")).toContain(file);
     const split = { platform: "mac-hosted", lane: "desktop", count: 6 } as const;
-    expect(journeyGroup({ ...split, index: 6 }, timings)).toEqual([freeze]);
+    expect(journeyGroup({ ...split, index: 6 }, timings)).toEqual(kept);
     for (let index = 1; index < split.count; index += 1)
-      expect(journeyGroup({ ...split, index }, timings), `group ${index}`).not.toContain(freeze);
-    // The project's own Macs keep it in their balanced desktop groups.
-    expect(
-      [1, 2].flatMap((index) =>
-        journeyGroup({ platform: "mac", lane: "desktop", count: 2, index }, timings),
-      ),
-    ).toContain(freeze);
+      for (const file of kept)
+        expect(journeyGroup({ ...split, index }, timings), `group ${index}`).not.toContain(file);
+    // The project's own Macs keep them in their balanced desktop groups.
+    const project = [1, 2].flatMap((index) =>
+      journeyGroup({ platform: "mac", lane: "desktop", count: 2, index }, timings),
+    );
+    for (const file of kept) expect(project).toContain(file);
   });
 });
 
