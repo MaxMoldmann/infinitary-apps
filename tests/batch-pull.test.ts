@@ -101,6 +101,8 @@ const passedRun: Scenario = {
     "confirm-later": { result: "skipped" },
     "windows-paths": { result: "success", outputs: { windows: "false" } },
     windows: { result: "skipped" },
+    "android-paths": { result: "success", outputs: { android: "false" } },
+    android: { result: "skipped" },
     "mac-retry": { result: "skipped" },
   },
 };
@@ -128,6 +130,8 @@ const confirmedRun: Scenario = {
     "confirm-later": { result: "skipped" },
     "windows-paths": { result: "success", outputs: { windows: "false" } },
     windows: { result: "skipped" },
+    "android-paths": { result: "success", outputs: { android: "false" } },
+    android: { result: "skipped" },
     "mac-retry": { result: "skipped" },
   },
 };
@@ -350,6 +354,20 @@ describe("batch-checks.yml", () => {
     expect(
       ends({ ...confirmedRun.needs, "windows-paths": windows, windows: { result: "failure" } }),
     ).toBe(false);
+    // The approved Android plan (INF-10335): a batch that changes the Android
+    // app or a phone generator passes only with its Android checks, which no
+    // confirm of the desktop's test files stands in for.
+    const android = { result: "success", outputs: { android: "true" } };
+    expect(
+      ends({ ...passedRun.needs, "android-paths": android, android: { result: "success" } }),
+    ).toBe(true);
+    expect(
+      ends({ ...passedRun.needs, "android-paths": android, android: { result: "failure" } }),
+    ).toBe(false);
+    expect(
+      ends({ ...confirmedRun.needs, "android-paths": android, android: { result: "failure" } }),
+    ).toBe(false);
+    expect(ends({ ...passedRun.needs, "android-paths": { result: "failure", outputs: {} } })).toBe(false);
     // A held batch's repair skips the release notes check on its own branch
     // (ci.yml), so the batch passes only with its own notes job, which no
     // confirm of test files stands in for.
@@ -1686,6 +1704,9 @@ describe("the batch's verdict and the alpha's proof, as they stood with the firs
       // A batch that touches no Windows-relevant file, so its Windows check skips.
       "windows-paths": { result: "success", outputs: { windows: "false" } },
       windows: { result: "skipped" },
+      // A batch that changes nothing the Android check reads, so it skips.
+      "android-paths": { result: "success", outputs: { android: "false" } },
+      android: { result: "skipped" },
       "mac-retry": { result: "skipped" },
     };
     const scenario = (): Scenario => ({
