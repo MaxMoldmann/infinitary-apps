@@ -1464,7 +1464,7 @@ This repository's batch runs the phone's generators and the app parts list's thi
 
 A change that clashes with the open batch is answered while that batch is checked, rather than after it merges, so a large change is brought up to date once instead of on every batch that leaves it out.
 Two moments find the clash: the combine leaves a change out for a clash (`clash` on its left-out entry), and each pass tries every ordinary change waiting in line once against the open batch's version with `merge-tree`, which writes no ref anyone sees (`clashesWithBatch`, `src/core/batches/combine.ts`; `BatchRebuilds.tryLine`, `src/core/batches/rebuild.ts`).
-A fix, a later part built on another part's version that has not merged, a stacked change and a change already rebuilt keep their own place and are not tried; a later part whose part under it merged is tried on its own difference from the version that merged.
+A fix, a later part built on another part's version that has not merged and a stacked change keep their own place and are not tried; a change already rebuilt is tried only once a change its batch version carried left or moved, on its own difference from that version; a later part whose part under it merged is tried on its own difference from the version that merged.
 A later part built on another part's version that its crewmate rebuilt on the open batch is still marked as built on that batch below, so it stays in line right behind it.
 The app keeps what it told on the project's batch record (`BatchRebuild`, `toldRebuild`, `src/core/batches/line.ts`): the change's version, the batch's branch and version, and the changes that version carries, in order.
 Its crewmate hears it once for each approved version, batch branch and ordered set of member versions.
@@ -1480,7 +1480,7 @@ An unavailable read is tried again; a moved branch or older record with no safe 
 When a change fits, the app retires its rebuild, tells the crewmate not to push or declare it, and clears the exclusion.
 The ordinary kept merge applies its holds and last-look checks, reads the current story, and puts the published candidate back in line at its original approval time.
 A late declaration on a retired base cannot move that approval to a rebuilt version.
-An actual clash or invalidated carrier gets one new target through the same rebuild instruction.
+An actual clash, including one of a change whose carrier left the batch, gets one new target through the same rebuild instruction; a change whose carrier left but whose own difference still fits is put back in line as above.
 The app keeps previous bases for repairs already in flight without keeping their instructions active.
 The recheck never adds a member to the open batch or changes what a held batch carries.
 
@@ -1519,7 +1519,7 @@ The crewmate fetches it by that ref; a host that refuses the push tells nothing,
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
 A change that also clashes with an earlier change in line still to be rebuilt is not told yet: it waits for that rebuild, so its crewmate rebuilds once, on a version that carries both.
 The told rebuild is kept as any other, marked `practice` (`toldPractice`, `BatchRebuild.practice`), and its crewmate hears once per version of the change while every change it was told about still stands ahead of it, in the open batch or merged at its version (`practiceTold`); one of them leaving or changing tells it once more.
-Told again, practice or on an open batch, the record keeps each version told before with the changes it carried (`BatchRebuild.earlier`) until the task closes, and a version built on any of them is read as built on the nearest one it holds (`batchVersionIn`), since a practice version holds the open batch's version or the default branch beneath it, so one rebuilt before the newer tell reached its crewmate still goes behind its own changes, or waits to be told again when they no longer stand.
+Told again, practice or on an open batch, the record keeps each version told before with the changes it carried (`BatchRebuild.earlier`) until the task closes, and a version built on any of them is read as built on the nearest one it holds (`batchVersionIn`), since a practice version holds the open batch's version or the default branch beneath it, so one rebuilt before the newer tell reached its crewmate still goes behind its own changes, or, when they no longer stand, goes as its own difference from that version and is told again only when that difference clashes.
 The task's timeline says so (`BATCH_WORDS.rebuildWaiting`, `rebuildMain`), and the Batches panel summarizes how many waiting changes fit or are rebuilding (noting when checked on a held snapshot), lists rebuilding waiting changes as clickable chips, and shows each waiting change's practice state in Show your batches.
 
 The rebuild is declared with `conflictRepair`, giving the named version as `newBase`, and a version rebuilt on a practice version goes in line marked as built on it (`onBatch`), as a version rebuilt on an open batch does, waiting in line counting as standing ahead (`batchStands`).

@@ -105,8 +105,9 @@ export type CombineInput = {
   /**
    * The approved version of a task's change that merged, with a batch or
    * otherwise; absent while it has not. A change rebuilt on an open batch's
-   * version (`onBatch`) goes once each change that version carries is ahead
-   * of it at the same version or merged at it.
+   * version (`onBatch`) goes as its own difference from that version; when a
+   * change that version carries is neither ahead of it at the same version
+   * nor merged at it, it goes only while that difference still combines.
    */
   mergedWith?: (taskId: string) => string | undefined;
   /**
@@ -325,9 +326,12 @@ export async function combine(input: CombineInput): Promise<Combined> {
     // carries, as its own difference from it, and never with work that is not approved.
     const onBatch = change.onBatch;
     if (onBatch) {
-      // A version rebuilt on a batch that carried the task it was built on is built on that
-      // task's version the batch carried; on any other batch it is held to its base as below.
-      const carriedBase = onBatch.members.some((carried) => carried.taskId === change.after);
+      // A version rebuilt on a batch that carried the task it was built on, at the version now
+      // ahead of it or merged, is built on that task's version; on any other batch, or once that
+      // task moved, it is held to its base as below.
+      const carriedBase = onBatch.members.some(
+        (carried) => carried.taskId === change.after && carried.head === builtOn,
+      );
       if ((based === "behind" || based === "unread") && !carriedBase) {
         leftOut.push({ change, reason: behindWords(based, builtOn as string) });
         continue;
