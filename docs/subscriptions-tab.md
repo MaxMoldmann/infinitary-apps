@@ -213,4 +213,4 @@ When Claude Code's settings turn Bedrock on (`CLAUDE_CODE_USE_BEDROCK`), from th
 Signing in again answers every step from what was saved but the key; when the address's name now reads as another network class, the approval step shows the new class for the person to approve.
 The account's row says sent through and the address's host.
 Connect separately on each computer that runs work.
-The account is billed by use and shows this month's estimate from Infinitary's own usage record, not an allowance meter or an AWS bill (`docs/usage.md`, "A pay-per-use account's month").
+The account is billed by use and shows this month's estimate from Infinitary's own usage record, not an AWS bill (`docs/usage.md`, "A pay-per-use account's month"); with a spending budget it also shows the budget's meter and what it spent of the budget (`docs/quota.md`, "A spending budget").
