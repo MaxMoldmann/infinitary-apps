@@ -13,7 +13,7 @@ import {
   statusQueue,
   updateQueue,
 } from "../scripts/local-patches.ts";
-import { readQueue, readQueueState, queueDigest } from "../src/core/update/localPatches";
+import { queueDigest, readQueue, readQueueState } from "../src/core/update/localPatches";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-20's approved plan (the captain's "Both now"): a copy run from source

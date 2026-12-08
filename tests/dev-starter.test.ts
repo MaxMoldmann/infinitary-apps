@@ -5,13 +5,13 @@ import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { type DevStarterDeps, runDevStarter } from "../scripts/dev-starter.ts";
 import { execGit, saveQueue } from "../scripts/local-patches.ts";
-import { queueSummary } from "../src/core/update/localPatches.ts";
 import {
   markStarted,
   readStarterSession,
   requestSourceUpdate,
   type StarterSession,
 } from "../src/core/update/devStarter.ts";
+import { queueSummary } from "../src/core/update/localPatches.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-5635's approved plan, piece 2: pnpm dev's starter moves the copy
