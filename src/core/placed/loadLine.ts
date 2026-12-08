@@ -240,7 +240,7 @@ export class LoadLine {
   /** Running holds whose admitted program has exited while other group members live on. */
   private exited = new Set<string>();
   private readonly journaledExits = new Set<string>();
-  /** Waiting groups that left because their caller ended; a later claim from one is refused. */
+  /** Groups that left because their caller ended or their task cancelled them; a later claim from one is refused. */
   private readonly left = new Set<string>();
   /**
    * Places of waiting runs that left because their group or caller ended, until
