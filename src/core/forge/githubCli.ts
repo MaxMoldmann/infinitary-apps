@@ -42,9 +42,19 @@ export type GitHubCli = {
   onFound?: (listener: () => void) => void;
 };
 
-/** A path the git helper can read back from the one-line sign-in file with a line tool. */
+/**
+ * A path the git helper can read back from the one-line sign-in file with a
+ * line tool: absolute from the root, or from a Windows drive with forward
+ * slashes (`C:/...`). A backslash is JSON-escaped on disk, which the helper
+ * cannot read back, so a Windows path is kept in the forward-slash form.
+ */
 export function isGitHubCliPath(path: string): boolean {
-  return path.startsWith("/") && !/["\\\n\r]/.test(path);
+  return (path.startsWith("/") || /^[A-Za-z]:\//.test(path)) && !/["\\\n\r]/.test(path);
+}
+
+/** A Windows drive path with its backslashes as slashes, which Node and Git for Windows both run. */
+export function normalizeGitHubCliPath(path: string): string {
+  return /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
 }
 
 /** A token GitHub CLI prints: one line of letters, digits and underscores, as GitHub issues them. */
@@ -97,6 +107,7 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
   const listeners = new Set<() => void>();
   const lookup = keptProgramLookup(GITHUB_CLI_NAME, {
+    platform: process.platform,
     changed: () => {
       for (const listener of listeners) listener();
     },
@@ -109,7 +120,8 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
             ? undefined
             : override
           : lookup(hostEnv());
-      return found && isGitHubCliPath(found) ? found : undefined;
+      const path = found && normalizeGitHubCliPath(found);
+      return path && isGitHubCliPath(path) ? path : undefined;
     },
     token: (program, host) => readGitHubCliToken(program, host),
     onFound: (listener) => listeners.add(listener),

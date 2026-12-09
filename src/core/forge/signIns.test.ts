@@ -1,11 +1,22 @@
-import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
+import { createServer } from "node:https";
+import type { AddressInfo } from "node:net";
 import { join } from "node:path";
+import { promisify } from "node:util";
 import type { KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { type GitHubCli, type GitHubCliToken, readGitHubCliToken } from "./githubCli";
+import { type GitHubCli, type GitHubCliToken, githubCliFor, readGitHubCliToken } from "./githubCli";
 import {
   commitIdentityRevision,
   type ForgeDeviceCode,
@@ -1365,4 +1376,164 @@ describe("a sign-in through GitHub CLI", () => {
       expect([pass.status, pass.stdout]).toEqual([0, `${CLI_TOKEN}\n`]);
     });
   });
+});
+
+const run = promisify(execFile);
+const WINDOWS_CLI_TOKEN = "gho_windows_cli_0123456789";
+
+/**
+ * Windows: GitHub CLI is `gh.exe` in a folder with spaces. SCR-49 found the
+ * app neither offered it, nor kept its drive path in a form the git helper
+ * reads back, nor let git use it. Linux and macOS keep their own tests in
+ * signIns.test.ts.
+ */
+describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Windows", () => {
+  let binDir = "";
+  let forges = "";
+  let ghEnv: NodeJS.ProcessEnv = {};
+  const savedPath = process.env.PATH;
+
+  // A copy of node.exe stands in for gh.exe: the preloaded stub answers
+  // `auth token` and exits before node looks for a script.
+  beforeAll(() => {
+    const dir = scratchDir("infinitary-win-gh-");
+    binDir = join(dir, "GitHub CLI", "bin");
+    forges = join(dir, "forges");
+    const stub = join(dir, "gh-stub.cjs");
+    mkdirSync(binDir, { recursive: true });
+    copyFileSync(process.execPath, join(binDir, "gh.exe"));
+    writeFileSync(
+      stub,
+      [
+        `if (process.argv.includes("token")) { process.stdout.write("${WINDOWS_CLI_TOKEN}\\n"); process.exit(0); }`,
+        `process.stderr.write("no oauth token found\\n"); process.exit(1);`,
+      ].join(";"),
+    );
+    ghEnv = { ...process.env, NODE_OPTIONS: `--require=${stub.replaceAll("\\", "/")}` };
+  });
+
+  function service(cli = githubCliFor({ packaged: true })) {
+    return new ForgeSignIns({
+      store: new ForgeSignInStore(forges),
+      providers: [
+        {
+          host: "github.com",
+          name: "GitHub",
+          start: async () => {
+            throw new Error("not used");
+          },
+          wait: async () => ({ outcome: "denied" }),
+          whoAmI: async () => ({ state: "ok", login: "octo", scopes: ["repo"] }),
+        },
+      ],
+      projectsOn: () => 1,
+      push: () => {},
+      onHealthChange: () => {},
+      cli: { ...cli, token: (program, host) => readGitHubCliToken(program, host, ghEnv) },
+    });
+  }
+
+  it("offers GitHub CLI, keeps no token, reloads, and lets git read a repository with it", async () => {
+    // The lookup reads the process search path; the suite refuses a test that leaves it changed.
+    process.env.PATH = `${binDir};${savedPath}`;
+    const first = service();
+    expect(first.view().githubCli).toBe(true);
+    expect(await first.signInWithCli("github.com")).toEqual({ ok: true, host: "github.com" });
+
+    const file = readFileSync(join(forges, "github.com", "sign-in.json"), "utf8");
+    expect(file).not.toContain(WINDOWS_CLI_TOKEN);
+    expect(JSON.parse(file)).toMatchObject({
+      way: "cli",
+      program: join(binDir, "gh.exe").replaceAll("\\", "/"),
+    });
+
+    const reloaded = service();
+    expect(reloaded.view().signIns).toMatchObject([{ host: "github.com", way: "cli" }]);
+    process.env.PATH = savedPath;
+    expect(await reloaded.token("github.com")).toBe(WINDOWS_CLI_TOKEN);
+
+    const key = join(forges, "..", "key.pem");
+    const cert = join(forges, "..", "cert.pem");
+    execFileSync(
+      "openssl",
+      [
+        "req",
+        "-x509",
+        "-newkey",
+        "rsa:2048",
+        "-nodes",
+        "-subj",
+        "/CN=github.com",
+        "-days",
+        "1",
+        "-keyout",
+        key,
+        "-out",
+        cert,
+      ],
+      {
+        stdio: "ignore",
+        env: { ...process.env, PATH: `C:\\Program Files\\Git\\usr\\bin;${savedPath}` },
+      },
+    );
+    const seen: string[] = [];
+    const sha = "0123456789abcdef0123456789abcdef01234567";
+    const advert = (line: string) => `${(line.length + 4).toString(16).padStart(4, "0")}${line}`;
+    const server = createServer(
+      { key: readFileSync(key), cert: readFileSync(cert) },
+      (request, response) => {
+        const auth = request.headers.authorization ?? "";
+        seen.push(Buffer.from(auth.replace(/^Basic /, ""), "base64").toString());
+        if (auth === "") {
+          response.writeHead(401, { "WWW-Authenticate": 'Basic realm="git"' }).end();
+          return;
+        }
+        response.writeHead(200, {
+          "Content-Type": "application/x-git-upload-pack-advertisement",
+        });
+        response.end(
+          `${advert("# service=git-upload-pack\n")}0000${advert(`${sha} HEAD\0multi_ack\n`)}0000`,
+        );
+      },
+    );
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    try {
+      const port = (server.address() as AddressInfo).port;
+      const askpass = join(__dirname, "../../../resources/git-askpass").replaceAll("\\", "/");
+      const out = await run(
+        "git",
+        [
+          "-c",
+          "protocol.version=0",
+          "-c",
+          "http.sslBackend=schannel",
+          "-c",
+          "http.sslVerify=false",
+          "-c",
+          "credential.helper=",
+          "-c",
+          `http.curloptResolve=github.com:${port}:127.0.0.1`,
+          "ls-remote",
+          "--",
+          `https://github.com:${port}/acme/meter.git`,
+          "HEAD",
+        ],
+        {
+          timeout: 20000,
+          env: {
+            ...process.env,
+            GIT_ASKPASS: askpass,
+            GIT_TERMINAL_PROMPT: "0",
+            GIT_SSL_NO_VERIFY: "1",
+            INFINITARY_GIT_SIGNIN_DIR: forges,
+            NODE_OPTIONS: ghEnv.NODE_OPTIONS,
+          },
+        },
+      );
+      expect(out.stdout).toBe(`${sha}\tHEAD\n`);
+      expect(seen).toContain(`x-access-token:${WINDOWS_CLI_TOKEN}`);
+    } finally {
+      server.close();
+    }
+  }, 60_000);
 });
