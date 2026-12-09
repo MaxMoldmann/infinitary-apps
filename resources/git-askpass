@@ -48,7 +48,7 @@ if [ "$way" = cli ]; then
   # A sign-in through GitHub CLI holds no token: ask the program it names.
   program=$(sed -n 's/.*"program":"\([^"\\]*\)".*/\1/p' "$file" | head -n 1)
   case $program in
-    /*) ;;
+    /* | [A-Za-z]:/*) ;;
     *) exit 1 ;;
   esac
   [ -x "$program" ] || exit 1
