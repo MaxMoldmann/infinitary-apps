@@ -59,16 +59,11 @@ export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: str
     .some((dir) => programFiles(dir, name, env, platform).some(isExecutable));
 }
 
-export function findOnPath(
-  name: string,
-  env: NodeJS.ProcessEnv,
-  platform: string = "posix",
-): string | undefined {
+export function findOnPath(name: string, env: NodeJS.ProcessEnv): string | undefined {
   for (const entry of (env.PATH ?? "").split(delimiter)) {
     if (!entry) continue;
-    for (const candidate of programFiles(entry, name, env, platform)) {
-      if (isExecutable(candidate)) return candidate;
-    }
+    const candidate = join(entry, name);
+    if (isExecutable(candidate)) return candidate;
   }
   return undefined;
 }
@@ -86,13 +81,11 @@ async function isExecutableLater(path: string): Promise<boolean> {
 export async function findOnPathLater(
   name: string,
   env: NodeJS.ProcessEnv,
-  platform: string = "posix",
 ): Promise<string | undefined> {
   for (const entry of (env.PATH ?? "").split(delimiter)) {
     if (!entry) continue;
-    for (const candidate of programFiles(entry, name, env, platform)) {
-      if (await isExecutableLater(candidate)) return candidate;
-    }
+    const candidate = join(entry, name);
+    if (await isExecutableLater(candidate)) return candidate;
   }
   return undefined;
 }
@@ -112,22 +105,21 @@ export const PROGRAM_LOOKUP_KEPT_MS = 60_000;
  */
 export function keptProgramLookup(
   name: string,
-  options: { now?: () => number; changed?: () => void; platform?: string } = {},
+  options: { now?: () => number; changed?: () => void } = {},
 ): (env: NodeJS.ProcessEnv) => string | undefined {
   const now = options.now ?? Date.now;
-  const platform = options.platform ?? "posix";
   let kept: { path: string; found: string | undefined; at: number } | undefined;
   let checking = false;
   return (env) => {
     const path = env.PATH ?? "";
     if (kept?.path !== path) {
-      kept = { path, found: findOnPath(name, env, platform), at: now() };
+      kept = { path, found: findOnPath(name, env), at: now() };
       return kept.found;
     }
     if (!checking && now() - kept.at >= PROGRAM_LOOKUP_KEPT_MS) {
       checking = true;
       const asked = now();
-      void findOnPathLater(name, env, platform)
+      void findOnPathLater(name, env)
         .then((found) => {
           if (kept?.path !== path) return;
           const before = kept.found;
