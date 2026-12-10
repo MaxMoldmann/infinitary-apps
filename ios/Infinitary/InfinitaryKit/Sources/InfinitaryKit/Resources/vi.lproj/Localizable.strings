@@ -9011,7 +9011,7 @@
 "settleProblemUnknown" = "đã có lỗi xảy ra - hãy thử lại";
 "settleProjectAddressChanged" = "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.";
 "settleQueuedFor" = "đã xếp hàng %1$@";
-"settleRebaseRefused" = "không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột";
+"settleRebaseRefused" = "không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ";
 "settleReviewAuthorEarlierRest" = "Bản ghi Infinitary của @%1$@ ghi %3$@, không phải %2$@, phiên bản đang đề xuất. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.";
 "settleReviewAuthorRecordRest" = "Bản ghi Infinitary của @%1$@ tại %5$@ cho biết đánh giá đã qua và kiểm chứng trực tiếp %4$@, %2$@ trên %3$@ trực tiếp. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.";
 "settleReviewBlocked" = "bị chặn";

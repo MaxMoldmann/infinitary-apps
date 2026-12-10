@@ -9011,7 +9011,7 @@
 "settleProblemUnknown" = "algo deu errado - tente de novo";
 "settleProjectAddressChanged" = "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.";
 "settleQueuedFor" = "na fila há %1$@";
-"settleRebaseRefused" = "não foi possível colocá-lo em dia - o git recusou o rebase por um motivo que não é um conflito";
+"settleRebaseRefused" = "não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa";
 "settleReviewAuthorEarlierRest" = "O registro do Infinitary de @%1$@ cita %3$@, não %2$@, a versão oferecida. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.";
 "settleReviewAuthorRecordRest" = "O registro do Infinitary de @%1$@ em %5$@ diz que a revisão foi aprovada e a validação ao vivo deu %4$@, %2$@ de %3$@ ao vivo. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.";
 "settleReviewBlocked" = "bloqueada";

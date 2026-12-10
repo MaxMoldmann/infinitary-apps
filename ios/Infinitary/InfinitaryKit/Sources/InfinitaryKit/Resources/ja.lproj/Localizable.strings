@@ -9011,7 +9011,7 @@
 "settleProblemUnknown" = "問題が発生しました - もう一度お試しください";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
 "settleQueuedFor" = "%1$@待機中";
-"settleRebaseRefused" = "最新の状態にできませんでした。git がコンフリクト以外の理由でリベースを拒否しました";
+"settleRebaseRefused" = "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります";
 "settleReviewAuthorEarlierRest" = "@%1$@ の Infinitary の記録が示すのは %3$@ で、提示中のバージョン %2$@ ではありません。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。";
 "settleReviewAuthorRecordRest" = "%5$@ 時点の @%1$@ の Infinitary の記録では、レビューは合格、実地検証は %4$@、%3$@ 件中 %2$@ 件が実地です。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。";
 "settleReviewBlocked" = "ブロック";

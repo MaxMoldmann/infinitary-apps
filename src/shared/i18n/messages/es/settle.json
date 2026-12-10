@@ -171,7 +171,7 @@
   "settleProblemUnknown": "algo salió mal: inténtalo de nuevo",
   "settleProjectAddressChanged": "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.",
   "settleQueuedFor": "en cola durante {duration}",
-  "settleRebaseRefused": "no se pudo poner al día - git rechazó el rebase por un motivo distinto a un conflicto",
+  "settleRebaseRefused": "no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea",
   "settleReviewAuthorEarlierRest": "El registro de Infinitary de @{handle} nombra {version}, no {offered}, la versión ofrecida. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.",
   "settleReviewAuthorRecordRest": "El registro de Infinitary de @{handle} en {version} dice que la revisión se superó y la validación en vivo dio {verdict}, {live} de {total} en vivo. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.",
   "settleReviewBlocked": "bloqueada",

@@ -157,7 +157,7 @@
   "settleProblemUnknown": "문제가 생겼어요. 다시 시도하세요",
   "settleProjectAddressChanged": "프로젝트 주소가 변경되었습니다. 새 병합 카드를 표시하세요.",
   "settleQueuedFor": "{duration} 대기 중",
-  "settleRebaseRefused": "최신 상태로 만들지 못했어요. git이 충돌이 아닌 다른 이유로 리베이스를 거부했어요",
+  "settleRebaseRefused": "최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요",
   "settleReviewAuthorEarlierRest": "@{handle}님 Infinitary 기록은 제시된 버전 {offered}이 아니라 {version}을 가리켜요. 앱은 끌어오기 요청 설명의 글을 보여 줄 뿐 확인할 수는 없어요.",
   "settleReviewAuthorRecordRest": "{version}에서의 @{handle}님 Infinitary 기록에 따르면 검토 통과, 실제 검증 {verdict}, {total}개 중 {live}개 실제 확인이에요. 앱은 끌어오기 요청 설명의 글을 보여 줄 뿐 확인할 수는 없어요.",
   "settleReviewBlocked": "막힘",

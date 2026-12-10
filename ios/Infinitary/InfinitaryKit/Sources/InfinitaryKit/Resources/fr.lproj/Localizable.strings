@@ -9011,7 +9011,7 @@
 "settleProblemUnknown" = "un problème est survenu – réessayez";
 "settleProjectAddressChanged" = "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.";
 "settleQueuedFor" = "en attente depuis %1$@";
-"settleRebaseRefused" = "impossible de le mettre à jour – git a refusé le rebase pour une raison autre qu'un conflit";
+"settleRebaseRefused" = "impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche";
 "settleReviewAuthorEarlierRest" = "Le relevé Infinitary de @%1$@ nomme %3$@, pas %2$@, la version proposée. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.";
 "settleReviewAuthorRecordRest" = "Le relevé Infinitary de @%1$@ à %5$@ indique revue réussie et validation en direct %4$@, %2$@ sur %3$@ en direct. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.";
 "settleReviewBlocked" = "bloquée";
