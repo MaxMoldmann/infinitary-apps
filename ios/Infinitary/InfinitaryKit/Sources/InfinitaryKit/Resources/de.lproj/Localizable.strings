@@ -6103,6 +6103,7 @@
 "settleMergingChange" = "%1$@ wird zusammengeführt";
 "settleMergingChangeAfterTurn" = "%1$@ wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist";
 "settleProjectAddressChanged" = "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.";
+"settleRebaseRefused" = "konnte nicht auf den neuesten Stand gebracht werden – git hat das Rebase aus einem anderen Grund als einem Konflikt abgelehnt";
 "settleTaskWorktreeOtherBranch" = "der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe";
 "settleTaskWorktreeUncommitted" = "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite";
 "shellAmbientPlay" = "Hintergrundmusik abspielen";

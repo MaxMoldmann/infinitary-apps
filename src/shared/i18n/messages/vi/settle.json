@@ -35,6 +35,7 @@
   "settleMergingChange": "Đang gộp {change}",
   "settleMergingChangeAfterTurn": "Sẽ gộp {change} ngay khi thủy thủ hoàn tất việc đang làm",
   "settleProjectAddressChanged": "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.",
+  "settleRebaseRefused": "không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột",
   "settleTaskWorktreeOtherBranch": "thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước",
   "settleTaskWorktreeUncommitted": "thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước"
 }
