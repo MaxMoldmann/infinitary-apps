@@ -34,5 +34,7 @@
   "settleMergingAfterTurn": "Wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
   "settleMergingChange": "{change} wird zusammengeführt",
   "settleMergingChangeAfterTurn": "{change} wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist",
-  "settleProjectAddressChanged": "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an."
+  "settleProjectAddressChanged": "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.",
+  "settleTaskWorktreeOtherBranch": "der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe",
+  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite"
 }
