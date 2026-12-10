@@ -173,7 +173,7 @@ describe("plainProblem", () => {
         "your project is not on a named branch - switch to one first",
       ],
       [
-        "Merging fm/task-1 into main hit a conflict; resolve it manually. CONFLICT (content)",
+        "Rebasing fm/task-1 onto main hit a conflict; resolve it manually. CONFLICT in README.md",
         "could not bring it up to date - the work and your project changed the same place",
       ],
       [

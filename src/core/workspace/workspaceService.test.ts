@@ -1361,7 +1361,7 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     [false, "chapter-1"],
     [true, "chapter-1"],
   ] as const)(
-    "rechecks live permission before the %s fallback merge without moving main, the folder on %s",
+    "checks live permission before the %s landing without moving main, the folder on %s",
     async (fallback, folder) => {
       const { workspace } = await service();
       const id = `live${fallback ? "2" : "1"}${folder === "main" ? "a" : "b"}11`;
@@ -1375,10 +1375,10 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       let calls = 0;
       const guard = () => {
         calls++;
-        return fallback && calls === 1 ? undefined : "The task now asks before merging";
+        return "The task now asks before merging";
       };
       await expect(workspace.landTaskWork(task, guard)).rejects.toThrow("asks before merging");
-      expect(calls).toBe(fallback ? 2 : 1);
+      expect(calls).toBe(1);
       expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
       expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(before);
       expect(await git(task.repoDir, ["symbolic-ref", "--short", "HEAD"])).toBe(folder);
@@ -1397,7 +1397,7 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     expect(await git(task.repoDir, ["rev-parse", "HEAD"])).toBe(before);
   });
 
-  it("falls back to a merge commit when main moved on", async () => {
+  it("rebases the branch onto main and fast-forwards when main moved on", async () => {
     const { workspace } = await service();
     const task = await workspace.createTaskWorktree("land2222");
     writeFileSync(join(task.cwd, "feature.txt"), "done\n");
@@ -1408,11 +1408,10 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
 
     const result = await workspace.landTaskWork(task);
-    expect(result.mode).toBe("merge");
-    const log = await git(task.repoDir, ["log", "--oneline", "-3"]);
-    expect(log).toContain("chore: integrate task work");
-    expect(log).toContain("feat: branch work");
-    expect(log).toContain("chore: mainline moved");
+    expect(result.mode).toBe("fast-forward");
+    expect(await git(task.repoDir, ["log", "--format=%s", "-2"])).toBe(
+      "feat: branch work\nchore: mainline moved",
+    );
   });
 
   it("refuses a conflict and leaves the repo exactly as found", async () => {
@@ -1476,7 +1475,7 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       expect((await workspace.taskWorkStatus(task)).unlandedCommits).toBe(0);
     });
 
-    it("writes a merge commit on main when main moved on", async () => {
+    it("rebases onto main and fast-forwards it when main moved on", async () => {
       const { workspace, task, chapter } = await onChapter("away2222");
       writeFileSync(join(task.cwd, "feature.txt"), "done\n");
       await git(task.cwd, ["add", "-A"]);
@@ -1489,13 +1488,12 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await workspace.landTaskWork(other);
       const moved = await git(task.repoDir, ["rev-parse", "main"]);
 
-      expect(await workspace.landTaskWork(task)).toEqual({ mode: "merge", into: "main" });
+      expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
       expect(await git(task.repoDir, ["log", "-1", "--format=%s", "main"])).toBe(
-        "chore: integrate task work",
+        "feat: branch work",
       );
-      expect(await git(task.repoDir, ["log", "-1", "--format=%P", "main"])).toBe(
-        `${moved} ${head}`,
-      );
+      expect(await git(task.repoDir, ["log", "-1", "--format=%P", "main"])).toBe(moved);
+      expect(await git(task.repoDir, ["rev-parse", "main"])).not.toBe(head);
       expect(await git(task.repoDir, ["show", "main:feature.txt"])).toBe("done");
       expect(await git(task.repoDir, ["show", "main:elsewhere.txt"])).toBe("moved");
       await folderUnchanged(task.repoDir, chapter);
@@ -1512,10 +1510,12 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await git(other.cwd, ["commit", "-m", "chore: main readme"]);
       await workspace.landTaskWork(other);
       const main = await git(task.repoDir, ["rev-parse", "main"]);
+      const head = await git(task.cwd, ["rev-parse", "HEAD"]);
 
       await expect(workspace.landTaskWork(task)).rejects.toThrow(
-        /^Merging fm\/task-away3333 into main hit a conflict; resolve it manually\. CONFLICT in README\.md$/,
+        /^Rebasing fm\/task-away3333 onto main hit a conflict; resolve it manually\. CONFLICT in README\.md$/,
       );
+      expect(await git(task.cwd, ["rev-parse", "HEAD"])).toBe(head);
       expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
       await folderUnchanged(task.repoDir, chapter);
     });
