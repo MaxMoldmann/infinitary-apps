@@ -34,5 +34,7 @@
   "settleMergingAfterTurn": "Scalenie nastąpi, gdy członek załogi skończy to, co teraz robi",
   "settleMergingChange": "Scalanie: {change}",
   "settleMergingChangeAfterTurn": "Scalenie ({change}) nastąpi, gdy członek załogi skończy to, co teraz robi",
-  "settleProjectAddressChanged": "Adres projektu się zmienił. Pokaż nową kartę scalenia."
+  "settleProjectAddressChanged": "Adres projektu się zmienił. Pokaż nową kartę scalenia.",
+  "settleTaskWorktreeOtherBranch": "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania",
+  "settleTaskWorktreeUncommitted": "w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok"
 }

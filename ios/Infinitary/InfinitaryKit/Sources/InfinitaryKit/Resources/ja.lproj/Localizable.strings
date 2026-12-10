@@ -7736,6 +7736,8 @@
 "settleMergingChange" = "%1$@ をマージ中";
 "settleMergingChangeAfterTurn" = "担当の乗組員が今の作業を終えたら %1$@ をマージします";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
+"settleTaskWorktreeOtherBranch" = "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください";
+"settleTaskWorktreeUncommitted" = "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください";
 "shareAddYourName" = "名前を追加";
 "shareAuthorNote" = "%1$@（このカードを共有した人）";
 "shareCancel" = "キャンセル";

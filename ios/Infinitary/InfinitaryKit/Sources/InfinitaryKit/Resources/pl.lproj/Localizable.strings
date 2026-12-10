@@ -7736,6 +7736,8 @@
 "settleMergingChange" = "Scalanie: %1$@";
 "settleMergingChangeAfterTurn" = "Scalenie (%1$@) nastąpi, gdy członek załogi skończy to, co teraz robi";
 "settleProjectAddressChanged" = "Adres projektu się zmienił. Pokaż nową kartę scalenia.";
+"settleTaskWorktreeOtherBranch" = "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania";
+"settleTaskWorktreeUncommitted" = "w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok";
 "shareAddYourName" = "Dodaj swoje imię";
 "shareAuthorNote" = "%1$@ (udostępnia tę kartę)";
 "shareCancel" = "Anuluj";

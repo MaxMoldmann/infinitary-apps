@@ -7736,6 +7736,8 @@
 "settleMergingChange" = "جارٍ دمج %1$@";
 "settleMergingChangeAfterTurn" = "سيُدمج %1$@ بعد أن ينهي فرد الطاقم ما يفعله";
 "settleProjectAddressChanged" = "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.";
+"settleTaskWorktreeOtherBranch" = "مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة";
+"settleTaskWorktreeUncommitted" = "في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا";
 "shareAddYourName" = "إضافة اسمك";
 "shareAuthorNote" = "%1$@ (شارك هذه البطاقة)";
 "shareCancel" = "إلغاء";

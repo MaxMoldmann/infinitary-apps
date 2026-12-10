@@ -7736,6 +7736,8 @@
 "settleMergingChange" = "Fusion de %1$@";
 "settleMergingChangeAfterTurn" = "Fusion de %1$@ dès que son équipier aura fini ce qu’il fait";
 "settleProjectAddressChanged" = "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.";
+"settleTaskWorktreeOtherBranch" = "le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche";
+"settleTaskWorktreeUncommitted" = "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord";
 "shareAddYourName" = "Ajouter votre nom";
 "shareAuthorNote" = "%1$@ (a partagé cette carte)";
 "shareCancel" = "Annuler";

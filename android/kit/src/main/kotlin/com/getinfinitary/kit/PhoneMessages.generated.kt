@@ -8019,6 +8019,8 @@ object PhoneMessages {
     fun `settleMergingChange`(`change`: String): String = PhoneWords.format("settleMergingChange", listOf(`change`))
     fun `settleMergingChangeAfterTurn`(`change`: String): String = PhoneWords.format("settleMergingChangeAfterTurn", listOf(`change`))
     fun `settleProjectAddressChanged`(): String = PhoneWords.format("settleProjectAddressChanged", listOf())
+    fun `settleTaskWorktreeOtherBranch`(): String = PhoneWords.format("settleTaskWorktreeOtherBranch", listOf())
+    fun `settleTaskWorktreeUncommitted`(): String = PhoneWords.format("settleTaskWorktreeUncommitted", listOf())
     fun `shareAddYourName`(): String = PhoneWords.format("shareAddYourName", listOf())
     fun `shareAuthorNote`(`name`: String): String = PhoneWords.format("shareAuthorNote", listOf(`name`))
     fun `shareCancel`(): String = PhoneWords.format("shareCancel", listOf())

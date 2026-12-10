@@ -8013,6 +8013,8 @@ settleMergingAfterTurn
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
 settleProjectAddressChanged		
+settleTaskWorktreeOtherBranch		
+settleTaskWorktreeUncommitted		
 shareAddYourName		
 shareAuthorNote	name	
 shareCancel		
