@@ -177184,6 +177184,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The project address changed. Show a new merge card.`;
   }
+  function settleRebaseRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحديثه إلى الأحدث - رفض git إعادة التأسيس لسبب غير التعارض`;
+      case "de":
+        return `konnte nicht auf den neuesten Stand gebracht werden – git hat das Rebase aus einem anderen Grund als einem Konflikt abgelehnt`;
+      case "es":
+        return `no se pudo poner al día - git rechazó el rebase por un motivo distinto a un conflicto`;
+      case "fr":
+        return `impossible de le mettre à jour – git a refusé le rebase pour une raison autre qu'un conflit`;
+      case "ja":
+        return `最新の状態にできませんでした。git がコンフリクト以外の理由でリベースを拒否しました`;
+      case "ko":
+        return `최신 상태로 만들지 못했어요. git이 충돌이 아닌 다른 이유로 리베이스를 거부했어요`;
+      case "pt-BR":
+        return `não foi possível colocá-lo em dia - o git recusou o rebase por um motivo que não é um conflito`;
+      case "ru":
+        return `не удалось обновить до последней версии — git отказался от rebase по причине, не связанной с конфликтом`;
+      case "vi":
+        return `không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột`;
+      case "zh-Hans":
+        return `无法更新到最新——git 因冲突以外的原因拒绝了变基`;
+      case "zh-Hant":
+        return `無法更新到最新，git 因衝突以外的原因拒絕了變基`;
+      case "en-XA":
+        return `[çöûļð ñöţ ƀŕîñĝ îţ ûþ ţö ðáţé - ĝîţ ŕéƒûšéð ţĥé ŕéƀášé ƒöŕ á ŕéášöñ öţĥéŕ ţĥáñ á çöñƒļîçţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮could not bring it up to date - git refused the rebase for a reason other than a conflict‬`;
+    }
+    return `could not bring it up to date - git refused the rebase for a reason other than a conflict`;
+  }
   function settleTaskWorktreeOtherBranch() {
     switch (currentLanguage()) {
       case "ar":
@@ -201688,6 +201719,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleMergingChange,
     settleMergingChangeAfterTurn,
     settleProjectAddressChanged,
+    settleRebaseRefused,
     settleTaskWorktreeOtherBranch,
     settleTaskWorktreeUncommitted,
     shellAmbientPlay,
@@ -207319,6 +207351,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleMergingChange": ["change"],
     "settleMergingChangeAfterTurn": ["change"],
     "settleProjectAddressChanged": [],
+    "settleRebaseRefused": [],
     "settleTaskWorktreeOtherBranch": [],
     "settleTaskWorktreeUncommitted": [],
     "shellAmbientPlay": [],
@@ -222451,6 +222484,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     {
       test: (error2) => /^The repository is on a detached HEAD/m.test(error2),
       line: "your project is not on a named branch - switch to one first"
+    },
+    {
+      // A rebase git never started, such as a hook or a lock refusing: the raw
+      // line names no file to resolve, so the feed says what happened instead.
+      test: (error2) => /^Rebasing .+ onto .+ failed: /m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleRebaseRefused")
     },
     {
       test: (error2) => /hit a conflict; resolve it manually/.test(error2),
