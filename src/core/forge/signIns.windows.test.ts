@@ -13,6 +13,11 @@ const run = promisify(execFile);
 const TOKEN = "gho_windows_cli_0123456789";
 const LOOPBACK = "127.0.0.1";
 
+/** The environment without any GIT_* setting: config parameters, exec path and repository overrides can reroute a git child. */
+function withoutGitSettings(): NodeJS.ProcessEnv {
+  return Object.fromEntries(Object.entries(process.env).filter(([name]) => !/^GIT_/i.test(name)));
+}
+
 /**
  * A Windows computer whose GitHub CLI is `gh.exe` in a folder with spaces:
  * the app offers it, keeps its drive path where the git helper can read it
@@ -65,8 +70,13 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
       onHealthChange: () => {},
       cli: {
         ...cli,
-        token: (program, host) =>
-          readGitHubCliToken(program, host, { ...process.env, NODE_OPTIONS: nodeOptions }),
+        token: (program, host) => {
+          // A discovery regression could hand over an installed gh.exe, which holds a real account.
+          if (program !== join(binDir, "gh.exe").replaceAll("\\", "/")) {
+            throw new Error(`refusing to run ${program}: not the scratch gh.exe`);
+          }
+          return readGitHubCliToken(program, host, { ...process.env, NODE_OPTIONS: nodeOptions });
+        },
       },
     });
   }
@@ -74,7 +84,10 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
   // openssl ships inside Git for Windows, under the install's usr or mingw64
   // folder, wherever that install is (system-wide or per user).
   function opensslFolder(): string {
-    const exec = execFileSync("git", ["--exec-path"], { encoding: "utf8" }).trim();
+    const exec = execFileSync("git", ["--exec-path"], {
+      encoding: "utf8",
+      env: withoutGitSettings(),
+    }).trim();
     const root = resolve(exec, "..", "..", "..");
     const found = [join(root, "usr", "bin"), join(root, "mingw64", "bin")].find((folder) =>
       existsSync(join(folder, "openssl.exe")),
@@ -123,7 +136,10 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
         "-out",
         cert,
       ]),
-      { stdio: "ignore", env: { ...process.env, PATH: `${opensslFolder()};${process.env.PATH}` } },
+      {
+        stdio: "ignore",
+        env: { ...withoutGitSettings(), PATH: `${opensslFolder()};${process.env.PATH}` },
+      },
     );
     const seen: string[] = [];
     const sha = "0123456789abcdef0123456789abcdef01234567";
@@ -152,7 +168,9 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
       const emptyConfig = join(dir, "empty.gitconfig");
       writeFileSync(emptyConfig, "");
       const rest = Object.fromEntries(
-        Object.entries(process.env).filter(([name]) => !/^(all|https?)_proxy$/i.test(name)),
+        Object.entries(withoutGitSettings()).filter(
+          ([name]) => !/^(all|https?)_proxy$/i.test(name),
+        ),
       );
       const out = await run(
         "git",
