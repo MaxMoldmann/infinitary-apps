@@ -177187,33 +177187,33 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settleRebaseRefused() {
     switch (currentLanguage()) {
       case "ar":
-        return `تعذّر تحديثه إلى الأحدث - رفض git إعادة التأسيس لسبب غير التعارض`;
+        return `تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة`;
       case "de":
-        return `konnte nicht auf den neuesten Stand gebracht werden – git hat das Rebase aus einem anderen Grund als einem Konflikt abgelehnt`;
+        return `konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe`;
       case "es":
-        return `no se pudo poner al día - git rechazó el rebase por un motivo distinto a un conflicto`;
+        return `no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea`;
       case "fr":
-        return `impossible de le mettre à jour – git a refusé le rebase pour une raison autre qu'un conflit`;
+        return `impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche`;
       case "ja":
-        return `最新の状態にできませんでした。git がコンフリクト以外の理由でリベースを拒否しました`;
+        return `最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります`;
       case "ko":
-        return `최신 상태로 만들지 못했어요. git이 충돌이 아닌 다른 이유로 리베이스를 거부했어요`;
+        return `최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요`;
       case "pt-BR":
-        return `não foi possível colocá-lo em dia - o git recusou o rebase por um motivo que não é um conflito`;
+        return `não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa`;
       case "ru":
-        return `не удалось обновить до последней версии — git отказался от rebase по причине, не связанной с конфликтом`;
+        return `не удалось обновить до последней версии — git не начал, причина в ленте задачи`;
       case "vi":
-        return `không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột`;
+        return `không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ`;
       case "zh-Hans":
-        return `无法更新到最新——git 因冲突以外的原因拒绝了变基`;
+        return `无法更新到最新——git 没有开始，原因在任务的动态里`;
       case "zh-Hant":
-        return `無法更新到最新，git 因衝突以外的原因拒絕了變基`;
+        return `無法更新到最新，git 沒有開始，原因在任務的動態裡`;
       case "en-XA":
-        return `[çöûļð ñöţ ƀŕîñĝ îţ ûþ ţö ðáţé - ĝîţ ŕéƒûšéð ţĥé ŕéƀášé ƒöŕ á ŕéášöñ öţĥéŕ ţĥáñ á çöñƒļîçţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[çöûļð ñöţ ƀŕîñĝ îţ ûþ ţö ðáţé - ĝîţ ŵöûļð ñöţ šţáŕţ îţ, áñð ţĥé ŕéášöñ îš öñ ţĥé ţášķ'š ţîɱéļîñé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮could not bring it up to date - git refused the rebase for a reason other than a conflict‬`;
+        return `‮could not bring it up to date - git would not start it, and the reason is on the task's timeline‬`;
     }
-    return `could not bring it up to date - git refused the rebase for a reason other than a conflict`;
+    return `could not bring it up to date - git would not start it, and the reason is on the task's timeline`;
   }
   function settleTaskWorktreeOtherBranch() {
     switch (currentLanguage()) {

@@ -190,7 +190,7 @@ describe("plainProblem", () => {
       ],
       [
         "Rebasing inf/fix-login onto main failed: error: cannot lock ref 'refs/heads/inf/fix-login'",
-        "could not bring it up to date - git refused the rebase for a reason other than a conflict",
+        "could not bring it up to date - git would not start it, and the reason is on the task's timeline",
       ],
     ];
     for (const [raw, line] of cases) expect(plainProblem(raw), raw).toBe(line);
