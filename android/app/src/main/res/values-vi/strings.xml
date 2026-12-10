@@ -10436,6 +10436,8 @@
     <string name="settleRunRest">Lượt chạy %3$s được yêu cầu tại %2$s, ứng dụng đang theo dõi; đọc %1$s</string>
     <string name="settleRunningFor">đang chạy được %1$s</string>
     <string name="settleSigning">Đang ký lần gộp. Nếu chương trình ký của bạn yêu cầu cụm mật khẩu hoặc một lần chạm, hãy trả lời trên máy tính này.</string>
+    <string name="settleTaskWorktreeOtherBranch">thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước</string>
+    <string name="settleTaskWorktreeUncommitted">thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước</string>
     <string name="settleVerdictBaselineBlocked">Cũng hỏng trên nhánh chính</string>
     <string name="settleVerdictFailsOnMain">Cũng thất bại trên nhánh chính</string>
     <string name="settleVerdictMainLine">Lượt chạy mới nhất của kiểm tra này trên nhánh chính cũng thất bại, tại %2$s, đọc %1$s, nên lỗi nằm ngoài thay đổi này; ứng dụng đang theo dõi lượt chạy đó trên nhánh chính.</string>

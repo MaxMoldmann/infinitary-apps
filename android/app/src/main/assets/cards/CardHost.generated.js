@@ -30753,6 +30753,14 @@ ${startersHtml()}`;
     {
       test: (error2) => /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error2),
       line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
+    },
+    {
+      test: (error2) => /^The task's worktree has uncommitted changes/m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleTaskWorktreeUncommitted")
+    },
+    {
+      test: (error2) => /^The task's worktree is on .+, not /.test(error2),
+      line: /* @__PURE__ */ saidPart("settleTaskWorktreeOtherBranch")
     }
   ];
   const REVIEW_COPY_RULES = [

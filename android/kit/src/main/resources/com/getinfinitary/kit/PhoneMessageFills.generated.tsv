@@ -9780,6 +9780,8 @@ settleReviewUncovered	head
 settleRunRest	age,head,run	
 settleRunningFor	duration	
 settleSigning		
+settleTaskWorktreeOtherBranch		
+settleTaskWorktreeUncommitted		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
 settleVerdictMainLine	age,head	
