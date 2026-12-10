@@ -8019,6 +8019,7 @@ public enum PhoneMessages {
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
     public static func `settleMergingChangeAfterTurn`(`change`: String) -> String { PhoneWords.format("settleMergingChangeAfterTurn", [`change`]) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
+    public static func `settleRebaseRefused`() -> String { PhoneWords.format("settleRebaseRefused", []) }
     public static func `settleTaskWorktreeOtherBranch`() -> String { PhoneWords.format("settleTaskWorktreeOtherBranch", []) }
     public static func `settleTaskWorktreeUncommitted`() -> String { PhoneWords.format("settleTaskWorktreeUncommitted", []) }
     public static func `shareAddYourName`() -> String { PhoneWords.format("shareAddYourName", []) }
@@ -16907,6 +16908,7 @@ extension PhoneWords {
         "settleMergingChange": ["change"],
         "settleMergingChangeAfterTurn": ["change"],
         "settleProjectAddressChanged": [],
+        "settleRebaseRefused": [],
         "settleTaskWorktreeOtherBranch": [],
         "settleTaskWorktreeUncommitted": [],
         "shareAddYourName": [],
