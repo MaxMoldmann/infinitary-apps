@@ -180,6 +180,14 @@ describe("plainProblem", () => {
         "main is checked out at /work/video-script; switch that folder to another branch first.",
         "the branch it merges into is open in another folder - switch that folder to another branch first",
       ],
+      [
+        "The task's worktree has uncommitted changes; commit or stash them first.",
+        "the task's folder has edits that are not committed yet - commit or set them aside first",
+      ],
+      [
+        "The task's worktree is on main, not inf/fix-login.",
+        "the task's folder is on another branch - switch it back to the task's branch first",
+      ],
     ];
     for (const [raw, line] of cases) expect(plainProblem(raw), raw).toBe(line);
   });

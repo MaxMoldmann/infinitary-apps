@@ -6103,6 +6103,8 @@
 "settleMergingChange" = "Mesclando %1$@";
 "settleMergingChangeAfterTurn" = "Mesclando %1$@ assim que o tripulante terminar o que está fazendo";
 "settleProjectAddressChanged" = "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.";
+"settleTaskWorktreeOtherBranch" = "a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa";
+"settleTaskWorktreeUncommitted" = "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro";
 "shellAmbientPlay" = "Reproduzir música ambiente";
 "shellAmbientQuiet" = "Em silêncio enquanto você fala";
 "shellAmbientStop" = "Parar música ambiente";

@@ -9,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import { describe, expect, it, vi } from "vitest";
 import { BUNDLED_NAMING } from "../../../tests/helpers/namingRunbook";
@@ -567,7 +567,7 @@ describe("WorkspaceService", () => {
       return git(repo, ["rev-parse", "HEAD"]);
     };
     const lines = (count: number, tag: string) =>
-      Array.from({ length: count }, (_, index) => `${tag} line ${index + 1}`).join("\n") + "\n";
+      `${Array.from({ length: count }, (_, index) => `${tag} line ${index + 1}`).join("\n")}\n`;
     writeFileSync(join(repo, "meter.ts"), lines(30, "meter"));
     writeFileSync(join(repo, "old-name.ts"), lines(40, "kept"));
     writeFileSync(join(repo, "gone.ts"), lines(5, "gone"));
@@ -1412,6 +1412,64 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     expect(await git(task.repoDir, ["log", "--format=%s", "-2"])).toBe(
       "feat: branch work\nchore: mainline moved",
     );
+  });
+
+  it("lands a task whose worktree is already gone", async () => {
+    const { workspace } = await service();
+    const task = await workspace.createTaskWorktree("land5555");
+    writeFileSync(join(task.cwd, "feature.txt"), "done\n");
+    await git(task.cwd, ["add", "-A"]);
+    await git(task.cwd, ["commit", "-m", "feat: branch work"]);
+    const before = await git(task.repoDir, ["rev-parse", task.branch]);
+    await git(task.repoDir, ["worktree", "remove", "--force", task.cwd]);
+    writeFileSync(join(task.repoDir, "elsewhere.txt"), "moved\n");
+    await git(task.repoDir, ["add", "-A"]);
+    await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
+
+    expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+    expect(await git(task.repoDir, ["log", "--format=%s", "-2"])).toBe(
+      "feat: branch work\nchore: mainline moved",
+    );
+    expect(await git(task.repoDir, ["rev-parse", task.branch])).not.toBe(before);
+    expect(await git(task.repoDir, ["worktree", "list", "--porcelain"])).not.toContain(
+      "infinitary-land-",
+    );
+  });
+
+  it("refuses a task worktree with uncommitted changes and leaves main alone", async () => {
+    const { workspace } = await service();
+    const task = await workspace.createTaskWorktree("land6666");
+    await git(task.cwd, ["commit", "--allow-empty", "-m", "feat: branch work"]);
+    writeFileSync(join(task.repoDir, "elsewhere.txt"), "moved\n");
+    await git(task.repoDir, ["add", "-A"]);
+    await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
+    const main = await git(task.repoDir, ["rev-parse", "main"]);
+    writeFileSync(join(task.cwd, "wip.txt"), "uncommitted\n");
+
+    await expect(workspace.landTaskWork(task)).rejects.toThrow(
+      "The task's worktree has uncommitted changes; commit or stash them first.",
+    );
+    expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
+  });
+
+  it("reports git's own reason when the rebase is refused, not a conflict", async () => {
+    const { workspace } = await service();
+    const task = await workspace.createTaskWorktree("land7777");
+    await git(task.cwd, ["commit", "--allow-empty", "-m", "feat: branch work"]);
+    writeFileSync(join(task.repoDir, "elsewhere.txt"), "moved\n");
+    await git(task.repoDir, ["add", "-A"]);
+    await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
+    const lock = resolve(task.cwd, await git(task.cwd, ["rev-parse", "--git-path", "index.lock"]));
+    writeFileSync(lock, "");
+    const main = await git(task.repoDir, ["rev-parse", "main"]);
+
+    const failure = await workspace.landTaskWork(task).then(
+      () => new Error("the landing went through"),
+      (error: Error) => error,
+    );
+    expect(failure.message).toMatch(/failed: error: Unable to create '.*index\.lock'/);
+    expect(failure.message).not.toMatch(/conflict/);
+    expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
   });
 
   it("refuses a conflict and leaves the repo exactly as found", async () => {

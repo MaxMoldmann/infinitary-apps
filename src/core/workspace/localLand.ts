@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { git } from "./git";
@@ -72,8 +72,8 @@ export async function rebaseOnto(input: {
   }
   try {
     await git(holder, ["rebase", target]);
-  } catch {
-    throw await conflictAt(holder, branch, into);
+  } catch (failure) {
+    throw await conflictAt(holder, branch, into, failure);
   }
   return git(holder, ["rev-parse", "HEAD"]);
 }
@@ -91,8 +91,8 @@ async function replayInScratchWorktree(input: {
     await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
     try {
       await git(scratch, ["rebase", target]);
-    } catch {
-      throw await conflictAt(scratch, branch, into);
+    } catch (failure) {
+      throw await conflictAt(scratch, branch, into, failure);
     }
     const landed = await git(scratch, ["rev-parse", "HEAD"]);
     // The branch follows its replayed commits, so its work reads as landed.
@@ -112,17 +112,62 @@ async function replayInScratchWorktree(input: {
   }
 }
 
-/** Aborts the stopped rebase in `worktree` and names the paths that clashed. */
-async function conflictAt(worktree: string, branch: string, into: string): Promise<Error> {
+/**
+ * The words for a rebase that stopped: a rebase in progress is aborted and
+ * its clashing paths named; one git never started, such as a hook or a lock
+ * refusing, keeps the branch as it was and reports git's own first line, so it
+ * never reads as a conflict.
+ */
+async function conflictAt(
+  worktree: string,
+  branch: string,
+  into: string,
+  failure: unknown,
+): Promise<Error> {
   const paths = await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "");
-  await git(worktree, ["rebase", "--abort"]).catch(() => {});
   const files = paths
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+  if (!files.length && !(await rebaseInProgress(worktree)))
+    return new Error(
+      // i18n-exempt: git's own line for the task's record, never shown as app words.
+      `Rebasing ${branch} onto ${into} failed: ${gitFirstLine(failure)}`,
+    );
+  await git(worktree, ["rebase", "--abort"]).catch(() => {});
   return new Error(
     `Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.${files.length ? ` CONFLICT in ${files.join(", ")}` : ""}`,
   );
+}
+
+/** Whether `worktree` holds a rebase git stopped partway, at a conflict or an edit. */
+async function rebaseInProgress(worktree: string): Promise<boolean> {
+  for (const state of ["rebase-merge", "rebase-apply"]) {
+    const dir = await git(worktree, ["rev-parse", "--git-path", state]).catch(() => "");
+    if (
+      dir &&
+      (await stat(dir).then(
+        () => true,
+        () => false,
+      ))
+    )
+      return true;
+  }
+  return false;
+}
+
+/**
+ * Git's own first line about a failure: gitProcess writes the command it ran,
+ * then what git said, which is the part a person can act on.
+ */
+function gitFirstLine(failure: unknown): string {
+  const message = failure instanceof Error ? failure.message : String(failure);
+  const lines = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
+  return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
 }
 
 async function isAncestor(repo: string, ancestor: string, descendant: string): Promise<boolean> {

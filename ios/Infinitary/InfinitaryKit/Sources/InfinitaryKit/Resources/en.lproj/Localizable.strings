@@ -6103,6 +6103,8 @@
 "settleMergingChange" = "Merging %1$@";
 "settleMergingChangeAfterTurn" = "Merging %1$@ once its crewmate finishes what it is doing";
 "settleProjectAddressChanged" = "The project address changed. Show a new merge card.";
+"settleTaskWorktreeOtherBranch" = "the task's folder is on another branch - switch it back to the task's branch first";
+"settleTaskWorktreeUncommitted" = "the task's folder has edits that are not committed yet - commit or set them aside first";
 "shellAmbientPlay" = "Play ambient music";
 "shellAmbientQuiet" = "Quiet while you talk";
 "shellAmbientStop" = "Stop ambient music";

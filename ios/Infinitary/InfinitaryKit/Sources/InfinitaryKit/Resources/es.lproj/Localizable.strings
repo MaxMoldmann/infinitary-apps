@@ -6103,6 +6103,8 @@
 "settleMergingChange" = "Fusionando %1$@";
 "settleMergingChangeAfterTurn" = "Fusionando %1$@ cuando su tripulante termine lo que está haciendo";
 "settleProjectAddressChanged" = "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.";
+"settleTaskWorktreeOtherBranch" = "la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero";
+"settleTaskWorktreeUncommitted" = "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero";
 "shellAmbientPlay" = "Reproducir música ambiental";
 "shellAmbientQuiet" = "En silencio mientras hablas";
 "shellAmbientStop" = "Detener música ambiental";

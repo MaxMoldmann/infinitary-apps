@@ -6993,6 +6993,8 @@
     <string name="settleMergingChange">%1$s wird zusammengeführt</string>
     <string name="settleMergingChangeAfterTurn">%1$s wird zusammengeführt, sobald sein Crewmitglied mit seiner aktuellen Arbeit fertig ist</string>
     <string name="settleProjectAddressChanged">Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.</string>
+    <string name="settleTaskWorktreeOtherBranch">der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe</string>
+    <string name="settleTaskWorktreeUncommitted">der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite</string>
     <string name="shellAmbientPlay">Hintergrundmusik abspielen</string>
     <string name="shellAmbientQuiet">Leise, während du sprichst</string>
     <string name="shellAmbientStop">Hintergrundmusik stoppen</string>

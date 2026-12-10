@@ -176951,6 +176951,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The project address changed. Show a new merge card.`;
   }
+  function settleTaskWorktreeOtherBranch() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة`;
+      case "de":
+        return `der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe`;
+      case "es":
+        return `la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero`;
+      case "fr":
+        return `le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche`;
+      case "ja":
+        return `このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください`;
+      case "ko":
+        return `이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요`;
+      case "pt-BR":
+        return `a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa`;
+      case "ru":
+        return `папка этой задачи находится на другой ветке — сначала верните её на ветку задачи`;
+      case "vi":
+        return `thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước`;
+      case "zh-Hans":
+        return `这个任务所在的文件夹在另一个分支上——请先把它切回任务的分支`;
+      case "zh-Hant":
+        return `這個任務所在的資料夾在另一個分支上，請先把它切回任務的分支`;
+      case "en-XA":
+        return `[ţĥé ţášķ'š ƒöļðéŕ îš öñ áñöţĥéŕ ƀŕáñçĥ - šŵîţçĥ îţ ƀáçķ ţö ţĥé ţášķ'š ƀŕáñçĥ ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the task's folder is on another branch - switch it back to the task's branch first‬`;
+    }
+    return `the task's folder is on another branch - switch it back to the task's branch first`;
+  }
+  function settleTaskWorktreeUncommitted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا`;
+      case "de":
+        return `der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite`;
+      case "es":
+        return `la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero`;
+      case "fr":
+        return `le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord`;
+      case "ja":
+        return `このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください`;
+      case "ko":
+        return `이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요`;
+      case "pt-BR":
+        return `a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro`;
+      case "ru":
+        return `в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите`;
+      case "vi":
+        return `thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước`;
+      case "zh-Hans":
+        return `这个任务的文件夹有尚未提交的改动——请先提交或暂存它们`;
+      case "zh-Hant":
+        return `這個任務的資料夾有尚未提交的變更，請先提交或暫存它們`;
+      case "en-XA":
+        return `[ţĥé ţášķ'š ƒöļðéŕ ĥáš éðîţš ţĥáţ áŕé ñöţ çöɱɱîţţéð ýéţ - çöɱɱîţ öŕ šéţ ţĥéɱ ášîðé ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the task's folder has edits that are not committed yet - commit or set them aside first‬`;
+    }
+    return `the task's folder has edits that are not committed yet - commit or set them aside first`;
+  }
   function shellAmbientPlay() {
     switch (currentLanguage()) {
       case "ar":
@@ -201393,6 +201455,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleMergingChange,
     settleMergingChangeAfterTurn,
     settleProjectAddressChanged,
+    settleTaskWorktreeOtherBranch,
+    settleTaskWorktreeUncommitted,
     shellAmbientPlay,
     shellAmbientQuiet,
     shellAmbientStop,
@@ -207022,6 +207086,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleMergingChange": ["change"],
     "settleMergingChangeAfterTurn": ["change"],
     "settleProjectAddressChanged": [],
+    "settleTaskWorktreeOtherBranch": [],
+    "settleTaskWorktreeUncommitted": [],
     "shellAmbientPlay": [],
     "shellAmbientQuiet": [],
     "shellAmbientStop": [],
@@ -226733,6 +226799,14 @@ ${startersHtml()}`;
     {
       test: (error2) => /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error2),
       line: /* @__PURE__ */ saidPart("settleBranchOpenElsewhere")
+    },
+    {
+      test: (error2) => /^The task's worktree has uncommitted changes/m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleTaskWorktreeUncommitted")
+    },
+    {
+      test: (error2) => /^The task's worktree is on .+, not /.test(error2),
+      line: /* @__PURE__ */ saidPart("settleTaskWorktreeOtherBranch")
     }
   ];
   const CONVERSATION_FULL_LINE = "the conversation grew too long for the model - try again";
