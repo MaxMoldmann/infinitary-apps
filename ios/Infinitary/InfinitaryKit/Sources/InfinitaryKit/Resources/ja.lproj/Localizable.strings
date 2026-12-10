@@ -6103,6 +6103,7 @@
 "settleMergingChange" = "%1$@ をマージ中";
 "settleMergingChangeAfterTurn" = "担当の乗組員が今の作業を終えたら %1$@ をマージします";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
+"settleRebaseRefused" = "最新の状態にできませんでした。git がコンフリクト以外の理由でリベースを拒否しました";
 "settleTaskWorktreeOtherBranch" = "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください";
 "settleTaskWorktreeUncommitted" = "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください";
 "shellAmbientPlay" = "環境音楽を再生";

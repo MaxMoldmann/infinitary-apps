@@ -18,6 +18,7 @@ import { captureLoginPath, resetLoginPathForTests } from "../hostEnv";
 import { writeLoginShellStub } from "../loginShellStub";
 import { appPathsFor } from "../paths";
 import { git } from "./git";
+import { rebaseInProgress } from "./localLand";
 import { branchNameRefusal, nameTaskBranch, taskBranchStem } from "./taskBranches";
 import { keptRefFor, WorkspaceService } from "./workspaceService";
 
@@ -1470,6 +1471,22 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     expect(failure.message).toMatch(/failed: error: Unable to create '.*index\.lock'/);
     expect(failure.message).not.toMatch(/conflict/);
     expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
+  });
+
+  // A repository's own folder answers `git rev-parse --git-path` with a path
+  // relative to it, which only the absolute form finds from the app's folder.
+  it("finds a rebase stopped in the project's own folder", async () => {
+    const { workspace } = await service();
+    const repo = await workspace.ensureDefaultRepo();
+    await git(repo, ["commit", "--allow-empty", "-m", "chore: mainline moved"]);
+    const editor = join(repo, "sequence-editor.sh");
+    writeFileSync(editor, '#!/bin/sh\nprintf "break\\n" > "$1"\n', { mode: 0o755 });
+    await git(repo, ["rebase", "-i", "HEAD~1"], { env: { GIT_SEQUENCE_EDITOR: editor } });
+
+    expect(await rebaseInProgress(repo)).toBe(true);
+    await git(repo, ["rebase", "--abort"]);
+    await git(repo, ["clean", "-fdq"]);
+    expect(await rebaseInProgress(repo)).toBe(false);
   });
 
   it("refuses a conflict and leaves the repo exactly as found", async () => {

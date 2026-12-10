@@ -141,9 +141,14 @@ async function conflictAt(
 }
 
 /** Whether `worktree` holds a rebase git stopped partway, at a conflict or an edit. */
-async function rebaseInProgress(worktree: string): Promise<boolean> {
+export async function rebaseInProgress(worktree: string): Promise<boolean> {
   for (const state of ["rebase-merge", "rebase-apply"]) {
-    const dir = await git(worktree, ["rev-parse", "--git-path", state]).catch(() => "");
+    const dir = await git(worktree, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      state,
+    ]).catch(() => "");
     if (
       dir &&
       (await stat(dir).then(

@@ -6324,6 +6324,7 @@ settleMergingAfterTurn
 settleMergingChange	change	
 settleMergingChangeAfterTurn	change	
 settleProjectAddressChanged		
+settleRebaseRefused		
 settleTaskWorktreeOtherBranch		
 settleTaskWorktreeUncommitted		
 shellAmbientPlay		
