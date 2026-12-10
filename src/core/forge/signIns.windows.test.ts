@@ -81,14 +81,26 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
     });
   }
 
-  // openssl ships inside Git for Windows, under the install's usr or mingw64
-  // folder, wherever that install is (system-wide or per user).
-  function opensslFolder(): string {
+  // Git for Windows keeps its shell and core tools in the install's usr/bin,
+  // wherever that install is (system-wide or per user); its openssl may sit
+  // there or in mingw64/bin.
+  function gitRoot(): string {
     const exec = execFileSync("git", ["--exec-path"], {
       encoding: "utf8",
       env: withoutGitSettings(),
     }).trim();
-    const root = resolve(exec, "..", "..", "..");
+    return resolve(exec, "..", "..", "..");
+  }
+
+  function gitUsrBin(): string {
+    const folder = join(gitRoot(), "usr", "bin");
+    if (!existsSync(join(folder, "sh.exe")))
+      throw new Error("Git for Windows has no usr/bin/sh.exe");
+    return folder;
+  }
+
+  function opensslFolder(): string {
+    const root = gitRoot();
     const found = [join(root, "usr", "bin"), join(root, "mingw64", "bin")].find((folder) =>
       existsSync(join(folder, "openssl.exe")),
     );
@@ -214,7 +226,7 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
   // `uname`. A `uname` that says Linux puts the script on its Unix branch, so
   // this runs the real helper there, with no Linux or macOS computer needed.
   it("keeps the helper's Unix branch: a Unix program path answers and a drive path is refused", () => {
-    const unixTools = opensslFolder();
+    const unixTools = gitUsrBin();
     const stubs = join(dir, "unix-stubs");
     const signIns = join(dir, "unix-forges");
     mkdirSync(join(signIns, "github.com"), { recursive: true });
