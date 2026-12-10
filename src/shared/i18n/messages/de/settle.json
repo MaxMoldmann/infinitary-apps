@@ -187,5 +187,6 @@
   "settleVerdictSuspectedFlake": "Vermutlich ein sporadischer Fehler",
   "settleVerdictUnknown": "Ursache nicht geklärt",
   "settleTaskWorktreeOtherBranch": "der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe",
-  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite"
+  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite",
+  "settleRebaseRefused": "konnte nicht auf den neuesten Stand gebracht werden – git hat das Rebase aus einem anderen Grund als einem Konflikt abgelehnt"
 }

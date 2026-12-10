@@ -194,5 +194,6 @@
   "settleVerdictSuspectedFlake": "Posible fallo intermitente",
   "settleVerdictUnknown": "Causa no determinada",
   "settleTaskWorktreeOtherBranch": "la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero",
-  "settleTaskWorktreeUncommitted": "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero"
+  "settleTaskWorktreeUncommitted": "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero",
+  "settleRebaseRefused": "no se pudo poner al día - git rechazó el rebase por un motivo distinto a un conflicto"
 }

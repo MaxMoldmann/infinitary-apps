@@ -180,5 +180,6 @@
   "settleVerdictSuspectedFlake": "疑似偶发失败",
   "settleVerdictUnknown": "原因未确定",
   "settleTaskWorktreeOtherBranch": "这个任务所在的文件夹在另一个分支上——请先把它切回任务的分支",
-  "settleTaskWorktreeUncommitted": "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们"
+  "settleTaskWorktreeUncommitted": "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们",
+  "settleRebaseRefused": "无法更新到最新——git 因冲突以外的原因拒绝了变基"
 }
