@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "algo salió mal: inténtalo de nuevo";
 "settleProjectAddressChanged" = "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.";
 "settleQueuedFor" = "en cola durante %1$@";
+"settleRebaseRefused" = "no se pudo poner al día - git rechazó el rebase por un motivo distinto a un conflicto";
 "settleReviewAuthorEarlierRest" = "El registro de Infinitary de @%1$@ nombra %3$@, no %2$@, la versión ofrecida. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.";
 "settleReviewAuthorRecordRest" = "El registro de Infinitary de @%1$@ en %5$@ dice que la revisión se superó y la validación en vivo dio %4$@, %2$@ de %3$@ en vivo. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.";
 "settleReviewBlocked" = "bloqueada";

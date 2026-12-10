@@ -157,6 +157,7 @@
   "settleProblemUnknown": "đã có lỗi xảy ra - hãy thử lại",
   "settleProjectAddressChanged": "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.",
   "settleQueuedFor": "đã xếp hàng {duration}",
+  "settleRebaseRefused": "không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột",
   "settleReviewAuthorEarlierRest": "Bản ghi Infinitary của @{handle} ghi {version}, không phải {offered}, phiên bản đang đề xuất. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.",
   "settleReviewAuthorRecordRest": "Bản ghi Infinitary của @{handle} tại {version} cho biết đánh giá đã qua và kiểm chứng trực tiếp {verdict}, {live} trên {total} trực tiếp. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.",
   "settleReviewBlocked": "bị chặn",

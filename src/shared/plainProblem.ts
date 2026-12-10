@@ -135,7 +135,7 @@ const ALLOWANCE_LINE = "your plan's allowance ran out - it comes back when it re
 /**
  * Git and GitHub failures, checked FIRST so a project's host never reads as
  * the AI provider: git's and gh's own words for a sign-in the host refused,
- * a project it cannot find, and a host it cannot reach, plus the six
+ * a project it cannot find, and a host it cannot reach, plus the seven
  * refusals the local put-in writes itself (`WorkspaceService.landTaskWork`
  * and `localLand.ts`).
  * Keyed on the exact texts those programs print, never on loose words.
@@ -197,6 +197,12 @@ const GIT_RULES: readonly WordedRule[] = [
   {
     test: (error) => /^The repository is on a detached HEAD/m.test(error),
     line: saidPart("settleProblemDetachedHead"),
+  },
+  {
+    // A rebase git never started, such as a hook or a lock refusing: the raw
+    // line names no file to resolve, so the feed says what happened instead.
+    test: (error) => /^Rebasing .+ onto .+ failed: /m.test(error),
+    line: saidPart("settleRebaseRefused"),
   },
   {
     test: (error) => /hit a conflict; resolve it manually/.test(error),

@@ -9339,6 +9339,7 @@ public enum PhoneMessages {
     public static func `settleProblemUnknown`() -> String { PhoneWords.format("settleProblemUnknown", []) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
     public static func `settleQueuedFor`(`duration`: String) -> String { PhoneWords.format("settleQueuedFor", [`duration`]) }
+    public static func `settleRebaseRefused`() -> String { PhoneWords.format("settleRebaseRefused", []) }
     public static func `settleReviewAuthorEarlierRest`(`handle`: String, `offered`: String, `version`: String) -> String { PhoneWords.format("settleReviewAuthorEarlierRest", [`handle`, `offered`, `version`]) }
     public static func `settleReviewAuthorRecordRest`(`handle`: String, `live`: String, `total`: String, `verdict`: String, `version`: String) -> String { PhoneWords.format("settleReviewAuthorRecordRest", [`handle`, `live`, `total`, `verdict`, `version`]) }
     public static func `settleReviewBlocked`() -> String { PhoneWords.format("settleReviewBlocked", []) }
@@ -19707,6 +19708,7 @@ extension PhoneWords {
         "settleProblemUnknown": [],
         "settleProjectAddressChanged": [],
         "settleQueuedFor": ["duration"],
+        "settleRebaseRefused": [],
         "settleReviewAuthorEarlierRest": ["handle", "offered", "version"],
         "settleReviewAuthorRecordRest": ["handle", "live", "total", "verdict", "version"],
         "settleReviewBlocked": [],

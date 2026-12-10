@@ -171,6 +171,7 @@
   "settleProblemUnknown": "algo deu errado - tente de novo",
   "settleProjectAddressChanged": "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.",
   "settleQueuedFor": "na fila há {duration}",
+  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git recusou o rebase por um motivo que não é um conflito",
   "settleReviewAuthorEarlierRest": "O registro do Infinitary de @{handle} cita {version}, não {offered}, a versão oferecida. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.",
   "settleReviewAuthorRecordRest": "O registro do Infinitary de @{handle} em {version} diz que a revisão foi aprovada e a validação ao vivo deu {verdict}, {live} de {total} ao vivo. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.",
   "settleReviewBlocked": "bloqueada",

@@ -157,6 +157,7 @@
   "settleProblemUnknown": "出了點問題，請再試一次",
   "settleProjectAddressChanged": "專案位址已變更。請顯示一張新的合併卡片。",
   "settleQueuedFor": "已排入佇列 {duration}",
+  "settleRebaseRefused": "無法更新到最新，git 因衝突以外的原因拒絕了變基",
   "settleReviewAuthorEarlierRest": "@{handle} 的 Infinitary 紀錄指的是 {version}，不是待合併的版本 {offered}。應用程式顯示的是 pull request 描述裡的文字，無法確認。",
   "settleReviewAuthorRecordRest": "@{handle} 在 {version} 的 Infinitary 紀錄說：審查通過，實際驗證 {verdict}，{total} 項中 {live} 項實測。應用程式顯示的是 pull request 描述裡的文字，無法確認。",
   "settleReviewBlocked": "受阻",

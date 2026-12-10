@@ -178,6 +178,7 @@
   "settleProblemUnknown": "что-то пошло не так — попробуйте снова",
   "settleProjectAddressChanged": "Адрес проекта изменился. Покажите новую карточку слияния.",
   "settleQueuedFor": "в очереди {duration}",
+  "settleRebaseRefused": "не удалось обновить до последней версии — git отказался от rebase по причине, не связанной с конфликтом",
   "settleReviewAuthorEarlierRest": "Запись Infinitary от @{handle} называет {version}, а не {offered}, предложенную версию. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.",
   "settleReviewAuthorRecordRest": "Запись Infinitary от @{handle} на {version}: ревью пройдено, проверка вживую {verdict}, {live} из {total} вживую. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.",
   "settleReviewBlocked": "заблокировано",

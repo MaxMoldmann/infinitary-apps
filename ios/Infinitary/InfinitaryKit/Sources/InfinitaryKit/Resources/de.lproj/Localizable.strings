@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "etwas ist schiefgelaufen – versuche es erneut";
 "settleProjectAddressChanged" = "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.";
 "settleQueuedFor" = "seit %1$@ eingereiht";
+"settleRebaseRefused" = "konnte nicht auf den neuesten Stand gebracht werden – git hat das Rebase aus einem anderen Grund als einem Konflikt abgelehnt";
 "settleReviewAuthorEarlierRest" = "Der Infinitary-Nachweis von @%1$@ nennt %3$@, nicht %2$@, die angebotene Version. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.";
 "settleReviewAuthorRecordRest" = "Der Infinitary-Nachweis von @%1$@ bei %5$@ sagt: Review bestanden, Live-Prüfung %4$@, %2$@ von %3$@ live. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.";
 "settleReviewBlocked" = "blockiert";

@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "出了点问题——请重试";
 "settleProjectAddressChanged" = "项目地址已更改。请显示一张新的合并卡片。";
 "settleQueuedFor" = "已排队 %1$@";
+"settleRebaseRefused" = "无法更新到最新——git 因冲突以外的原因拒绝了变基";
 "settleReviewAuthorEarlierRest" = "@%1$@ 的 Infinitary 记录指的是 %3$@，不是待合并的版本 %2$@。应用显示的是拉取请求描述里的文字，无法确认。";
 "settleReviewAuthorRecordRest" = "@%1$@ 在 %5$@ 的 Infinitary 记录说：审查通过，实测验证 %4$@，%3$@ 项中 %2$@ 项实测。应用显示的是拉取请求描述里的文字，无法确认。";
 "settleReviewBlocked" = "受阻";

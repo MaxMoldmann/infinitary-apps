@@ -171,6 +171,7 @@
   "settleProblemUnknown": "un problème est survenu – réessayez",
   "settleProjectAddressChanged": "L’adresse du projet a changé. Affichez une nouvelle carte de fusion.",
   "settleQueuedFor": "en attente depuis {duration}",
+  "settleRebaseRefused": "impossible de le mettre à jour – git a refusé le rebase pour une raison autre qu'un conflit",
   "settleReviewAuthorEarlierRest": "Le relevé Infinitary de @{handle} nomme {version}, pas {offered}, la version proposée. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.",
   "settleReviewAuthorRecordRest": "Le relevé Infinitary de @{handle} à {version} indique revue réussie et validation en direct {verdict}, {live} sur {total} en direct. L'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.",
   "settleReviewBlocked": "bloquée",

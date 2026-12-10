@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "حدث خطأ - حاول مرة أخرى";
 "settleProjectAddressChanged" = "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.";
 "settleQueuedFor" = "في قائمة الانتظار منذ %1$@";
+"settleRebaseRefused" = "تعذّر تحديثه إلى الأحدث - رفض git إعادة التأسيس لسبب غير التعارض";
 "settleReviewAuthorEarlierRest" = "يذكر سجل Infinitary الخاص بـ @%1$@ النسخة %3$@، لا %2$@، النسخة المعروضة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.";
 "settleReviewAuthorRecordRest" = "يقول سجل Infinitary الخاص بـ @%1$@ عند %5$@ إن المراجعة اجتازت والتحقق المباشر %4$@، %2$@ من %3$@ مباشرة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.";
 "settleReviewBlocked" = "تعذّرت";
