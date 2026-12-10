@@ -30747,6 +30747,12 @@ ${startersHtml()}`;
       line: /* @__PURE__ */ saidPart("settleProblemDetachedHead")
     },
     {
+      // A rebase git never started, such as a hook or a lock refusing: the raw
+      // line names no file to resolve, so the feed says what happened instead.
+      test: (error2) => /^Rebasing .+ onto .+ failed: /m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleRebaseRefused")
+    },
+    {
       test: (error2) => /hit a conflict; resolve it manually/.test(error2),
       line: /* @__PURE__ */ saidPart("settleProblemLocalConflict")
     },
