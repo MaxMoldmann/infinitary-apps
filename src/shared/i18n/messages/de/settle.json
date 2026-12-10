@@ -185,5 +185,7 @@
   "settleVerdictMissing": "Noch nicht diagnostiziert",
   "settleVerdictOwnRegression": "Durch diese Änderung verursacht",
   "settleVerdictSuspectedFlake": "Vermutlich ein sporadischer Fehler",
-  "settleVerdictUnknown": "Ursache nicht geklärt"
+  "settleVerdictUnknown": "Ursache nicht geklärt",
+  "settleTaskWorktreeOtherBranch": "der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe",
+  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite"
 }

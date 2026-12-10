@@ -213,5 +213,7 @@
   "settleVerdictMissing": "لم يُشخَّص بعد",
   "settleVerdictOwnRegression": "سببه هذا التغيير",
   "settleVerdictSuspectedFlake": "يُشتبه في فشل متقطع",
-  "settleVerdictUnknown": "السبب غير مؤكد"
+  "settleVerdictUnknown": "السبب غير مؤكد",
+  "settleTaskWorktreeOtherBranch": "مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة",
+  "settleTaskWorktreeUncommitted": "في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا"
 }

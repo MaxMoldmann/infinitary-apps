@@ -192,5 +192,7 @@
   "settleVerdictMissing": "Pas encore diagnostiqué",
   "settleVerdictOwnRegression": "Causé par cette modification",
   "settleVerdictSuspectedFlake": "Échec intermittent présumé",
-  "settleVerdictUnknown": "Cause non établie"
+  "settleVerdictUnknown": "Cause non établie",
+  "settleTaskWorktreeOtherBranch": "le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche",
+  "settleTaskWorktreeUncommitted": "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord"
 }

@@ -199,5 +199,7 @@
   "settleVerdictMissing": "Ещё не диагностировано",
   "settleVerdictOwnRegression": "Вызвано этим изменением",
   "settleVerdictSuspectedFlake": "Похоже на нестабильный сбой",
-  "settleVerdictUnknown": "Причина не установлена"
+  "settleVerdictUnknown": "Причина не установлена",
+  "settleTaskWorktreeOtherBranch": "папка этой задачи находится на другой ветке — сначала верните её на ветку задачи",
+  "settleTaskWorktreeUncommitted": "в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите"
 }

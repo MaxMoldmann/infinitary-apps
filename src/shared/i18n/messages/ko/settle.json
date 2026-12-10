@@ -178,5 +178,7 @@
   "settleVerdictMissing": "아직 진단하지 않음",
   "settleVerdictOwnRegression": "이 변경 때문",
   "settleVerdictSuspectedFlake": "간헐적 실패로 의심됨",
-  "settleVerdictUnknown": "원인 미확인"
+  "settleVerdictUnknown": "원인 미확인",
+  "settleTaskWorktreeOtherBranch": "이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요",
+  "settleTaskWorktreeUncommitted": "이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요"
 }

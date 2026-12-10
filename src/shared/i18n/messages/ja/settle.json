@@ -178,5 +178,7 @@
   "settleVerdictMissing": "未診断",
   "settleVerdictOwnRegression": "この変更が原因",
   "settleVerdictSuspectedFlake": "断続的な失敗の疑い",
-  "settleVerdictUnknown": "原因は未確定"
+  "settleVerdictUnknown": "原因は未確定",
+  "settleTaskWorktreeOtherBranch": "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください",
+  "settleTaskWorktreeUncommitted": "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください"
 }

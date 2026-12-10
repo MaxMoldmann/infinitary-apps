@@ -178,5 +178,7 @@
   "settleVerdictMissing": "尚未診斷",
   "settleVerdictOwnRegression": "由這項變更造成",
   "settleVerdictSuspectedFlake": "疑似偶發失敗",
-  "settleVerdictUnknown": "原因未確定"
+  "settleVerdictUnknown": "原因未確定",
+  "settleTaskWorktreeOtherBranch": "這個任務所在的資料夾在另一個分支上，請先把它切回任務的分支",
+  "settleTaskWorktreeUncommitted": "這個任務的資料夾有尚未提交的變更，請先提交或暫存它們"
 }
