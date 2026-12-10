@@ -48,13 +48,14 @@ export type GitHubCli = {
  * slashes (`C:/...`). A backslash is JSON-escaped on disk, which the helper
  * cannot read back, so a Windows path is kept in the forward-slash form.
  */
-export function isGitHubCliPath(path: string): boolean {
-  return (path.startsWith("/") || /^[A-Za-z]:\//.test(path)) && !/["\\\n\r]/.test(path);
+export function isGitHubCliPath(path: string, platform: string = process.platform): boolean {
+  const root = path.startsWith("/") || (platform === "win32" && /^[A-Za-z]:\//.test(path));
+  return root && !/["\\\n\r]/.test(path);
 }
 
 /** A Windows drive path with its backslashes as slashes, which Node and Git for Windows both run. */
-export function normalizeGitHubCliPath(path: string): string {
-  return /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
+export function normalizeGitHubCliPath(path: string, platform: string = process.platform): string {
+  return platform === "win32" && /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
 }
 
 /** A token GitHub CLI prints: one line of letters, digits and underscores, as GitHub issues them. */
@@ -106,12 +107,14 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
     ? undefined
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
   const listeners = new Set<() => void>();
-  const lookup = keptProgramLookup(GITHUB_CLI_NAME, {
-    platform: process.platform,
-    changed: () => {
-      for (const listener of listeners) listener();
+  const lookup = keptProgramLookup(
+    process.platform === "win32" ? `${GITHUB_CLI_NAME}.exe` : GITHUB_CLI_NAME,
+    {
+      changed: () => {
+        for (const listener of listeners) listener();
+      },
     },
-  });
+  );
   return {
     find: () => {
       const found =
