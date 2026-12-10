@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
@@ -209,4 +209,46 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
       server.close();
     }
   }, 60_000);
+
+  // Git for Windows runs the helper under its own sh, which reports MINGW from
+  // `uname`. A `uname` that says Linux puts the script on its Unix branch, so
+  // this runs the real helper there, with no Linux or macOS computer needed.
+  it("keeps the helper's Unix branch: a Unix program path answers and a drive path is refused", () => {
+    const unixTools = opensslFolder();
+    const stubs = join(dir, "unix-stubs");
+    const signIns = join(dir, "unix-forges");
+    mkdirSync(join(signIns, "github.com"), { recursive: true });
+    mkdirSync(stubs, { recursive: true });
+    writeFileSync(join(stubs, "uname"), "#!/bin/sh\necho Linux\n");
+    const unixGh = join(stubs, "gh-unix");
+    writeFileSync(unixGh, "#!/bin/sh\necho gho_unix_branch_0123456789\n");
+    const inGitShell = (path: string) =>
+      path.replace(/^([A-Za-z]):/, (_, d) => `/${d.toLowerCase()}`).replaceAll("\\", "/");
+    const answer = (program: string) => {
+      writeFileSync(
+        join(signIns, "github.com", "sign-in.json"),
+        JSON.stringify({ way: "cli", program }),
+      );
+      return spawnSync(
+        join(unixTools, "sh.exe"),
+        [
+          join(__dirname, "../../../resources/git-askpass").replaceAll("\\", "/"),
+          "Password for 'https://x-access-token@github.com': ",
+        ],
+        {
+          encoding: "utf8",
+          cwd: dir,
+          env: {
+            ...withoutGitSettings(),
+            PATH: `${stubs};${unixTools};${process.env.PATH}`,
+            INFINITARY_GIT_SIGNIN_DIR: signIns.replaceAll("\\", "/"),
+          },
+        },
+      );
+    };
+    const unix = answer(inGitShell(unixGh));
+    expect([unix.status, unix.stdout]).toEqual([0, "gho_unix_branch_0123456789\n"]);
+    const drive = answer(unixGh.replaceAll("\\", "/"));
+    expect([drive.status, drive.stdout]).toEqual([1, ""]);
+  });
 });
