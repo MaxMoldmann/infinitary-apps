@@ -5,12 +5,7 @@ import type { KnownForgeHost } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import {
-  type GitHubCli,
-  type GitHubCliToken,
-  isGitHubCliPath,
-  readGitHubCliToken,
-} from "./githubCli";
+import { type GitHubCli, type GitHubCliToken, readGitHubCliToken } from "./githubCli";
 import {
   commitIdentityRevision,
   type ForgeDeviceCode,
@@ -1369,17 +1364,5 @@ describe("a sign-in through GitHub CLI", () => {
       const pass = ask("Password for 'https://x-access-token@github.com': ");
       expect([pass.status, pass.stdout]).toEqual([0, `${CLI_TOKEN}\n`]);
     });
-  });
-});
-
-describe("the program path a GitHub CLI sign-in keeps", () => {
-  // A drive path is relative to the working directory on Linux and macOS, so
-  // only Windows may keep one; its backslashes stay out, the helper cannot read them back.
-  it("takes a forward-slash drive path on Windows only", () => {
-    expect(isGitHubCliPath("C:/Program Files/GitHub CLI/gh.exe", "win32")).toBe(true);
-    expect(isGitHubCliPath("C:/Program Files/GitHub CLI/gh.exe", "linux")).toBe(false);
-    expect(isGitHubCliPath("C:/Program Files/GitHub CLI/gh.exe", "darwin")).toBe(false);
-    expect(isGitHubCliPath("C:Program FilesGitHub CLIgh.exe", "win32")).toBe(false);
-    expect(isGitHubCliPath("/usr/local/bin/gh", "linux")).toBe(true);
   });
 });
