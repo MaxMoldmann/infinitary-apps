@@ -9030,6 +9030,8 @@
 "settleReviewUncovered" = "Elle ne couvre pas %1$@, la version proposée.";
 "settleRunRest" = "Exécution %3$@ demandée sur %2$@, que l’app surveille ; lue %1$@";
 "settleRunningFor" = "en cours depuis %1$@";
+"settleTaskWorktreeOtherBranch" = "le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche";
+"settleTaskWorktreeUncommitted" = "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord";
 "settleVerdictBaselineBlocked" = "Cassé aussi sur la branche principale";
 "settleVerdictFailsOnMain" = "Échoue aussi sur la branche principale";
 "settleVerdictMainLine" = "La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur %2$@, lue %1$@ : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.";

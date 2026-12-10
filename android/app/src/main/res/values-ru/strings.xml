@@ -10971,6 +10971,8 @@
     <string name="settleReviewUncovered">Оно не распространяется на предложенную версию %1$s.</string>
     <string name="settleRunRest">Запрошенный запуск %3$s на %2$s, за которым следит приложение; прочитано %1$s</string>
     <string name="settleRunningFor">выполняется %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">папка этой задачи находится на другой ветке — сначала верните её на ветку задачи</string>
+    <string name="settleTaskWorktreeUncommitted">в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите</string>
     <string name="settleVerdictBaselineBlocked">Сломано и на основной ветке</string>
     <string name="settleVerdictFailsOnMain">Не проходит и на основной ветке</string>
     <string name="settleVerdictMainLine">Последний запуск этой проверки на основной ветке тоже не прошёл, на %2$s, прочитано %1$s, так что сбой вне этого изменения; приложение следит за запуском на основной ветке.</string>

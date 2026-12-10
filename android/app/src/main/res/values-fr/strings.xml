@@ -10648,6 +10648,8 @@
     <string name="settleReviewUncovered">Elle ne couvre pas %1$s, la version proposée.</string>
     <string name="settleRunRest">Exécution %3$s demandée sur %2$s, que l’app surveille ; lue %1$s</string>
     <string name="settleRunningFor">en cours depuis %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">le dossier de cette tâche est sur une autre branche – remettez-le d\'abord sur la branche de la tâche</string>
+    <string name="settleTaskWorktreeUncommitted">le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d\'abord</string>
     <string name="settleVerdictBaselineBlocked">Cassé aussi sur la branche principale</string>
     <string name="settleVerdictFailsOnMain">Échoue aussi sur la branche principale</string>
     <string name="settleVerdictMainLine">La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur %2$s, lue %1$s : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.</string>

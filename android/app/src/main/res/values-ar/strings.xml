@@ -11617,6 +11617,8 @@
     <string name="settleReviewUncovered">لا تشمل %1$s، النسخة المعروضة.</string>
     <string name="settleRunRest">التشغيل المطلوب %3$s على %2$s، ويراقبه التطبيق؛ قُرئ %1$s</string>
     <string name="settleRunningFor">قيد التشغيل منذ %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة</string>
+    <string name="settleTaskWorktreeUncommitted">في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا</string>
     <string name="settleVerdictBaselineBlocked">معطّل على الفرع الرئيسي أيضًا</string>
     <string name="settleVerdictFailsOnMain">يفشل على الفرع الرئيسي أيضًا</string>
     <string name="settleVerdictMainLine">فشل أحدث تشغيل لهذا الفحص على الفرع الرئيسي أيضًا، عند %2$s، وقُرئ %1$s، لذا فالفشل خارج هذا التغيير؛ يراقب التطبيق تشغيله على الفرع الرئيسي.</string>

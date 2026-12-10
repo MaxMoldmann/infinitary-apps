@@ -9030,6 +9030,8 @@
 "settleReviewUncovered" = "Nie obejmuje %1$@, czyli proponowanej wersji.";
 "settleRunRest" = "Zlecony przebieg %3$@ na %2$@, który aplikacja obserwuje; odczyt %1$@";
 "settleRunningFor" = "w toku od %1$@";
+"settleTaskWorktreeOtherBranch" = "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania";
+"settleTaskWorktreeUncommitted" = "w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok";
 "settleVerdictBaselineBlocked" = "Zepsute także na gałęzi głównej";
 "settleVerdictFailsOnMain" = "Nie przechodzi także na gałęzi głównej";
 "settleVerdictMainLine" = "Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$@, odczyt %1$@, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.";

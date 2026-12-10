@@ -9358,6 +9358,8 @@ public enum PhoneMessages {
     public static func `settleReviewUncovered`(`head`: String) -> String { PhoneWords.format("settleReviewUncovered", [`head`]) }
     public static func `settleRunRest`(`age`: String, `head`: String, `run`: String) -> String { PhoneWords.format("settleRunRest", [`age`, `head`, `run`]) }
     public static func `settleRunningFor`(`duration`: String) -> String { PhoneWords.format("settleRunningFor", [`duration`]) }
+    public static func `settleTaskWorktreeOtherBranch`() -> String { PhoneWords.format("settleTaskWorktreeOtherBranch", []) }
+    public static func `settleTaskWorktreeUncommitted`() -> String { PhoneWords.format("settleTaskWorktreeUncommitted", []) }
     public static func `settleVerdictBaselineBlocked`() -> String { PhoneWords.format("settleVerdictBaselineBlocked", []) }
     public static func `settleVerdictFailsOnMain`() -> String { PhoneWords.format("settleVerdictFailsOnMain", []) }
     public static func `settleVerdictMainLine`(`age`: String, `head`: String) -> String { PhoneWords.format("settleVerdictMainLine", [`age`, `head`]) }
@@ -19724,6 +19726,8 @@ extension PhoneWords {
         "settleReviewUncovered": ["head"],
         "settleRunRest": ["age", "head", "run"],
         "settleRunningFor": ["duration"],
+        "settleTaskWorktreeOtherBranch": [],
+        "settleTaskWorktreeUncommitted": [],
         "settleVerdictBaselineBlocked": [],
         "settleVerdictFailsOnMain": [],
         "settleVerdictMainLine": ["age", "head"],

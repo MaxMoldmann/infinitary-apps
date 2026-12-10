@@ -9358,6 +9358,8 @@ object PhoneMessages {
     fun `settleReviewUncovered`(`head`: String): String = PhoneWords.format("settleReviewUncovered", listOf(`head`))
     fun `settleRunRest`(`age`: String, `head`: String, `run`: String): String = PhoneWords.format("settleRunRest", listOf(`age`, `head`, `run`))
     fun `settleRunningFor`(`duration`: String): String = PhoneWords.format("settleRunningFor", listOf(`duration`))
+    fun `settleTaskWorktreeOtherBranch`(): String = PhoneWords.format("settleTaskWorktreeOtherBranch", listOf())
+    fun `settleTaskWorktreeUncommitted`(): String = PhoneWords.format("settleTaskWorktreeUncommitted", listOf())
     fun `settleVerdictBaselineBlocked`(): String = PhoneWords.format("settleVerdictBaselineBlocked", listOf())
     fun `settleVerdictFailsOnMain`(): String = PhoneWords.format("settleVerdictFailsOnMain", listOf())
     fun `settleVerdictMainLine`(`age`: String, `head`: String): String = PhoneWords.format("settleVerdictMainLine", listOf(`age`, `head`))

@@ -10002,6 +10002,8 @@
     <string name="settleReviewUncovered">提示中のバージョン %1$s には適用されません。</string>
     <string name="settleRunRest">%2$s で依頼した実行 %3$s をアプリが見守っています。取得：%1$s</string>
     <string name="settleRunningFor">%1$s実行中</string>
+    <string name="settleTaskWorktreeOtherBranch">このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください</string>
+    <string name="settleTaskWorktreeUncommitted">このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください</string>
     <string name="settleVerdictBaselineBlocked">メインブランチでも壊れている</string>
     <string name="settleVerdictFailsOnMain">メインブランチでも失敗</string>
     <string name="settleVerdictMainLine">メインブランチでのこのチェックの最新の実行も %2$s で失敗しました（取得：%1$s）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。</string>

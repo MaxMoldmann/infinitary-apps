@@ -9352,6 +9352,8 @@ settleReviewRestRiskEnd	risk,verdict
 settleReviewUncovered	head	
 settleRunRest	age,head,run	
 settleRunningFor	duration	
+settleTaskWorktreeOtherBranch		
+settleTaskWorktreeUncommitted		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
 settleVerdictMainLine	age,head	

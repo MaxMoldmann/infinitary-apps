@@ -10002,6 +10002,8 @@
     <string name="settleReviewUncovered">它不涵蓋待合併的版本 %1$s。</string>
     <string name="settleRunRest">在 %2$s 請求的執行 %3$s，Infinitary 正在關注；%1$s讀取</string>
     <string name="settleRunningFor">已執行 %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">這個任務所在的資料夾在另一個分支上，請先把它切回任務的分支</string>
+    <string name="settleTaskWorktreeUncommitted">這個任務的資料夾有尚未提交的變更，請先提交或暫存它們</string>
     <string name="settleVerdictBaselineBlocked">主分支上也已損壞</string>
     <string name="settleVerdictFailsOnMain">主分支上也未通過</string>
     <string name="settleVerdictMainLine">主分支上這項檢查最新的一次執行也未通過，版本 %2$s，%1$s讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。</string>

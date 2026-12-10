@@ -9030,6 +9030,8 @@
 "settleReviewUncovered" = "它不涵盖待合并的版本 %1$@。";
 "settleRunRest" = "在 %2$@ 请求的运行 %3$@，应用正在关注；%1$@读取";
 "settleRunningFor" = "已运行 %1$@";
+"settleTaskWorktreeOtherBranch" = "这个任务所在的文件夹在另一个分支上——请先把它切回任务的分支";
+"settleTaskWorktreeUncommitted" = "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们";
 "settleVerdictBaselineBlocked" = "主分支上也已损坏";
 "settleVerdictFailsOnMain" = "主分支上也未通过";
 "settleVerdictMainLine" = "主分支上这项检查最新的一次运行也未通过，版本 %2$@，%1$@读取，所以失败与这个改动无关；应用会关注主分支上的这项检查。";

@@ -176,6 +176,8 @@
   "settleReviewUncovered": "제안된 버전 {head}에는 적용되지 않아요.",
   "settleRunRest": "{head}에서 요청한 실행 {run}, 앱이 지켜보고 있어요. {age} 읽음",
   "settleRunningFor": "{duration} 실행 중",
+  "settleTaskWorktreeOtherBranch": "이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요",
+  "settleTaskWorktreeUncommitted": "이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요",
   "settleVerdictBaselineBlocked": "기본 분기에서도 깨져 있음",
   "settleVerdictFailsOnMain": "기본 분기에서도 실패",
   "settleVerdictMainLine": "기본 분기에서 이 검사의 최신 실행도 {head}에서 실패했어요({age} 읽음). 그래서 이 실패는 이 변경과 무관해요. 앱이 기본 분기의 이 검사 실행을 지켜봐요.",

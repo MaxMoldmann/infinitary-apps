@@ -9030,6 +9030,8 @@
 "settleReviewUncovered" = "提示中のバージョン %1$@ には適用されません。";
 "settleRunRest" = "%2$@ で依頼した実行 %3$@ をアプリが見守っています。取得：%1$@";
 "settleRunningFor" = "%1$@実行中";
+"settleTaskWorktreeOtherBranch" = "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください";
+"settleTaskWorktreeUncommitted" = "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください";
 "settleVerdictBaselineBlocked" = "メインブランチでも壊れている";
 "settleVerdictFailsOnMain" = "メインブランチでも失敗";
 "settleVerdictMainLine" = "メインブランチでのこのチェックの最新の実行も %2$@ で失敗しました（取得：%1$@）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。";

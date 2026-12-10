@@ -10648,6 +10648,8 @@
     <string name="settleReviewUncovered">No cubre %1$s, la versión propuesta.</string>
     <string name="settleRunRest">Ejecución %3$s solicitada en %2$s, que la app vigila; leída %1$s</string>
     <string name="settleRunningFor">en ejecución durante %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero</string>
+    <string name="settleTaskWorktreeUncommitted">la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero</string>
     <string name="settleVerdictBaselineBlocked">También roto en la rama principal</string>
     <string name="settleVerdictFailsOnMain">También falla en la rama principal</string>
     <string name="settleVerdictMainLine">La ejecución más reciente de esta comprobación en la rama principal también falló, en %2$s, leída %1$s, así que el fallo está fuera de este cambio; la app vigila la ejecución de la rama principal.</string>

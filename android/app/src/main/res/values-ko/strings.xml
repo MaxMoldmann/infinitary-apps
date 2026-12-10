@@ -10002,6 +10002,8 @@
     <string name="settleReviewUncovered">제안된 버전 %1$s에는 적용되지 않아요.</string>
     <string name="settleRunRest">%2$s에서 요청한 실행 %3$s, 앱이 지켜보고 있어요. %1$s 읽음</string>
     <string name="settleRunningFor">%1$s 실행 중</string>
+    <string name="settleTaskWorktreeOtherBranch">이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요</string>
+    <string name="settleTaskWorktreeUncommitted">이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요</string>
     <string name="settleVerdictBaselineBlocked">기본 분기에서도 깨져 있음</string>
     <string name="settleVerdictFailsOnMain">기본 분기에서도 실패</string>
     <string name="settleVerdictMainLine">기본 분기에서 이 검사의 최신 실행도 %2$s에서 실패했어요(%1$s 읽음). 그래서 이 실패는 이 변경과 무관해요. 앱이 기본 분기의 이 검사 실행을 지켜봐요.</string>

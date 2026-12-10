@@ -10325,6 +10325,8 @@
     <string name="settleReviewUncovered">Es gilt nicht für %1$s, die angebotene Version.</string>
     <string name="settleRunRest">Angeforderter Lauf %3$s bei %2$s, den die App beobachtet; gelesen %1$s</string>
     <string name="settleRunningFor">laufend seit %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe</string>
+    <string name="settleTaskWorktreeUncommitted">der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite</string>
     <string name="settleVerdictBaselineBlocked">Auch auf dem Hauptbranch kaputt</string>
     <string name="settleVerdictFailsOnMain">Schlägt auch auf dem Hauptbranch fehl</string>
     <string name="settleVerdictMainLine">Der neueste Lauf dieser Überprüfung auf dem Hauptbranch ist ebenfalls fehlgeschlagen, bei %2$s, gelesen %1$s; der Fehler liegt also außerhalb dieser Änderung. Die App beobachtet den Lauf auf dem Hauptbranch.</string>

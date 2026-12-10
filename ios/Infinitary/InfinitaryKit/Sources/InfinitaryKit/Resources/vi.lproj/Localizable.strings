@@ -9030,6 +9030,8 @@
 "settleReviewUncovered" = "Lượt rà soát không áp dụng cho %1$@, phiên bản đang đề xuất.";
 "settleRunRest" = "Lượt chạy %3$@ được yêu cầu tại %2$@, ứng dụng đang theo dõi; đọc %1$@";
 "settleRunningFor" = "đang chạy được %1$@";
+"settleTaskWorktreeOtherBranch" = "thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước";
+"settleTaskWorktreeUncommitted" = "thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước";
 "settleVerdictBaselineBlocked" = "Cũng hỏng trên nhánh chính";
 "settleVerdictFailsOnMain" = "Cũng thất bại trên nhánh chính";
 "settleVerdictMainLine" = "Lượt chạy mới nhất của kiểm tra này trên nhánh chính cũng thất bại, tại %2$@, đọc %1$@, nên lỗi nằm ngoài thay đổi này; ứng dụng đang theo dõi lượt chạy đó trên nhánh chính.";

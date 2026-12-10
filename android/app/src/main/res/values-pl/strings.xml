@@ -10971,6 +10971,8 @@
     <string name="settleReviewUncovered">Nie obejmuje %1$s, czyli proponowanej wersji.</string>
     <string name="settleRunRest">Zlecony przebieg %3$s na %2$s, który aplikacja obserwuje; odczyt %1$s</string>
     <string name="settleRunningFor">w toku od %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania</string>
+    <string name="settleTaskWorktreeUncommitted">w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok</string>
     <string name="settleVerdictBaselineBlocked">Zepsute także na gałęzi głównej</string>
     <string name="settleVerdictFailsOnMain">Nie przechodzi także na gałęzi głównej</string>
     <string name="settleVerdictMainLine">Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$s, odczyt %1$s, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.</string>

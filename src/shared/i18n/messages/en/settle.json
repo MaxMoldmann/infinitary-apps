@@ -183,6 +183,8 @@
   "settleReviewUncovered": "It does not cover {head}, the version on offer.",
   "settleRunRest": "Requested run {run} at {head}, which the app watches; read {age}",
   "settleRunningFor": "running for {duration}",
+  "settleTaskWorktreeOtherBranch": "the task's folder is on another branch - switch it back to the task's branch first",
+  "settleTaskWorktreeUncommitted": "the task's folder has edits that are not committed yet - commit or set them aside first",
   "settleVerdictBaselineBlocked": "Broken on main too",
   "settleVerdictFailsOnMain": "Fails on main too",
   "settleVerdictMainLine": "Main's newest run of this check failed too, at {head}, read {age}, so the failure is outside this change; the app watches main's run of it.",
