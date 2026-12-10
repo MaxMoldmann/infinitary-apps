@@ -181,5 +181,5 @@
   "settleVerdictUnknown": "Chưa xác định nguyên nhân",
   "settleTaskWorktreeOtherBranch": "thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước",
   "settleTaskWorktreeUncommitted": "thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước",
-  "settleRebaseRefused": "không thể cập nhật lên bản mới nhất - git từ chối rebase vì lý do khác ngoài xung đột"
+  "settleRebaseRefused": "không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ"
 }

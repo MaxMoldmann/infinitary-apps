@@ -195,5 +195,5 @@
   "settleVerdictUnknown": "Causa não determinada",
   "settleTaskWorktreeOtherBranch": "a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa",
   "settleTaskWorktreeUncommitted": "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro",
-  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git recusou o rebase por um motivo que não é um conflito"
+  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa"
 }

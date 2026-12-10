@@ -195,5 +195,5 @@
   "settleVerdictUnknown": "Cause non établie",
   "settleTaskWorktreeOtherBranch": "le dossier de cette tâche est sur une autre branche – remettez-le d'abord sur la branche de la tâche",
   "settleTaskWorktreeUncommitted": "le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d'abord",
-  "settleRebaseRefused": "impossible de le mettre à jour – git a refusé le rebase pour une raison autre qu'un conflit"
+  "settleRebaseRefused": "impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche"
 }
