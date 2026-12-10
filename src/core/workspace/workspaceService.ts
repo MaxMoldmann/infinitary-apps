@@ -50,6 +50,7 @@ import {
   landInFolder,
   landInTurn,
   landingBranch,
+  rebaseOnto,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
@@ -1262,9 +1263,16 @@ export class WorkspaceService {
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
-    const input = { repoDir, branch, into, target, head, message, signer, check };
+    // The task's branch is replayed onto the branch it lands in first, so the
+    // landing itself is a fast-forward and no integration merge commit enters
+    // the person's history (docs/architecture.md, "A local-only finish").
+    const replayed = await rebaseOnto({ repoDir, branch, into, target, head });
+    const input = { repoDir, branch, into, target, head: replayed, message, signer, check };
     const { mode, landed } =
-      into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
+      into === current
+        ? // The rebase leaves `target` the merge base, so this lands as a fast-forward.
+          await landInFolder({ ...input, base: target })
+        : await landBesideFolder(input);
     return { mode, into, landed };
   }
 

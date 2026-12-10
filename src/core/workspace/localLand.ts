@@ -1,4 +1,6 @@
-import { access } from "node:fs/promises";
+import { access, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import * as m from "@shared/i18n/messages.generated";
 import { KeyedTurns } from "../keyedTurns";
@@ -492,5 +494,86 @@ async function isAncestor(repo: string, ancestor: string, descendant: string): P
   return git(repo, ["merge-base", "--is-ancestor", ancestor, descendant]).then(
     () => true,
     () => false,
+  );
+}
+
+/**
+ * Replays `branch`'s commits onto `target` and answers the branch's head,
+ * `head` itself when it descends from `target` already: in the worktree that
+ * holds `branch`, so its files follow the replay, or, when no worktree here
+ * holds it (a task that ran on another computer), in a scratch worktree the
+ * branch is moved from afterwards. A conflict aborts the rebase, so the
+ * branch reads as it did before, and throws the words the landing reports.
+ */
+export async function rebaseOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  if (await isAncestor(repoDir, target, head)) return head;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (!holder) return replayInScratchWorktree(input);
+  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
+  if (current !== branch)
+    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
+  const dirty = await git(holder, ["status", "--porcelain"]);
+  if (dirty) {
+    throw new Error("The task's worktree has uncommitted changes; commit or stash them first.");
+  }
+  try {
+    await git(holder, ["rebase", target]);
+  } catch {
+    throw await conflictAt(holder, branch, into);
+  }
+  return git(holder, ["rev-parse", "HEAD"]);
+}
+
+async function replayInScratchWorktree(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+  try {
+    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
+    try {
+      await git(scratch, ["rebase", target]);
+    } catch {
+      throw await conflictAt(scratch, branch, into);
+    }
+    const landed = await git(scratch, ["rev-parse", "HEAD"]);
+    // The branch follows its replayed commits, so its work reads as landed.
+    await git(repoDir, [
+      "update-ref",
+      "-m",
+      // i18n-exempt: the reflog's line, read only through git.
+      `infinitary: rebase ${branch}`,
+      `refs/heads/${branch}`,
+      landed,
+      head,
+    ]);
+    return landed;
+  } finally {
+    await git(repoDir, ["worktree", "remove", "--force", scratch]).catch(() => {});
+    await rm(scratch, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/** Aborts the stopped rebase in `worktree` and names the paths that clashed. */
+async function conflictAt(worktree: string, branch: string, into: string): Promise<Error> {
+  const paths = await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "");
+  await git(worktree, ["rebase", "--abort"]).catch(() => {});
+  const files = paths
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  return new Error(
+    `Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.${files.length ? ` CONFLICT in ${files.join(", ")}` : ""}`,
   );
 }

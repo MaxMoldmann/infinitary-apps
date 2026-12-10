@@ -234,36 +234,19 @@ The per-turn project index and project filter line do not repeat them, and the h
 **Crewmates** are multi-turn model sessions opened from the crewmate preset on the same session factories (only when the agent commissions work): worktree per task, the backend's full coding toolset including bash (`builtins: "coding"`; isolation is social, §4), quota-routed model and account, on Pi or Claude by the account's provider.
 A completed turn leaves the task idle and steerable - follow-ups continue the same crewmate; Done on the task card decommissions it.
 Each runtime's `CrewTurn` owns one phase for opening, preparing, prompted work, provider continuations, idle or stopped preparation, together with the inbox batch and any requested end or move that phase carries (`docs/inbox.md`, "Preparing a crewmate's first turn").
-A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`): a local git merge into the branch work goes into, the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one, and otherwise the default branch, the one a task with no remote starts from (`dispatchBase`), whichever branch the folder has checked out when neither is a local branch - fast-forward when possible, a merge commit otherwise, written without touching the folder's files when it is on another branch, and nothing written for a branch already in - and a conflict read with `git merge-tree` before writing or from unmerged paths before aborting an in-folder merge goes back to the card’s author for repair and a fresh merge choice.
-A tracked edit in the folder or an untracked file where the merge would write still refuses the merge (`requireFolderTakesMerge`), while any other untracked file stays where it is; the answer names the branch it merged into.
-Local merges of one repository take turns from their first read to their last write,
-so the folder check and the approval check run when a merge's turn comes (`landInTurn` in `src/core/workspace/localLand.ts`).
-A git lock that another program holds,
-or a branch it moves meanwhile,
-is waited out for five seconds with the merge run again from its first read,
-and is then refused as another program using git,
-never as a conflict.
-A merge that fails after it wrote files puts back what it wrote and nothing else:
-a file edited meanwhile stays,
-and an ignored file the merge replaced comes back (`MergeUndo` in `src/core/workspace/mergeUndo.ts`).
-A merge git refused before it wrote anything undoes nothing.
-Whatever stops the undo as well leaves the folder not put back,
-such as another program that keeps a git lock through it,
-a required project filter that fails on the old files too,
-or a git older than 2.38, which cannot say what a merge commit was writing.
-The refusal then says the folder was not put back and where copies of the replaced ignored files are.
-A merge commit is signed when the project's own `commit.gpgsign` asks for it,
-which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
-It is signed before the folder or the branch changes,
-with the person's own signing program asking in its own window for at most 60 seconds,
-while Activity says so and later merges into the project wait.
-A signature that fails or never comes merges nothing, never goes in unsigned, and says which of the two it was;
-git's own error stays on the task's record.
-A git older than 2.38 can write the merge only in the folder,
-so there it signs before the branch moves and takes the folder back when signing fails.
-A person who switches the folder to another branch while the signer asks keeps that branch as it was:
-the signed commit goes into the branch it was made for,
-or nowhere with a git older than 2.38.
+A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`): the task's branch is rebased onto the branch work goes into,
+the task's own branch when it names one (`docs/forge.md`, "A task's own branch"),
+else the project's working branch when Settings names one,
+and otherwise the default branch, the one a task with no remote starts from (`dispatchBase`),
+whichever branch the folder has checked out when neither is a local branch -
+then that branch fast-forwards onto the rebased head,
+so the history gains no integration merge commit and the branch moves without touching the folder's files when it is on another branch,
+and nothing is written for a branch already in -
+and a conflict goes back to the card’s author for repair and a fresh merge choice,
+as does a tracked edit in the folder or an untracked file where the landing would write (`requireFolderTakesMerge`),
+while any other untracked file stays where it is;
+the answer names the branch it landed in.
+A landing git cannot fast-forward after the rebase, and a folder it cannot rebase in place, still go in as the merge below.
 A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`), which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`, squash); a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
 The session factory is the seam a session placed on another computer opens through, without rearchitecting (decision D-11, §9).
 
