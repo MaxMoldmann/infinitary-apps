@@ -42,14 +42,16 @@ import {
 } from "./git";
 import { countChangeLines, type LineTotals } from "./lineCount";
 import {
+  checkedOutAt,
   checkLocalMergeTree,
   headLandedIn,
   type LocalLanding,
   landBesideFolder,
   landingBranch,
-  mergeInFolder,
+  rebaseOnto,
   requireFolderTakesMerge,
 } from "./localLand";
+import { composedName, requireNamedRange } from "./naming";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
@@ -1189,17 +1191,18 @@ export class WorkspaceService {
   /**
    * Lands a finished task's branch into the branch work goes into, whichever
    * branch the folder has checked out. Deliberately forge-agnostic: pure
-   * local git, fast-forward when possible, a merge commit otherwise, and
-   * never a forge API. With that branch checked out the merge runs in the
-   * folder, which must hold nothing the merge could lose
-   * (`requireFolderTakesMerge`); on any other branch the folder is never
-   * touched (`landBesideFolder`). A conflict refuses with the concrete reason
-   * and leaves the project exactly as found.
+   * local git, and never a forge API. The task's branch is rebased onto that
+   * branch first (`rebaseOnto`), so the landing itself is always a
+   * fast-forward and no integration merge commit enters the person's history;
+   * the rebase runs in the task's own worktree, and the folder whose branch
+   * lands is never touched when it is on another branch (`landBesideFolder`).
+   * A conflict refuses with the concrete reason and leaves both branches as
+   * found.
    */
   async landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
-  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+  ): Promise<{ mode: "fast-forward"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
     const head = await git(repoDir, ["rev-parse", `${branch}^{commit}`]);
     const current = await git(repoDir, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(
@@ -1212,6 +1215,7 @@ export class WorkspaceService {
     if (!into) throw new Error("The repository is on a detached HEAD; check out a branch first.");
     const target = await git(repoDir, ["rev-parse", `refs/heads/${into}^{commit}`]);
     const base = await git(repoDir, ["merge-base", target, head]);
+    await requireNamedRange(repoDir, base, head, this.naming());
 
     const check = () => {
       const refusal = beforeDispatch?.(head);
@@ -1219,52 +1223,47 @@ export class WorkspaceService {
     };
     if (authored && authored.head !== head)
       throw new Error("The local branch changed after its story was checked.");
-    // A branch already in, merged by hand (#1074), lands with nothing to
-    // write: a merge commit beside the folder would add an empty one. It
-    // names nothing landed, since this land brought no commit in.
+    // A branch already in, landed by hand (#1074), lands with nothing to
+    // write: it names nothing landed, since this land brought no commit in.
     if (base === head) {
       check();
       return { mode: "fast-forward", into };
     }
-    const message = authored
-      ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
-      : "integrate task work";
     if (into === current) {
       if (base !== target) await checkLocalMergeTree(repoDir, into, target, head);
       await requireFolderTakesMerge(repoDir, base, head);
-      check();
-      // Read just before the merge, so the commits it names as landed are
-      // the ones this merge brought, not one the folder took since `target`.
+    } else {
+      // Moving a branch a working copy has checked out would leave the copy's files behind it.
+      const holder = await checkedOutAt(repoDir, into);
+      if (holder)
+        throw new Error(
+          `${into} is checked out at ${holder}; switch that folder to another branch first.`,
+        );
+    }
+    check();
+    const replayed = await rebaseOnto({ repoDir, branch, into, target, head });
+    check();
+    if (into === current) {
+      // Read just before the fast-forward, so the commits it names as landed
+      // are the ones this landing brought, not one the folder took since `target`.
       const from = await git(repoDir, ["rev-parse", "HEAD"]);
-      try {
-        await git(repoDir, ["merge", "--ff-only", head]);
-        return { mode: "fast-forward", into, landed: { sha: head, from } };
-      } catch {
-        // Fall through to a real merge commit.
-      }
-      check();
-      await mergeInFolder({ repoDir, branch, into, target: from, head, message });
-      return {
-        mode: "merge",
-        into,
-        landed: { sha: await git(repoDir, ["rev-parse", "HEAD"]), from },
-      };
+      await git(repoDir, ["merge", "--ff-only", replayed]);
+      return { mode: "fast-forward", into, landed: { sha: replayed, from } };
     }
     const { mode, landed } = await landBesideFolder({
       repoDir,
       branch,
       into,
       target,
-      head,
-      message,
+      head: replayed,
       check,
     });
     return { mode, into, landed };
   }
 
   /**
-   * The head of a task's branch once it is in the branch its local merge
-   * lands in (`landTaskWork`), merged there by hand (#1074); undefined while
+   * The head of a task's branch once it is in the branch its local landing
+   * goes into (`landTaskWork`), landed there by hand (#1074); undefined while
    * it is not, or when either cannot be read.
    */
   async landedHead(
