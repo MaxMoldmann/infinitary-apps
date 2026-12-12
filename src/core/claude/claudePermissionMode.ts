@@ -141,9 +141,11 @@ export function claudeModeWorks(
   policy: ClaudeModePolicy,
 ): boolean {
   if (reported === "bypassPermissions" || reported === "auto") return true;
-  if (reported !== "default") return false;
+  // Accept-edits mode asks for less than ask-first mode (edits run with no prompt), so it works
+  // wherever ask-first mode does; the client can start in it from a settings file's own default.
+  if (reported !== "default" && reported !== "acceptEdits") return false;
   if (role === "crew") return requested !== "bypassPermissions";
-  return requested === "default" && !policy.managedRulesOnly;
+  return (requested === "default" || reported === "acceptEdits") && !policy.managedRulesOnly;
 }
 
 /**
