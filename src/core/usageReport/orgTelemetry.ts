@@ -348,7 +348,8 @@ export class OrgTelemetry {
       controlProfile: inner.controlProfile,
       open: async (spec) => {
         const session = await inner.open(spec);
-        this.harnesses.set(spec.owner, inner.backend);
+        // The audit names the three shipped harnesses; a dev checkout's Jcode session names none.
+        if (inner.backend !== "jcode") this.harnesses.set(spec.owner, inner.backend);
         this.hear(session, spec.owner, spec.model, inner.backend);
         this.hearShell(session, spec.owner);
         return session;
