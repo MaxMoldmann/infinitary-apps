@@ -33,7 +33,8 @@ export function crewWebSearch(
   | "onWebSearchService"
 > {
   const service = options.webSearch;
-  if (!service || crewmate.fenced) return {};
+  // A dev checkout's Jcode session has no provider row, so no search is served to it.
+  if (!service || crewmate.fenced || binding.backend === "jcode") return {};
   const here = crewmate.machineId === LOCAL_MACHINE_ID;
   if (!here && !options.machines?.listsChange?.(crewmate.machineId, WEB_SEARCH_LIST)) return {};
   const model = crewmate.model;
