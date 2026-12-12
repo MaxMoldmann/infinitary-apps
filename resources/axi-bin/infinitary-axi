@@ -99,6 +99,9 @@ if [ -n "$person" ]; then
     data=${data%/*}
     data=${data%/*}
   fi
+  if [ -z "$data" ] && [ -n "${APPDATA:-}" ]; then
+    data="$APPDATA/infinitary"
+  fi
   if [ -z "$data" ]; then
     if [ -d "$HOME/Library/Application Support" ]; then
       data="$HOME/Library/Application Support/infinitary"
