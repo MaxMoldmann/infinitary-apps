@@ -184,43 +184,73 @@ describe.runIf(process.platform === "win32")("a sign-in through GitHub CLI on Wi
           ([name]) => !/^(all|https?)_proxy$/i.test(name),
         ),
       );
-      const out = await run(
-        "git",
-        [
-          "-c",
-          "protocol.version=0",
-          "-c",
-          "http.sslBackend=schannel",
-          "-c",
-          "http.sslVerify=false",
-          "-c",
-          "credential.helper=",
-          "ls-remote",
-          "--",
-          `https://${LOOPBACK}:${port}/acme/meter.git`,
-          "HEAD",
-        ],
-        {
-          cwd: dir,
-          timeout: 20000,
-          env: {
-            ...rest,
-            GIT_CONFIG_GLOBAL: emptyConfig,
-            GIT_CONFIG_NOSYSTEM: "1",
-            NO_PROXY: LOOPBACK,
-            GIT_ASKPASS: askpass,
-            GIT_TERMINAL_PROMPT: "0",
-            INFINITARY_GIT_SIGNIN_DIR: forges,
-            NODE_OPTIONS: nodeOptions,
+      const lsRemote = () =>
+        run(
+          "git",
+          [
+            "-c",
+            "protocol.version=0",
+            "-c",
+            "http.sslBackend=schannel",
+            "-c",
+            "http.sslVerify=false",
+            "-c",
+            "credential.helper=",
+            "ls-remote",
+            "--",
+            `https://${LOOPBACK}:${port}/acme/meter.git`,
+            "HEAD",
+          ],
+          {
+            cwd: dir,
+            timeout: 20000,
+            env: {
+              ...rest,
+              GIT_CONFIG_GLOBAL: emptyConfig,
+              GIT_CONFIG_NOSYSTEM: "1",
+              NO_PROXY: LOOPBACK,
+              GIT_ASKPASS: askpass,
+              GIT_TERMINAL_PROMPT: "0",
+              INFINITARY_GIT_SIGNIN_DIR: forges,
+              NODE_OPTIONS: nodeOptions,
+            },
           },
-        },
-      );
+        );
+      const out = await lsRemote();
       expect(out.stdout).toBe(`${sha}\tHEAD\n`);
       expect(seen).toContain(`x-access-token:${TOKEN}`);
+
+      // A program path in the backslash form the app never saves: the helper
+      // cannot read it back, answers nothing, and git fails instead of reading.
+      seen.length = 0;
+      writeFileSync(
+        join(forges, LOOPBACK, "sign-in.json"),
+        JSON.stringify({ way: "cli", program: join(binDir, "gh.exe") }),
+      );
+      await expect(lsRemote()).rejects.toMatchObject({ code: 128 });
+      expect(seen.some((line) => line.includes(TOKEN))).toBe(false);
     } finally {
       server.close();
     }
   }, 60_000);
+
+  it("offers nothing and refuses a sign-in when no gh.exe is on the search path", async () => {
+    const savedPath = process.env.PATH;
+    const empty = join(dir, "no-gh");
+    mkdirSync(empty, { recursive: true });
+    process.env.PATH = empty;
+    try {
+      const none = service();
+      expect(none.view().githubCli).toBeFalsy();
+      expect(await none.signInWithCli("github.com")).toEqual({
+        ok: false,
+        problem: "missing",
+        host: "github.com",
+      });
+    } finally {
+      process.env.PATH = savedPath;
+    }
+  });
 
   // Git for Windows runs the helper under its own sh, which reports MINGW from
   // `uname`. A `uname` that says Linux puts the script on its Unix branch, so
