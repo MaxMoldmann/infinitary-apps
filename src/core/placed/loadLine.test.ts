@@ -205,13 +205,12 @@ describe("queued identity checks", () => {
 describe("accepted counted-once admission", () => {
   // Re-typed for INF-2165 direction A (captain approved): a lone run is judged
   // against installed memory less the margin, not today's free reading, but
-  // still needs a fresh reading and normal pressure.
-  it("starts a lone run at zero idle and no free memory, but still requires a fresh reading and normal pressure", async () => {
+  // still needs a fresh reading. Critical pressure still holds it. A warning
+  // reading no longer does; that slot is owned by warningSlot.test.ts.
+  it("starts a lone run at zero idle and no free memory, but still requires a fresh reading and holds it at critical pressure", async () => {
     const { line, claim, clock } = setup();
     expect((await claim(0)).reason).toBe("unavailable");
     const empty = { ...reading, memory: { ...reading.memory, availableBytes: 0 } };
-    line.observe({ ...empty, memory: { ...empty.memory, memoryPressure: "warning" } }, null);
-    expect(line.snapshot().runs[0]?.reason).toBe("pressure");
     line.observe({ ...empty, memory: { ...empty.memory, memoryPressure: "critical" } }, null);
     expect(line.snapshot().runs[0]?.reason).toBe("pressure");
     // A reading taken longer ago than the freshness allowance starts nothing.
@@ -1640,11 +1639,12 @@ describe("a group left holding only exited processes (#1139)", () => {
       groupExists: () => true,
     });
     lines.push(line);
-    // A warning pressure reading keeps a claim waiting; a normal one admits a lone run.
+    // Critical pressure keeps a claim waiting; a normal one admits a lone run.
+    // Warning would start this lone run; that slot is not this test's subject.
     const now: ResourceObservation =
       state === "running"
         ? reading
-        : { ...reading, memory: { ...reading.memory, memoryPressure: "warning" } };
+        : { ...reading, memory: { ...reading.memory, memoryPressure: "critical" } };
     line.observe(now, table);
     const run = await held(line.forTask("INF-1139").claim({ pid: 8291, demand }));
     expect(run.state).toBe(state);

@@ -31,7 +31,16 @@ export function resourceCapacity(reading: ComputerResourceReading): LoadDemand |
   };
 }
 
-/** A pressure warning blocks heavy-run admission even where the sampled room fits. */
-export function pressureBlocksAdmission(memory: ResourceMemory): boolean {
-  return memory.memoryPressure === "warning" || memory.memoryPressure === "critical";
+/**
+ * Warning or critical suspends new heavy-run admissions, except one slot
+ * while macOS reports warning and nothing is already admitted. That slot is
+ * the captain's ask that at least one agent can start a run during a warning.
+ * Critical still suspends every new admission. `admitted` is how many runs
+ * the line already counts as admitted; a caller that is not starting a run
+ * on that computer passes at least 1 so warning still closes it.
+ */
+export function pressureBlocksAdmission(memory: ResourceMemory, admitted = 0): boolean {
+  if (memory.memoryPressure === "critical") return true;
+  if (memory.memoryPressure !== "warning") return false;
+  return admitted > 0;
 }

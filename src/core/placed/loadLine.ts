@@ -714,7 +714,7 @@ export class LoadLine {
           };
         const ahead = place.get(held.id) ?? 0;
         const reason =
-          memory && pressureBlocksAdmission(memory)
+          memory && pressureBlocksAdmission(memory, this.admittedRuns())
             ? "pressure"
             : unavailable === null
               ? "unavailable"
@@ -1181,11 +1181,19 @@ export class LoadLine {
     return used - resident;
   }
 
+  private admittedRuns(): number {
+    let running = 0;
+    for (const held of this.held) {
+      if (held.state === "running" && !this.exited.has(held.id)) running++;
+    }
+    return running;
+  }
+
   private capacity(): LoadDemand | null {
     const current = this.observation();
     if (!current) return null;
     const { value: observation, ageMs } = current;
-    if (pressureBlocksAdmission(observation.memory)) return null;
+    if (pressureBlocksAdmission(observation.memory, this.admittedRuns())) return null;
     return resourceCapacity({
       status: "fresh",
       observation,
@@ -1217,7 +1225,7 @@ export class LoadLine {
     }
     this.leaveForMoves();
     this.markFront();
-    const remaining = this.capacity();
+    let remaining = this.capacity();
     const outside = this.outsideUsed();
     let running = 0;
     // What the running runs hold together, each the larger of its declaration and its use.
@@ -1357,6 +1365,11 @@ export class LoadLine {
       holdings.set(held.taskId, (holdings.get(held.taskId) ?? 0) + held.demand.memoryBytes);
       running++;
       started.set(held.id, this.wallNow());
+      // Warning may start one run. The rest of this pass then sees no room,
+      // so they wait for pressure instead of starting beside it. A Mac reading
+      // already counts no free bytes at warning; this still holds when the
+      // reading has measured room, as a Windows or Linux figure can.
+      if (pressure === "warning") remaining = null;
     }
     this.commit(
       this.held.map((held): Held => {

@@ -110,7 +110,9 @@ export class LineWait {
     const ready = view.computers.flatMap(({ computerId, label, load, reading }) => {
       if (load?.status !== "fresh" || load.runs.length > 0) return [];
       if (computerId !== null && !this.options.takesWork(computerId)) return [];
-      if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory))
+      // The one warning slot starts a run already waiting on that computer.
+      // A move would add another run, so a warning computer stays closed here.
+      if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory, 1))
         return [];
       const room = resourceCapacity(reading);
       return room ? [{ computerId, label, room }] : [];

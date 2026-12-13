@@ -774,10 +774,11 @@ describe.skipIf(!windows)("a heavy run on Windows through its command", () => {
     const dir = scratchDir("infinitary-windows-wait-");
     const stateFile = join(dir, "load.json");
     const line = new LoadLine({ stateFile });
-    // Memory under pressure: the line admits nothing, so the run waits.
+    // Critical pressure admits nothing, so the run waits until the command stops.
+    // Warning would start this one run; that slot is not this test's subject.
     const pressed: ResourceObservation = {
       ...reading,
-      memory: { ...reading.memory, memoryPressure: "warning" },
+      memory: { ...reading.memory, memoryPressure: "critical" },
     };
     line.observe(pressed, null);
     const channel = await AxiChannel.open({
