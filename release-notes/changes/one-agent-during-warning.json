@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "one-agent-during-warning",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "One agent can start while the Mac reports a memory warning",
+      "body": "A memory warning used to hold every new heavy run. While the Mac reports warning and none is already running, one run can start. Further runs still wait, and critical pressure still holds every new run.",
+      "noPicture": "This changes whether a run starts, not how any view looks.",
+      "noDocsSite": "No docs site page describes heavy-run admission.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
