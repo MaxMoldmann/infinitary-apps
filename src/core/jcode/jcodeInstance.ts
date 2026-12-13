@@ -9,9 +9,9 @@ import { endWindowsTreeAndWait, endWindowsTreeSync } from "../tasks/windowsTree"
 
 /**
  * The Jcode daemon Infinitary runs for itself: one private instance under a
- * home this app owns, never the person's own `~/.jcode` and and
- * `connect()` is only ever called on this instance's own socket in its own
- * home, never to attach to a running one. The plan the captain
+ * home this app owns, never the person's own `~/.jcode`.
+ * `connect()` is called only on this instance's own socket in its own home,
+ * never to attach to a running one. The plan the captain
  * approved on the INA-7 card (2026-12-07) admits it as a second agent
  * runtime behind a dev switch, so nothing here is reached by a packaged
  * build's routing, and the app's own providers, quota reads and accounts
