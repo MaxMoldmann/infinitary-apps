@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-fenced-crewmate-tools",
+      "reason": "A fenced crewmate on the dev-only Jcode runtime now gets none of the coding tools. The runtime is reached only in a checkout that sets INFINITARY_JCODE=1, so nothing a person sees changes."
+    }
+  ]
+}

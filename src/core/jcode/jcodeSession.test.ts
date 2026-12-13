@@ -14,7 +14,12 @@ import {
   jcodeEnabled,
 } from "./jcodeInstance";
 import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession";
-import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTools";
+import {
+  JCODE_CODING_TOOLS,
+  type JcodeToolHooks,
+  jcodeBuiltinTools,
+  jcodeToolsOf,
+} from "./jcodeTools";
 
 const HOME = "/tmp/jcode-unit-home";
 const MODEL = { provider: "infinitary-stub", id: "stub-1" };
@@ -83,6 +88,15 @@ describe("the factory's refusals", () => {
     await expect(factory(true).open({ ...spec, shape: { turns: "one" } })).rejects.toThrow(
       "rolling session only",
     );
+  });
+});
+
+describe("the built-in tools a session enables", () => {
+  // INA-19: the contract's fenced case runs only where a bridge is built, so
+  // this keeps the fence checked on every computer.
+  it("serves the coding set, and none of it to a fenced session", () => {
+    expect(jcodeBuiltinTools({})).toEqual([...JCODE_CODING_TOOLS]);
+    expect(jcodeBuiltinTools({ fenced: true })).toEqual([]);
   });
 });
 

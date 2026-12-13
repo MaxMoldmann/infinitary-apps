@@ -1,4 +1,5 @@
 import type { SdkTool } from "@1jehuang/jcode-sdk";
+import type { SessionSpec } from "../session/session";
 import type { BoundTool } from "../session/tools";
 
 /**
@@ -11,6 +12,18 @@ import type { BoundTool } from "../session/tools";
  * worktree and the record.
  */
 export const JCODE_CODING_TOOLS = ["read", "bash", "edit", "write"] as const;
+
+/**
+ * The built-in tools a session enables. A fenced session (`SessionSpec.fenced`,
+ * an unsafe data reader) keeps none: the app cannot confine Jcode's own read
+ * to the working copy the way the Pi and Claude fences confine theirs, so the
+ * fence takes the whole set away and leaves the app's own tools. An empty
+ * list, not an absent one, because the SDK reads an absent `enabled` as the
+ * daemon's configured defaults.
+ */
+export function jcodeBuiltinTools(spec: Pick<SessionSpec, "fenced">): string[] {
+  return spec.fenced ? [] : [...JCODE_CODING_TOOLS];
+}
 
 /**
  * The longest a custom tool's answer may take. It is the SDK's own ceiling -
