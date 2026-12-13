@@ -1,13 +1,11 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { EventEmitter } from "node:events";
+import { writeFileSync } from "node:fs";
+import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  JCODE_BRIDGE_BINARY_ENV,
-  JCODE_BRIDGE_BUILD_COMMAND,
-  type JcodeSdk,
-  startJcodeInstance,
-} from "./jcodeInstance";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { type JcodeSdk, startJcodeInstance, stopJcodeInstance } from "./jcodeInstance";
 
 /**
  * Where the instance starts differently: Windows has no `jcode api-bridge`,
@@ -17,27 +15,58 @@ import {
  * suite (`jcodeSession.contract.integration.test.ts`).
  */
 
-const homes: string[] = [];
+const servers: Server[] = [];
 
 function scratchHome(): string {
-  const home = mkdtempSync(join(tmpdir(), "jcode-instance-"));
-  homes.push(home);
-  return home;
+  return scratchDir("jcode-instance-");
 }
 
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const server of servers.splice(0)) server.close();
 });
 
+/** Where a socket path is dialled in these tests: a pipe on Windows, a short socket file elsewhere. */
+function endpointOf(path: string): string {
+  const name = `${basename(dirname(dirname(path)))}-${basename(path)}`;
+  return process.platform === "win32" ? `\\\\.\\pipe\\${name}` : join("/tmp", name);
+}
+
+function listenOn(path: string): Promise<void> {
+  return new Promise((resolve) => {
+    const server = createServer((socket) => socket.destroy());
+    servers.push(server);
+    server.listen(endpointOf(path), resolve);
+  });
+}
+
+type FakeChild = EventEmitter & {
+  pid: number;
+  exitCode: number | null;
+  signalCode: null;
+  stderr: EventEmitter;
+};
+
+function fakeChild(pid: number, exitCode: number | null = null, stderr = ""): FakeChild {
+  const child = Object.assign(new EventEmitter(), {
+    pid,
+    exitCode,
+    signalCode: null,
+    stderr: new EventEmitter(),
+  });
+  if (stderr) setImmediate(() => child.stderr.emit("data", Buffer.from(stderr)));
+  return child;
+}
+
 function fakeSdk() {
-  const client = { close: async () => {} };
+  const client = { close: vi.fn(async () => {}) };
   const launch = vi.fn(async () => client);
+  const connect = vi.fn(async () => client);
   const sdk = {
-    JcodeClient: { launch, connect: vi.fn() },
+    JcodeClient: { launch, connect },
     bundledJcodeBinary: () => "/runtime/jcode",
-    transportEndpoint: (path: string) => path,
+    transportEndpoint: endpointOf,
   } as unknown as JcodeSdk;
-  return { sdk, launch, client };
+  return { sdk, launch, connect, client };
 }
 
 describe("starting the private instance", () => {
@@ -66,7 +95,10 @@ describe("starting the private instance", () => {
 
   it.each([
     ["unset", {}],
-    ["naming a missing file", { [JCODE_BRIDGE_BINARY_ENV]: join(tmpdir(), "no-such-bridge.exe") }],
+    [
+      "naming a missing file",
+      { INFINITARY_JCODE_BRIDGE_BINARY: join(tmpdir(), "no-such-bridge.exe") },
+    ],
   ])(
     "refuses on Windows when the bridge variable is %s, naming it and the build command, with nothing spawned",
     async (_name, env) => {
@@ -81,10 +113,103 @@ describe("starting the private instance", () => {
         env,
         spawnProcess: spawnProcess as never,
       });
-      await expect(started).rejects.toThrow(JCODE_BRIDGE_BINARY_ENV);
-      await expect(started).rejects.toThrow(JCODE_BRIDGE_BUILD_COMMAND);
+      await expect(started).rejects.toThrow("INFINITARY_JCODE_BRIDGE_BINARY");
+      await expect(started).rejects.toThrow(
+        'CARGO_BUILD_RUSTC_WRAPPER="" cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge',
+      );
       expect(spawnProcess).not.toHaveBeenCalled();
       expect(launch).not.toHaveBeenCalled();
     },
   );
+
+  describe("on Windows, with the daemon and bridge faked", () => {
+    function setup() {
+      const home = scratchHome();
+      const bridge = join(home, "jcode-harness-api-bridge.exe");
+      writeFileSync(bridge, "");
+      const api = join(home, "run", "jcode-api.sock");
+      const legacy = join(home, "run", "jcode.sock");
+      const endTree = { wait: vi.fn(async (_pid: number) => {}), sync: vi.fn() };
+      const exitHandlers = process.listenerCount("exit");
+      return { home, bridge, api, legacy, endTree, exitHandlers, ...fakeSdk() };
+    }
+
+    it("spawns the daemon then the bridge with the instance's own sockets and temp folder, and stops both trees", async () => {
+      const t = setup();
+      await listenOn(t.legacy);
+      await listenOn(t.api);
+      const daemon = fakeChild(101);
+      const bridge = fakeChild(102);
+      const spawnProcess = vi.fn().mockReturnValueOnce(daemon).mockReturnValueOnce(bridge);
+      const instance = await startJcodeInstance({
+        home: t.home,
+        workingDir: t.home,
+        platform: "win32",
+        sdk: t.sdk,
+        env: { INFINITARY_JCODE_BRIDGE_BINARY: t.bridge },
+        spawnProcess: spawnProcess as never,
+        endTree: t.endTree,
+      });
+      const [daemonBinary, daemonArgs, daemonOptions] = spawnProcess.mock.calls[0] ?? [];
+      expect(daemonBinary).toBe("/runtime/jcode");
+      expect(daemonArgs).toEqual(["--no-update", "serve"]);
+      expect(daemonOptions.env).toMatchObject({
+        JCODE_HOME: t.home,
+        JCODE_RUNTIME_DIR: join(t.home, "run"),
+        JCODE_SOCKET: t.legacy,
+        JCODE_API_SOCKET: t.api,
+        JCODE_NO_AUTO_UPDATE: "1",
+        TEMP: join(t.home, "tmp"),
+        TMP: join(t.home, "tmp"),
+      });
+      expect(spawnProcess.mock.calls[1]?.slice(0, 2)).toEqual([t.bridge, [t.api, t.legacy]]);
+      expect(t.connect).toHaveBeenCalledWith({ socketPath: t.api });
+
+      await stopJcodeInstance(instance);
+      expect(t.client.close).toHaveBeenCalled();
+      expect(t.endTree.wait.mock.calls.map(([pid]) => pid).sort()).toEqual([101, 102]);
+      expect(process.listenerCount("exit")).toBe(t.exitHandlers);
+    });
+
+    it("reports the daemon's stderr when it exits during startup, and never starts the bridge", async () => {
+      const t = setup();
+      const spawnProcess = vi.fn().mockReturnValueOnce(fakeChild(101, 2, "no such home"));
+      await expect(
+        startJcodeInstance({
+          home: t.home,
+          workingDir: t.home,
+          platform: "win32",
+          sdk: t.sdk,
+          env: { INFINITARY_JCODE_BRIDGE_BINARY: t.bridge },
+          spawnProcess: spawnProcess as never,
+          endTree: t.endTree,
+        }),
+      ).rejects.toThrow(/daemon exited during startup \(code 2\)/);
+      expect(spawnProcess).toHaveBeenCalledTimes(1);
+      expect(process.listenerCount("exit")).toBe(t.exitHandlers);
+    });
+
+    it("kills the daemon when the bridge fails to start", async () => {
+      const t = setup();
+      await listenOn(t.legacy);
+      const spawnProcess = vi
+        .fn()
+        .mockReturnValueOnce(fakeChild(101))
+        .mockReturnValueOnce(fakeChild(102, 1));
+      await expect(
+        startJcodeInstance({
+          home: t.home,
+          workingDir: t.home,
+          platform: "win32",
+          sdk: t.sdk,
+          env: { INFINITARY_JCODE_BRIDGE_BINARY: t.bridge },
+          spawnProcess: spawnProcess as never,
+          endTree: t.endTree,
+        }),
+      ).rejects.toThrow(/bridge exited during startup/);
+      expect(t.endTree.wait.mock.calls.map(([pid]) => pid)).toEqual([101]);
+      expect(t.connect).not.toHaveBeenCalled();
+      expect(process.listenerCount("exit")).toBe(t.exitHandlers);
+    });
+  });
 });

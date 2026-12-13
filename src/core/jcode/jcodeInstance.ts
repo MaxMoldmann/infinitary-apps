@@ -1,13 +1,17 @@
-import { type ChildProcess, execFile, spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import { isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
+import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
+import { endWindowsTreeAndWait, endWindowsTreeSync } from "../tasks/windowsTree";
 
 /**
  * The Jcode daemon Infinitary runs for itself: one private instance under a
- * home this app owns, never the person's own `~/.jcode` and never the
- * `connect()` path that would attach to a running one. The plan the captain
+ * home this app owns, never the person's own `~/.jcode` and and
+ * `connect()` is only ever called on this instance's own socket in its own
+ * home, never to attach to a running one. The plan the captain
  * approved on the INA-7 card (2026-12-07) admits it as a second agent
  * runtime behind a dev switch, so nothing here is reached by a packaged
  * build's routing, and the app's own providers, quota reads and accounts
@@ -34,7 +38,7 @@ export const JCODE_BRIDGE_BINARY_ENV = "INFINITARY_JCODE_BRIDGE_BINARY";
 
 /** How to build the bridge, from the jcode checkout at the runtime's tag. */
 export const JCODE_BRIDGE_BUILD_COMMAND =
-  "cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge";
+  'CARGO_BUILD_RUSTC_WRAPPER="" cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge';
 
 /** The dev switch: one value, read at the factories' start and at every session open. */
 export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -109,6 +113,9 @@ export type JcodeInstance = {
   home: string;
   /** Windows only: the daemon and bridge this app spawned, which the SDK does not own. */
   processes?: ChildProcess[];
+  endTree?: { wait: (pid: number) => Promise<void>; sync: (pid: number) => void };
+  /** The exit handler registered with the processes, removed once they are stopped. */
+  reap?: () => void;
 };
 
 export type JcodeInstanceOptions = {
@@ -121,6 +128,8 @@ export type JcodeInstanceOptions = {
   /** Injected by tests; the real SDK is loaded otherwise. */
   sdk?: JcodeSdk;
   spawnProcess?: typeof spawn;
+  /** Injected by tests; ends a process tree on Windows, waiting or at exit. */
+  endTree?: { wait: (pid: number) => Promise<void>; sync: (pid: number) => void };
 };
 
 /** The settings every instance runs with, whichever way it is started. */
@@ -140,7 +149,7 @@ function instanceEnv(home: string): Record<string, string> {
 export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
   const sdk = options.sdk ?? (await loadJcodeSdk());
   prepareJcodeHome(options.home);
-  if ((options.platform ?? process.platform) === "win32") {
+  if ((options.platform ?? hostPlatform()) === "win32") {
     return await startWindowsInstance(sdk, options);
   }
   const client = await sdk.JcodeClient.launch({
@@ -207,12 +216,10 @@ async function waitUntilAccepting(
 const STARTUP_TIMEOUT_MS = 30_000;
 
 /** Kill a process and everything it started; the daemon spawns helpers a plain kill leaves behind. */
-function killTree(child: ChildProcess): Promise<void> {
+function killTree(child: ChildProcess, end: (pid: number) => Promise<void>): Promise<void> {
   const pid = child.pid;
   if (pid === undefined || child.exitCode !== null) return Promise.resolve();
-  return new Promise((resolve) => {
-    execFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true }, () => resolve());
-  });
+  return end(pid);
 }
 
 /**
@@ -230,6 +237,7 @@ async function startWindowsInstance(
   const bridge = bridgeBinary(env);
   const daemonBinary = jcodeBinary(sdk, env) ?? "jcode";
   const run = options.spawnProcess ?? spawn;
+  const end = options.endTree ?? { wait: endWindowsTreeAndWait, sync: endWindowsTreeSync };
   const runtimeDir = join(options.home, "run");
   mkdirSync(runtimeDir, { recursive: true, mode: 0o700 });
   const apiSocket = join(runtimeDir, "jcode-api.sock");
@@ -239,8 +247,7 @@ async function startWindowsInstance(
   const start = (binary: string, args: string[]): ChildProcess => {
     const child = run(binary, args, {
       cwd: options.workingDir,
-      env: {
-        ...process.env,
+      env: hostEnv({
         JCODE_HOME: options.home,
         JCODE_RUNTIME_DIR: runtimeDir,
         JCODE_SOCKET: legacySocket,
@@ -248,7 +255,10 @@ async function startWindowsInstance(
         JCODE_NO_AUTO_UPDATE: "1",
         JCODE_WAKE_MODE: "external",
         ...instanceEnv(options.home),
-      },
+        // Windows programs read TEMP and TMP, not TMPDIR.
+        TEMP: join(options.home, "tmp"),
+        TMP: join(options.home, "tmp"),
+      }),
       stdio: ["ignore", "ignore", "pipe"],
       windowsHide: true,
     });
@@ -260,6 +270,14 @@ async function startWindowsInstance(
     processes.push(child);
     return child;
   };
+  // The SDK's launch() reaps its daemon when this process exits; the processes
+  // started here need the same, or a crash leaves them holding their pipes.
+  const reap = () => {
+    for (const child of processes) {
+      if (child.pid !== undefined && child.exitCode === null) end.sync(child.pid);
+    }
+  };
+  process.once("exit", reap);
   try {
     const daemon = start(daemonBinary, ["--no-update", "serve"]);
     await waitUntilAccepting(
@@ -276,9 +294,10 @@ async function startWindowsInstance(
       () => stderrOf.get(bridgeProcess) ?? "",
     );
     const client = await sdk.JcodeClient.connect({ socketPath: apiSocket });
-    return { client, home: options.home, processes };
+    return { client, home: options.home, processes, endTree: end, reap };
   } catch (error) {
-    await Promise.all(processes.map(killTree));
+    process.removeListener("exit", reap);
+    await Promise.all(processes.map((child) => killTree(child, end.wait)));
     throw error;
   }
 }
@@ -286,5 +305,7 @@ async function startWindowsInstance(
 /** Stop the instance and wait for its daemon to be gone. */
 export async function stopJcodeInstance(instance: JcodeInstance): Promise<void> {
   await instance.client.close();
-  await Promise.all((instance.processes ?? []).map(killTree));
+  if (instance.reap) process.removeListener("exit", instance.reap);
+  const wait = instance.endTree?.wait ?? endWindowsTreeAndWait;
+  await Promise.all((instance.processes ?? []).map((child) => killTree(child, wait)));
 }
