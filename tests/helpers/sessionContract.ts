@@ -1203,7 +1203,10 @@ export function describeSessionContract(harness: SessionContractHarness): void {
           await session.prompt(QUESTION);
           const [request] = world.served();
           expect(request?.system).toContain("Rivets are counted in pairs.");
-          expect(request?.system).toContain(join(world.homeDir, "AGENTS.md"));
+          // The stub serves the prompt JSON-escaped, which doubles a Windows path's backslashes.
+          expect(request?.system).toContain(
+            JSON.stringify(join(world.homeDir, "AGENTS.md")).slice(1, -1),
+          );
           expect(`${request?.system}${request?.said}`).not.toContain("Rivets are counted alone.");
         });
 

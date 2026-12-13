@@ -1,4 +1,6 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { type ChildProcess, execFile, spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { connect } from "node:net";
 import { isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
 
@@ -22,6 +24,17 @@ export const JCODE_SWITCH_ENV = "INFINITARY_JCODE";
 
 /** Where a developer names the binary themselves, instead of the installed package's. */
 export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
+
+/**
+ * Where a Windows checkout names the standalone harness bridge. The SDK's
+ * `launch()` runs `jcode api-bridge`, a subcommand the Windows runtime does
+ * not have, so on win32 the app starts the daemon and this bridge itself.
+ */
+export const JCODE_BRIDGE_BINARY_ENV = "INFINITARY_JCODE_BRIDGE_BINARY";
+
+/** How to build the bridge, from the jcode checkout at the runtime's tag. */
+export const JCODE_BRIDGE_BUILD_COMMAND =
+  "cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge";
 
 /** The dev switch: one value, read at the factories' start and at every session open. */
 export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -94,6 +107,8 @@ export function prepareJcodeHome(home: string): void {
 export type JcodeInstance = {
   client: JcodeClient;
   home: string;
+  /** Windows only: the daemon and bridge this app spawned, which the SDK does not own. */
+  processes?: ChildProcess[];
 };
 
 export type JcodeInstanceOptions = {
@@ -101,7 +116,17 @@ export type JcodeInstanceOptions = {
   /** The working copy a session starts in. */
   workingDir: string;
   env?: NodeJS.ProcessEnv;
+  /** Injected by tests; the real platform decides otherwise. */
+  platform?: NodeJS.Platform;
+  /** Injected by tests; the real SDK is loaded otherwise. */
+  sdk?: JcodeSdk;
+  spawnProcess?: typeof spawn;
 };
+
+/** The settings every instance runs with, whichever way it is started. */
+function instanceEnv(home: string): Record<string, string> {
+  return { JCODE_NO_TELEMETRY: "1", TMPDIR: join(home, "tmp") };
+}
 
 /**
  * Start the private instance and hand back its connected client. Provider
@@ -113,8 +138,11 @@ export type JcodeInstanceOptions = {
  * start a turn; the app owns every turn a crewmate runs.
  */
 export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
-  const sdk = await loadJcodeSdk();
+  const sdk = options.sdk ?? (await loadJcodeSdk());
   prepareJcodeHome(options.home);
+  if ((options.platform ?? process.platform) === "win32") {
+    return await startWindowsInstance(sdk, options);
+  }
   const client = await sdk.JcodeClient.launch({
     jcodeHome: options.home,
     workingDir: options.workingDir,
@@ -123,12 +151,140 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     startupTimeoutMs: 30_000,
     wakeMode: "external",
     ...(jcodeBinary(sdk, options.env) ? { binary: jcodeBinary(sdk, options.env) } : {}),
-    env: { JCODE_NO_TELEMETRY: "1", TMPDIR: join(options.home, "tmp") },
+    env: instanceEnv(options.home),
   });
   return { client, home: options.home };
+}
+
+/** The bridge executable a Windows start needs, or the error that names how to get one. */
+function bridgeBinary(env: NodeJS.ProcessEnv): string {
+  const named = env[JCODE_BRIDGE_BINARY_ENV];
+  if (named && isAbsolute(named) && existsSync(named) && statSync(named).isFile()) return named;
+  // i18n-exempt: a developer-facing error for the dev switch, never shown in the window.
+  throw new Error(
+    `Jcode on Windows needs the standalone bridge: set ${JCODE_BRIDGE_BINARY_ENV} to the absolute path of jcode-harness-api-bridge.exe ` +
+      `(${named ? `"${named}" is not a file` : "it is not set"}). ` +
+      `Build it in the jcode checkout at the runtime's tag: ${JCODE_BRIDGE_BUILD_COMMAND}`,
+  );
+}
+
+/** Dial the endpoint once; true when something accepts. A pipe never shows up as a file on Windows. */
+function accepts(endpoint: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const socket = connect(endpoint);
+    socket.once("connect", () => {
+      socket.destroy();
+      resolve(true);
+    });
+    socket.once("error", () => {
+      socket.destroy();
+      resolve(false);
+    });
+  });
+}
+
+async function waitUntilAccepting(
+  endpoint: string,
+  child: ChildProcess,
+  what: string,
+  stderr: () => string,
+): Promise<void> {
+  const deadline = Date.now() + STARTUP_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    if (child.exitCode !== null || child.signalCode !== null) {
+      // i18n-exempt: a developer-facing error, never shown in the window.
+      throw new Error(`${what} exited during startup (code ${child.exitCode}): ${stderr().trim()}`);
+    }
+    if (await accepts(endpoint)) return;
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  // i18n-exempt: a developer-facing error, never shown in the window.
+  throw new Error(
+    `${what} did not accept connections at ${endpoint} within ${STARTUP_TIMEOUT_MS} ms`,
+  );
+}
+
+const STARTUP_TIMEOUT_MS = 30_000;
+
+/** Kill a process and everything it started; the daemon spawns helpers a plain kill leaves behind. */
+function killTree(child: ChildProcess): Promise<void> {
+  const pid = child.pid;
+  if (pid === undefined || child.exitCode !== null) return Promise.resolve();
+  return new Promise((resolve) => {
+    execFile("taskkill", ["/PID", String(pid), "/T", "/F"], { windowsHide: true }, () => resolve());
+  });
+}
+
+/**
+ * Windows has no `jcode api-bridge`, so the app runs the two programs the
+ * SDK's launch would: the daemon (`serve`), then the standalone bridge between
+ * the harness socket and the daemon's. Both are named pipes there, so
+ * readiness is a dial of the pipe the SDK itself dials, never a file check.
+ */
+async function startWindowsInstance(
+  sdk: JcodeSdk,
+  options: JcodeInstanceOptions,
+): Promise<JcodeInstance> {
+  const env = options.env ?? process.env;
+  // Checked before anything is spawned, so a missing bridge leaves no daemon behind.
+  const bridge = bridgeBinary(env);
+  const daemonBinary = jcodeBinary(sdk, env) ?? "jcode";
+  const run = options.spawnProcess ?? spawn;
+  const runtimeDir = join(options.home, "run");
+  mkdirSync(runtimeDir, { recursive: true, mode: 0o700 });
+  const apiSocket = join(runtimeDir, "jcode-api.sock");
+  const legacySocket = join(runtimeDir, "jcode.sock");
+  const processes: ChildProcess[] = [];
+  const stderrOf = new Map<ChildProcess, string>();
+  const start = (binary: string, args: string[]): ChildProcess => {
+    const child = run(binary, args, {
+      cwd: options.workingDir,
+      env: {
+        ...process.env,
+        JCODE_HOME: options.home,
+        JCODE_RUNTIME_DIR: runtimeDir,
+        JCODE_SOCKET: legacySocket,
+        JCODE_API_SOCKET: apiSocket,
+        JCODE_NO_AUTO_UPDATE: "1",
+        JCODE_WAKE_MODE: "external",
+        ...instanceEnv(options.home),
+      },
+      stdio: ["ignore", "ignore", "pipe"],
+      windowsHide: true,
+    });
+    stderrOf.set(child, "");
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderrOf.set(child, `${stderrOf.get(child)}${chunk.toString()}`.slice(-4000));
+    });
+    child.once("error", (error) => stderrOf.set(child, String(error)));
+    processes.push(child);
+    return child;
+  };
+  try {
+    const daemon = start(daemonBinary, ["--no-update", "serve"]);
+    await waitUntilAccepting(
+      sdk.transportEndpoint(legacySocket),
+      daemon,
+      "the Jcode daemon",
+      () => stderrOf.get(daemon) ?? "",
+    );
+    const bridgeProcess = start(bridge, [apiSocket, legacySocket]);
+    await waitUntilAccepting(
+      sdk.transportEndpoint(apiSocket),
+      bridgeProcess,
+      "the Jcode bridge",
+      () => stderrOf.get(bridgeProcess) ?? "",
+    );
+    const client = await sdk.JcodeClient.connect({ socketPath: apiSocket });
+    return { client, home: options.home, processes };
+  } catch (error) {
+    await Promise.all(processes.map(killTree));
+    throw error;
+  }
 }
 
 /** Stop the instance and wait for its daemon to be gone. */
 export async function stopJcodeInstance(instance: JcodeInstance): Promise<void> {
   await instance.client.close();
+  await Promise.all((instance.processes ?? []).map(killTree));
 }
