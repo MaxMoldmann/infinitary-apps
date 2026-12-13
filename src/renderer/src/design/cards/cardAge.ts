@@ -5,20 +5,24 @@ import * as m from "@shared/i18n/messages.generated";
  * card there could be one one colored band ... the older the card since its
  * lat update the more the color turns into a dark yellow with saturation at
  * an age of 3 days or older"). A card's head keeps the card's own colour for
- * its first hour, then turns to the dark yellow quickly and then more
+ * its first 15 minutes, then turns to the dark yellow quickly and then more
  * slowly, and is there whole at three days.
  */
 
-/** The age a card's head still has the card's own colour at: one hour. */
-export const CARD_AGE_FLAT_MS = 60 * 60 * 1000;
+/**
+ * The age a card's head still has the card's own colour at: 15 minutes, so a
+ * card left waiting a quarter of an hour already reads as aging (the captain:
+ * "let the aging start after 15 minutes instead of one hour").
+ */
+export const CARD_AGE_FLAT_MS = 15 * 60 * 1000;
 
 /** The age a card's head has turned the whole way to the dark yellow at: three days. */
 export const CARD_AGE_FULL_MS = 3 * 24 * 60 * 60 * 1000;
 
 /**
- * The turn's shape: the third power makes the minutes just past the hour
- * change quickest and every later one change less, so a card reads as old
- * long before its third day and never on a straight line.
+ * The turn's shape: the third power makes the minutes just past the flat
+ * start change quickest and every later one change less, so a card reads as
+ * old long before its third day and never on a straight line.
  */
 const CARD_AGE_TURN = 3;
 

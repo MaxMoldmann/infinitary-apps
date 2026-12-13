@@ -14,7 +14,8 @@ In a narrow card, where the kind chips leave too little room for the key and the
 ### The age band
 
 The head is the card's age band (`cardAge.ts`; SCR-254, the captain: "at the top (or bottom) of the card there could be one one colored band ... the older the card since its lat update the more the color turns into a dark yellow with saturation at an age of 3 days or older").
-The kind chip, the words after it and the corner's controls keep their style and sit on one fill: the card's own colour for the card's first hour, then a wash of `--card-age-band` that grows quickly at first and then more slowly, whole at three days since the card's last update.
+The kind chip, the words after it and the corner's controls keep their style and sit on one fill: the card's own colour for the card's first 15 minutes, then a wash of `--card-age-band` that grows quickly at first and then more slowly, whole at three days since the card's last update.
+The fill is the head's box, which reaches 6 points under the head's line, so the band covers a little more of the card than the line itself.
 The head's words strengthen from `--fg-3` toward `--fg-2` as the fill grows (`--card-head-ink`), so the line keeps its contrast over the yellow; the token's lightness follows each theme for the same reason.
 The card's age prints in words right after the words before it - `first mate · 3 days ago` - in the meta line's own mono style, and its exact time shows on rest as every other age in the app does.
 A view that is no card of any kind, such as the conversation or a task's record, has no band.
