@@ -37,6 +37,7 @@ export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
 export const JCODE_BRIDGE_BINARY_ENV = "INFINITARY_JCODE_BRIDGE_BINARY";
 
 /** How to build the bridge, from the jcode checkout at the runtime's tag. */
+// i18n-exempt: a shell command for a developer, never shown in the window.
 export const JCODE_BRIDGE_BUILD_COMMAND =
   'CARGO_BUILD_RUSTC_WRAPPER="" cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge';
 
@@ -284,6 +285,7 @@ async function startWindowsInstance(
   process.once("exit", reap);
   try {
     const daemon = start(daemonBinary, ["--no-update", "serve"]);
+    // i18n-exempt: a developer-facing name in the startup error, never shown in the window.
     await waitUntilAccepting(
       sdk.transportEndpoint(legacySocket),
       daemon,
@@ -291,6 +293,7 @@ async function startWindowsInstance(
       () => stderrOf.get(daemon) ?? "",
     );
     const bridgeProcess = start(bridge, [apiSocket, legacySocket]);
+    // i18n-exempt: a developer-facing name in the startup error, never shown in the window.
     await waitUntilAccepting(
       sdk.transportEndpoint(apiSocket),
       bridgeProcess,
