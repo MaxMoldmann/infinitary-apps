@@ -10,6 +10,20 @@ The account Jcode signs in, the first mate's seat, the exchange between agents a
 `INFINITARY_JCODE=1` in an unpackaged checkout admits the backend: `startHomeSessionFactories` then registers its factory (`src/core/session/homeSessionFactories.ts`), and the factory refuses every open without it.
 A packaged build never sets it, and the session is reached by no provider row, no routing and no account.
 
+## The runtime version
+
+A dev checkout runs jcode v1.7.0: `INFINITARY_JCODE_BINARY` names its `jcode.exe`, taken from the release asset `jcode-windows-x86_64.tar.gz` and checked against that release's `SHA256SUMS`.
+The package stays at `@1jehuang/jcode-sdk` 1.2.0, because npm's latest stable SDK is still 1.2.0 and SDK 1.3.0 for v1.7.0 was never published.
+Without the variable, the SDK's own platform package supplies its bundled runtime, v0.94.0.
+
+What this bump does: the runtime that the Windows start and the Linux and macOS launch run is v1.7.0, on a checkout that sets the variable.
+What it does not do: v1.7.0's `jcode.exe` still rejects the subcommand the SDK's launch runs on Windows (`jcode api-bridge` prints `error: unrecognized subcommand 'api-bridge'`), so the bump alone does not make item 02 pass there.
+The Windows start in `startJcodeInstance` is what passes item 02 on Windows, because it runs the daemon and the standalone bridge itself.
+
+A dev home that v0.94.0 wrote opens under v1.7.0: a session that ran a turn under v0.94.0 is listed by v1.7.0 with its id.
+A session created but never run was not listed by v1.7.0 after a restart.
+The reverse direction is not checked. Dev only: if a dev home will not open under v1.7.0, delete `userData/dev/jcode`; the app creates it again empty.
+
 ## The private instance
 
 `JcodeClient.launch()` starts the instance on Linux and macOS, and `JcodeClient.connect()` only ever dials the instance's own socket in its own home: attaching to a running daemon of the person's would share their own Jcode sessions.
@@ -22,6 +36,7 @@ Stopping an instance kills both process trees.
 Build the bridge from the jcode checkout at the runtime's tag: `cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge`, with `CARGO_BUILD_RUSTC_WRAPPER=""` set, because the checkout's own `.cargo/config.toml` names a shell script Windows cannot run.
 The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, and it inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
+`JCODE_NO_AUTO_UPDATE=1` is set on every platform (`instanceEnv`): SDK 1.2.0's launch does not set it, and a private home looks out of date to the runtime, which would restart itself mid-session.
 Wakes are `external`, so nothing in the instance starts a turn on its own.
 
 The home's `config.toml` turns off the runtime's automatic tool handoff (`[tools] auto_background_timeout_ms = 0`).

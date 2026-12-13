@@ -90,6 +90,10 @@ describe("starting the private instance", () => {
     expect(launch).toHaveBeenCalledWith(
       expect.objectContaining({ jcodeHome: home, inheritLogins: false, wakeMode: "external" }),
     );
+    // SDK 1.3.0's launch sets this itself; 1.2.0's does not, and a private home looks out of date to the runtime.
+    expect(launch).toHaveBeenCalledWith(
+      expect.objectContaining({ env: expect.objectContaining({ JCODE_NO_AUTO_UPDATE: "1" }) }),
+    );
     expect(spawnProcess).not.toHaveBeenCalled();
   });
 
