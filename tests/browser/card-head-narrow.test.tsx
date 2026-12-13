@@ -40,6 +40,7 @@ function headParts(): Record<string, Element> {
     finding: headChip(m.cardReviewFinding()),
     key: inShown("[data-card-key]"),
     meta: inShown("[data-card-meta]"),
+    age: inShown("[data-card-age-words]"),
     model: inShown("[data-model-chip]"),
     ...Object.fromEntries(corner.map((button) => [button.getAttribute("aria-label"), button])),
   };
@@ -96,6 +97,15 @@ test("a narrow card keeps its head's model chip whole and clear of the key and b
   const narrow = box(inShown("[data-model-chip]"));
   expect(narrow.width, "the model chip keeps its whole name").toBeCloseTo(whole.width, 0);
   expect(narrow.height, "the model chip keeps its name on one line").toBeCloseTo(whole.height, 0);
+  // INA-39 (the captain: "always show the age of the card text on the top even
+  // when the band is wrapped into 2 lines"): the words move under the chips and
+  // the age stays up beside them.
+  const { age, kind, meta } = headParts();
+  if (!age || !kind || !meta) throw new Error("The narrow head drew no age, chip or meta words");
+  const chip = box(kind);
+  expect(box(meta).y, "the meta words move under the chips").toBeGreaterThan(chip.y + chip.height);
+  expect(middle(box(age)), "the age stays on the head's top row").toBeCloseTo(middle(chip), 0);
+  await expect.element(inShown("[data-card-age-words]")).toBeInViewport({ ratio: 1 });
   await expect.element(inShown("[data-model-chip]")).toBeInViewport({ ratio: 1 });
   expect(overlaps()).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
