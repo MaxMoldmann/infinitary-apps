@@ -171,6 +171,32 @@ describe("starting the private instance", () => {
       expect(process.listenerCount("exit")).toBe(t.exitHandlers);
     });
 
+    it("reaps only the processes still alive when the app exits, and stops reaping after stop", async () => {
+      const t = setup();
+      await listenOn(t.legacy);
+      await listenOn(t.api);
+      const daemon = fakeChild(101);
+      const bridge = fakeChild(102);
+      const before = new Set(process.listeners("exit"));
+      const instance = await startJcodeInstance({
+        home: t.home,
+        workingDir: t.home,
+        platform: "win32",
+        sdk: t.sdk,
+        env: { INFINITARY_JCODE_BRIDGE_BINARY: t.bridge },
+        spawnProcess: vi.fn().mockReturnValueOnce(daemon).mockReturnValueOnce(bridge) as never,
+        endTree: t.endTree,
+      });
+      const reap = process.listeners("exit").find((listener) => !before.has(listener));
+      expect(reap).toBeDefined();
+      bridge.exitCode = 0;
+      reap?.(0);
+      expect(t.endTree.sync.mock.calls).toEqual([[101]]);
+
+      await stopJcodeInstance(instance);
+      expect(process.listeners("exit")).not.toContain(reap);
+    });
+
     it("reports the daemon's stderr when it exits during startup, and never starts the bridge", async () => {
       const t = setup();
       const spawnProcess = vi.fn().mockReturnValueOnce(fakeChild(101, 2, "no such home"));
