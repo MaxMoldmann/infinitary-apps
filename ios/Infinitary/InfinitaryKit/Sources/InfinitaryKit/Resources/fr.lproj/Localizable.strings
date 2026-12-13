@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "Votre second s’en charge dans l’app ; aucun équipier ne démarre";
 "cardAfterMergeLead" = "Après la fusion, l’équipage démarre";
 "cardAfterMergeUses" = "Votre propre clic sur Fusionner l’autorise à utiliser : %1$@";
+"cardAgeJustNow" = "à l’instant";
 "cardAnnotationKeys" = "Enter met en file · %1$@ met en file et envoie · Esc ferme si vide";
 "cardAnswerDone" = "Terminé";
 "cardAnswerDoneRest" = "Terminé · clôt %1$@ comme traitée ; la réponse reste dans sa fiche";

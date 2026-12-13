@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "Tu primer oficial hace esto en la app; no empieza ningún tripulante";
 "cardAfterMergeLead" = "Después de fusionar, la tripulación empieza";
 "cardAfterMergeUses" = "Tu propio clic en fusionar le permite usar: %1$@";
+"cardAgeJustNow" = "justo ahora";
 "cardAnnotationKeys" = "Enter pone en cola · %1$@ pone en cola y envía · Esc cierra si está vacío";
 "cardAnswerDone" = "Hecho";
 "cardAnswerDoneRest" = "Hecho · cierra %1$@ como respondida; la respuesta queda en su registro";

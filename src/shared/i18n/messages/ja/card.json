@@ -14,6 +14,19 @@
     "plural": "count",
     "other": "{keys} もマージされたら開始します"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "other": "{count}日前"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "other": "{count}時間前"
+  },
+  "cardAgeJustNow": "たった今",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "other": "{count}分前"
+  },
   "cardAnnotationKeys": "Enter で追加 · {sendKey} で追加して送信 · 空のとき Esc で閉じる",
   "cardAnswerDone": "完了",
   "cardAnswerDoneRest": "完了 · {key} を回答済みとして閉じます。回答は記録に残ります",

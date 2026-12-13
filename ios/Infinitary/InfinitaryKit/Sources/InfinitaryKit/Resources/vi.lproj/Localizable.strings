@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "Thuyền phó của bạn thực hiện việc này trong ứng dụng; không khởi chạy thủy thủ nào";
 "cardAfterMergeLead" = "Sau khi gộp, thủy thủ đoàn sẽ bắt đầu";
 "cardAfterMergeUses" = "Lần nhấn gộp của bạn cho phép sử dụng: %1$@";
+"cardAgeJustNow" = "vừa xong";
 "cardAnnotationKeys" = "Enter để xếp hàng · %1$@ để xếp hàng và gửi · Esc để đóng khi trống";
 "cardAnswerDone" = "Xong";
 "cardAnswerDoneRest" = "Xong · đóng %1$@ với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ";

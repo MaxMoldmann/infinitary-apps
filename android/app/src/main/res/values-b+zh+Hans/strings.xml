@@ -703,6 +703,16 @@
     <plurals name="cardAfterMergeWait">
         <item quantity="other">等 %2$s 也合并后开始</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="other">%1$s 天前</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="other">%1$s 小时前</item>
+    </plurals>
+    <string name="cardAgeJustNow">刚刚</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="other">%1$s 分钟前</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter 加入队列 · %1$s 加入队列并发送 · 为空时按 Esc 关闭</string>
     <string name="cardAnswerDone">完成</string>
     <string name="cardAnswerDoneRest">完成 · 将 %1$s 关闭为已回答；回答会保留在它的记录中</string>

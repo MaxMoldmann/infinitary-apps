@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "일등항해사가 앱에서 해요. 선원은 시작하지 않아요";
 "cardAfterMergeLead" = "병합 후 선원들이 시작해요";
 "cardAfterMergeUses" = "직접 병합을 누르면 다음 사용을 허용해요: %1$@";
+"cardAgeJustNow" = "방금";
 "cardAnnotationKeys" = "Enter 대기열에 추가 · %1$@ 추가하고 보내기 · 비어 있으면 Esc로 닫기";
 "cardAnswerDone" = "완료";
 "cardAnswerDoneRest" = "완료 · %1$@을(를) 답변됨으로 닫아요. 답변은 기록에 남아요";

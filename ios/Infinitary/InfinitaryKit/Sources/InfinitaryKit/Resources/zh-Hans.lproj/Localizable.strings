@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "由你的大副在应用中完成；不会有船员开始";
 "cardAfterMergeLead" = "合并后，船员们将开始";
 "cardAfterMergeUses" = "你亲自点击合并即允许它使用：%1$@";
+"cardAgeJustNow" = "刚刚";
 "cardAnnotationKeys" = "Enter 加入队列 · %1$@ 加入队列并发送 · 为空时按 Esc 关闭";
 "cardAnswerDone" = "完成";
 "cardAnswerDoneRest" = "完成 · 将 %1$@ 关闭为已回答；回答会保留在它的记录中";

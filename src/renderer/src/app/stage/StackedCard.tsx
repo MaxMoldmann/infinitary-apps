@@ -703,6 +703,7 @@ export function StackedCard({
         )}
       <ResponseCard
         kind={card.ended ? "ended" : chrome}
+        ageAt={card.updatedAt ?? card.createdAt}
         bodyRef={bodyRef}
         title={shownTitle}
         titleWords={<KeyedText text={shownTitle} />}

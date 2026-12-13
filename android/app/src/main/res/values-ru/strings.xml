@@ -796,6 +796,25 @@
         <item quantity="many">Запустится, как только будут слиты и задачи %2$s</item>
         <item quantity="other">Запустится, как только будут слиты и задачи %2$s</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">%1$s день назад</item>
+        <item quantity="few">%1$s дня назад</item>
+        <item quantity="many">%1$s дней назад</item>
+        <item quantity="other">%1$s дня назад</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">%1$s ч назад</item>
+        <item quantity="few">%1$s ч назад</item>
+        <item quantity="many">%1$s ч назад</item>
+        <item quantity="other">%1$s ч назад</item>
+    </plurals>
+    <string name="cardAgeJustNow">только что</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">%1$s мин назад</item>
+        <item quantity="few">%1$s мин назад</item>
+        <item quantity="many">%1$s мин назад</item>
+        <item quantity="other">%1$s мин назад</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter — в очередь · %1$s — в очередь и отправить · Esc закрывает пустое поле</string>
     <string name="cardAnswerDone">Готово</string>
     <string name="cardAnswerDoneRest">Готово · закрывает задачу %1$s как отвеченную; ответ остаётся в её журнале</string>

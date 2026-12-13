@@ -607,6 +607,7 @@
 "cardAfterMergeDoerFirstmate" = "一等航海士がアプリ内で行います。乗組員は開始しません";
 "cardAfterMergeLead" = "マージ後、乗組員が開始します";
 "cardAfterMergeUses" = "あなた自身のマージのクリックで、次の使用を許可します: %1$@";
+"cardAgeJustNow" = "たった今";
 "cardAnnotationKeys" = "Enter で追加 · %1$@ で追加して送信 · 空のとき Esc で閉じる";
 "cardAnswerDone" = "完了";
 "cardAnswerDoneRest" = "完了 · %1$@ を回答済みとして閉じます。回答は記録に残ります";

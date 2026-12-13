@@ -765,6 +765,22 @@
         <item quantity="many">Inicia quando %2$s também forem mescladas</item>
         <item quantity="other">Inicia quando %2$s também forem mescladas</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">há %1$s dia</item>
+        <item quantity="many">há %1$s dias</item>
+        <item quantity="other">há %1$s dias</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">há %1$s h</item>
+        <item quantity="many">há %1$s h</item>
+        <item quantity="other">há %1$s h</item>
+    </plurals>
+    <string name="cardAgeJustNow">agora mesmo</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">há %1$s min</item>
+        <item quantity="many">há %1$s min</item>
+        <item quantity="other">há %1$s min</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter põe na fila · %1$s põe na fila e envia · Esc fecha quando vazio</string>
     <string name="cardAnswerDone">Concluído</string>
     <string name="cardAnswerDoneRest">Concluído · encerra %1$s como respondida; a resposta fica no registro dela</string>

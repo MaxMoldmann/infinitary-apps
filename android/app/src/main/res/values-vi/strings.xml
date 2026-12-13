@@ -703,6 +703,16 @@
     <plurals name="cardAfterMergeWait">
         <item quantity="other">Bắt đầu sau khi %2$s cũng được gộp</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="other">%1$s ngày trước</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="other">%1$s giờ trước</item>
+    </plurals>
+    <string name="cardAgeJustNow">vừa xong</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="other">%1$s phút trước</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter để xếp hàng · %1$s để xếp hàng và gửi · Esc để đóng khi trống</string>
     <string name="cardAnswerDone">Xong</string>
     <string name="cardAnswerDoneRest">Xong · đóng %1$s với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ</string>

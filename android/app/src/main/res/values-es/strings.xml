@@ -765,6 +765,22 @@
         <item quantity="many">Empieza cuando %2$s también se fusionen</item>
         <item quantity="other">Empieza cuando %2$s también se fusionen</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">hace %1$s día</item>
+        <item quantity="many">hace %1$s de días</item>
+        <item quantity="other">hace %1$s días</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">hace %1$s h</item>
+        <item quantity="many">hace %1$s h</item>
+        <item quantity="other">hace %1$s h</item>
+    </plurals>
+    <string name="cardAgeJustNow">justo ahora</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">hace %1$s min</item>
+        <item quantity="many">hace %1$s min</item>
+        <item quantity="other">hace %1$s min</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter pone en cola · %1$s pone en cola y envía · Esc cierra si está vacío</string>
     <string name="cardAnswerDone">Hecho</string>
     <string name="cardAnswerDoneRest">Hecho · cierra %1$s como respondida; la respuesta queda en su registro</string>

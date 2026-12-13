@@ -747,6 +747,78 @@
       <string>تبدأ بعد دمج %2$@ أيضًا</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>قبل %1$ld يوم</string>
+      <key>one</key>
+      <string>قبل %1$ld يوم</string>
+      <key>two</key>
+      <string>قبل %1$ld يومين</string>
+      <key>few</key>
+      <string>قبل %1$ld أيام</string>
+      <key>many</key>
+      <string>قبل %1$ld يومًا</string>
+      <key>other</key>
+      <string>قبل %1$ld يوم</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>قبل %1$ld ساعة</string>
+      <key>one</key>
+      <string>قبل %1$ld ساعة</string>
+      <key>two</key>
+      <string>قبل %1$ld ساعتين</string>
+      <key>few</key>
+      <string>قبل %1$ld ساعات</string>
+      <key>many</key>
+      <string>قبل %1$ld ساعةً</string>
+      <key>other</key>
+      <string>قبل %1$ld ساعة</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>قبل %1$ld دقيقة</string>
+      <key>one</key>
+      <string>قبل %1$ld دقيقة</string>
+      <key>two</key>
+      <string>قبل %1$ld دقيقتين</string>
+      <key>few</key>
+      <string>قبل %1$ld دقائق</string>
+      <key>many</key>
+      <string>قبل %1$ld دقيقةً</string>
+      <key>other</key>
+      <string>قبل %1$ld دقيقة</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

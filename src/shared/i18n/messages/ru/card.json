@@ -17,6 +17,28 @@
     "many": "Запустится, как только будут слиты и задачи {keys}",
     "other": "Запустится, как только будут слиты и задачи {keys}"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "{count} день назад",
+    "few": "{count} дня назад",
+    "many": "{count} дней назад",
+    "other": "{count} дня назад"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "{count} ч назад",
+    "few": "{count} ч назад",
+    "many": "{count} ч назад",
+    "other": "{count} ч назад"
+  },
+  "cardAgeJustNow": "только что",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "{count} мин назад",
+    "few": "{count} мин назад",
+    "many": "{count} мин назад",
+    "other": "{count} мин назад"
+  },
   "cardAnnotationKeys": "Enter — в очередь · {sendKey} — в очередь и отправить · Esc закрывает пустое поле",
   "cardAnswerDone": "Готово",
   "cardAnswerDoneRest": "Готово · закрывает задачу {key} как отвеченную; ответ остаётся в её журнале",
