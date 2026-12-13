@@ -5,7 +5,7 @@ import { BoundsWatcher } from "../../src/core/session/bounds";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
 import { type StubApi, type StubReply, servedByJcodeStub } from "./jcodeStub";
 import { manualClock } from "./manualClock";
-import { socketScratchDir } from "./scratchDirs";
+import { scratchDir, socketScratchDir } from "./scratchDirs";
 import type { ContractWorld } from "./sessionContract";
 
 /**
@@ -46,7 +46,11 @@ function contractEntries(dir: string): Record<string, unknown>[] {
 }
 
 export async function jcodeContractWorld(api: StubApi): Promise<ContractWorld> {
-  const root = socketScratchDir("jcode-contract-");
+  // Windows names its sockets as pipes, which have no length limit, and its daemon refuses a "/tmp" path as not absolute.
+  const root =
+    process.platform === "win32"
+      ? scratchDir("jcode-contract-")
+      : socketScratchDir("jcode-contract-");
   const homeDir = join(root, "home");
   const instanceHome = join(root, "instance");
   mkdirSync(homeDir, { recursive: true });

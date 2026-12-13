@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-windows-bridge",
+      "reason": "On Windows the dev-only Jcode runtime now starts its daemon and bridge itself. It is reached only in a checkout that sets INFINITARY_JCODE=1, so nothing a person sees changes."
+    }
+  ]
+}

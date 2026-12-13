@@ -12,7 +12,14 @@ A packaged build never sets it, and the session is reached by no provider row, n
 
 ## The private instance
 
-`JcodeClient.launch()` starts the instance, and `JcodeClient.connect()` is never called: attaching to a running daemon would share the person's own Jcode sessions.
+`JcodeClient.launch()` starts the instance on Linux and macOS, and `JcodeClient.connect()` only ever dials the instance's own socket in its own home: attaching to a running daemon of the person's would share their own Jcode sessions.
+
+On Windows the runtime has no `api-bridge` subcommand, and the SDK's `launch()` waits for a socket file that a named pipe never creates, so `startJcodeInstance` starts the two programs itself (`jcodeInstance.ts`).
+It spawns `jcode.exe --no-update serve` with `JCODE_HOME`, `JCODE_RUNTIME_DIR`, `JCODE_SOCKET` and `JCODE_API_SOCKET` in the instance home and `JCODE_NO_AUTO_UPDATE=1`, waits until the daemon's pipe accepts a dial, then spawns the standalone bridge named by `INFINITARY_JCODE_BRIDGE_BINARY` with the two socket paths, waits for its pipe the same way, and connects.
+Readiness dials the SDK's `transportEndpoint(path)`, never `fs.existsSync`.
+With the variable unset or naming no file, the open fails naming it and the build command before anything is spawned.
+Stopping an instance kills both process trees.
+Build the bridge from the jcode checkout at the runtime's tag: `cargo build --release -p jcode-harness-api-server --bin jcode-harness-api-bridge`, with `CARGO_BUILD_RUSTC_WRAPPER=""` set, because the checkout's own `.cargo/config.toml` names a shell script Windows cannot run.
 The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, and it inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
 Wakes are `external`, so nothing in the instance starts a turn on its own.
@@ -56,3 +63,10 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 No account, no provider row, no routing, no quota read, no model mapping, and no place for the first mate's seat or the exchange between agents.
 Nothing of the app's existing providers, accounts, catalogue or quota reads changes: they stay on Pi.
+The session reads no `fenced` flag, so a fenced crewmate still gets the coding tools and the contract's fenced case fails.
+
+## The contract suite on Windows
+
+The suite needs `INFINITARY_JCODE_BRIDGE_BINARY` set to a built bridge.
+Its world keeps the instance home under the computer's temp folder, because the daemon refuses a `/tmp` path as not absolute and a pipe name has no length limit.
+The stub serves each prompt JSON-escaped, so a test that looks for a Windows path in it escapes the path the same way.
