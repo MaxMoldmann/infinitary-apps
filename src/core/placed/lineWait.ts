@@ -115,7 +115,9 @@ export function lineDestinations(
     if (load?.status !== "fresh" || load.runs.length > 0) return [];
     if (computerId !== null && !options.takesWork(computerId)) return [];
     if (options.inHours && !options.inHours(computerId)) return [];
-    if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory))
+    // The one warning slot starts a run already waiting on that computer.
+    // A move would add another run, so a warning computer stays closed here.
+    if (reading.status !== "fresh" || pressureBlocksAdmission(reading.observation.memory, 1))
       return [];
     const room = resourceCapacity(reading);
     return room ? [{ computerId, label, room }] : [];
