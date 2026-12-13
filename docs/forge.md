@@ -135,7 +135,8 @@ A temporary folder-level fork override retains the person's original push settin
 Work-computer tasks with a separate push address use independent named remotes rather than changing the shared clone; ordinary tasks retain their existing origin and dispatch behavior.
 Preparation and moves carry the prepared fetch and push addresses together, including moves back home and replay of a received pack.
 A computer that runs the task receives the separate push address only after it advertises `fork-contributions`; an older computer must be updated before preparation or moving work.
-GitHub opens the upstream pull request with the fork's owner and repository as its head.
+GitHub opens the upstream pull request with the fork's owner and repository as its head: `head` is the fork's owner and the branch, `head_repo` the fork's own name beside it.
+GitHub answers 404 both for a create its sign-in may not make in the original project and for a branch the fork does not hold, so that refusal is read once against the fork's own branch ref (`sourceHoldsBranch`): while the fork holds the branch, the create itself is refused, and `open_change` names that refusal and the person's sign-in as what passes instead of sending the crewmate back to push.
 GitLab opens the merge request in the source fork with the upstream target project id.
 Bitbucket opens the pull request on the original repository with the fork as its source repository (`source.repository.full_name`), and reads a fork's commits in the fork.
 GitHub and Bitbucket compare a fork's owner and name without case (`contributionOriginMatches`, the kind's `foldsNames`).

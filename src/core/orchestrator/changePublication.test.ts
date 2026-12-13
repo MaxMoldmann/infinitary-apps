@@ -19,6 +19,7 @@ import type { Batches } from "../batches/batches";
 import {
   AttachmentUploadError,
   type ForgeChange,
+  ForgeContributionRefusal,
   ForgeError,
   ForgeWriteError,
   GITLAB_PRIVATE_MEDIA_REFUSAL,
@@ -1226,6 +1227,25 @@ describe("the change delivery and the sign-in where the project lives", () => {
     expect(notes).toEqual([
       "GitHub did not allow the change on pr-ab12cd34 - ask its owner for write access.",
     ]);
+  });
+
+  it("says the host will not take the change from the fork, and that pushing again changes nothing", async () => {
+    const forge = new FakeForge();
+    forge.change = null;
+    forge.fail.openChange = new ForgeContributionRefusal(
+      "GitHub answered 404 when opening the pull request from contributor/renamed-fork into octocat/Hello-World: the fork holds inf/fix, so this sign-in may not create a pull request in that project. Nothing was written.",
+    );
+    const { tasks, repos, service } = setup({ forge });
+    await insertDirectPrTask(tasks, repos);
+    const text = await service.publication.open("ab12cd34", {
+      title: "fix: correct title",
+      body: "b",
+    });
+    expect(text).toContain("may not create a pull request in that project");
+    expect(text).toContain(
+      "the captain must let this sign-in create pull requests in the original project",
+    );
+    expect(text).not.toContain("Push your branch first");
   });
 
   it("opens nothing for a task whose work goes straight into the project", async () => {

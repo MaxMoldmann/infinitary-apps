@@ -19,6 +19,7 @@ import {
   changeTitle,
   type Forge,
   type ForgeChange,
+  ForgeContributionRefusal,
   ForgeError,
   ForgeWriteError,
   forkStoryForge,
@@ -1165,6 +1166,11 @@ export class ChangePublication {
       );
       return `${place} did not allow opening the change: ${message}. Report this as a blocker: the captain needs write access to the project there.`;
     }
+    // The fork holds the branch and GitHub still refuses the create: pushing
+    // again cannot change the host's answer, only the person's sign-in gaining
+    // its leave to open pull requests in the project the fork contributes to.
+    if (caught instanceof ForgeContributionRefusal)
+      return `${message} Report this as a blocker: the captain must let this sign-in create pull requests in the original project, and pushing again will not change the host's answer.`;
     if (caught instanceof ForgeError && caught.failure === "refused") {
       return `${place} refused to open the change: ${message}. Push your branch first (git push) if you have not, then call ${appTool("open_change")} again.`;
     }

@@ -22,6 +22,7 @@ import {
   type ForgeChange,
   type ForgeChecks,
   type ForgeComment,
+  ForgeContributionRefusal,
   ForgeError,
   type ForgeLocation,
   ForgeMovedError,
@@ -298,6 +299,17 @@ export class GitHubForge implements Forge {
     return this.location.source ? `/repos/${this.location.source.fullName}` : this.repoPath();
   }
 
+  /** Whether `project` holds `branch`, read once to say which ref a refused create missed. */
+  private async holdsBranch(project: string, branch: string): Promise<boolean> {
+    const answer = await this.apiCall(
+      "GET",
+      `${project}/git/ref/heads/${encodeURIComponent(branch)}`,
+    ).catch(() => undefined);
+    if (answer?.status !== 200) return false;
+    const value = JSON.parse(answer.body) as { object?: { type?: string; sha?: string } };
+    return value.object?.type === "commit" && /^[0-9a-f]{40,64}$/.test(value.object.sha ?? "");
+  }
+
   async storyDestination() {
     const fullName = `${this.location.owner}/${this.location.name}`;
     const destination = githubStoryDestination(
@@ -414,8 +426,24 @@ export class GitHubForge implements Forge {
         ...(input.draft ? { draft: true } : {}),
       }),
     );
-    if (answer.status !== 201)
+    if (answer.status !== 201) {
+      // GitHub answers 404 for a branch a repository does not hold as well as
+      // for a create its sign-in may not make in the project the request
+      // targets, so both refs are read once to say which one the host refused.
+      if (answer.status === 404 && this.location.source) {
+        const project = `${this.owner()}/${this.location.name}`;
+        if (!(await this.holdsBranch(this.repoPath(), base)))
+          throw new ForgeError(
+            "refused",
+            `GitHub answered 404 when opening the pull request: ${project} holds no branch ${base}. Nothing was written.`,
+          );
+        if (await this.holdsBranch(this.sourcePath(), input.branch))
+          throw new ForgeContributionRefusal(
+            `GitHub answered 404 when opening the pull request from ${this.location.source.fullName} into ${project}: the fork holds ${input.branch}, so this sign-in may not create a pull request in that project. Nothing was written.`,
+          );
+      }
       throw changeWriteError(answer.status, "opening the pull request", answer.body);
+    }
     return changeOf(JSON.parse(answer.body) as PullJson, input.branch);
   }
 

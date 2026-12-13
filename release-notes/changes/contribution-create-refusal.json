@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "contribution-create-refusal",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A contribution the host will not accept says so instead of asking for another push",
+      "body": "When the host refuses to open a contribution's request although the fork holds the branch, the app now says the host refused it and that the person's sign-in must be allowed to open requests in the original project. Before, it told the work to push again, which never changed the host's answer.",
+      "noPicture": "Nothing on screen changes: the change is in the words the app gives when a host will not open a contribution's request.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

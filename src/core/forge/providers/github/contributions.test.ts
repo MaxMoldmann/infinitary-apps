@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ForgeContributionRefusal } from "../../forge";
 import { GitHubForge } from "./githubForge";
 
 /** Approved change D: host fork facts and source identity determine where a contribution opens. */
@@ -171,6 +172,68 @@ describe("approved fork contribution route on GitHub", () => {
       projectId: upstream.id,
       media: "card-only",
     });
+  });
+
+  // GitHub answers 404 for a create its sign-in may not make in the base project as well as
+  // for a branch a repository does not hold, and the two refs tell the three apart.
+  it("names a host refusal of the create apart from a branch the fork does not hold", async () => {
+    const { forge, response } = fixture(true);
+    const branch = "contribute/refused";
+    response.set("/repos/octocat/Hello-World/git/ref/heads/main", {
+      object: { type: "commit", sha: head },
+    });
+    response.set(`/repos/contributor/renamed-fork/git/ref/heads/${encodeURIComponent(branch)}`, {
+      object: { type: "commit", sha: head },
+    });
+    response.set("/repos/octocat/Hello-World/pulls", null);
+    const refused = forge.openChange({
+      branch,
+      title: "fix: correct the example",
+      body: "Contribution story",
+    });
+    await expect(refused).rejects.toBeInstanceOf(ForgeContributionRefusal);
+    await expect(refused).rejects.toThrow(/the fork holds contribute\/refused/);
+    await expect(refused).rejects.toThrow(/contributor\/renamed-fork into octocat\/Hello-World/);
+  });
+
+  it("keeps the push-first answer for a create whose branch the fork does not hold", async () => {
+    const { forge, response } = fixture(true);
+    const branch = "contribute/absent";
+    response.set("/repos/octocat/Hello-World/git/ref/heads/main", {
+      object: { type: "commit", sha: head },
+    });
+    response.set(
+      `/repos/contributor/renamed-fork/git/ref/heads/${encodeURIComponent(branch)}`,
+      null,
+    );
+    response.set("/repos/octocat/Hello-World/pulls", null);
+    const refused = forge.openChange({
+      branch,
+      title: "fix: correct the example",
+      body: "Contribution story",
+    });
+    await expect(refused).rejects.not.toBeInstanceOf(ForgeContributionRefusal);
+    await expect(refused).rejects.toThrow(
+      /^GitHub answered 404 when opening the pull request\. Nothing was written\./,
+    );
+  });
+
+  it("says the base branch the project does not hold, not the fork, when that is what 404 named", async () => {
+    const { forge, response } = fixture(true);
+    const branch = "contribute/refused";
+    response.set("/repos/octocat/Hello-World/git/ref/heads/trunk", null);
+    response.set(`/repos/contributor/renamed-fork/git/ref/heads/${encodeURIComponent(branch)}`, {
+      object: { type: "commit", sha: head },
+    });
+    response.set("/repos/octocat/Hello-World/pulls", null);
+    const refused = forge.openChange({
+      branch,
+      title: "fix: correct the example",
+      body: "Contribution story",
+      base: "trunk",
+    });
+    await expect(refused).rejects.not.toBeInstanceOf(ForgeContributionRefusal);
+    await expect(refused).rejects.toThrow(/octocat\/Hello-World holds no branch trunk/);
   });
 
   it("does not confuse another fork's identically named branch with this contribution", async () => {

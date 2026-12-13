@@ -332,6 +332,19 @@ export class ForgeWriteError extends ForgeError {
 }
 
 /**
+ * The host refused to open a pull request in the project a contribution
+ * targets, though the fork holds the branch: nothing this computer pushes
+ * changes that answer, only the person's sign-in gaining the host's leave to
+ * create pull requests there.
+ */
+export class ForgeContributionRefusal extends ForgeError {
+  constructor(message: string) {
+    super("refused", message);
+    this.name = "ForgeContributionRefusal";
+  }
+}
+
+/**
  * The host refused because the sign-in's hourly allowance is spent (a 403
  * or 429 with no calls left), with the time the host said it resets: a wait
  * on a fact the host gave, not a verdict on what was asked. Its failure
