@@ -18,7 +18,7 @@ export interface ResponseCardProps {
   quick?: boolean;
   /**
    * When the card's shown version was written: the head is then the card's age band
-   * (`ResponseCard.prompt.md`, "The age band"), the card's own colour for its first hour and
+   * (`ResponseCard.prompt.md`, "The age band"), the card's own colour for its first 15 minutes and
    * `--card-age-band` by three days. Absent on a view that is no card, such as the conversation.
    */
   ageAt?: number;
