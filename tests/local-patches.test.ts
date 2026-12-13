@@ -49,7 +49,7 @@ function copyWithOwnChange(files: Record<string, string> = { "own.txt": "mine\n"
   const remote = join(base, "remote.git");
   run(base, "clone", "--quiet", "--bare", seed, remote);
   const copy = join(base, "copy");
-  run(base, "clone", "--quiet", remote, copy);
+  run(base, "clone", "--quiet", "-c", "core.autocrlf=false", remote, copy);
   const start = run(copy, "rev-parse", "HEAD");
   for (const [path, text] of Object.entries(files)) {
     writeFileSync(join(copy, path), text);
