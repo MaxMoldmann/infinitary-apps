@@ -765,10 +765,17 @@ ${pid}  ${pid - 1}  ${pid} 0:00.03  3100 Tue Nov  3 21:25:10 2026
         const beforeRunningCount = beforeRuns.filter((run) => run.state === "running").length;
         const newAdmits = newEntries.filter((entry) => entry.event === "admit");
 
-        // Pressure or a stale reading admits nothing.
+        // Critical pressure or a stale reading admits nothing, and warning pressure admits at most
+        // the one run that starts while nothing is already admitted.
         const freshNormal =
           clock.now - obsAt <= 30_000 && currentObs.memory.memoryPressure === "normal";
-        if (!freshNormal) expect(newAdmits).toHaveLength(0);
+        const warningSlot =
+          clock.now - obsAt <= 30_000 &&
+          currentObs.memory.memoryPressure === "warning" &&
+          afterRuns.every(
+            (run) => run.state !== "running" || newAdmits.some((entry) => entry.hold === run.id),
+          );
+        if (!freshNormal) expect(newAdmits.length).toBeLessThanOrEqual(warningSlot ? 1 : 0);
 
         // Rule 1: no start while a more urgent run that joined before it waits in line.
         const stillWaiting = afterRuns.filter(inLine);
