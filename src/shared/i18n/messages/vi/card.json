@@ -14,6 +14,19 @@
     "plural": "count",
     "other": "Bắt đầu sau khi {keys} cũng được gộp"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "other": "{count} ngày trước"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "other": "{count} giờ trước"
+  },
+  "cardAgeJustNow": "vừa xong",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "other": "{count} phút trước"
+  },
   "cardAnnotationKeys": "Enter để xếp hàng · {sendKey} để xếp hàng và gửi · Esc để đóng khi trống",
   "cardAnswerDone": "Xong",
   "cardAnswerDoneRest": "Xong · đóng {key} với trạng thái đã trả lời; câu trả lời được giữ lại trong hồ sơ tác vụ",

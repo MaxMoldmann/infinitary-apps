@@ -15,6 +15,22 @@
     "one": "Starts once {keys} merges too",
     "other": "Starts once {keys} merge too"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "{count} day ago",
+    "other": "{count} days ago"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "{count} hr ago",
+    "other": "{count} hr ago"
+  },
+  "cardAgeJustNow": "just now",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "{count} min ago",
+    "other": "{count} min ago"
+  },
   "cardAnnotationKeys": "Enter queues · {sendKey} queues and sends · Esc closes when empty",
   "cardAnswerDone": "Done",
   "cardAnswerDoneRest": "Done · closes {key} as answered; the answer stays on its record",

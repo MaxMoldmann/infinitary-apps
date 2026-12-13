@@ -1,0 +1,72 @@
+import { formatDateTime } from "@shared/i18n/format";
+import type { CSSProperties, ReactNode } from "react";
+import { useRestLabel } from "../core/restLabel";
+import { useMinute } from "../core/useMinute";
+import { cardAgeFill, cardAgeWords } from "./cardAge";
+
+/**
+ * The card's head, worn as its age band (`cardAge`): the kind's chip, the
+ * words after it and the corner's controls on one fill, which is the card's
+ * own colour for the first hour and the dark yellow by three days. The band
+ * holds the minute, so only this row redraws as a card ages, never the card's
+ * body under it.
+ */
+export function CardHeadBand({
+  at,
+  style,
+  children,
+}: {
+  /** When the card's shown version was written; absent on a view that is no card. */
+  at: number | undefined;
+  style: CSSProperties;
+  children: ReactNode;
+}) {
+  const now = useMinute();
+  const fill = at === undefined ? 0 : cardAgeFill(now - at);
+  const share = `${Math.round(fill * 100)}%`;
+  return (
+    <div
+      data-card-head=""
+      data-card-age={fill === 0 ? "fresh" : fill === 1 ? "full" : "aging"}
+      style={
+        {
+          ...style,
+          // A wash of the dark yellow over the card's own surface: at nothing it
+          // is the card, and at three days it is the dark yellow the captain
+          // asked for.
+          background: `color-mix(in oklab, var(--card-age-band) ${share}, transparent)`,
+          // The head's own words strengthen as the band yellows, from the meta
+          // line's grey toward the secondary ink, so they keep their contrast
+          // over the fill they sit on.
+          "--card-head-ink": `color-mix(in oklab, var(--fg-2) ${share}, var(--fg-3))`,
+        } as CSSProperties
+      }
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * The card's age in words, right after the words before it on the head
+ * ("first mate · 3 days ago"; the captain: "the age can be printed in words
+ * as well right after the first mate text"). Its exact time shows on rest, as
+ * every other age in the app does.
+ */
+export function CardAgeWords({ at }: { at: number }) {
+  const now = useMinute();
+  const words = cardAgeWords(at, now);
+  const exact = formatDateTime(at);
+  const rest = useRestLabel(exact, { fact: true });
+  return (
+    <time
+      data-card-age-words=""
+      dateTime={new Date(at).toISOString()}
+      role="img"
+      aria-label={`${words} · ${exact}`}
+      {...rest}
+    >
+      {words}
+    </time>
+  );
+}

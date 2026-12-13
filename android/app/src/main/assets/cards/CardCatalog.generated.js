@@ -20357,6 +20357,367 @@ var PhoneCardCatalog = (function(exports) {
         return `Starts once ${keys} merge too`;
     }
   }
+  function cardAgeDays(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} يوم`;
+          case "one":
+            return `قبل ${count} يوم`;
+          case "two":
+            return `قبل ${count} يومين`;
+          case "few":
+            return `قبل ${count} أيام`;
+          case "many":
+            return `قبل ${count} يومًا`;
+          default:
+            return `قبل ${count} يوم`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Tag`;
+          default:
+            return `vor ${count} Tagen`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} día`;
+          case "many":
+            return `hace ${count} de días`;
+          default:
+            return `hace ${count} días`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} jour`;
+          case "many":
+            return `il y a ${count} jours`;
+          default:
+            return `il y a ${count} jours`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}日前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}일 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} dia`;
+          case "many":
+            return `há ${count} dias`;
+          default:
+            return `há ${count} dias`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} день назад`;
+          case "few":
+            return `${count} дня назад`;
+          case "many":
+            return `${count} дней назад`;
+          default:
+            return `${count} дня назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} ngày trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ðáý áĝö ~~~]`;
+          default:
+            return `[${count} ðáýš áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ day ago‬`;
+          default:
+            return `${count}‮ days ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} day ago`;
+      default:
+        return `${count} days ago`;
+    }
+  }
+  function cardAgeHours(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} ساعة`;
+          case "one":
+            return `قبل ${count} ساعة`;
+          case "two":
+            return `قبل ${count} ساعتين`;
+          case "few":
+            return `قبل ${count} ساعات`;
+          case "many":
+            return `قبل ${count} ساعةً`;
+          default:
+            return `قبل ${count} ساعة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Std.`;
+          default:
+            return `vor ${count} Std.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} h`;
+          case "many":
+            return `hace ${count} h`;
+          default:
+            return `hace ${count} h`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} h`;
+          case "many":
+            return `il y a ${count} h`;
+          default:
+            return `il y a ${count} h`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}時間前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}시간 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} h`;
+          case "many":
+            return `há ${count} h`;
+          default:
+            return `há ${count} h`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} ч назад`;
+          case "few":
+            return `${count} ч назад`;
+          case "many":
+            return `${count} ч назад`;
+          default:
+            return `${count} ч назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} giờ trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 小时前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 小時前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ĥŕ áĝö ~~~]`;
+          default:
+            return `[${count} ĥŕ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ hr ago‬`;
+          default:
+            return `${count}‮ hr ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} hr ago`;
+      default:
+        return `${count} hr ago`;
+    }
+  }
+  function cardAgeJustNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل لحظات`;
+      case "de":
+        return `gerade eben`;
+      case "es":
+        return `justo ahora`;
+      case "fr":
+        return `à l’instant`;
+      case "ja":
+        return `たった今`;
+      case "ko":
+        return `방금`;
+      case "pt-BR":
+        return `agora mesmo`;
+      case "ru":
+        return `только что`;
+      case "vi":
+        return `vừa xong`;
+      case "zh-Hans":
+        return `刚刚`;
+      case "zh-Hant":
+        return `剛剛`;
+      case "en-XA":
+        return `[ĵûšţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮just now‬`;
+    }
+    return `just now`;
+  }
+  function cardAgeMinutes(input) {
+    const count = formatNumber(input.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `قبل ${count} دقيقة`;
+          case "one":
+            return `قبل ${count} دقيقة`;
+          case "two":
+            return `قبل ${count} دقيقتين`;
+          case "few":
+            return `قبل ${count} دقائق`;
+          case "many":
+            return `قبل ${count} دقيقةً`;
+          default:
+            return `قبل ${count} دقيقة`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `vor ${count} Min.`;
+          default:
+            return `vor ${count} Min.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `hace ${count} min`;
+          case "many":
+            return `hace ${count} min`;
+          default:
+            return `hace ${count} min`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `il y a ${count} min`;
+          case "many":
+            return `il y a ${count} min`;
+          default:
+            return `il y a ${count} min`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}分前`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count}분 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `há ${count} min`;
+          case "many":
+            return `há ${count} min`;
+          default:
+            return `há ${count} min`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} мин назад`;
+          case "few":
+            return `${count} мин назад`;
+          case "many":
+            return `${count} мин назад`;
+          default:
+            return `${count} мин назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} phút trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 分钟前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 分鐘前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ɱîñ áĝö ~~~]`;
+          default:
+            return `[${count} ɱîñ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ min ago‬`;
+          default:
+            return `${count}‮ min ago‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} min ago`;
+      default:
+        return `${count} min ago`;
+    }
+  }
   function cardAnnotationKeys(input) {
     const sendKey = input.sendKey;
     switch (currentLanguage()) {
@@ -363391,6 +363752,10 @@ var PhoneCardCatalog = (function(exports) {
     cardAfterMergeLead,
     cardAfterMergeUses,
     cardAfterMergeWait,
+    cardAgeDays,
+    cardAgeHours,
+    cardAgeJustNow,
+    cardAgeMinutes,
     cardAnnotationKeys,
     cardAnswerDone,
     cardAnswerDoneRest,
@@ -372844,6 +373209,10 @@ var PhoneCardCatalog = (function(exports) {
     "cardAfterMergeLead": [],
     "cardAfterMergeUses": ["uses"],
     "cardAfterMergeWait": ["count", "keys"],
+    "cardAgeDays": ["count"],
+    "cardAgeHours": ["count"],
+    "cardAgeJustNow": [],
+    "cardAgeMinutes": ["count"],
     "cardAnnotationKeys": ["sendKey"],
     "cardAnswerDone": [],
     "cardAnswerDoneRest": ["key"],
@@ -382302,6 +382671,10 @@ var PhoneCardCatalog = (function(exports) {
     cardAfterMergeLead,
     cardAfterMergeUses,
     cardAfterMergeWait,
+    cardAgeDays,
+    cardAgeHours,
+    cardAgeJustNow,
+    cardAgeMinutes,
     cardAnnotationKeys,
     cardAnswerDone,
     cardAnswerDoneRest,

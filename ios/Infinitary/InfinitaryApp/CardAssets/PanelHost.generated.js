@@ -10591,6 +10591,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     status: _enum(["streaming", "ready"]),
     createdAt: number$1(),
     /**
+     * When the version on the stage was written: the offer's own time, which a
+     * revision moves where `createdAt` keeps the stack's order. The head's age
+     * band reads it as the card's age. Host-computed on the stage's snapshot,
+     * never stored on the row and never an author's. Absent on a card read that
+     * is no stage's snapshot.
+     */
+    updatedAt: number$1().optional(),
+    /**
      * The pictures the host verified in the body (card pictures, phase 2;
      * `cards.pictures`): id, alt, size and group, never the bytes. Absent on a
      * card that names none.
@@ -31987,6 +31995,7 @@ details[open]::details-content {
   --hot-glow: rgba(255, 148, 66, 0.35);
   --warn: #ffa257; /* attention, pace behind — ember */
   --warn-dim: rgba(255, 162, 87, 0.14);
+  --card-age-band: #443a00; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger: #ff6b52; /* lava — errors, exhausted quota (hot family, redder) */
   --danger-dim: rgba(255, 107, 82, 0.12);
   --captain: #b99aff; /* violet — the captain's own activity */
@@ -32035,6 +32044,7 @@ details[open]::details-content {
   --hot-glow: rgba(217, 122, 31, 0.28);
   --warn: #d97a1f;
   --warn-dim: rgba(217, 122, 31, 0.12);
+  --card-age-band: #ecd88b; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger: #cf4a2e;
   --danger-dim: rgba(207, 74, 46, 0.1);
   --captain: #7254c9;

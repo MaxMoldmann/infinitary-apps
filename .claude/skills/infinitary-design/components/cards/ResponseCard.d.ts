@@ -16,6 +16,12 @@ export interface ResponseCardProps {
    * it from the task's kind; it is never cut short and never a control.
    */
   quick?: boolean;
+  /**
+   * When the card's shown version was written: the head is then the card's age band
+   * (`ResponseCard.prompt.md`, "The age band"), the card's own colour for its first hour and
+   * `--card-age-band` by three days. Absent on a view that is no card, such as the conversation.
+   */
+  ageAt?: number;
   /** Small mono metadata, e.g. "2m ago · crewmate 4". */
   meta?: React.ReactNode;
   /**

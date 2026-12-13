@@ -18,6 +18,37 @@ describe("ResponseCard chrome", () => {
     expect(html).not.toContain(">Done</");
   });
 
+  // INA-34 (the captain: one coloured band at the top of the card holding the
+  // kind and the author, turning to a dark yellow by three days, "the age ...
+  // printed in words as well right after the first mate text").
+  it("wears the card's age on its head, in words after the words before them", () => {
+    const threeDays = Date.now() - 3 * 24 * 60 * 60 * 1000;
+    const html = renderToStaticMarkup(
+      <ResponseCard
+        kind="decision"
+        title="Add the footer links"
+        meta="first mate"
+        ageAt={threeDays}
+      >
+        Pick one.
+      </ResponseCard>,
+    );
+    // At three days the head's fill is the dark yellow whole, and the age follows
+    // the words before it on the same line.
+    expect(html).toContain('data-card-age="full"');
+    expect(html).toContain("--card-age-band) 100%");
+    expect(html).toContain('data-card-meta=""');
+    expect(html).toMatch(
+      /data-card-meta=""[^>]*>first mate<\/span><span aria-hidden="true">·<\/span><time data-card-age-words=""[^>]*>3 days ago<\/time>/,
+    );
+    // A card inside its first hour wears the card's own colour.
+    const fresh = renderToStaticMarkup(
+      <ResponseCard kind="note" title="Just filed" meta="first mate" ageAt={Date.now()} />,
+    );
+    expect(fresh).toContain('data-card-age="fresh"');
+    expect(fresh).toContain("--card-age-band) 0%");
+  });
+
   it("reads where a card's task runs right after its meta line, as its own words", () => {
     const title = "Fix the footer links on the pricing page and recheck the mobile layout";
     const html = renderToStaticMarkup(

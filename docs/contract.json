@@ -43212,6 +43212,9 @@
             "createdAt": {
               "type": "number"
             },
+            "updatedAt": {
+              "type": "number"
+            },
             "pictures": {
               "type": "array",
               "items": {
@@ -45347,6 +45350,9 @@
                 ]
               },
               "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
                 "type": "number"
               },
               "pictures": {
@@ -52615,6 +52621,9 @@
                   ]
                 },
                 "createdAt": {
+                  "type": "number"
+                },
+                "updatedAt": {
                   "type": "number"
                 },
                 "pictures": {
@@ -93577,6 +93586,11 @@
                 "type": "string"
               },
               "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "patches": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -202588,6 +202602,9 @@
               ]
             },
             "createdAt": {
+              "type": "number"
+            },
+            "updatedAt": {
               "type": "number"
             },
             "pictures": {
