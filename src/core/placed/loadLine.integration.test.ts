@@ -166,14 +166,19 @@ describe("the declared heavy-run line through its native command", () => {
       expect(loadSnapshotSchema.parse(line.snapshot())).toEqual(line.snapshot());
       line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
       first.child.stdin.write("still running\n");
+      // The admitted run keeps going through pressure, and the run behind it waits there.
       await expect.poll(first.output).toContain("still running");
+      await expect
+        .poll(() => line.snapshot().runs.map((row) => [row.taskId, row.state, row.reason ?? null]))
+        .toEqual([
+          ["first","running",null],
+          ["second","waiting","pressure"],
+        ]);
+      expect(second.output()).toBe("");
+      // Re-typed: with nothing admitted, one run may start during a warning, so
+      // the run behind starts once the front ends, before pressure reads normal.
       first.child.stdin.end("finish\n");
       expect(await first.ended).toBe(7);
-      await expect
-        .poll(() => line.snapshot().runs.map((row) => [row.taskId, row.state, row.reason]))
-        .toEqual([["second", "waiting", "pressure"]]);
-      expect(second.output()).toBe("");
-      line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "normal" } }, null);
       await expect.poll(second.output).toContain('"ready":true');
       second.child.stdin.end("finish\n");
       expect(await second.ended).toBe(7);
@@ -208,7 +213,8 @@ describe("the declared heavy-run line through its native command", () => {
       processes: async () => (unavailable ? null : readProcesses()),
     });
     lines.push(line);
-    line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
+    // Critical holds every new run. Warning would start this one; that slot is not this test's subject.
+    line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "critical" } }, null);
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
       binDir: bin,
@@ -278,7 +284,8 @@ describe("the declared heavy-run line through its native command", () => {
       },
     });
     lines.push(line);
-    line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
+    // Critical holds every new run. Warning would start this one; that slot is not this test's subject.
+    line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "critical" } }, null);
     const channel = await AxiChannel.open({
       spawner: forkChildProcess(entry),
       binDir: bin,
@@ -442,7 +449,7 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
-  it("keeps unknown and stale readings and a memory warning closed, and removes a revoked waiting command", async () => {
+  it("keeps unknown and stale readings and critical pressure closed, and removes a revoked waiting command", async () => {
     const dir = scratchDir("infinitary-load-waiting-");
     let now = 0;
     const line = new LoadLine({ stateFile: join(dir, "load.json"), now: () => now });
@@ -472,8 +479,9 @@ describe("the declared heavy-run line through its native command", () => {
       expect(line.snapshot().runs.every((run) => run.reason === "unavailable")).toBe(true);
       expect(blocked.output() + following.output()).toBe("");
       // Re-typed for INF-6381 (captain approved): a front declaring more memory than the
-      // computer has is now refused, so a memory warning holds the front here instead.
-      line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
+      // computer has is now refused, so critical pressure holds the front here instead.
+      // Warning would start one run; that slot is not this test's subject.
+      line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "critical" } }, null);
       expect(line.snapshot().runs.map((run) => run.state)).toEqual(["waiting", "waiting"]);
       now = RESOURCE_MAX_AGE_MS + 1;
       channel.revoke("blocked");
