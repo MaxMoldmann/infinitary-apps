@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "card-head-model-chip",
+      "kind": "improvement",
+      "title": "A wrapped card top line keeps its model name",
+      "body": "When a card's top line is too long for its words, the model name now takes that line's right edge, level with the card's close and Maximize buttons, instead of leaving the top row almost empty. The card's key, title and place follow on the row under it. A card too narrow for the name keeps it whole after those words.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-head-model-chip-dark.webp",
+        "light": "card-head-model-chip-light.webp",
+        "alt": "A decision card whose top row reads Decision, 3 days ago and the model name DeepSeek: DeepSeek Flash Latest, with the card's first mate and place words on the row under it"
+      },
+      "noDocsSite": "No page covers where a card's model name sits; the Cards page names only a card's kind and its task key.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,4 @@
 import * as m from "@shared/i18n/messages.generated";
-import { SMALLEST_WINDOW } from "@shared/smallestWindow";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CARD_DRAG_MIN } from "../../src/renderer/src/cards/cardGeometry";
@@ -10,18 +9,23 @@ import { inShown, stageAtRest } from "./stack";
 import { APP_WINDOW, openWindow } from "./window";
 
 /**
- * A narrow card's head keeps its parts whole and apart (the captain's
- * report: in a small window a review card's model chip broke its name
- * letter by letter and was drawn over the task's key; design skill
- * `components/cards/ResponseCard.prompt.md`, the model chip). At the
- * window's usual size the head stays one row.
+ * A card's head keeps its parts whole and apart (the captain's report: in a
+ * small window a review card's model chip broke its name letter by letter
+ * and was drawn over the task's key; design skill
+ * `components/cards/ResponseCard.prompt.md`, the model chip): the chip rides
+ * the head's first row when the words move under the kind and the age, and
+ * follows the words when the first row has no room for it.
  */
 
 const TITLE = "Review the stop-older-copy change";
 const CARD = "Review of the update change: three choices on stopping an older copy at an update";
-const MODEL = "Claude Opus 5.5";
+const MODEL = "DeepSeek: DeepSeek Flash Latest";
 
 const box = (element: Element): Rect => element.getBoundingClientRect();
+
+/** The parts a card head draws: its kind, its age and the words that follow them. */
+const HEAD_PARTS = ["kind", "finding", "age", "key", "meta", "model"] as const;
+type HeadPart = (typeof HEAD_PARTS)[number];
 const middle = (rect: Rect) => rect.y + rect.height / 2;
 
 /** The shown card's head chip reading `words`: the outermost part of the head that reads only them. */
@@ -38,9 +42,9 @@ function headParts(): Record<string, Element> {
   return {
     kind: headChip(m.uiCardKindDecision()),
     finding: headChip(m.cardReviewFinding()),
+    age: inShown("[data-card-age-words]"),
     key: inShown("[data-card-key]"),
     meta: inShown("[data-card-meta]"),
-    age: inShown("[data-card-age-words]"),
     model: inShown("[data-model-chip]"),
     ...Object.fromEntries(corner.map((button) => [button.getAttribute("aria-label"), button])),
   };
@@ -68,7 +72,7 @@ function overlaps(): string[] {
   );
 }
 
-test("a narrow card keeps its head's model chip whole and clear of the key and buttons", async () => {
+test("a head that wraps gives its model chip the first row, and the rows under it when it will not fit", async () => {
   const bridge = fakeBridge(await seededHome({ title: TITLE, card: CARD, model: MODEL }));
   // The core records that the captain saw the card, as it does.
   bridge.answer("inf:cards:seen-update", { ok: true });
@@ -77,35 +81,82 @@ test("a narrow card keeps its head's model chip whole and clear of the key and b
   await expect.element(page.getByRole("region", { name: CARD, exact: true })).toBeVisible();
   await headSettled();
 
-  const whole = box(inShown("[data-model-chip]"));
-  const row = middle(whole);
-  for (const [name, part] of Object.entries(headParts())) {
-    const off = Math.abs(middle(box(part)) - row);
-    expect(off, `${name} sits on the head's one row`).toBeLessThanOrEqual(1);
-  }
-  expect(overlaps()).toEqual([]);
-
-  await page.viewport(SMALLEST_WINDOW.width, SMALLEST_WINDOW.height);
+  const line = inShown("[data-card-head-line]");
   const edge = document.querySelector<HTMLElement>('[data-card-layer] [data-card-edge="right"]');
   if (!edge) throw new Error("The shown card drew no right edge");
   edge.focus();
-  await userEvent.keyboard("{Home}");
+  const rowOf = (part: Element) => middle(box(part));
+  const drawn = () => {
+    const parts = headParts();
+    const missing = HEAD_PARTS.filter((name) => !parts[name]);
+    if (missing.length) throw new Error(`The head drew no ${missing.join(", ")}`);
+    return parts as Record<string, Element> & Record<HeadPart, Element>;
+  };
+  const step = async (key: string) => {
+    await userEvent.keyboard(key);
+    await headSettled();
+  };
+
+  // A head that fits on one row keeps the order it always had: the words,
+  // and then the chip at the end of them.
+  await step("{End}");
+  const wide = drawn();
+  const widest = box(wide.model);
+  for (const [name, part] of Object.entries(wide)) {
+    expect(
+      Math.abs(rowOf(part) - rowOf(wide.model)),
+      `${name} sits on the head's one row`,
+    ).toBeLessThanOrEqual(1);
+  }
+  expect(widest.x, "the chip ends the words' row").toBeGreaterThan(box(wide.meta).x);
+  expect(overlaps()).toEqual([]);
+
+  // Narrowed until the words have to move under the kind and the age, the
+  // chip takes that first row's right content edge, level with them and with
+  // the corner's buttons, and the key and the meta line start the row under.
+  let wrapped = wide;
+  for (let press = 0; press < 16; press++) {
+    await step("{ArrowLeft}");
+    wrapped = drawn();
+    if (box(wrapped.meta).y > box(wrapped.kind).y + box(wrapped.kind).height) break;
+  }
+  expect(box(wrapped.meta).y, "the words move under the chips").toBeGreaterThan(
+    box(wrapped.kind).y + box(wrapped.kind).height,
+  );
+  expect(rowOf(wrapped.age), "the age stays on the head's top row").toBeCloseTo(
+    rowOf(wrapped.kind),
+    0,
+  );
+  expect(rowOf(wrapped.model), "the chip rides the head's top row").toBeCloseTo(
+    rowOf(wrapped.kind),
+    0,
+  );
+  const close = inShown("[data-card-corner]").querySelector("button");
+  if (!close) throw new Error("The head drew no corner button");
+  expect(rowOf(wrapped.model), "the chip is level with the corner's buttons").toBeCloseTo(
+    rowOf(close),
+    0,
+  );
+  expect(
+    box(wrapped.model).x + box(wrapped.model).width,
+    "the chip keeps the head's right content edge",
+  ).toBeCloseTo(box(line).x + box(line).width, 0);
+  expect(rowOf(wrapped.key), "the key starts the words' row").toBeCloseTo(rowOf(wrapped.meta), 0);
+  expect(overlaps()).toEqual([]);
+
+  // Narrowed until the first row has no room for it, the chip follows the
+  // words on the row under them, whole and clear of everything.
+  await step("{Home}");
   const layer = document.querySelector("[data-card-layer]") as Element;
   await expect.poll(() => box(layer).width).toBeCloseTo(CARD_DRAG_MIN, 0);
   await headSettled();
-
-  const narrow = box(inShown("[data-model-chip]"));
-  expect(narrow.width, "the model chip keeps its whole name").toBeCloseTo(whole.width, 0);
-  expect(narrow.height, "the model chip keeps its name on one line").toBeCloseTo(whole.height, 0);
-  // INA-39 (the captain: "always show the age of the card text on the top even
-  // when the band is wrapped into 2 lines"): the words move under the chips and
-  // the age stays up beside them.
-  const { age, kind, meta } = headParts();
-  if (!age || !kind || !meta) throw new Error("The narrow head drew no age, chip or meta words");
-  const chip = box(kind);
-  expect(box(meta).y, "the meta words move under the chips").toBeGreaterThan(chip.y + chip.height);
-  expect(middle(box(age)), "the age stays on the head's top row").toBeCloseTo(middle(chip), 0);
-  await expect.element(inShown("[data-card-age-words]")).toBeInViewport({ ratio: 1 });
+  const narrow = drawn();
+  expect(rowOf(narrow.model), "the chip follows the words").toBeGreaterThan(rowOf(narrow.meta));
+  expect(box(narrow.model).width, "the chip keeps its whole name").toBeCloseTo(widest.width, 0);
+  expect(box(narrow.model).height, "the chip keeps its name on one line").toBeCloseTo(
+    widest.height,
+    0,
+  );
   await expect.element(inShown("[data-model-chip]")).toBeInViewport({ ratio: 1 });
   expect(overlaps()).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);

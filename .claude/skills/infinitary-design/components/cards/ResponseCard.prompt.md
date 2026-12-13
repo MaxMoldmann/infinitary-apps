@@ -9,7 +9,11 @@ A working preview is a decision whose body is interactive, not a kind of its own
 An ended card (chip "Ended", neutral) is a card its author ended after the user had seen it: it keeps its place, its body as last seen and its field, and its choices give way to one primary Close on ⌘1, where a note's button sits; the corner minus reads Close too, and its thread ends with the app's line saying who ended it and why (`CardThread.prompt.md`, "An ended card's line").
 Every agent card is the head of a thread with its author and carries one field above its buttons, with Chat after them (but the welcome, which takes none, `CardThread.prompt.md`); the thread's own rules are `CardThread.prompt.md`, and a card with a thread open is one column of a single container rather than a surface of its own.
 A card whose author ran on a model names it as the model chip (`ModelChip`, `../core/Badge.prompt.md`) right after the meta line: the meta line and the chip share the room between the kind chip and close, and the meta line is the one that gives way (ellipsis); the chip keeps its whole name, never cut and never pushed past close, wrapping inside itself only when the name is longer than all the room there is.
-In a narrow card, where the kind chips leave too little room for the key and the whole chip, the meta line moves under the chips as one line that starts at their left edge, while close and the other corner buttons keep the top right, level with the chips; the age stays on the top row beside the chips.
+A head that fits on one line keeps that order, the chip at the end of its words.
+In a narrow card, where the kind chips and the age leave too little room for the key and the words, the key, the meta line and the place move under the chips as one line that starts at their left edge, while close and the other corner buttons keep the top right, level with the chips; the age stays on the top row beside the chips.
+Then the chip itself takes that first row's right content edge, level with the chips and those buttons, and the words draw on the row under it, so a wrapped head shows its age and its model rather than a nearly empty top row (the captain: "if the colored band is wrapped onto two lines because it is too long, can you show the llm model name in the top row?").
+The head measures the parts' own widths for this - the room beside the kind and the age, what the words need, and the chip's whole name - never the row the chip has been lifted onto, so a lifted chip cannot make the head look unwrapped and drop itself back.
+Where the kind and the age leave no room even for the chip, it follows the words on the row under them, whole.
 
 ### The age band
 
@@ -17,7 +21,7 @@ The head is the card's age band (`cardAge.ts`; SCR-254, the captain: "at the top
 The kind chip, the words after it and the corner's controls keep their style and sit on one fill: the card's own colour for the card's first 15 minutes, then a wash of `--card-age-band` that grows quickly at first and then more slowly, whole at three days since the card's last update.
 The fill is the head's box, which reaches 6 points under the head's line, so the band covers a little more of the card than the line itself.
 The head's words strengthen from `--fg-3` toward `--fg-2` as the fill grows (`--card-head-ink`), so the line keeps its contrast over the yellow; the token's lightness follows each theme for the same reason.
-The card's age prints in words right after the chips on the head's top row - `<Badge>Decision</Badge> 3 days ago` - in the meta line's own mono style, and it keeps that place when the meta line moves under them: a head wrapped onto two rows still shows the age on the first one.
+The card's age prints in words right after the kind chip on the head's top row - `<Badge>Decision</Badge> 3 days ago` - in the meta line's own mono style, ahead of the task's key and the words; the words take the row under it when the head wraps, and the age keeps its place on the first one.
 Its exact time shows on rest as every other age in the app does.
 A view that is no card of any kind, such as the conversation or a task's record, has no band.
 On that line of its own, a chip that still does not fit after the key and the place moves under them, so the chip never breaks its name letter by letter and nothing in the head is drawn over anything else.
