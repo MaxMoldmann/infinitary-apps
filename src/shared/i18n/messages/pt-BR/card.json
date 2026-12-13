@@ -16,6 +16,25 @@
     "many": "Inicia quando {keys} também forem mescladas",
     "other": "Inicia quando {keys} também forem mescladas"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "há {count} dia",
+    "many": "há {count} dias",
+    "other": "há {count} dias"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "há {count} h",
+    "many": "há {count} h",
+    "other": "há {count} h"
+  },
+  "cardAgeJustNow": "agora mesmo",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "há {count} min",
+    "many": "há {count} min",
+    "other": "há {count} min"
+  },
   "cardAnnotationKeys": "Enter põe na fila · {sendKey} põe na fila e envia · Esc fecha quando vazio",
   "cardAnswerDone": "Concluído",
   "cardAnswerDoneRest": "Concluído · encerra {key} como respondida; a resposta fica no registro dela",

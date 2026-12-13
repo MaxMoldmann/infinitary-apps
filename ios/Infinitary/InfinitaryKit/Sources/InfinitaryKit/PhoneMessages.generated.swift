@@ -618,6 +618,10 @@ public enum PhoneMessages {
     public static func `cardAfterMergeLead`() -> String { PhoneWords.format("cardAfterMergeLead", []) }
     public static func `cardAfterMergeUses`(`uses`: String) -> String { PhoneWords.format("cardAfterMergeUses", [`uses`]) }
     public static func `cardAfterMergeWait`(`count`: Int, `keys`: String) -> String { PhoneWords.format("cardAfterMergeWait", [`count`, `keys`]) }
+    public static func `cardAgeDays`(`count`: Int) -> String { PhoneWords.format("cardAgeDays", [`count`]) }
+    public static func `cardAgeHours`(`count`: Int) -> String { PhoneWords.format("cardAgeHours", [`count`]) }
+    public static func `cardAgeJustNow`() -> String { PhoneWords.format("cardAgeJustNow", []) }
+    public static func `cardAgeMinutes`(`count`: Int) -> String { PhoneWords.format("cardAgeMinutes", [`count`]) }
     public static func `cardAnnotationKeys`(`sendKey`: String) -> String { PhoneWords.format("cardAnnotationKeys", [`sendKey`]) }
     public static func `cardAnswerDone`() -> String { PhoneWords.format("cardAnswerDone", []) }
     public static func `cardAnswerDoneRest`(`key`: String) -> String { PhoneWords.format("cardAnswerDoneRest", [`key`]) }
@@ -8025,6 +8029,10 @@ extension PhoneWords {
         "cardAfterMergeLead": [],
         "cardAfterMergeUses": ["uses"],
         "cardAfterMergeWait": ["count", "keys"],
+        "cardAgeDays": ["count"],
+        "cardAgeHours": ["count"],
+        "cardAgeJustNow": [],
+        "cardAgeMinutes": ["count"],
         "cardAnnotationKeys": ["sendKey"],
         "cardAnswerDone": [],
         "cardAnswerDoneRest": ["key"],
@@ -14846,6 +14854,9 @@ extension PhoneWords {
         "batchesPanelWaitingCount": "count",
         "batchesPanelWhoPassedRunning": "count",
         "cardAfterMergeWait": "count",
+        "cardAgeDays": "count",
+        "cardAgeHours": "count",
+        "cardAgeMinutes": "count",
         "cardAnswersDefaults": "count",
         "cardAnswersToAnswer": "count",
         "cardAskedThrough": "count",

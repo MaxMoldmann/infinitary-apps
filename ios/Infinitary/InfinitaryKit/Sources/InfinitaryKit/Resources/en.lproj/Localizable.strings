@@ -584,6 +584,7 @@
 "cardAfterMergeDoerFirstmate" = "Your first mate does this in the app; no crewmate starts";
 "cardAfterMergeLead" = "After merging, the crew starts";
 "cardAfterMergeUses" = "Your own merge click allows it to use: %1$@";
+"cardAgeJustNow" = "just now";
 "cardAnnotationKeys" = "Enter queues · %1$@ queues and sends · Esc closes when empty";
 "cardAnswerDone" = "Done";
 "cardAnswerDoneRest" = "Done · closes %1$@ as answered; the answer stays on its record";

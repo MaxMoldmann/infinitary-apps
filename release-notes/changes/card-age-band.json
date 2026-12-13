@@ -1,0 +1,21 @@
+{
+  "entries": [
+    {
+      "id": "card-age-band",
+      "kind": "feature",
+      "title": "A card's top line shows how old the card is",
+      "body": "A card's top line, with its kind and who wrote it, now prints the card's age in words, such as “3 days ago”. The line keeps the card's own colour for the first hour and then turns towards a dark yellow, so a card left waiting for days reads as old at a glance.",
+      "area": "cards",
+      "picture": {
+        "dark": "card-age-band-dark.webp",
+        "light": "card-age-band-light.webp",
+        "alt": "A first mate decision card whose top line sits on a dark yellow band and reads Decision, first mate, 3 days ago"
+      },
+      "noDocsSite": "No page covers a card's colour or its age; the top line's kinds and names the Cards page describes do not change.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

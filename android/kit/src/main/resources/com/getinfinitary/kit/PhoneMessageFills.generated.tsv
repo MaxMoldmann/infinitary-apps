@@ -612,6 +612,10 @@ cardAfterMergeDoerFirstmate
 cardAfterMergeLead		
 cardAfterMergeUses	uses	
 cardAfterMergeWait	count,keys	count
+cardAgeDays	count	count
+cardAgeHours	count	count
+cardAgeJustNow		
+cardAgeMinutes	count	count
 cardAnnotationKeys	sendKey	
 cardAnswerDone		
 cardAnswerDoneRest	key	

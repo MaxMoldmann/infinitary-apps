@@ -525,6 +525,60 @@
       <string>Démarre dès que %2$@ seront aussi fusionnées</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>il y a %1$ld jour</string>
+      <key>many</key>
+      <string>il y a %1$ld jours</string>
+      <key>other</key>
+      <string>il y a %1$ld jours</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>il y a %1$ld h</string>
+      <key>many</key>
+      <string>il y a %1$ld h</string>
+      <key>other</key>
+      <string>il y a %1$ld h</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>il y a %1$ld min</string>
+      <key>many</key>
+      <string>il y a %1$ld min</string>
+      <key>other</key>
+      <string>il y a %1$ld min</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

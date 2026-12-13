@@ -10,6 +10,14 @@ An ended card (chip "Ended", neutral) is a card its author ended after the user 
 Every agent card is the head of a thread with its author and carries one field above its buttons, with Chat after them (but the welcome, which takes none, `CardThread.prompt.md`); the thread's own rules are `CardThread.prompt.md`, and a card with a thread open is one column of a single container rather than a surface of its own.
 A card whose author ran on a model names it as the model chip (`ModelChip`, `../core/Badge.prompt.md`) right after the meta line: the meta line and the chip share the room between the kind chip and close, and the meta line is the one that gives way (ellipsis); the chip keeps its whole name, never cut and never pushed past close, wrapping inside itself only when the name is longer than all the room there is.
 In a narrow card, where the kind chips leave too little room for the key and the whole chip, the meta line moves under the chips as one line that starts at their left edge, while close and the other corner buttons keep the top right, level with the chips.
+
+### The age band
+
+The head is the card's age band (`cardAge.ts`; SCR-254, the captain: "at the top (or bottom) of the card there could be one one colored band ... the older the card since its lat update the more the color turns into a dark yellow with saturation at an age of 3 days or older").
+The kind chip, the words after it and the corner's controls keep their style and sit on one fill: the card's own colour for the card's first hour, then a wash of `--card-age-band` that grows quickly at first and then more slowly, whole at three days since the card's last update.
+The head's words strengthen from `--fg-3` toward `--fg-2` as the fill grows (`--card-head-ink`), so the line keeps its contrast over the yellow; the token's lightness follows each theme for the same reason.
+The card's age prints in words right after the words before it - `first mate · 3 days ago` - in the meta line's own mono style, and its exact time shows on rest as every other age in the app does.
+A view that is no card of any kind, such as the conversation or a task's record, has no band.
 On that line of its own, a chip that still does not fit after the key and the place moves under them, so the chip never breaks its name letter by letter and nothing in the head is drawn over anything else.
 The model rides as its own field, never inside the meta text.
 A crewmate's card from a task sorted as a quick answer wears the Quick answer mark, "Quick answer", right after the kind chip (INF-4344): `<Badge tone="outline">` in the UI face, a quiet outline chip that is never cut short, never a control and no Tab stop, so it says the card is a quick answer and Look deeper gives a fuller one.

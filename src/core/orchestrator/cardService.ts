@@ -226,15 +226,24 @@ export class CardService {
       const ready = withHostAnswerer(card);
       if (ready.lifecycleId && ready.offerId) {
         this.cards.set(ready.id, ready);
+        // Its offer was written before this process started: read that time
+        // once, at boot, rather than on every snapshot.
+        const at = host.cardStore.offer(ready.id, ready.offerId)?.at;
+        if (at !== undefined) this.evidence.rememberWritten(ready.id, ready.offerId, at);
         continue;
       }
-      const seeded: Card = { ...ready, lifecycleId: randomUUID(), offerId: randomUUID() };
+      const lifecycleId = randomUUID();
+      const offerId = randomUUID();
+      const seeded: Card = { ...ready, lifecycleId, offerId };
       host.cardStore.transaction(() => {
         this.evidence.write(
           { card: seeded, offer: true, opened: { lifecycle: "legacy-initial-snapshot" } },
           { basis: "legacy-initial-snapshot", source: "restore", cause: "restore" },
         );
       });
+      // The offer this seeding writes is the app's own start of a history, not
+      // an author's update: the card's age stays when it was written.
+      this.evidence.rememberWritten(seeded.id, offerId, seeded.createdAt);
       this.cards.set(seeded.id, seeded);
     }
     this.ended.restore();
@@ -628,8 +637,14 @@ export class CardService {
           : false,
       };
       const about = this.askedAbout(shown, asked);
+      // The head's age band reads when this version was written: a revision
+      // moves it, `createdAt` (which keeps the stack's order) does not. It is
+      // the time the evidence kept for the offer, never a store read here,
+      // which would compile a statement per card on every snapshot.
+      const updatedAt = this.evidence.writtenAt(shown.id, shown.offerId) ?? shown.createdAt;
       return {
         ...shown,
+        updatedAt,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
       };

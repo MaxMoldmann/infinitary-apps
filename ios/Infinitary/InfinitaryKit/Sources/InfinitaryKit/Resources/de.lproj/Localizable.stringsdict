@@ -467,6 +467,54 @@
       <string>Startet, sobald auch %2$@ zusammengeführt werden</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vor %1$ld Tag</string>
+      <key>other</key>
+      <string>vor %1$ld Tagen</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vor %1$ld Std.</string>
+      <key>other</key>
+      <string>vor %1$ld Std.</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>vor %1$ld Min.</string>
+      <key>other</key>
+      <string>vor %1$ld Min.</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

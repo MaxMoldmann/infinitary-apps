@@ -731,6 +731,22 @@
         <item quantity="many">Démarre dès que %2$s seront aussi fusionnées</item>
         <item quantity="other">Démarre dès que %2$s seront aussi fusionnées</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">il y a %1$s jour</item>
+        <item quantity="many">il y a %1$s jours</item>
+        <item quantity="other">il y a %1$s jours</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">il y a %1$s h</item>
+        <item quantity="many">il y a %1$s h</item>
+        <item quantity="other">il y a %1$s h</item>
+    </plurals>
+    <string name="cardAgeJustNow">à l’instant</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">il y a %1$s min</item>
+        <item quantity="many">il y a %1$s min</item>
+        <item quantity="other">il y a %1$s min</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter met en file · %1$s met en file et envoie · Esc ferme si vide</string>
     <string name="cardAnswerDone">Terminé</string>
     <string name="cardAnswerDoneRest">Terminé · clôt %1$s comme traitée ; la réponse reste dans sa fiche</string>

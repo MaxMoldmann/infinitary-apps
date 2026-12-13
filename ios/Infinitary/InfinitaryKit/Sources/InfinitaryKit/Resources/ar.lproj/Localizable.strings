@@ -584,6 +584,7 @@
 "cardAfterMergeDoerFirstmate" = "يتولى نائب القبطان هذا في التطبيق؛ ولا يبدأ أي فرد من الطاقم";
 "cardAfterMergeLead" = "بعد الدمج، يبدأ الطاقم";
 "cardAfterMergeUses" = "نقرتك أنت على الدمج تسمح له باستخدام: %1$@";
+"cardAgeJustNow" = "قبل لحظات";
 "cardAnnotationKeys" = "Enter يضيف إلى القائمة · %1$@ يضيف ويرسل · Esc يغلق عندما يكون فارغًا";
 "cardAnswerDone" = "تم";
 "cardAnswerDoneRest" = "تم · يغلق %1$@ بوصفها مُجابة؛ تبقى الإجابة في سجلها";

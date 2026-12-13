@@ -673,6 +673,16 @@
     <plurals name="cardAfterMergeWait">
         <item quantity="other">%2$s도 병합되면 시작해요</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="other">%1$s일 전</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="other">%1$s시간 전</item>
+    </plurals>
+    <string name="cardAgeJustNow">방금</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="other">%1$s분 전</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter 대기열에 추가 · %1$s 추가하고 보내기 · 비어 있으면 Esc로 닫기</string>
     <string name="cardAnswerDone">완료</string>
     <string name="cardAnswerDoneRest">완료 · %1$s을(를) 답변됨으로 닫아요. 답변은 기록에 남아요</string>

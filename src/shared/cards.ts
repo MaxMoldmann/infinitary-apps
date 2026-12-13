@@ -668,6 +668,14 @@ export const cardSchema = z.strictObject({
   status: z.enum(["streaming", "ready"]),
   createdAt: z.number(),
   /**
+   * When the version on the stage was written: the offer's own time, which a
+   * revision moves where `createdAt` keeps the stack's order. The head's age
+   * band reads it as the card's age. Host-computed on the stage's snapshot,
+   * never stored on the row and never an author's. Absent on a card read that
+   * is no stage's snapshot.
+   */
+  updatedAt: z.number().optional(),
+  /**
    * The pictures the host verified in the body (card pictures, phase 2;
    * `cards.pictures`): id, alt, size and group, never the bytes. Absent on a
    * card that names none.

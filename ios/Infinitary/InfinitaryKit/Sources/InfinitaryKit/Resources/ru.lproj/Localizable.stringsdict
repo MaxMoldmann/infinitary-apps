@@ -583,6 +583,66 @@
       <string>Запустится, как только будут слиты и задачи %2$@</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld день назад</string>
+      <key>few</key>
+      <string>%1$ld дня назад</string>
+      <key>many</key>
+      <string>%1$ld дней назад</string>
+      <key>other</key>
+      <string>%1$ld дня назад</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ч назад</string>
+      <key>few</key>
+      <string>%1$ld ч назад</string>
+      <key>many</key>
+      <string>%1$ld ч назад</string>
+      <key>other</key>
+      <string>%1$ld ч назад</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld мин назад</string>
+      <key>few</key>
+      <string>%1$ld мин назад</string>
+      <key>many</key>
+      <string>%1$ld мин назад</string>
+      <key>other</key>
+      <string>%1$ld мин назад</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
