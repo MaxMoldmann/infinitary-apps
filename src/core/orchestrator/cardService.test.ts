@@ -203,6 +203,27 @@ describe("CardService", () => {
     }
   });
 
+  // INA-34 (the captain: the band reads "the older the card since its last
+  // update"): the head's age reads when the version on the stage was written,
+  // so a card its author revises reads as fresh again while the stack's order,
+  // which reads createdAt, keeps its place.
+  it("carries when the shown version was written, which a revision moves and createdAt keeps", () => {
+    const { make } = setup(undefined, () => Date.now());
+    const cards = make();
+    vi.setSystemTime(new Date("2026-12-01T09:00:00Z"));
+    const id = cards.addFirstmateCard({ ...decision, id: "age-band" });
+    const first = cards.snapshot()[0];
+    const born = first?.createdAt;
+    expect(typeof born).toBe("number");
+    expect(first?.updatedAt).toBe(Date.now());
+    vi.setSystemTime(new Date("2026-12-03T09:00:00Z"));
+    cards.addFirstmateCard({ ...decision, id, body: "<p>Two ways to go, revised.</p>" });
+    const revised = cards.snapshot()[0];
+    expect(revised?.createdAt).toBe(born);
+    expect(revised?.updatedAt).toBe(Date.now());
+    cards.dispose();
+  });
+
   // INF-1404: the stack must restore unread cards after a reload/restart.
   it("derives seen snapshots from the lifecycle observation, not from arrival or revision", () => {
     const { make } = setup();

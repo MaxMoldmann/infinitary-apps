@@ -16,6 +16,25 @@
     "many": "Démarre dès que {keys} seront aussi fusionnées",
     "other": "Démarre dès que {keys} seront aussi fusionnées"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "il y a {count} jour",
+    "many": "il y a {count} jours",
+    "other": "il y a {count} jours"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "il y a {count} h",
+    "many": "il y a {count} h",
+    "other": "il y a {count} h"
+  },
+  "cardAgeJustNow": "à l’instant",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "il y a {count} min",
+    "many": "il y a {count} min",
+    "other": "il y a {count} min"
+  },
   "cardAnnotationKeys": "Enter met en file · {sendKey} met en file et envoie · Esc ferme si vide",
   "cardAnswerDone": "Terminé",
   "cardAnswerDoneRest": "Terminé · clôt {key} comme traitée ; la réponse reste dans sa fiche",

@@ -19,6 +19,34 @@
     "many": "تبدأ بعد دمج {keys} أيضًا",
     "other": "تبدأ بعد دمج {keys} أيضًا"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "zero": "قبل {count} يوم",
+    "one": "قبل {count} يوم",
+    "two": "قبل {count} يومين",
+    "few": "قبل {count} أيام",
+    "many": "قبل {count} يومًا",
+    "other": "قبل {count} يوم"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "zero": "قبل {count} ساعة",
+    "one": "قبل {count} ساعة",
+    "two": "قبل {count} ساعتين",
+    "few": "قبل {count} ساعات",
+    "many": "قبل {count} ساعةً",
+    "other": "قبل {count} ساعة"
+  },
+  "cardAgeJustNow": "قبل لحظات",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "zero": "قبل {count} دقيقة",
+    "one": "قبل {count} دقيقة",
+    "two": "قبل {count} دقيقتين",
+    "few": "قبل {count} دقائق",
+    "many": "قبل {count} دقيقةً",
+    "other": "قبل {count} دقيقة"
+  },
   "cardAnnotationKeys": "Enter يضيف إلى القائمة · {sendKey} يضيف ويرسل · Esc يغلق عندما يكون فارغًا",
   "cardAnswerDone": "تم",
   "cardAnswerDoneRest": "تم · يغلق {key} بوصفها مُجابة؛ تبقى الإجابة في سجلها",

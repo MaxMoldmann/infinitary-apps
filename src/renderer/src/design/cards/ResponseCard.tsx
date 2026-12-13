@@ -5,6 +5,7 @@ import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
 import { useRestLabel } from "../core/restLabel";
+import { CardAgeWords, CardHeadBand } from "./CardAgeBand";
 import { useCardFindField } from "./CardFind";
 import { CardCorner } from "./CardSize";
 
@@ -62,6 +63,13 @@ export type ResponseCardProps = {
    * "Someone else's pull request"). Never cut short.
    */
   theirs?: { handle: string; host: string; request: "pull" | "merge" };
+  /**
+   * When the card's shown version was written: the head is then the card's
+   * age band (`cardAge.ts`), which keeps the card's own colour for the first
+   * hour and turns to the dark yellow by three days. Absent on a view that
+   * is no card of any kind, such as the conversation and a task's record.
+   */
+  ageAt?: number;
   /** A short author label keeps its place like a task key; a task title may truncate. */
   meta?: string | { author: string };
   /**
@@ -277,6 +285,7 @@ export function ResponseCard({
   reviewFinding,
   quick,
   theirs,
+  ageAt,
   meta: metadata,
   place,
   model,
@@ -347,8 +356,8 @@ export function ResponseCard({
       {bare
         ? null
         : (chrome ?? (
-            <div
-              data-card-head=""
+            <CardHeadBand
+              at={ageAt}
               style={{
                 display: "flex",
                 alignItems: "flex-start",
@@ -437,7 +446,7 @@ export function ResponseCard({
                         <span
                           style={{
                             display: "contents",
-                            color: "var(--fg-3)",
+                            color: "var(--card-head-ink, var(--fg-3))",
                             whiteSpace: "nowrap",
                           }}
                         >
@@ -470,6 +479,8 @@ export function ResponseCard({
                               {meta}
                             </span>
                           )}
+                          {meta && ageAt !== undefined && <span aria-hidden="true">·</span>}
+                          {ageAt !== undefined && <CardAgeWords at={ageAt} />}
                           {place && (
                             <span
                               data-card-place=""
@@ -481,7 +492,7 @@ export function ResponseCard({
                                 ...(model ? beforeChip : {}),
                               }}
                             >
-                              {meta ? `· ${place}` : place}
+                              {meta || ageAt !== undefined ? `· ${place}` : place}
                             </span>
                           )}
                         </span>
@@ -500,7 +511,7 @@ export function ResponseCard({
                   </span>
                 )
               )}
-            </div>
+            </CardHeadBand>
           ))}
       <div
         // The title and the body give way together: the body first, then,
