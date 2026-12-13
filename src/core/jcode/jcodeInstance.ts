@@ -132,9 +132,14 @@ export type JcodeInstanceOptions = {
   endTree?: { wait: (pid: number) => Promise<void>; sync: (pid: number) => void };
 };
 
-/** The settings every instance runs with, whichever way it is started. */
+/**
+ * The settings every instance runs with, whichever way it is started.
+ * `JCODE_NO_AUTO_UPDATE` is set here, not left to the SDK: its 1.3.0 launch
+ * sets it and its 1.2.0 launch does not, and a private home looks out of date
+ * to the runtime, which would restart itself mid-session.
+ */
 function instanceEnv(home: string): Record<string, string> {
-  return { JCODE_NO_TELEMETRY: "1", TMPDIR: join(home, "tmp") };
+  return { JCODE_NO_TELEMETRY: "1", JCODE_NO_AUTO_UPDATE: "1", TMPDIR: join(home, "tmp") };
 }
 
 /**
@@ -252,7 +257,6 @@ async function startWindowsInstance(
         JCODE_RUNTIME_DIR: runtimeDir,
         JCODE_SOCKET: legacySocket,
         JCODE_API_SOCKET: apiSocket,
-        JCODE_NO_AUTO_UPDATE: "1",
         JCODE_WAKE_MODE: "external",
         ...instanceEnv(options.home),
         // Windows programs read TEMP and TMP, not TMPDIR.
