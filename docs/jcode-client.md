@@ -78,7 +78,8 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 No account, no provider row, no routing, no quota read, no model mapping, and no place for the first mate's seat or the exchange between agents.
 Nothing of the app's existing providers, accounts, catalogue or quota reads changes: they stay on Pi.
-The session reads no `fenced` flag, so a fenced crewmate still gets the coding tools and the contract's fenced case fails.
+A fenced crewmate (`SessionSpec.fenced`, an unsafe data reader) keeps none of the coding tools, only the app's own, on a new and a resumed session alike (`jcodeBuiltinTools`).
+It also has no read: the app cannot confine Jcode's own read to the working copy the way the Pi and Claude fences confine theirs (`docs/agents-reach.md`), and a confined read of its own is not built.
 
 ## The contract suite on Windows
 

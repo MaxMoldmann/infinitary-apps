@@ -27,7 +27,7 @@ import {
   stopJcodeInstance,
 } from "./jcodeInstance";
 import { JcodeRecord } from "./jcodeRecord";
-import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
+import { jcodeBuiltinTools, jcodeToolsOf } from "./jcodeTools";
 
 /**
  * The Jcode backend's factory and session: task 1 of the plan the captain
@@ -396,14 +396,14 @@ export class JcodeSession implements ModelSession {
         // app's tools runs, and the daemon's default policy turns its own
         // swarm, browser, schedule, memory, todo and search tools back on.
         await instance.client.configureTools(this.id, {
-          enabled: [...JCODE_CODING_TOOLS],
+          enabled: jcodeBuiltinTools(this.spec),
           custom: this.customTools(),
         });
       } else {
         const created = await instance.client.createSession({
           workingDir: this.spec.cwd,
           systemPrompt: this.instructions(),
-          tools: { enabled: [...JCODE_CODING_TOOLS], custom: this.customTools() },
+          tools: { enabled: jcodeBuiltinTools(this.spec), custom: this.customTools() },
         });
         this.id = created.session_id;
         this.conversation = created.session_id;
