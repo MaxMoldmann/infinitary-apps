@@ -21,7 +21,7 @@ describe("ResponseCard chrome", () => {
   // INA-34 (the captain: one coloured band at the top of the card holding the
   // kind and the author, turning to a dark yellow by three days, "the age ...
   // printed in words as well right after the first mate text").
-  it("wears the card's age on its head, in words after the words before them", () => {
+  it("wears the card's age on its head's top row, ahead of the words that move under it", () => {
     const threeDays = Date.now() - 3 * 24 * 60 * 60 * 1000;
     const html = renderToStaticMarkup(
       <ResponseCard
@@ -33,14 +33,18 @@ describe("ResponseCard chrome", () => {
         Pick one.
       </ResponseCard>,
     );
-    // At three days the head's fill is the dark yellow whole, and the age follows
-    // the words before it on the same line.
+    // At three days the head's fill is the dark yellow whole. The age stands
+    // beside the chips, ahead of the meta words, which is the row the head keeps
+    // when the words move under them (INA-39, the captain: "always show the age
+    // of the card text on the top even when the band is wrapped into 2 lines").
     expect(html).toContain('data-card-age="full"');
     expect(html).toContain("--card-age-band) 100%");
     expect(html).toContain('data-card-meta=""');
-    expect(html).toMatch(
-      /data-card-meta=""[^>]*>first mate<\/span><span aria-hidden="true">·<\/span><time data-card-age-words=""[^>]*>3 days ago<\/time>/,
+    expect(html).toContain(`>${m.cardAgeDays({ count: 3 })}</time>`);
+    expect(html.indexOf("data-card-age-words")).toBeGreaterThan(
+      html.indexOf(m.uiCardKindDecision()),
     );
+    expect(html.indexOf("data-card-age-words")).toBeLessThan(html.indexOf('data-card-meta=""'));
     // A card inside its first 15 minutes wears the card's own colour.
     const fresh = renderToStaticMarkup(
       <ResponseCard kind="note" title="Just filed" meta="first mate" ageAt={Date.now()} />,
