@@ -41,7 +41,7 @@ describe("ResponseCard chrome", () => {
     expect(html).toMatch(
       /data-card-meta=""[^>]*>first mate<\/span><span aria-hidden="true">·<\/span><time data-card-age-words=""[^>]*>3 days ago<\/time>/,
     );
-    // A card inside its first hour wears the card's own colour.
+    // A card inside its first 15 minutes wears the card's own colour.
     const fresh = renderToStaticMarkup(
       <ResponseCard kind="note" title="Just filed" meta="first mate" ageAt={Date.now()} />,
     );

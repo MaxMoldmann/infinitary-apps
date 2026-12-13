@@ -4,7 +4,7 @@
       "id": "card-age-band",
       "kind": "feature",
       "title": "A card's top line shows how old the card is",
-      "body": "A card's top line, with its kind and who wrote it, now prints the card's age in words, such as “3 days ago”. The line keeps the card's own colour for the first hour and then turns towards a dark yellow, so a card left waiting for days reads as old at a glance.",
+      "body": "A card's top line, with its kind and who wrote it, now prints the card's age in words, such as “3 days ago”. The line keeps the card's own colour for the first 15 minutes, then turns towards a dark yellow and reaches a little further down the card, so a card left waiting reads as old at a glance.",
       "area": "cards",
       "picture": {
         "dark": "card-age-band-dark.webp",
