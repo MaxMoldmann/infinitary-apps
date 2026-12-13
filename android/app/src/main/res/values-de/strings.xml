@@ -742,6 +742,19 @@
         <item quantity="one">Startet, sobald auch %2$s zusammengeführt wird</item>
         <item quantity="other">Startet, sobald auch %2$s zusammengeführt werden</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">vor %1$s Tag</item>
+        <item quantity="other">vor %1$s Tagen</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">vor %1$s Std.</item>
+        <item quantity="other">vor %1$s Std.</item>
+    </plurals>
+    <string name="cardAgeJustNow">gerade eben</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">vor %1$s Min.</item>
+        <item quantity="other">vor %1$s Min.</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter merkt vor · %1$s merkt vor und sendet · Esc schließt, wenn leer</string>
     <string name="cardAnswerDone">Fertig</string>
     <string name="cardAnswerDoneRest">Fertig · schließt %1$s als beantwortet; die Antwort bleibt im Protokoll</string>

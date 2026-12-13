@@ -23906,6 +23906,367 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `Starts once ${keys} merge too`;
     }
   }
+  function cardAgeDays(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `قبل ${count} يوم`;
+          case "one":
+            return `قبل ${count} يوم`;
+          case "two":
+            return `قبل ${count} يومين`;
+          case "few":
+            return `قبل ${count} أيام`;
+          case "many":
+            return `قبل ${count} يومًا`;
+          default:
+            return `قبل ${count} يوم`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `vor ${count} Tag`;
+          default:
+            return `vor ${count} Tagen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `hace ${count} día`;
+          case "many":
+            return `hace ${count} de días`;
+          default:
+            return `hace ${count} días`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `il y a ${count} jour`;
+          case "many":
+            return `il y a ${count} jours`;
+          default:
+            return `il y a ${count} jours`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}日前`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}일 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `há ${count} dia`;
+          case "many":
+            return `há ${count} dias`;
+          default:
+            return `há ${count} dias`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} день назад`;
+          case "few":
+            return `${count} дня назад`;
+          case "many":
+            return `${count} дней назад`;
+          default:
+            return `${count} дня назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} ngày trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 天前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ðáý áĝö ~~~]`;
+          default:
+            return `[${count} ðáýš áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ day ago‬`;
+          default:
+            return `${count}‮ days ago‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} day ago`;
+      default:
+        return `${count} days ago`;
+    }
+  }
+  function cardAgeHours(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `قبل ${count} ساعة`;
+          case "one":
+            return `قبل ${count} ساعة`;
+          case "two":
+            return `قبل ${count} ساعتين`;
+          case "few":
+            return `قبل ${count} ساعات`;
+          case "many":
+            return `قبل ${count} ساعةً`;
+          default:
+            return `قبل ${count} ساعة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `vor ${count} Std.`;
+          default:
+            return `vor ${count} Std.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `hace ${count} h`;
+          case "many":
+            return `hace ${count} h`;
+          default:
+            return `hace ${count} h`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `il y a ${count} h`;
+          case "many":
+            return `il y a ${count} h`;
+          default:
+            return `il y a ${count} h`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}時間前`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}시간 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `há ${count} h`;
+          case "many":
+            return `há ${count} h`;
+          default:
+            return `há ${count} h`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} ч назад`;
+          case "few":
+            return `${count} ч назад`;
+          case "many":
+            return `${count} ч назад`;
+          default:
+            return `${count} ч назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} giờ trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 小时前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 小時前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ĥŕ áĝö ~~~]`;
+          default:
+            return `[${count} ĥŕ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ hr ago‬`;
+          default:
+            return `${count}‮ hr ago‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} hr ago`;
+      default:
+        return `${count} hr ago`;
+    }
+  }
+  function cardAgeJustNow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قبل لحظات`;
+      case "de":
+        return `gerade eben`;
+      case "es":
+        return `justo ahora`;
+      case "fr":
+        return `à l’instant`;
+      case "ja":
+        return `たった今`;
+      case "ko":
+        return `방금`;
+      case "pt-BR":
+        return `agora mesmo`;
+      case "ru":
+        return `только что`;
+      case "vi":
+        return `vừa xong`;
+      case "zh-Hans":
+        return `刚刚`;
+      case "zh-Hant":
+        return `剛剛`;
+      case "en-XA":
+        return `[ĵûšţ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮just now‬`;
+    }
+    return `just now`;
+  }
+  function cardAgeMinutes(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `قبل ${count} دقيقة`;
+          case "one":
+            return `قبل ${count} دقيقة`;
+          case "two":
+            return `قبل ${count} دقيقتين`;
+          case "few":
+            return `قبل ${count} دقائق`;
+          case "many":
+            return `قبل ${count} دقيقةً`;
+          default:
+            return `قبل ${count} دقيقة`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `vor ${count} Min.`;
+          default:
+            return `vor ${count} Min.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `hace ${count} min`;
+          case "many":
+            return `hace ${count} min`;
+          default:
+            return `hace ${count} min`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `il y a ${count} min`;
+          case "many":
+            return `il y a ${count} min`;
+          default:
+            return `il y a ${count} min`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}分前`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}분 전`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `há ${count} min`;
+          case "many":
+            return `há ${count} min`;
+          default:
+            return `há ${count} min`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} мин назад`;
+          case "few":
+            return `${count} мин назад`;
+          case "many":
+            return `${count} мин назад`;
+          default:
+            return `${count} мин назад`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} phút trước`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 分钟前`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count} 分鐘前`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[${count} ɱîñ áĝö ~~~]`;
+          default:
+            return `[${count} ɱîñ áĝö ~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `${count}‮ min ago‬`;
+          default:
+            return `${count}‮ min ago‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `${count} min ago`;
+      default:
+        return `${count} min ago`;
+    }
+  }
   function cardAnnotationKeys(input2) {
     const sendKey = input2.sendKey;
     switch (currentLanguage()) {
@@ -250502,6 +250863,168 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `There is no update this copy can take now.`;
   }
+  function updateSourcePatchStopped(input2) {
+    const files = input2.files;
+    const intent = input2.intent;
+    const item = input2.item;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${item} لم يُطبَّق عند ${files}، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "de":
+        return `${item} ließ sich bei ${files} nicht anwenden, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
+      case "es":
+        return `${item} no se pudo aplicar en ${files}, así que esta copia volvió a lo que ejecutaba. Sirve para ${intent}.`;
+      case "fr":
+        return `${item} ne s’est pas appliqué sur ${files} ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à ${intent}.`;
+      case "ja":
+        return `${item} は ${files} で適用できなかったため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
+      case "ko":
+        return `${item}이(가) ${files}에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pt-BR":
+        return `O ${item} não foi aplicado em ${files}, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "vi":
+        return `${item} không áp dụng được ở ${files}, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
+      case "zh-Hans":
+        return `${item} 在 ${files} 处无法应用，因此这份副本回到了它原先运行的状态。它是为了${intent}。`;
+      case "zh-Hant":
+        return `${item} 在 ${files} 處無法套用，因此這份副本回到它原先執行的狀態。它是為了${intent}。`;
+      case "en-XA":
+        return `[${item} ðîð ñöţ áþþļý áţ ${files}, šö ţĥîš çöþý ŵéñţ ƀáçķ ţö ŵĥáţ îţ ŕáñ. Îţ îš ţĥéŕé ţö ${intent}. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${item}‮ did not apply at ‬${files}‮, so this copy went back to what it ran. It is there to ‬${intent}‮.‬`;
+    }
+    return `${item} did not apply at ${files}, so this copy went back to what it ran. It is there to ${intent}.`;
+  }
+  function updateSourcePatchUnproven(input2) {
+    const intent = input2.intent;
+    const item = input2.item;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${item} طُبِّق، لكن فحصه فشل، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "de":
+        return `${item} ließ sich anwenden, aber seine Prüfung ist fehlgeschlagen, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
+      case "es":
+        return `${item} se aplicó, pero su comprobación falló, así que esta copia volvió a lo que ejecutaba. Sirve para ${intent}.`;
+      case "fr":
+        return `${item} s’est appliqué, mais sa vérification a échoué ; cette copie est donc revenue à ce qu’elle exécutait. Il sert à ${intent}.`;
+      case "ja":
+        return `${item} は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
+      case "ko":
+        return `${item}이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pt-BR":
+        return `O ${item} foi aplicado, mas a verificação dele falhou, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "vi":
+        return `${item} đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
+      case "zh-Hans":
+        return `${item} 已应用，但它的检查失败，因此这份副本回到了它原先运行的状态。它是为了${intent}。`;
+      case "zh-Hant":
+        return `${item} 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了${intent}。`;
+      case "en-XA":
+        return `[${item} áþþļîéð, ƀûţ îţš çĥéçķ ƒáîļéð, šö ţĥîš çöþý ŵéñţ ƀáçķ ţö ŵĥáţ îţ ŕáñ. Îţ îš ţĥéŕé ţö ${intent}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${item}‮ applied, but its check failed, so this copy went back to what it ran. It is there to ‬${intent}‮.‬`;
+    }
+    return `${item} applied, but its check failed, so this copy went back to what it ran. It is there to ${intent}.`;
+  }
+  function updateSourcePatches(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+          case "one":
+            return `تحمل هذه النسخة رقعة محلية واحدة، وتطبّقها من جديد بعد التحديث.`;
+          case "two":
+            return `تحمل هذه النسخة رقعتين محليتين، وتطبّقهما من جديد بعد التحديث.`;
+          case "few":
+            return `تحمل هذه النسخة ${count} رقعات محلية، وتطبّقها من جديد بعد التحديث.`;
+          case "many":
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+          default:
+            return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Diese Kopie trägt ${count} eigenen Patch, den sie nach der Aktualisierung erneut anwendet.`;
+          default:
+            return `Diese Kopie trägt ${count} eigene Patches, die sie nach der Aktualisierung erneut anwendet.`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esta copia lleva ${count} parche local, que vuelve a aplicar tras actualizarse.`;
+          case "many":
+            return `Esta copia lleva ${count} de parches locales, que vuelve a aplicar tras actualizarse.`;
+          default:
+            return `Esta copia lleva ${count} parches locales, que vuelve a aplicar tras actualizarse.`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Cette copie porte ${count} correctif local, qu’elle applique de nouveau après la mise à jour.`;
+          case "many":
+            return `Cette copie porte ${count} de correctifs locaux, qu’elle applique de nouveau après la mise à jour.`;
+          default:
+            return `Cette copie porte ${count} correctifs locaux, qu’elle applique de nouveau après la mise à jour.`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `このコピーはローカルのパッチを ${count} 件持ち、更新後に再び適用します。`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `이 사본에는 로컬 패치가 ${count}개 있으며, 업데이트한 뒤 다시 적용해요.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Esta cópia carrega ${count} patch local, que aplica de novo depois de atualizar.`;
+          case "many":
+            return `Esta cópia carrega ${count} de patches locais, que aplica de novo depois de atualizar.`;
+          default:
+            return `Esta cópia carrega ${count} patches locais, que aplica de novo depois de atualizar.`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Bản sao này mang ${count} bản vá cục bộ, và áp dụng lại chúng sau khi cập nhật.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `这份副本带有 ${count} 个本地补丁，更新后会重新应用它们。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `這份副本帶有 ${count} 個本機補丁，更新後會重新套用它們。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Ţĥîš çöþý çáŕŕîéš ${count} ļöçáļ þáţçĥ, ŵĥîçĥ îţ áþþļîéš áĝáîñ áƒţéŕ ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[Ţĥîš çöþý çáŕŕîéš ${count} ļöçáļ þáţçĥéš, ŵĥîçĥ îţ áþþļîéš áĝáîñ áƒţéŕ ûþðáţîñĝ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮This copy carries ‬${count}‮ local patch, which it applies again after updating.‬`;
+          default:
+            return `‮This copy carries ‬${count}‮ local patches, which it applies again after updating.‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `This copy carries ${count} local patch, which it applies again after updating.`;
+      default:
+        return `This copy carries ${count} local patches, which it applies again after updating.`;
+    }
+  }
   function updateSourceStillAvailable(input2) {
     const branch = input2.branch;
     const commit = input2.commit;
@@ -255889,6 +256412,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAfterMergeLead,
     cardAfterMergeUses,
     cardAfterMergeWait,
+    cardAgeDays,
+    cardAgeHours,
+    cardAgeJustNow,
+    cardAgeMinutes,
     cardAnnotationKeys,
     cardAnswerDone,
     cardAnswerDoneRest,
@@ -262158,6 +262685,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     updateSourceNotAsked,
     updateSourceNotMoved,
     updateSourceNothingToTake,
+    updateSourcePatchStopped,
+    updateSourcePatchUnproven,
+    updateSourcePatches,
     updateSourceStillAvailable,
     updateSourceUpToDate,
     updateStartReturned,
@@ -262783,6 +263313,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAfterMergeLead": [],
     "cardAfterMergeUses": ["uses"],
     "cardAfterMergeWait": ["count", "keys"],
+    "cardAgeDays": ["count"],
+    "cardAgeHours": ["count"],
+    "cardAgeJustNow": [],
+    "cardAgeMinutes": ["count"],
     "cardAnnotationKeys": ["sendKey"],
     "cardAnswerDone": [],
     "cardAnswerDoneRest": ["key"],
@@ -269052,6 +269586,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "updateSourceNotAsked": [],
     "updateSourceNotMoved": ["from", "to"],
     "updateSourceNothingToTake": [],
+    "updateSourcePatchStopped": ["files", "intent", "item"],
+    "updateSourcePatchUnproven": ["intent", "item"],
+    "updateSourcePatches": ["count"],
     "updateSourceStillAvailable": ["branch", "commit", "count"],
     "updateSourceUpToDate": ["branch"],
     "updateStartReturned": ["name"],
@@ -272799,6 +273336,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     actions: array(cardActionSchema),
     status: _enum(["streaming", "ready"]),
     createdAt: number(),
+    /**
+     * When the version on the stage was written: the offer's own time, which a
+     * revision moves where `createdAt` keeps the stack's order. The head's age
+     * band reads it as the card's age. Host-computed on the stage's snapshot,
+     * never stored on the row and never an author's. Absent on a card read that
+     * is no stage's snapshot.
+     */
+    updatedAt: number().optional(),
     /**
      * The pictures the host verified in the body (card pictures, phase 2;
      * `cards.pictures`): id, alt, size and group, never the bytes. Absent on a
@@ -279205,6 +279750,12 @@ ${FRAME_KEYBOARD_SCRIPT}
     source: object({
       branch: string(),
       behind: number().int().min(0),
+      /**
+       * How many local patches the copy carries (docs/local-patches.md), so
+       * the row can say the update re-applies them. Absent for a copy with
+       * no queue, and from an older core.
+       */
+      patches: number().int().min(0).optional(),
       held: _enum(["edited", "ahead"]).optional()
     }).optional(),
     /**
@@ -291126,6 +291677,7 @@ details[open]::details-content {
   --hot-glow: rgba(255, 148, 66, 0.35);
   --warn: #ffa257; /* attention, pace behind — ember */
   --warn-dim: rgba(255, 162, 87, 0.14);
+  --card-age-band: #443a00; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger: #ff6b52; /* lava — errors, exhausted quota (hot family, redder) */
   --danger-dim: rgba(255, 107, 82, 0.12);
   --captain: #b99aff; /* violet — the captain's own activity */
@@ -291174,6 +291726,7 @@ details[open]::details-content {
   --hot-glow: rgba(217, 122, 31, 0.28);
   --warn: #d97a1f;
   --warn-dim: rgba(217, 122, 31, 0.12);
+  --card-age-band: #ecd88b; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger: #cf4a2e;
   --danger-dim: rgba(207, 74, 46, 0.1);
   --captain: #7254c9;

@@ -34932,6 +34932,9 @@
             "createdAt": {
               "type": "number"
             },
+            "updatedAt": {
+              "type": "number"
+            },
             "pictures": {
               "type": "array",
               "items": {
@@ -36975,6 +36978,9 @@
                 ]
               },
               "createdAt": {
+                "type": "number"
+              },
+              "updatedAt": {
                 "type": "number"
               },
               "pictures": {
@@ -173425,6 +173431,9 @@
               ]
             },
             "createdAt": {
+              "type": "number"
+            },
+            "updatedAt": {
               "type": "number"
             },
             "pictures": {

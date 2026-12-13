@@ -611,6 +611,7 @@
 "cardAfterMergeDoerFirstmate" = "Dein erster Offizier erledigt das in der App; kein Crewmitglied startet";
 "cardAfterMergeLead" = "Nach dem Zusammenführen startet die Crew";
 "cardAfterMergeUses" = "Dein eigener Klick auf Zusammenführen erlaubt ihm die Nutzung von: %1$@";
+"cardAgeJustNow" = "gerade eben";
 "cardAnnotationKeys" = "Enter merkt vor · %1$@ merkt vor und sendet · Esc schließt, wenn leer";
 "cardAnswerDone" = "Fertig";
 "cardAnswerDoneRest" = "Fertig · schließt %1$@ als beantwortet; die Antwort bleibt im Protokoll";

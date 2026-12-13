@@ -16,6 +16,25 @@
     "many": "Empieza cuando {keys} también se fusionen",
     "other": "Empieza cuando {keys} también se fusionen"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "hace {count} día",
+    "many": "hace {count} de días",
+    "other": "hace {count} días"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "hace {count} h",
+    "many": "hace {count} h",
+    "other": "hace {count} h"
+  },
+  "cardAgeJustNow": "justo ahora",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "hace {count} min",
+    "many": "hace {count} min",
+    "other": "hace {count} min"
+  },
   "cardAnnotationKeys": "Enter pone en cola · {sendKey} pone en cola y envía · Esc cierra si está vacío",
   "cardAnswerDone": "Hecho",
   "cardAnswerDoneRest": "Hecho · cierra {key} como respondida; la respuesta queda en su registro",

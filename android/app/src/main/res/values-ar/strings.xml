@@ -870,6 +870,31 @@
         <item quantity="many">تبدأ بعد دمج %2$s أيضًا</item>
         <item quantity="other">تبدأ بعد دمج %2$s أيضًا</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="zero">قبل %1$s يوم</item>
+        <item quantity="one">قبل %1$s يوم</item>
+        <item quantity="two">قبل %1$s يومين</item>
+        <item quantity="few">قبل %1$s أيام</item>
+        <item quantity="many">قبل %1$s يومًا</item>
+        <item quantity="other">قبل %1$s يوم</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="zero">قبل %1$s ساعة</item>
+        <item quantity="one">قبل %1$s ساعة</item>
+        <item quantity="two">قبل %1$s ساعتين</item>
+        <item quantity="few">قبل %1$s ساعات</item>
+        <item quantity="many">قبل %1$s ساعةً</item>
+        <item quantity="other">قبل %1$s ساعة</item>
+    </plurals>
+    <string name="cardAgeJustNow">قبل لحظات</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="zero">قبل %1$s دقيقة</item>
+        <item quantity="one">قبل %1$s دقيقة</item>
+        <item quantity="two">قبل %1$s دقيقتين</item>
+        <item quantity="few">قبل %1$s دقائق</item>
+        <item quantity="many">قبل %1$s دقيقةً</item>
+        <item quantity="other">قبل %1$s دقيقة</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter يضيف إلى القائمة · %1$s يضيف ويرسل · Esc يغلق عندما يكون فارغًا</string>
     <string name="cardAnswerDone">تم</string>
     <string name="cardAnswerDoneRest">تم · يغلق %1$s بوصفها مُجابة؛ تبقى الإجابة في سجلها</string>

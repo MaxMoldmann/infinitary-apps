@@ -710,6 +710,16 @@
     <plurals name="cardAfterMergeWait">
         <item quantity="other">%2$s もマージされたら開始します</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="other">%1$s日前</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="other">%1$s時間前</item>
+    </plurals>
+    <string name="cardAgeJustNow">たった今</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="other">%1$s分前</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter で追加 · %1$s で追加して送信 · 空のとき Esc で閉じる</string>
     <string name="cardAnswerDone">完了</string>
     <string name="cardAnswerDoneRest">完了 · %1$s を回答済みとして閉じます。回答は記録に残ります</string>

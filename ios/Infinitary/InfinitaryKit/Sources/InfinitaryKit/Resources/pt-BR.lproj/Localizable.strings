@@ -611,6 +611,7 @@
 "cardAfterMergeDoerFirstmate" = "Seu imediato faz isso no app; nenhum tripulante inicia";
 "cardAfterMergeLead" = "Depois da mesclagem, a tripulação inicia";
 "cardAfterMergeUses" = "Seu próprio clique em mesclar permite que ele use: %1$@";
+"cardAgeJustNow" = "agora mesmo";
 "cardAnnotationKeys" = "Enter põe na fila · %1$@ põe na fila e envia · Esc fecha quando vazio";
 "cardAnswerDone" = "Concluído";
 "cardAnswerDoneRest" = "Concluído · encerra %1$@ como respondida; a resposta fica no registro dela";

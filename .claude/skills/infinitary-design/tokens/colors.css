@@ -25,6 +25,7 @@
   --hot-glow:rgba(255,148,66,0.35);
   --warn:#ffa257;      /* attention, pace behind — ember */
   --warn-dim:rgba(255,162,87,0.14);
+  --card-age-band:#443a00; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger:#ff6b52;    /* lava — errors, exhausted quota (hot family, redder) */
   --danger-dim:rgba(255,107,82,0.12);
   --captain:#b99aff;   /* violet — the captain's own activity */
@@ -72,6 +73,7 @@
   --hot-glow:rgba(217,122,31,0.28);
   --warn:#d97a1f;
   --warn-dim:rgba(217,122,31,0.12);
+  --card-age-band:#ecd88b; /* the dark yellow a card's head turns to as the card ages (design skill, components/cards/ResponseCard.prompt.md) */
   --danger:#cf4a2e;
   --danger-dim:rgba(207,74,46,0.10);
   --captain:#7254c9;

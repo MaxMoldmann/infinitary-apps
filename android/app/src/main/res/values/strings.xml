@@ -742,6 +742,19 @@
         <item quantity="one">Starts once %2$s merges too</item>
         <item quantity="other">Starts once %2$s merge too</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">%1$s hr ago</item>
+        <item quantity="other">%1$s hr ago</item>
+    </plurals>
+    <string name="cardAgeJustNow">just now</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">%1$s min ago</item>
+        <item quantity="other">%1$s min ago</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter queues · %1$s queues and sends · Esc closes when empty</string>
     <string name="cardAnswerDone">Done</string>
     <string name="cardAnswerDoneRest">Done · closes %1$s as answered; the answer stays on its record</string>
