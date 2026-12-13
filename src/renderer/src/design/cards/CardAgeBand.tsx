@@ -7,7 +7,7 @@ import { cardAgeFill, cardAgeWords } from "./cardAge";
 /**
  * The card's head, worn as its age band (`cardAge`): the kind's chip, the
  * words after it and the corner's controls on one fill, which is the card's
- * own colour for the first hour and the dark yellow by three days. The band
+ * own colour for the first 15 minutes and the dark yellow by three days. The band
  * holds the minute, so only this row redraws as a card ages, never the card's
  * body under it.
  */

@@ -13,10 +13,12 @@ describe("a card's age band", () => {
   const HOUR = 60 * 60 * 1000;
   const DAY = 24 * HOUR;
 
-  it("keeps the card's own colour through its first hour", () => {
+  // The captain asked for the flat start to be 15 minutes rather than an hour.
+  it("keeps the card's own colour for its first 15 minutes", () => {
+    expect(CARD_AGE_FLAT_MS).toBe(15 * 60 * 1000);
     expect(cardAgeFill(0)).toBe(0);
-    expect(cardAgeFill(HOUR - 1)).toBe(0);
-    expect(cardAgeFill(HOUR)).toBe(0);
+    expect(cardAgeFill(CARD_AGE_FLAT_MS - 1)).toBe(0);
+    expect(cardAgeFill(CARD_AGE_FLAT_MS)).toBe(0);
   });
 
   it("is the whole dark yellow at three days and stays there", () => {

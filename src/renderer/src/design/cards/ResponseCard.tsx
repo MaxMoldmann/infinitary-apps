@@ -58,7 +58,7 @@ export type ResponseCardProps = {
   /**
    * When the card's shown version was written: the head is then the card's
    * age band (`cardAge.ts`), which keeps the card's own colour for the first
-   * hour and turns to the dark yellow by three days. Absent on a view that
+   * 15 minutes and turns to the dark yellow by three days. Absent on a view that
    * is no card of any kind, such as the conversation and a task's record.
    */
   ageAt?: number;
@@ -342,7 +342,11 @@ export function ResponseCard({
                 display: "flex",
                 alignItems: "flex-start",
                 gap: HEAD_GAP,
-                padding: "14px 12px 0 20px",
+                // The wash covers the head's line and reaches 6 points under it,
+                // so a card's age shows a little further into the card (the
+                // captain: "make the colored card bands extend a little more
+                // (e.g. 6 points)").
+                padding: "14px 12px 6px 20px",
                 flexShrink: 0,
               }}
             >
