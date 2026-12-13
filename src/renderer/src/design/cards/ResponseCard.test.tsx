@@ -80,6 +80,31 @@ describe("ResponseCard chrome", () => {
     );
   });
 
+  // INA-38's approved plan, part lift-model-chip: the key, the meta line and
+  // the place are one group and the chip ends it, which is the order the head
+  // keeps until a window measures that the words wrap and lifts the chip to
+  // its first row (tests/browser/card-head-narrow.test.tsx).
+  it("ends the words' row with the model chip, and lifts none before a window measures", () => {
+    const html = renderToStaticMarkup(
+      <ResponseCard
+        kind="decision"
+        title="Footer fixed"
+        taskKey={<span data-task-key="SCR-7">SCR-7</span>}
+        meta="Fix the footer links"
+        place="on Mac mini"
+        model="GPT-6 Sol"
+        ageAt={Date.now()}
+      >
+        Done.
+      </ResponseCard>,
+    );
+    expect(html.indexOf("data-card-words")).toBeGreaterThan(-1);
+    expect(html.indexOf("data-card-words")).toBeLessThan(html.indexOf("data-card-key"));
+    expect(html.indexOf("data-card-meta")).toBeLessThan(html.indexOf("data-card-place"));
+    expect(html.indexOf("data-card-place")).toBeLessThan(html.indexOf("data-model-chip"));
+    expect(html).not.toContain("data-card-head-lift");
+  });
+
   it("leads the head with the task's key when the card is about a task, and draws none otherwise (INF-358)", () => {
     const title = "Fix the footer links on the pricing page";
     const keyed = renderToStaticMarkup(
