@@ -579,6 +579,60 @@
       <string>Empieza cuando %2$@ también se fusionen</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>hace %1$ld día</string>
+      <key>many</key>
+      <string>hace %1$ld de días</string>
+      <key>other</key>
+      <string>hace %1$ld días</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>hace %1$ld h</string>
+      <key>many</key>
+      <string>hace %1$ld h</string>
+      <key>other</key>
+      <string>hace %1$ld h</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>hace %1$ld min</string>
+      <key>many</key>
+      <string>hace %1$ld min</string>
+      <key>other</key>
+      <string>hace %1$ld min</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

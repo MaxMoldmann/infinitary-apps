@@ -14,6 +14,19 @@
     "plural": "count",
     "other": "等 {keys} 也合并后开始"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "other": "{count} 天前"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "other": "{count} 小时前"
+  },
+  "cardAgeJustNow": "刚刚",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "other": "{count} 分钟前"
+  },
   "cardAnnotationKeys": "Enter 加入队列 · {sendKey} 加入队列并发送 · 为空时按 Esc 关闭",
   "cardAnswerDone": "完成",
   "cardAnswerDoneRest": "完成 · 将 {key} 关闭为已回答；回答会保留在它的记录中",

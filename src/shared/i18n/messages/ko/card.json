@@ -14,6 +14,19 @@
     "plural": "count",
     "other": "{keys}도 병합되면 시작해요"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "other": "{count}일 전"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "other": "{count}시간 전"
+  },
+  "cardAgeJustNow": "방금",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "other": "{count}분 전"
+  },
   "cardAnnotationKeys": "Enter 대기열에 추가 · {sendKey} 추가하고 보내기 · 비어 있으면 Esc로 닫기",
   "cardAnswerDone": "완료",
   "cardAnswerDoneRest": "완료 · {key}을(를) 답변됨으로 닫아요. 답변은 기록에 남아요",
