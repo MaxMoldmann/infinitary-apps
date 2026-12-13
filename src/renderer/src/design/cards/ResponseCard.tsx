@@ -390,6 +390,26 @@ export function ResponseCard({
                   </span>
                 )}
                 {headExtra}
+                {/* The card's age stays on the head's top row, right after the
+                    chips: it used to close the meta line, which moves under them
+                    whole, so a wrapped head pushed the age onto its second row
+                    (the captain: "always show the age of the card text on the
+                    top even when the band is wrapped into 2 lines"). */}
+                {ageAt !== undefined && (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      flexShrink: 0,
+                      whiteSpace: "nowrap",
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "var(--text-xs)",
+                      color: "var(--card-head-ink, var(--fg-3))",
+                    }}
+                  >
+                    <CardAgeWords at={ageAt} />
+                  </span>
+                )}
                 {findField ? (
                   <span style={{ display: "flex", alignItems: "center", minWidth: 0, flex: 1 }}>
                     {findField}
@@ -462,8 +482,6 @@ export function ResponseCard({
                               {meta}
                             </span>
                           )}
-                          {meta && ageAt !== undefined && <span aria-hidden="true">·</span>}
-                          {ageAt !== undefined && <CardAgeWords at={ageAt} />}
                           {place && (
                             <span
                               data-card-place=""
@@ -475,7 +493,7 @@ export function ResponseCard({
                                 ...(model ? beforeChip : {}),
                               }}
                             >
-                              {meta || ageAt !== undefined ? `· ${place}` : place}
+                              {meta ? `· ${place}` : place}
                             </span>
                           )}
                         </span>
