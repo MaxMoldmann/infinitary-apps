@@ -1,7 +1,7 @@
 import { ENDED_CHIP_LABEL } from "@shared/endedCard";
 import * as m from "@shared/i18n/messages.generated";
 import type React from "react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Badge, type BadgeTone } from "../core/Badge";
 import { ICON_BUTTON_SIZE } from "../core/IconButton";
 import { ModelChip } from "../core/ModelChip";
@@ -256,6 +256,9 @@ const HEAD_GAP = 10;
  */
 const beforeChip: React.CSSProperties = { marginInlineEnd: `calc(${HEAD_GAP}px - 1ch)` };
 
+/** A row's parts measured to the subpixel can miss a fit that a whole point makes. */
+const FIT_SLACK = 0.5;
+
 export function ResponseCard({
   kind = "note",
   kindChip = true,
@@ -302,6 +305,10 @@ export function ResponseCard({
   const asideRoom = aside ? `calc(20px + ${aside.width}px + var(--space-4))` : "20px";
   const middleRef = useRef<HTMLDivElement>(null);
   useScrolledUnder(middleRef);
+  const [headLine, lifted] = useHeadLift(Boolean(model));
+  // The chip follows the words wherever they end, unless it rides the head's
+  // first row instead, where nothing follows it on the words' row.
+  const chipAfterWords = Boolean(model) && !lifted;
   return (
     <section
       data-response-card=""
@@ -356,6 +363,7 @@ export function ResponseCard({
                   `components/cards/ResponseCard.prompt.md`, the model chip). */}
               <div
                 data-card-head-line=""
+                ref={headLine}
                 style={{
                   display: "flex",
                   flexWrap: "wrap",
@@ -415,92 +423,117 @@ export function ResponseCard({
                     {findField}
                   </span>
                 ) : (
-                  (taskKey || meta || place || model) && (
-                    // The meta line and the model chip share the room after the
-                    // chips. The line asks for the key, the place and the chip
-                    // whole; the meta words ask for nothing and take what is left,
-                    // so a long meta line (a task's title) truncates with an
-                    // ellipsis, and it is the one that gives way. When even the
-                    // key and the chip do not fit beside the chips, the whole line
-                    // moves under them; on a line of its own too narrow for both,
-                    // the chip moves under the key, wrapping inside itself only
-                    // when its name is longer than all the room there is.
-                    <span
-                      style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        alignItems: "center",
-                        columnGap: "1ch",
-                        rowGap: "var(--space-1)",
-                        fontFamily: "var(--font-mono)",
-                        fontSize: "var(--text-xs)",
-                        minWidth: 0,
-                        flex: "1 1 auto",
-                      }}
-                    >
-                      {(taskKey || meta || place) && (
-                        // The task's key leads the line and keeps its whole width;
-                        // where the task runs reads right after the meta line, in
-                        // its voice, "Fix the footer · on Mac mini": the meta line
-                        // gives way first, and the place keeps its words unless
-                        // they are longer than all the room there is. Its parts are
-                        // the line's own items, so the chip can follow the meta
-                        // words wherever they end.
-                        <span
-                          style={{
-                            display: "contents",
-                            color: "var(--card-head-ink, var(--fg-3))",
-                            whiteSpace: "nowrap",
-                          }}
-                        >
-                          {taskKey && (
-                            <span
-                              data-card-key=""
-                              style={{
-                                flexShrink: 0,
-                                display: "inline-flex",
-                                ...(model && !meta && !place ? beforeChip : {}),
-                              }}
-                            >
-                              {taskKey}
-                            </span>
-                          )}
-                          {taskKey && meta && <span aria-hidden="true">·</span>}
-                          {meta && (
-                            <span
-                              data-card-meta=""
-                              style={{
-                                width: typeof metadata === "object" ? "max-content" : 0,
-                                flexGrow: 1,
-                                maxWidth: "max-content",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                minWidth: 0,
-                                ...(model && !place ? beforeChip : {}),
-                              }}
-                            >
-                              {meta}
-                            </span>
-                          )}
-                          {place && (
-                            <span
-                              data-card-place=""
-                              style={{
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                flexShrink: 0,
-                                maxWidth: "100%",
-                                ...(model ? beforeChip : {}),
-                              }}
-                            >
-                              {meta ? `· ${place}` : place}
-                            </span>
-                          )}
-                        </span>
-                      )}
-                      {model && <ModelChip label={model} />}
-                    </span>
-                  )
+                  <>
+                    {lifted && model && (
+                      // The head's first row has room beside the kind and the
+                      // age, so the chip takes its right content edge there,
+                      // level with the corner's buttons, and the words start
+                      // the row under it (design skill
+                      // `components/cards/ResponseCard.prompt.md`, the model
+                      // chip).
+                      <span
+                        data-card-head-lift=""
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          flexShrink: 0,
+                          minWidth: 0,
+                          marginInlineStart: "auto",
+                        }}
+                      >
+                        <ModelChip label={model} />
+                      </span>
+                    )}
+                    {(taskKey || meta || place || model) && (
+                      // The meta line and the model chip share the room after the
+                      // chips. The line asks for the key, the place and the chip
+                      // whole; the meta words ask for nothing and take what is left,
+                      // so a long meta line (a task's title) truncates with an
+                      // ellipsis, and it is the one that gives way. When even the
+                      // key and the chip do not fit beside the chips, the whole line
+                      // moves under them; on a line of its own too narrow for both,
+                      // the chip moves under the key, wrapping inside itself only
+                      // when its name is longer than all the room there is.
+                      <span
+                        data-card-words=""
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          columnGap: "1ch",
+                          rowGap: "var(--space-1)",
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "var(--text-xs)",
+                          minWidth: 0,
+                          // A chip that rode the head's first row leaves the
+                          // words the row under it, whole.
+                          flex: lifted ? "1 1 100%" : "1 1 auto",
+                        }}
+                      >
+                        {(taskKey || meta || place) && (
+                          // The task's key leads the line and keeps its whole width;
+                          // where the task runs reads right after the meta line, in
+                          // its voice, "Fix the footer · on Mac mini": the meta line
+                          // gives way first, and the place keeps its words unless
+                          // they are longer than all the room there is. Its parts are
+                          // the line's own items, so the chip can follow the meta
+                          // words wherever they end.
+                          <span
+                            style={{
+                              display: "contents",
+                              color: "var(--card-head-ink, var(--fg-3))",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            {taskKey && (
+                              <span
+                                data-card-key=""
+                                style={{
+                                  flexShrink: 0,
+                                  display: "inline-flex",
+                                  ...(chipAfterWords && !meta && !place ? beforeChip : {}),
+                                }}
+                              >
+                                {taskKey}
+                              </span>
+                            )}
+                            {taskKey && meta && <span aria-hidden="true">·</span>}
+                            {meta && (
+                              <span
+                                data-card-meta=""
+                                style={{
+                                  width: typeof metadata === "object" ? "max-content" : 0,
+                                  flexGrow: 1,
+                                  maxWidth: "max-content",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  minWidth: 0,
+                                  ...(chipAfterWords && !place ? beforeChip : {}),
+                                }}
+                              >
+                                {meta}
+                              </span>
+                            )}
+                            {place && (
+                              <span
+                                data-card-place=""
+                                style={{
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  flexShrink: 0,
+                                  maxWidth: "100%",
+                                  ...(chipAfterWords ? beforeChip : {}),
+                                }}
+                              >
+                                {meta ? `· ${place}` : place}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                        {!lifted && model && <ModelChip label={model} />}
+                      </span>
+                    )}
+                  </>
                 )}
               </div>
               {corner ? (
@@ -738,4 +771,99 @@ function useScrolledUnder(ref: React.RefObject<HTMLDivElement | null>) {
       middle.removeEventListener("scroll", mark);
     };
   });
+}
+
+/**
+ * Whether the head lifts its model chip to the first row, and the ref that
+ * measures it: the chip rides there when the words have to move under the
+ * kind and the age, and the chip still fits beside them at the row's right
+ * content edge. The parts' own widths decide it, never the row the chip is
+ * drawn on, so a lifted chip cannot make the head look unwrapped and drop
+ * itself back (design skill `components/cards/ResponseCard.prompt.md`, the
+ * model chip). A view that is no card, or one whose author ran on no model,
+ * draws no chip and lifts nothing.
+ */
+function useHeadLift(report: boolean): [React.RefObject<HTMLDivElement | null>, boolean] {
+  const line = useRef<HTMLDivElement>(null);
+  const [lifted, setLifted] = useState(false);
+  // A card draws its head afresh on every render - a reply, a live read, a
+  // face that arrives - so the parts are measured again each time, as the
+  // middle's scroll mark is (useScrolledUnder).
+  useLayoutEffect(() => {
+    const node = line.current;
+    if (!node || !report) {
+      setLifted(false);
+      return;
+    }
+    let live = true;
+    const decide = () => {
+      if (live) setLifted(headLiftsChip(node));
+    };
+    decide();
+    const observer = new ResizeObserver(decide);
+    observer.observe(node);
+    // The age's own words change with time, and a face that arrives after
+    // the first layout changes the words' widths; both move the fit.
+    const age = node.querySelector<HTMLElement>("[data-card-age-words]");
+    if (age) observer.observe(age);
+    const fonts = document.fonts;
+    fonts?.addEventListener("loadingdone", decide);
+    void fonts?.ready.then(decide);
+    return () => {
+      live = false;
+      observer.disconnect();
+      fonts?.removeEventListener("loadingdone", decide);
+    };
+  });
+  return [line, lifted];
+}
+
+/** The head's parts, measured: the room beside the kind and the age, and what the words and the chip need. */
+function headLiftsChip(line: HTMLElement): boolean {
+  const words = line.querySelector<HTMLElement>("[data-card-words]");
+  const chip = line.querySelector<HTMLElement>("[data-model-chip]");
+  const age = line.querySelector<HTMLElement>("[data-card-age-words]");
+  if (!words || !chip || !age) return false;
+  const room = line.clientWidth;
+  // The age closes the chips' row: the Review finding and Quick answer marks
+  // sit before it, so its right edge is the row's end.
+  const chipsEnd = age.getBoundingClientRect().right - line.getBoundingClientRect().left;
+  const chipWidth = chip.getBoundingClientRect().width;
+  const gap = Number.parseFloat(getComputedStyle(words).columnGap) || 0;
+  const oneLine = chipsEnd + HEAD_GAP + wordsNeedOnOneLine(words) + gap + chipWidth;
+  const topRow = chipsEnd + HEAD_GAP + chipWidth;
+  // Wrapped, and the chip fits the first row: it rides there. A head that
+  // fits on one line keeps the words' order, and one whose first row has no
+  // room keeps the chip after the words on the row under it.
+  return oneLine > room + FIT_SLACK && topRow <= room + FIT_SLACK;
+}
+
+/**
+ * The width the words ask of the head's row before it is drawn: the group
+ * laid out at its widest, with the chip set aside, then given back before
+ * the frame draws. The meta line gives way by its own zero width, so it adds
+ * nothing to what the row must hold, while the chip is what a row without it
+ * would be measured short of.
+ */
+function wordsNeedOnOneLine(words: HTMLElement): number {
+  const chip = words.querySelector<HTMLElement>("[data-model-chip]");
+  const saved: Array<{ node: HTMLElement; property: string; value: string; priority: string }> = [];
+  const put = (node: HTMLElement, property: string, value: string) => {
+    saved.push({
+      node,
+      property,
+      value: node.style.getPropertyValue(property),
+      priority: node.style.getPropertyPriority(property),
+    });
+    node.style.setProperty(property, value);
+  };
+  if (chip) put(chip, "display", "none");
+  put(words, "flex", "0 0 auto");
+  put(words, "width", "max-content");
+  const width = words.getBoundingClientRect().width;
+  for (const { node, property, value, priority } of saved.reverse()) {
+    if (value) node.style.setProperty(property, value, priority);
+    else node.style.removeProperty(property);
+  }
+  return width;
 }
