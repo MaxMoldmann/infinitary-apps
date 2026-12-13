@@ -48,10 +48,10 @@ export function CardHeadBand({
 }
 
 /**
- * The card's age in words, right after the words before it on the head
- * ("first mate · 3 days ago"; the captain: "the age can be printed in words
- * as well right after the first mate text"). Its exact time shows on rest, as
- * every other age in the app does.
+ * The card's age in words, on the head's top row right after the chips, where
+ * it stays when what follows moves under them (the captain: "always show the
+ * age of the card text on the top even when the band is wrapped into 2
+ * lines"). Its exact time shows on rest, as every other age in the app does.
  */
 export function CardAgeWords({ at }: { at: number }) {
   const now = useMinute();
