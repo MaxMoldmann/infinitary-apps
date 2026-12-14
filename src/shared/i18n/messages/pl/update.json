@@ -49,6 +49,15 @@
   "updateSourceNotAsked": "Infinitary nie udało się przekazać aktualizacji, więc nic się nie zmieniło.",
   "updateSourceNotMoved": "Ta kopia nie mogła przejść do wersji {to}, więc została na wersji {from}.",
   "updateSourceNothingToTake": "Nie ma teraz aktualizacji, którą ta kopia mogłaby przyjąć.",
+  "updateSourcePatchStopped": "{item} nie dało się zastosować w {files}, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby {intent}.",
+  "updateSourcePatchUnproven": "{item} zastosowano, ale jego sprawdzenie nie przeszło, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "Ta kopia niesie {count} lokalny patch, który zastosuje ponownie po aktualizacji.",
+    "few": "Ta kopia niesie {count} lokalne patche, które zastosuje ponownie po aktualizacji.",
+    "many": "Ta kopia niesie {count} lokalnych patchy, które zastosuje ponownie po aktualizacji.",
+    "other": "Ta kopia niesie {count} lokalnego patcha, które zastosuje ponownie po aktualizacji."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "Gałąź {branch} nadal ma {count} nowszy commit, aż do {commit}.",

@@ -171,8 +171,8 @@ describe("the declared heavy-run line through its native command", () => {
       await expect
         .poll(() => line.snapshot().runs.map((row) => [row.taskId, row.state, row.reason ?? null]))
         .toEqual([
-          ["first","running",null],
-          ["second","waiting","pressure"],
+          ["first", "running", null],
+          ["second", "waiting", "pressure"],
         ]);
       expect(second.output()).toBe("");
       // Re-typed: with nothing admitted, one run may start during a warning, so

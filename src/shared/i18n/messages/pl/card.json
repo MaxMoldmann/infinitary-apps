@@ -17,6 +17,28 @@
     "many": "Ruszy, gdy scalone zostaną też zadania {keys}",
     "other": "Ruszy, gdy scalone zostaną też zadania {keys}"
   },
+  "cardAgeDays": {
+    "plural": "count",
+    "one": "{count} dzień temu",
+    "few": "{count} dni temu",
+    "many": "{count} dni temu",
+    "other": "{count} dnia temu"
+  },
+  "cardAgeHours": {
+    "plural": "count",
+    "one": "{count} godz. temu",
+    "few": "{count} godz. temu",
+    "many": "{count} godz. temu",
+    "other": "{count} godz. temu"
+  },
+  "cardAgeJustNow": "przed chwilą",
+  "cardAgeMinutes": {
+    "plural": "count",
+    "one": "{count} min temu",
+    "few": "{count} min temu",
+    "many": "{count} min temu",
+    "other": "{count} min temu"
+  },
   "cardAnnotationKeys": "Enter dodaje do kolejki · {sendKey} dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste",
   "cardAnswerDone": "Gotowe",
   "cardAnswerDoneRest": "Gotowe · zamyka zadanie {key} jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku",

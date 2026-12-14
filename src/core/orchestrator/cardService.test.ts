@@ -772,7 +772,10 @@ describe("CardService", () => {
         checks: { ...checks, items: [{ name: "unit-tests", state: "success" }] },
       });
       expect(facts).toHaveBeenCalledTimes(1);
-      const words = currentCheckSummary(tasks.get("builder")!.delivery!)!.words;
+      const delivery = tasks.get("builder")?.delivery;
+      if (!delivery) throw new Error("the builder's delivery is missing");
+      const words = currentCheckSummary(delivery)?.words;
+      if (!words) throw new Error("the builder's check summary has no words");
       for (const card of savedAndShown()) {
         expect(card?.body).toContain(words);
         expect(card?.body).toContain(`observed at ${now}`);

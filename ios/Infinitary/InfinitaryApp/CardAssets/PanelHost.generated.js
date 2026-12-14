@@ -25091,6 +25091,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `قبل ${count} يوم`;
         }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `před ${count} dnem`;
+          case "few":
+            return `před ${count} dny`;
+          case "many":
+            return `před ${count} dne`;
+          default:
+            return `před ${count} dny`;
+        }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
@@ -25125,6 +25136,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         switch (pluralCategory(input2.count)) {
           default:
             return `${count}일 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} dzień temu`;
+          case "few":
+            return `${count} dni temu`;
+          case "many":
+            return `${count} dni temu`;
+          default:
+            return `${count} dnia temu`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
@@ -25201,6 +25223,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `قبل ${count} ساعة`;
         }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `před ${count} h`;
+          case "few":
+            return `před ${count} h`;
+          case "many":
+            return `před ${count} h`;
+          default:
+            return `před ${count} h`;
+        }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
@@ -25235,6 +25268,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         switch (pluralCategory(input2.count)) {
           default:
             return `${count}시간 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} godz. temu`;
+          case "few":
+            return `${count} godz. temu`;
+          case "many":
+            return `${count} godz. temu`;
+          default:
+            return `${count} godz. temu`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
@@ -25297,6 +25341,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `قبل لحظات`;
+      case "cs":
+        return `právě teď`;
       case "de":
         return `gerade eben`;
       case "es":
@@ -25307,6 +25353,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `たった今`;
       case "ko":
         return `방금`;
+      case "pl":
+        return `przed chwilą`;
       case "pt-BR":
         return `agora mesmo`;
       case "ru":
@@ -25342,6 +25390,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `قبل ${count} دقيقة`;
         }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `před ${count} min`;
+          case "few":
+            return `před ${count} min`;
+          case "many":
+            return `před ${count} min`;
+          default:
+            return `před ${count} min`;
+        }
       case "de":
         switch (pluralCategory(input2.count)) {
           case "one":
@@ -25376,6 +25435,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         switch (pluralCategory(input2.count)) {
           default:
             return `${count}분 전`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} min temu`;
+          case "few":
+            return `${count} min temu`;
+          case "many":
+            return `${count} min temu`;
+          default:
+            return `${count} min temu`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
@@ -289682,6 +289752,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `${item} لم يُطبَّق عند ${files}، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "cs":
+        return `Záplatu ${item} se nepodařilo použít v ${files}, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: ${intent}.`;
       case "de":
         return `${item} ließ sich bei ${files} nicht anwenden, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
       case "es":
@@ -289692,8 +289764,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${item} は ${files} で適用できなかったため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
       case "ko":
         return `${item}이(가) ${files}에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pl":
+        return `${item} nie dało się zastosować w ${files}, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby ${intent}.`;
       case "pt-BR":
         return `O ${item} não foi aplicado em ${files}, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "ru":
+        return `${item} не удалось применить к ${files}, поэтому эта копия вернулась к тому, что запускала. Он нужен, чтобы ${intent}.`;
       case "vi":
         return `${item} không áp dụng được ở ${files}, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
       case "zh-Hans":
@@ -289713,6 +289789,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     switch (currentLanguage()) {
       case "ar":
         return `${item} طُبِّق، لكن فحصه فشل، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل ${intent}.`;
+      case "cs":
+        return `Záplata ${item} se použila, ale neprošla kontrolou, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: ${intent}.`;
       case "de":
         return `${item} ließ sich anwenden, aber seine Prüfung ist fehlgeschlagen, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, ${intent}.`;
       case "es":
@@ -289723,8 +289801,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${item} は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは ${intent} ためのものです。`;
       case "ko":
         return `${item}이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 ${intent} 위한 것이에요.`;
+      case "pl":
+        return `${item} zastosowano, ale jego sprawdzenie nie przeszło, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby ${intent}.`;
       case "pt-BR":
         return `O ${item} foi aplicado, mas a verificação dele falhou, então esta cópia voltou ao que executava. Ele serve para ${intent}.`;
+      case "ru":
+        return `${item} применился, но его проверка не прошла, поэтому эта копия вернулась к тому, что запускала. Он нужен, чтобы ${intent}.`;
       case "vi":
         return `${item} đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để ${intent}.`;
       case "zh-Hans":
@@ -289755,6 +289837,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
           default:
             return `تحمل هذه النسخة ${count} رقعة محلية، وتطبّقها من جديد بعد التحديث.`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Tato kopie obsahuje ${count} místní záplatu, kterou po aktualizaci použije znovu.`;
+          case "few":
+            return `Tato kopie obsahuje ${count} místní záplaty, které po aktualizaci použije znovu.`;
+          case "many":
+            return `Tato kopie obsahuje ${count} místní záplaty, které po aktualizaci použije znovu.`;
+          default:
+            return `Tato kopie obsahuje ${count} místních záplat, které po aktualizaci použije znovu.`;
         }
       case "de":
         switch (pluralCategory(input2.count)) {
@@ -289791,6 +289884,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
           default:
             return `이 사본에는 로컬 패치가 ${count}개 있으며, 업데이트한 뒤 다시 적용해요.`;
         }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Ta kopia niesie ${count} lokalny patch, który zastosuje ponownie po aktualizacji.`;
+          case "few":
+            return `Ta kopia niesie ${count} lokalne patche, które zastosuje ponownie po aktualizacji.`;
+          case "many":
+            return `Ta kopia niesie ${count} lokalnych patchy, które zastosuje ponownie po aktualizacji.`;
+          default:
+            return `Ta kopia niesie ${count} lokalnego patcha, które zastosuje ponownie po aktualizacji.`;
+        }
       case "pt-BR":
         switch (pluralCategory(input2.count)) {
           case "one":
@@ -289799,6 +289903,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
             return `Esta cópia carrega ${count} de patches locais, que aplica de novo depois de atualizar.`;
           default:
             return `Esta cópia carrega ${count} patches locais, que aplica de novo depois de atualizar.`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Эта копия несёт ${count} локальный патч, который она снова применит после обновления.`;
+          case "few":
+            return `Эта копия несёт ${count} локальных патча, которые она снова применит после обновления.`;
+          case "many":
+            return `Эта копия несёт ${count} локальных патчей, которые она снова применит после обновления.`;
+          default:
+            return `Эта копия несёт ${count} локальных патча, которые она снова применит после обновления.`;
         }
       case "vi":
         switch (pluralCategory(input2.count)) {

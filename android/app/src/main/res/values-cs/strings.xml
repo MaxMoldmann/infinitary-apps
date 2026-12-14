@@ -816,6 +816,25 @@
         <item quantity="many">Spustí se, až se sloučí i %2$s</item>
         <item quantity="other">Spustí se, až se sloučí i %2$s</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">před %1$s dnem</item>
+        <item quantity="few">před %1$s dny</item>
+        <item quantity="many">před %1$s dne</item>
+        <item quantity="other">před %1$s dny</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">před %1$s h</item>
+        <item quantity="few">před %1$s h</item>
+        <item quantity="many">před %1$s h</item>
+        <item quantity="other">před %1$s h</item>
+    </plurals>
+    <string name="cardAgeJustNow">právě teď</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">před %1$s min</item>
+        <item quantity="few">před %1$s min</item>
+        <item quantity="many">před %1$s min</item>
+        <item quantity="other">před %1$s min</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter zařadí · %1$s zařadí a odešle · Esc zavře prázdné pole</string>
     <string name="cardAnswerDone">Hotovo</string>
     <string name="cardAnswerDoneRest">Hotovo · uzavře úkol %1$s jako zodpovězený; odpověď zůstane v jeho záznamu</string>
@@ -10275,6 +10294,14 @@
     <string name="updateSourceNotAsked">Aplikace Infinitary nemohla aktualizaci předat, takže se nic nezměnilo.</string>
     <string name="updateSourceNotMoved">Tato kopie se nemohla posunout na verzi %2$s, takže zůstala na verzi %1$s.</string>
     <string name="updateSourceNothingToTake">Pro tuto kopii teď není k dispozici žádná aktualizace.</string>
+    <string name="updateSourcePatchStopped">Záplatu %3$s se nepodařilo použít v %1$s, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: %2$s.</string>
+    <string name="updateSourcePatchUnproven">Záplata %2$s se použila, ale neprošla kontrolou, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">Tato kopie obsahuje %1$s místní záplatu, kterou po aktualizaci použije znovu.</item>
+        <item quantity="few">Tato kopie obsahuje %1$s místní záplaty, které po aktualizaci použije znovu.</item>
+        <item quantity="many">Tato kopie obsahuje %1$s místní záplaty, které po aktualizaci použije znovu.</item>
+        <item quantity="other">Tato kopie obsahuje %1$s místních záplat, které po aktualizaci použije znovu.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">Větev %1$s má stále %3$s novější commit, až po %2$s.</item>
         <item quantity="few">Větev %1$s má stále %3$s novější commity, až po %2$s.</item>
