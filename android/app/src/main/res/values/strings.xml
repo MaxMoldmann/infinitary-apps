@@ -9004,6 +9004,12 @@
     <string name="updateSourceNotAsked">Infinitary could not hand the update over, so nothing changed.</string>
     <string name="updateSourceNotMoved">This copy could not move forward to %2$s, so it stayed on %1$s.</string>
     <string name="updateSourceNothingToTake">There is no update this copy can take now.</string>
+    <string name="updateSourcePatchStopped">%3$s did not apply at %1$s, so this copy went back to what it ran. It is there to %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s applied, but its check failed, so this copy went back to what it ran. It is there to %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">This copy carries %1$s local patch, which it applies again after updating.</item>
+        <item quantity="other">This copy carries %1$s local patches, which it applies again after updating.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">%1$s still has %3$s newer commit, up to %2$s.</item>
         <item quantity="other">%1$s still has %3$s newer commits, up to %2$s.</item>

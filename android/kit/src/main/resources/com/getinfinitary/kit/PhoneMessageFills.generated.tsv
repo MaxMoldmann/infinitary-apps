@@ -8139,6 +8139,9 @@ updateSourceNoUpstream	branch
 updateSourceNotAsked		
 updateSourceNotMoved	from,to	
 updateSourceNothingToTake		
+updateSourcePatchStopped	files,intent,item	
+updateSourcePatchUnproven	intent,item	
+updateSourcePatches	count	count
 updateSourceStillAvailable	branch,commit,count	count
 updateSourceUpToDate	branch	
 updateStartReturned	name	

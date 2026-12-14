@@ -612,7 +612,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000003",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "updatedAt": 1795367040000
         },
         {
           "id": "card-fm-1",
@@ -650,7 +651,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000009",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "updatedAt": 1795453560000
         },
         {
           "id": "card-fm-2",
@@ -686,7 +688,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000014",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "updatedAt": 1795453740000
         }
       ],
       "strip": {
@@ -843,7 +846,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000003",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "updatedAt": 1795367040000
         },
         {
           "id": "card-fm-1",
@@ -881,7 +885,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000009",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "updatedAt": 1795453560000
         }
       ],
       "strip": {

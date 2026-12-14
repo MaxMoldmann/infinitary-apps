@@ -9578,6 +9578,14 @@
     <string name="updateSourceNotAsked">Infinitary не удалось передать обновление, поэтому ничего не изменилось.</string>
     <string name="updateSourceNotMoved">Эту копию не удалось продвинуть до версии %2$s, поэтому она осталась на версии %1$s.</string>
     <string name="updateSourceNothingToTake">Сейчас нет обновления, которое эта копия может получить.</string>
+    <string name="updateSourcePatchStopped">%3$s не удалось применить к %1$s, поэтому эта копия вернулась к тому, что запускала. Он нужен, чтобы %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s применился, но его проверка не прошла, поэтому эта копия вернулась к тому, что запускала. Он нужен, чтобы %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">Эта копия несёт %1$s локальный патч, который она снова применит после обновления.</item>
+        <item quantity="few">Эта копия несёт %1$s локальных патча, которые она снова применит после обновления.</item>
+        <item quantity="many">Эта копия несёт %1$s локальных патчей, которые она снова применит после обновления.</item>
+        <item quantity="other">Эта копия несёт %1$s локальных патча, которые она снова применит после обновления.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">В ветке %1$s всё ещё есть %3$s новый коммит, вплоть до %2$s.</item>
         <item quantity="few">В ветке %1$s всё ещё есть %3$s новых коммита, вплоть до %2$s.</item>

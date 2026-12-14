@@ -8717,6 +8717,11 @@
     <string name="updateSourceNotAsked">Infinitary không thể chuyển giao bản cập nhật, nên chưa có gì thay đổi.</string>
     <string name="updateSourceNotMoved">Bản sao này không thể tiến lên %2$s, nên vẫn ở %1$s.</string>
     <string name="updateSourceNothingToTake">Hiện không có bản cập nhật nào mà bản sao này có thể nhận.</string>
+    <string name="updateSourcePatchStopped">%3$s không áp dụng được ở %1$s, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s đã áp dụng được, nhưng bước kiểm tra của nó thất bại, nên bản sao này quay lại đúng thứ nó đang chạy. Nó tồn tại để %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="other">Bản sao này mang %1$s bản vá cục bộ, và áp dụng lại chúng sau khi cập nhật.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="other">%1$s vẫn còn %3$s commit mới hơn, tới %2$s.</item>
     </plurals>

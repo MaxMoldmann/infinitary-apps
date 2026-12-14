@@ -8717,6 +8717,11 @@
     <string name="updateSourceNotAsked">Infinitary가 업데이트를 넘기지 못해 아무것도 바뀌지 않았어요.</string>
     <string name="updateSourceNotMoved">이 사본을 %2$s(으)로 옮기지 못해 %1$s에 그대로 있어요.</string>
     <string name="updateSourceNothingToTake">지금 이 사본이 받을 수 있는 업데이트가 없어요.</string>
+    <string name="updateSourcePatchStopped">%3$s이(가) %1$s에서 적용되지 않아 이 사본은 실행하던 상태로 돌아갔어요. 이것은 %2$s 위한 것이에요.</string>
+    <string name="updateSourcePatchUnproven">%2$s이(가) 적용되었지만 확인이 실패해 이 사본은 실행하던 상태로 돌아갔어요. 이것은 %1$s 위한 것이에요.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="other">이 사본에는 로컬 패치가 %1$s개 있으며, 업데이트한 뒤 다시 적용해요.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="other">%1$s에 아직 새 커밋이 %3$s개 있어요(%2$s까지).</item>
     </plurals>

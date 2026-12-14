@@ -806,6 +806,25 @@
         <item quantity="many">Ruszy, gdy scalone zostaną też zadania %2$s</item>
         <item quantity="other">Ruszy, gdy scalone zostaną też zadania %2$s</item>
     </plurals>
+    <plurals name="cardAgeDays">
+        <item quantity="one">%1$s dzień temu</item>
+        <item quantity="few">%1$s dni temu</item>
+        <item quantity="many">%1$s dni temu</item>
+        <item quantity="other">%1$s dnia temu</item>
+    </plurals>
+    <plurals name="cardAgeHours">
+        <item quantity="one">%1$s godz. temu</item>
+        <item quantity="few">%1$s godz. temu</item>
+        <item quantity="many">%1$s godz. temu</item>
+        <item quantity="other">%1$s godz. temu</item>
+    </plurals>
+    <string name="cardAgeJustNow">przed chwilą</string>
+    <plurals name="cardAgeMinutes">
+        <item quantity="one">%1$s min temu</item>
+        <item quantity="few">%1$s min temu</item>
+        <item quantity="many">%1$s min temu</item>
+        <item quantity="other">%1$s min temu</item>
+    </plurals>
     <string name="cardAnnotationKeys">Enter dodaje do kolejki · %1$s dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste</string>
     <string name="cardAnswerDone">Gotowe</string>
     <string name="cardAnswerDoneRest">Gotowe · zamyka zadanie %1$s jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku</string>
@@ -9559,6 +9578,14 @@
     <string name="updateSourceNotAsked">Infinitary nie udało się przekazać aktualizacji, więc nic się nie zmieniło.</string>
     <string name="updateSourceNotMoved">Ta kopia nie mogła przejść do wersji %2$s, więc została na wersji %1$s.</string>
     <string name="updateSourceNothingToTake">Nie ma teraz aktualizacji, którą ta kopia mogłaby przyjąć.</string>
+    <string name="updateSourcePatchStopped">%3$s nie dało się zastosować w %1$s, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s zastosowano, ale jego sprawdzenie nie przeszło, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">Ta kopia niesie %1$s lokalny patch, który zastosuje ponownie po aktualizacji.</item>
+        <item quantity="few">Ta kopia niesie %1$s lokalne patche, które zastosuje ponownie po aktualizacji.</item>
+        <item quantity="many">Ta kopia niesie %1$s lokalnych patchy, które zastosuje ponownie po aktualizacji.</item>
+        <item quantity="other">Ta kopia niesie %1$s lokalnego patcha, które zastosuje ponownie po aktualizacji.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">Gałąź %1$s nadal ma %3$s nowszy commit, aż do %2$s.</item>
         <item quantity="few">Gałąź %1$s nadal ma %3$s nowsze commity, aż do %2$s.</item>

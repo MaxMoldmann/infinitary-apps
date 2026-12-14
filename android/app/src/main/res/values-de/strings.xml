@@ -9004,6 +9004,12 @@
     <string name="updateSourceNotAsked">Infinitary konnte das Update nicht übergeben, daher hat sich nichts geändert.</string>
     <string name="updateSourceNotMoved">Diese Kopie konnte nicht zu %2$s vorrücken und ist daher bei %1$s geblieben.</string>
     <string name="updateSourceNothingToTake">Für diese Kopie gibt es gerade kein Update, das sie übernehmen kann.</string>
+    <string name="updateSourcePatchStopped">%3$s ließ sich bei %1$s nicht anwenden, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s ließ sich anwenden, aber seine Prüfung ist fehlgeschlagen, daher ist diese Kopie zu dem zurückgekehrt, was sie ausgeführt hat. Es ist dafür da, %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">Diese Kopie trägt %1$s eigenen Patch, den sie nach der Aktualisierung erneut anwendet.</item>
+        <item quantity="other">Diese Kopie trägt %1$s eigene Patches, die sie nach der Aktualisierung erneut anwendet.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">%1$s hat noch %3$s neueren Commit, bis %2$s.</item>
         <item quantity="other">%1$s hat noch %3$s neuere Commits, bis %2$s.</item>

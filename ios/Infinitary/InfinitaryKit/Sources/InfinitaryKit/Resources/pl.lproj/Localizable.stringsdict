@@ -643,6 +643,66 @@
       <string>Ruszy, gdy scalone zostaną też zadania %2$@</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld dzień temu</string>
+      <key>few</key>
+      <string>%1$ld dni temu</string>
+      <key>many</key>
+      <string>%1$ld dni temu</string>
+      <key>other</key>
+      <string>%1$ld dnia temu</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld godz. temu</string>
+      <key>few</key>
+      <string>%1$ld godz. temu</string>
+      <key>many</key>
+      <string>%1$ld godz. temu</string>
+      <key>other</key>
+      <string>%1$ld godz. temu</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld min temu</string>
+      <key>few</key>
+      <string>%1$ld min temu</string>
+      <key>many</key>
+      <string>%1$ld min temu</string>
+      <key>other</key>
+      <string>%1$ld min temu</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -5681,6 +5741,26 @@
       <string>Gałąź %1$@ ma %3$ld nowszych commitów, aż do %2$@.</string>
       <key>other</key>
       <string>Gałąź %1$@ ma %3$ld nowszego commita, aż do %2$@.</string>
+    </dict>
+  </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Ta kopia niesie %1$ld lokalny patch, który zastosuje ponownie po aktualizacji.</string>
+      <key>few</key>
+      <string>Ta kopia niesie %1$ld lokalne patche, które zastosuje ponownie po aktualizacji.</string>
+      <key>many</key>
+      <string>Ta kopia niesie %1$ld lokalnych patchy, które zastosuje ponownie po aktualizacji.</string>
+      <key>other</key>
+      <string>Ta kopia niesie %1$ld lokalnego patcha, które zastosuje ponownie po aktualizacji.</string>
     </dict>
   </dict>
   <key>updateSourceStillAvailable</key>

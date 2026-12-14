@@ -611,6 +611,7 @@
 "cardAfterMergeDoerFirstmate" = "Zajmie się tym twój pierwszy oficer w aplikacji; żaden członek załogi nie zostanie uruchomiony";
 "cardAfterMergeLead" = "Po scaleniu załoga uruchomi";
 "cardAfterMergeUses" = "Twoje własne kliknięcie scalenia pozwala przy tym użyć: %1$@";
+"cardAgeJustNow" = "przed chwilą";
 "cardAnnotationKeys" = "Enter dodaje do kolejki · %1$@ dodaje do kolejki i wysyła · Esc zamyka, gdy pole jest puste";
 "cardAnswerDone" = "Gotowe";
 "cardAnswerDoneRest" = "Gotowe · zamyka zadanie %1$@ jako zakończone odpowiedzią; odpowiedź zostaje w jego dzienniku";
@@ -7852,6 +7853,8 @@
 "updateSourceNotAsked" = "Infinitary nie udało się przekazać aktualizacji, więc nic się nie zmieniło.";
 "updateSourceNotMoved" = "Ta kopia nie mogła przejść do wersji %2$@, więc została na wersji %1$@.";
 "updateSourceNothingToTake" = "Nie ma teraz aktualizacji, którą ta kopia mogłaby przyjąć.";
+"updateSourcePatchStopped" = "%3$@ nie dało się zastosować w %1$@, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby %2$@.";
+"updateSourcePatchUnproven" = "%2$@ zastosowano, ale jego sprawdzenie nie przeszło, więc ta kopia wróciła do tego, co uruchamiała. Element jest po to, aby %1$@.";
 "updateSourceUpToDate" = "Aktualna względem gałęzi %1$@.";
 "updateStartReturned" = "wróciło do kolejki – Infinitary na komputerze %1$@ trzeba zaktualizować, zanim będzie mogło się uruchomić; uruchomi się samo, gdy tylko to nastąpi";
 "updateStartWaits" = "%1$@ czeka na aktualizację Infinitary na komputerze %3$@. Uruchomi się samo, gdy tylko to nastąpi, i nigdy nie uruchomi się zamiast tego na komputerze %2$@.";

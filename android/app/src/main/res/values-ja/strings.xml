@@ -8717,6 +8717,11 @@
     <string name="updateSourceNotAsked">Infinitary はアップデートを引き渡せなかったため、何も変わっていません。</string>
     <string name="updateSourceNotMoved">このコピーは %2$s へ進めなかったため、%1$s のままです。</string>
     <string name="updateSourceNothingToTake">このコピーがいま取り込めるアップデートはありません。</string>
+    <string name="updateSourcePatchStopped">%3$s は %1$s で適用できなかったため、このコピーは実行していた状態に戻りました。これは %2$s ためのものです。</string>
+    <string name="updateSourcePatchUnproven">%2$s は適用されましたが、その確認に失敗したため、このコピーは実行していた状態に戻りました。これは %1$s ためのものです。</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="other">このコピーはローカルのパッチを %1$s 件持ち、更新後に再び適用します。</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="other">%1$s にはまだ新しいコミットが %3$s 件あります（%2$s まで）。</item>
     </plurals>

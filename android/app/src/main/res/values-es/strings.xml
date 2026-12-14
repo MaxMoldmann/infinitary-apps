@@ -9291,6 +9291,13 @@
     <string name="updateSourceNotAsked">Infinitary no pudo entregar la actualización, así que no cambió nada.</string>
     <string name="updateSourceNotMoved">Esta copia no pudo avanzar hasta %2$s, así que se quedó en %1$s.</string>
     <string name="updateSourceNothingToTake">Ahora no hay ninguna actualización que esta copia pueda tomar.</string>
+    <string name="updateSourcePatchStopped">%3$s no se pudo aplicar en %1$s, así que esta copia volvió a lo que ejecutaba. Sirve para %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s se aplicó, pero su comprobación falló, así que esta copia volvió a lo que ejecutaba. Sirve para %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="one">Esta copia lleva %1$s parche local, que vuelve a aplicar tras actualizarse.</item>
+        <item quantity="many">Esta copia lleva %1$s de parches locales, que vuelve a aplicar tras actualizarse.</item>
+        <item quantity="other">Esta copia lleva %1$s parches locales, que vuelve a aplicar tras actualizarse.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="one">%1$s todavía tiene %3$s confirmación más reciente, hasta %2$s.</item>
         <item quantity="many">%1$s todavía tiene %3$s de confirmaciones más recientes, hasta %2$s.</item>

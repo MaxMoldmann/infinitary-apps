@@ -8717,6 +8717,11 @@
     <string name="updateSourceNotAsked">Infinitary 無法交出這次更新，因此沒有任何變更。</string>
     <string name="updateSourceNotMoved">這份副本無法往前移到 %2$s，因此仍停在 %1$s。</string>
     <string name="updateSourceNothingToTake">這份副本現在沒有可以採用的更新。</string>
+    <string name="updateSourcePatchStopped">%3$s 在 %1$s 處無法套用，因此這份副本回到它原先執行的狀態。它是為了%2$s。</string>
+    <string name="updateSourcePatchUnproven">%2$s 已套用，但它的檢查失敗，因此這份副本回到它原先執行的狀態。它是為了%1$s。</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="other">這份副本帶有 %1$s 個本機補丁，更新後會重新套用它們。</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="other">%1$s 仍有 %3$s 個較新的提交，最新到 %2$s。</item>
     </plurals>

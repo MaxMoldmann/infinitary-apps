@@ -10152,6 +10152,16 @@
     <string name="updateSourceNotAsked">تعذّر على Infinitary تسليم التحديث، لذا لم يتغيّر شيء.</string>
     <string name="updateSourceNotMoved">تعذّر على هذه النسخة التقدّم إلى %2$s، لذا بقيت على %1$s.</string>
     <string name="updateSourceNothingToTake">لا يوجد الآن تحديث يمكن لهذه النسخة أخذه.</string>
+    <string name="updateSourcePatchStopped">%3$s لم يُطبَّق عند %1$s، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل %2$s.</string>
+    <string name="updateSourcePatchUnproven">%2$s طُبِّق، لكن فحصه فشل، لذلك عادت هذه النسخة إلى ما كانت تشغّله. وهو موجود من أجل %1$s.</string>
+    <plurals name="updateSourcePatches">
+        <item quantity="zero">تحمل هذه النسخة %1$s رقعة محلية، وتطبّقها من جديد بعد التحديث.</item>
+        <item quantity="one">تحمل هذه النسخة رقعة محلية واحدة، وتطبّقها من جديد بعد التحديث.</item>
+        <item quantity="two">تحمل هذه النسخة رقعتين محليتين، وتطبّقهما من جديد بعد التحديث.</item>
+        <item quantity="few">تحمل هذه النسخة %1$s رقعات محلية، وتطبّقها من جديد بعد التحديث.</item>
+        <item quantity="many">تحمل هذه النسخة %1$s رقعة محلية، وتطبّقها من جديد بعد التحديث.</item>
+        <item quantity="other">تحمل هذه النسخة %1$s رقعة محلية، وتطبّقها من جديد بعد التحديث.</item>
+    </plurals>
     <plurals name="updateSourceStillAvailable">
         <item quantity="zero">لا يزال في %1$s %3$s إيداع أحدث، حتى %2$s.</item>
         <item quantity="one">لا يزال في %1$s إيداع واحد أحدث، حتى %2$s.</item>
