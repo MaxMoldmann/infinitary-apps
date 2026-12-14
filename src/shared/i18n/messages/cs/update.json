@@ -90,6 +90,15 @@
   "updateSourceNotAsked": "Aplikace Infinitary nemohla aktualizaci předat, takže se nic nezměnilo.",
   "updateSourceNotMoved": "Tato kopie se nemohla posunout na verzi {to}, takže zůstala na verzi {from}.",
   "updateSourceNothingToTake": "Pro tuto kopii teď není k dispozici žádná aktualizace.",
+  "updateSourcePatchStopped": "Záplatu {item} se nepodařilo použít v {files}, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: {intent}.",
+  "updateSourcePatchUnproven": "Záplata {item} se použila, ale neprošla kontrolou, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: {intent}.",
+  "updateSourcePatches": {
+    "plural": "count",
+    "one": "Tato kopie obsahuje {count} místní záplatu, kterou po aktualizaci použije znovu.",
+    "few": "Tato kopie obsahuje {count} místní záplaty, které po aktualizaci použije znovu.",
+    "many": "Tato kopie obsahuje {count} místní záplaty, které po aktualizaci použije znovu.",
+    "other": "Tato kopie obsahuje {count} místních záplat, které po aktualizaci použije znovu."
+  },
   "updateSourceStillAvailable": {
     "plural": "count",
     "one": "Větev {branch} má stále {count} novější commit, až po {commit}.",
