@@ -653,6 +653,7 @@
 "cardAfterMergeDoerFirstmate" = "Udělá to váš první důstojník v aplikaci; žádný člen posádky se nespustí";
 "cardAfterMergeLead" = "Po sloučení posádka spustí";
 "cardAfterMergeUses" = "Vaše kliknutí na sloučení mu dovoluje použít: %1$@";
+"cardAgeJustNow" = "právě teď";
 "cardAnnotationKeys" = "Enter zařadí · %1$@ zařadí a odešle · Esc zavře prázdné pole";
 "cardAnswerDone" = "Hotovo";
 "cardAnswerDoneRest" = "Hotovo · uzavře úkol %1$@ jako zodpovězený; odpověď zůstane v jeho záznamu";
@@ -9839,6 +9840,8 @@
 "updateSourceNotAsked" = "Aplikace Infinitary nemohla aktualizaci předat, takže se nic nezměnilo.";
 "updateSourceNotMoved" = "Tato kopie se nemohla posunout na verzi %2$@, takže zůstala na verzi %1$@.";
 "updateSourceNothingToTake" = "Pro tuto kopii teď není k dispozici žádná aktualizace.";
+"updateSourcePatchStopped" = "Záplatu %3$@ se nepodařilo použít v %1$@, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: %2$@.";
+"updateSourcePatchUnproven" = "Záplata %2$@ se použila, ale neprošla kontrolou, takže se tato kopie vrátila k tomu, co na ní běželo. Je tu proto, aby: %1$@.";
 "updateSourceUpToDate" = "Aktuální stav větve %1$@.";
 "updateStartReturned" = "vráceno do fronty – nejdřív je potřeba aktualizovat Infinitary na počítači %1$@; pak se spustí samo";
 "updateStartWaits" = "%1$@ čeká na aktualizaci Infinitary na počítači %3$@. Potom se spustí sám a nikdy místo toho nepoběží na %2$@.";

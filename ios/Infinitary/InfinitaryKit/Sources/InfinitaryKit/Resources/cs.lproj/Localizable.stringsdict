@@ -683,6 +683,66 @@
       <string>Spustí se, až se sloučí i %2$@</string>
     </dict>
   </dict>
+  <key>cardAgeDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>před %1$ld dnem</string>
+      <key>few</key>
+      <string>před %1$ld dny</string>
+      <key>many</key>
+      <string>před %1$ld dne</string>
+      <key>other</key>
+      <string>před %1$ld dny</string>
+    </dict>
+  </dict>
+  <key>cardAgeHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>před %1$ld h</string>
+      <key>few</key>
+      <string>před %1$ld h</string>
+      <key>many</key>
+      <string>před %1$ld h</string>
+      <key>other</key>
+      <string>před %1$ld h</string>
+    </dict>
+  </dict>
+  <key>cardAgeMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>před %1$ld min</string>
+      <key>few</key>
+      <string>před %1$ld min</string>
+      <key>many</key>
+      <string>před %1$ld min</string>
+      <key>other</key>
+      <string>před %1$ld min</string>
+    </dict>
+  </dict>
   <key>cardAnswersDefaults</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -7201,6 +7261,26 @@
       <string>Větev %1$@ má %3$ld novějšího commitu, až po %2$@.</string>
       <key>other</key>
       <string>Větev %1$@ má %3$ld novějších commitů, až po %2$@.</string>
+    </dict>
+  </dict>
+  <key>updateSourcePatches</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Tato kopie obsahuje %1$ld místní záplatu, kterou po aktualizaci použije znovu.</string>
+      <key>few</key>
+      <string>Tato kopie obsahuje %1$ld místní záplaty, které po aktualizaci použije znovu.</string>
+      <key>many</key>
+      <string>Tato kopie obsahuje %1$ld místní záplaty, které po aktualizaci použije znovu.</string>
+      <key>other</key>
+      <string>Tato kopie obsahuje %1$ld místních záplat, které po aktualizaci použije znovu.</string>
     </dict>
   </dict>
   <key>updateSourceStillAvailable</key>
