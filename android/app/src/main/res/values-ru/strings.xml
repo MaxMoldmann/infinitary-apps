@@ -404,6 +404,10 @@
     <string name="accountsCustomApiUseProfileSizes">Использовать эти размеры</string>
     <string name="accountsCustomApiUseProfileSizesFor">Использовать эти размеры для %1$s</string>
     <string name="accountsCustomApiUseTitle">Использовать %1$s %2$s</string>
+    <string name="accountsJcodeKeyPlaceholder">вставьте ключ API</string>
+    <string name="accountsJcodeKeyPrompt">Вставьте ключ API OpenRouter.</string>
+    <string name="accountsJcodeKeyRequired">Для подключения нужен ключ API OpenRouter.</string>
+    <string name="accountsJcodeSignInCancelled">Вход в OpenRouter отменён.</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go не нашёл активного тарифа Go для этого ключа.</string>
     <string name="accountsSavedResetBusy">Infinitary уже использует сохранённый сброс для аккаунта %1$s. Дождитесь завершения.</string>

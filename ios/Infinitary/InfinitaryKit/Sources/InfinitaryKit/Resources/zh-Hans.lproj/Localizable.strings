@@ -365,6 +365,10 @@
 "accountsCustomApiUseProfileSizes" = "使用这些大小";
 "accountsCustomApiUseProfileSizesFor" = "为 %1$@ 使用这些大小";
 "accountsCustomApiUseTitle" = "%2$@使用 %1$@";
+"accountsJcodeKeyPlaceholder" = "粘贴 API 密钥";
+"accountsJcodeKeyPrompt" = "粘贴你的 OpenRouter API 密钥。";
+"accountsJcodeKeyRequired" = "连接需要 OpenRouter API 密钥。";
+"accountsJcodeSignInCancelled" = "OpenRouter 登录已取消。";
 "accountsPanelPlace" = "账户 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 没有找到这个密钥的有效 Go 套餐。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已保存的重置。请等待它完成。";

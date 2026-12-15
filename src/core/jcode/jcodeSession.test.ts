@@ -23,13 +23,15 @@ import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTo
 /** The fake instance the session opens in the connection-loss case. */
 const fakeInstance = vi.hoisted(() => ({
   current: undefined as JcodeInstance | undefined,
+  lastHome: undefined as string | undefined,
 }));
 
 vi.mock("./jcodeInstance", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./jcodeInstance")>();
   return {
     ...actual,
-    acquireJcodeInstance: async () => {
+    acquireJcodeInstance: async (options: { home: string }) => {
+      fakeInstance.lastHome = options.home;
       if (!fakeInstance.current) throw new Error("no fake instance is set");
       return fakeInstance.current;
     },
@@ -48,10 +50,16 @@ class FakeJcodeClient extends EventEmitter {
   sent = 0;
   readonly created: { tools?: FakeTools }[] = [];
 
-  private readonly stream: { closed: boolean; wake: (() => void)[] } = {
+  private readonly stream: { closed: boolean; queue: ApiEvent[]; wake: (() => void)[] } = {
     closed: false,
+    queue: [],
     wake: [],
   };
+
+  push(event: ApiEvent): void {
+    this.stream.queue.push(event);
+    for (const wake of this.stream.wake.splice(0)) wake();
+  }
 
   async createSession(options?: { tools?: FakeTools }): Promise<{ session_id: string }> {
     this.created.push(options ?? {});
@@ -99,13 +107,19 @@ class FakeJcodeClient extends EventEmitter {
       this.stream.closed = true;
       for (const wake of this.stream.wake.splice(0)) wake();
     });
+    const next = (): Promise<IteratorResult<ApiEvent>> => {
+      const queued = this.stream.queue.shift();
+      if (queued) return Promise.resolve({ value: queued, done: false });
+      if (this.stream.closed) return Promise.resolve({ value: undefined, done: true });
+      return new Promise((resolve) => {
+        this.stream.wake.push(() => {
+          const item = this.stream.queue.shift();
+          resolve(item ? { value: item, done: false } : { value: undefined, done: true });
+        });
+      });
+    };
     return {
-      next: () =>
-        this.stream.closed
-          ? Promise.resolve({ value: undefined, done: true })
-          : new Promise((resolve) => {
-              this.stream.wake.push(() => resolve({ value: undefined, done: true }));
-            }),
+      next,
       return: () => Promise.resolve({ value: undefined, done: true }),
     };
   }
@@ -178,6 +192,35 @@ describe("the factory's refusals", () => {
     await expect(factory(true).open({ ...spec, shape: { turns: "one" } })).rejects.toThrow(
       "rolling session only",
     );
+  });
+});
+
+describe("a bound Jcode account home", () => {
+  it("opens under the account's isolated home and refuses when it has none", async () => {
+    const dir = scratchDir("jcode-unit-account-home-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    try {
+      const accountHome = join(dir, "account-home");
+      const accountFactory = createJcodeSessionFactory({
+        home: HOME,
+        enabled: () => true,
+        accountHome: (accountId) => (accountId === "acct_jcode" ? accountHome : undefined),
+      });
+      const session = await accountFactory.open(
+        crewmateSpec({ backend: "jcode", accountId: "acct_jcode" }),
+      );
+      expect(fakeInstance.lastHome).toBe(accountHome);
+      session.dispose();
+      await session.closed();
+      const missing = createJcodeSessionFactory({ home: HOME, enabled: () => true });
+      await expect(
+        missing.open(crewmateSpec({ backend: "jcode", accountId: "acct_missing" })),
+      ).rejects.toThrow(/no isolated home/);
+    } finally {
+      fakeInstance.current = undefined;
+      fakeInstance.lastHome = undefined;
+    }
   });
 });
 
@@ -319,6 +362,43 @@ describe("a daemon connection that closes under a turn", () => {
         ),
       ).toBe(true);
       expect(events.some((event) => event.type === "turn_closed")).toBe(true);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});
+
+describe("a turn's token usage", () => {
+  it("adds each token_usage event into the turn's burn once and reports it on turn_end", async () => {
+    const dir = scratchDir("jcode-unit-usage-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = {
+      client: client as unknown as JcodeClient,
+      home: dir,
+    };
+    try {
+      const spec = {
+        ...crewmateSessionSpec(
+          appPathsFor(join(dir, "app")),
+          { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: dir, model: MODEL },
+          { backend: "jcode" },
+        ),
+        tools: [],
+      };
+      const session = await factory(true).open(spec);
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      client.push({ ev: "token_usage", input: 12, output: 3 } as ApiEvent);
+      client.push({ ev: "token_usage", input: 5, output: 7 } as ApiEvent);
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await prompting;
+      const ended = events.find((event) => event.type === "turn_end");
+      expect(ended).toMatchObject({ type: "turn_end", usage: { input: 17, output: 10 } });
+      expect(events.filter((event) => event.type === "turn_end")).toHaveLength(1);
       session.dispose();
       await session.closed();
     } finally {

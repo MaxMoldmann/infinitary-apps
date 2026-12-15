@@ -365,6 +365,10 @@
 "accountsCustomApiUseProfileSizes" = "이 크기 사용";
 "accountsCustomApiUseProfileSizesFor" = "%1$@에 이 크기 사용";
 "accountsCustomApiUseTitle" = "%2$@ %1$@ 사용";
+"accountsJcodeKeyPlaceholder" = "API 키 붙여넣기";
+"accountsJcodeKeyPrompt" = "OpenRouter API 키를 붙여넣으세요.";
+"accountsJcodeKeyRequired" = "연결하려면 OpenRouter API 키가 필요합니다.";
+"accountsJcodeSignInCancelled" = "OpenRouter 로그인이 취소되었습니다.";
 "accountsPanelPlace" = "계정 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.";
 "accountsSavedResetBusy" = "Infinitary가 이미 %1$@에서 저장된 재설정을 사용하고 있어요. 끝날 때까지 기다리세요.";

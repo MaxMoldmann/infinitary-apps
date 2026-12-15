@@ -91,11 +91,10 @@ export type SessionBinding =
   /** Antigravity holds its own Google sign-in, as Claude's client holds its own (`src/core/antigravity/`). */
   | { backend: "antigravity"; accountId: string }
   /**
-   * A private instance of its own, with no account behind it yet: the factory
-   * gives it the home it runs under (`src/core/jcode/`), and the plan's
-   * account step adds the one Jcode signs in with.
+   * A private Jcode instance under the account's own isolated home, or the
+   * dev task home when no account is bound (`src/core/jcode/`).
    */
-  | { backend: "jcode"; accountId?: never };
+  | { backend: "jcode"; accountId?: string };
 
 /** An image riding a prompt or steer (base64, no data: prefix). */
 export type SessionImage = { mimeType: string; data: string };

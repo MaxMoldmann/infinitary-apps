@@ -1,5 +1,5 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { backendForProvider, CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
@@ -181,7 +181,7 @@ export function startHomeRouting(options: {
     // read; a Pi account's catalog is always Pi's own answer.
     canAnnounce: (accountId) => {
       const account = vault.get(accountId);
-      if (!account || backendForProvider(account.providerId) === "pi") return true;
+      if (!account || vault.backendIdOf(accountId) === "pi") return true;
       return served.read(accountId) !== undefined;
     },
     now: ticker.now,

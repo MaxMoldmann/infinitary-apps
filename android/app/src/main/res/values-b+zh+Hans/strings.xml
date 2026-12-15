@@ -386,6 +386,10 @@
     <string name="accountsCustomApiUseProfileSizes">使用这些大小</string>
     <string name="accountsCustomApiUseProfileSizesFor">为 %1$s 使用这些大小</string>
     <string name="accountsCustomApiUseTitle">%2$s使用 %1$s</string>
+    <string name="accountsJcodeKeyPlaceholder">粘贴 API 密钥</string>
+    <string name="accountsJcodeKeyPrompt">粘贴你的 OpenRouter API 密钥。</string>
+    <string name="accountsJcodeKeyRequired">连接需要 OpenRouter API 密钥。</string>
+    <string name="accountsJcodeSignInCancelled">OpenRouter 登录已取消。</string>
     <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 没有找到这个密钥的有效 Go 套餐。</string>
     <string name="accountsSavedResetBusy">Infinitary 已在 %1$s 上使用已保存的重置。请等待它完成。</string>

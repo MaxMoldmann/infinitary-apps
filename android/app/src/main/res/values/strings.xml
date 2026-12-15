@@ -392,6 +392,10 @@
     <string name="accountsCustomApiUseProfileSizes">Use these sizes</string>
     <string name="accountsCustomApiUseProfileSizesFor">Use these sizes for %1$s</string>
     <string name="accountsCustomApiUseTitle">Use %1$s %2$s</string>
+    <string name="accountsJcodeKeyPlaceholder">paste the API key</string>
+    <string name="accountsJcodeKeyPrompt">Paste your OpenRouter API key.</string>
+    <string name="accountsJcodeKeyRequired">An OpenRouter API key is needed to connect.</string>
+    <string name="accountsJcodeSignInCancelled">The OpenRouter sign-in was cancelled.</string>
     <string name="accountsPanelPlace">Account %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go found no active Go plan for this key.</string>
     <string name="accountsSavedResetBusy">Infinitary is already using a saved reset on %1$s. Wait for it to finish.</string>
