@@ -185,3 +185,57 @@ describe("a second session on the same task's daemon", () => {
   });
 });
 
+/**
+ * A safe stop that waits on a call already running settles when the session
+ * is disposed: the turn ends without receiving its `turn_done`, so nothing
+ * else would ever settle the stop or end the prompt awaiting the turn.
+ */
+describe("a safe stop when its session is disposed while it waits", () => {
+  it("settles the stop and closes the session, ending the turn", async () => {
+    const world = await jcodeContractWorld(api);
+    let releaseTool: () => void = () => {};
+    const gate = new Promise<void>((resolve) => {
+      releaseTool = resolve;
+    });
+    const tool = boundTool({
+      name: "look_up",
+      label: "Look up",
+      description: "Look the contract answer up.",
+      parameters: Type.Object({}),
+      run: async () => {
+        await gate;
+        return { text: "The record says left." };
+      },
+    });
+    const spec = {
+      ...crewmateSessionSpec(
+        appPathsFor(world.homeDir),
+        {
+          taskId: "INA-9",
+          machineId: LOCAL_MACHINE_ID,
+          cwd: world.homeDir,
+          model: world.model,
+        },
+        world.binding,
+      ),
+      tools: [tool],
+    };
+
+    const session = await world.factory.open(spec);
+    const started = new Promise<void>((resolve) => {
+      session.subscribe((event) => {
+        if (event.type === "tool_start") resolve();
+      });
+    });
+    world.answer({ tool: "look_up", answer: "left" });
+    const prompting = session.prompt("Which way?");
+    await started;
+    const stopping = session.stopSafely();
+    session.dispose();
+    await expect(stopping).resolves.toBe("stopped");
+    await expect(prompting).resolves.toBeUndefined();
+    await session.closed();
+    releaseTool();
+    await expect.poll(() => world.released(), { timeout: 20_000 }).toBe(true);
+  });
+});

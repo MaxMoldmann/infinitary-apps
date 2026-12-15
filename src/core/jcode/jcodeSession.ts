@@ -328,8 +328,12 @@ export class JcodeSession implements ModelSession {
         // One report per change: the first call named the calls, and this one
         // says they are done, only when there were any.
         if (held) options?.waiting?.([]);
-        turn.abort = {};
-        this.cut();
+        // The turn may have ended while the stop waited - disposed, or ended
+        // by the daemon - and then there is nothing left to cut.
+        if (this.turn === turn) {
+          turn.abort = {};
+          this.cut();
+        }
         await turn.ended;
         return "stopped";
       }),
@@ -692,6 +696,9 @@ export class JcodeSession implements ModelSession {
     const turn = this.turn;
     if (turn.kind !== "running") return;
     this.turn = { kind: "idle" };
+    // A safe stop waiting on this turn settles with it: the turn is over, and
+    // `stopSafely` sees `this.turn` changed so it skips its cut.
+    turn.stop?.settle();
     await this.refreshRecord();
     this.nameReads();
     const usage = turn.usage;
