@@ -1,13 +1,17 @@
+import { EventEmitter } from "node:events";
 import { join } from "node:path";
+import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
 import { Type } from "typebox";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
 import { appPathsFor } from "../paths";
-import { LOCAL_MACHINE_ID, type SessionSpec } from "../session/session";
+import { LOCAL_MACHINE_ID, type SessionEvent, type SessionSpec } from "../session/session";
 import { boundTool } from "../session/tools";
 import {
   JCODE_BINARY_ENV,
   JCODE_SWITCH_ENV,
+  type JcodeInstance,
   type JcodeSdk,
   jcodeBinary,
   jcodeDevHome,
@@ -15,6 +19,93 @@ import {
 } from "./jcodeInstance";
 import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession";
 import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTools";
+
+/** The fake instance the session opens in the connection-loss case. */
+const fakeInstance = vi.hoisted(() => ({
+  current: undefined as JcodeInstance | undefined,
+}));
+
+vi.mock("./jcodeInstance", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./jcodeInstance")>();
+  return {
+    ...actual,
+    acquireJcodeInstance: async () => {
+      if (!fakeInstance.current) throw new Error("no fake instance is set");
+      return fakeInstance.current;
+    },
+    releaseJcodeInstance: async () => {},
+  };
+});
+
+/**
+ * A session's connection to the daemon, faked down to the calls the session
+ * makes: one session, an event stream that ends on "close", and a prompt that
+ * is accepted and left running until its turn ends.
+ */
+class FakeJcodeClient extends EventEmitter {
+  sent = 0;
+
+  private readonly stream: { closed: boolean; wake: (() => void)[] } = {
+    closed: false,
+    wake: [],
+  };
+
+  async createSession(): Promise<{ session_id: string }> {
+    return { session_id: "jcode-fake-1" };
+  }
+
+  async attachSession(): Promise<undefined> {
+    return undefined;
+  }
+
+  async configureTools(): Promise<void> {}
+
+  async getRuntimeInfo() {
+    return {
+      server: "jcode-fake",
+      protocolVersion: 1,
+      capabilities: [],
+      healthy: true as const,
+      sessionId: "jcode-fake-1",
+      provider: MODEL.provider,
+      model: MODEL.id,
+      providers: [],
+      routes: [],
+    };
+  }
+
+  async setModel(): Promise<void> {}
+
+  async setReasoningEffort(): Promise<void> {}
+
+  async getHistory(): Promise<[]> {
+    return [];
+  }
+
+  async sendMessage(): Promise<void> {
+    this.sent += 1;
+  }
+
+  async cancel(): Promise<void> {}
+
+  async close(): Promise<void> {}
+
+  events(): AsyncIterator<ApiEvent> {
+    this.once("close", () => {
+      this.stream.closed = true;
+      for (const wake of this.stream.wake.splice(0)) wake();
+    });
+    return {
+      next: () =>
+        this.stream.closed
+          ? Promise.resolve({ value: undefined, done: true })
+          : new Promise((resolve) => {
+              this.stream.wake.push(() => resolve({ value: undefined, done: true }));
+            }),
+      return: () => Promise.resolve({ value: undefined, done: true }),
+    };
+  }
+}
 
 const HOME = "/tmp/jcode-unit-home";
 const MODEL = { provider: "infinitary-stub", id: "stub-1" };
@@ -155,6 +246,44 @@ describe("the app's tools, as Jcode custom tools", () => {
     expect(ran).toBe(0);
     await expect(tool.execute({}, { callId: "c4" } as never)).resolves.toEqual({ output: "ran" });
     expect(ran).toBe(1);
+  });
+});
+
+describe("a daemon connection that closes under a turn", () => {
+  it("ends the running turn as failed, so the prompt settles", async () => {
+    const dir = scratchDir("jcode-unit-close-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = {
+      client: client as unknown as JcodeClient,
+      home: dir,
+    };
+    try {
+      const spec = {
+        ...crewmateSessionSpec(
+          appPathsFor(join(dir, "app")),
+          { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: dir, model: MODEL },
+          { backend: "jcode" },
+        ),
+        tools: [],
+      };
+      const session = await factory(true).open(spec);
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      client.emit("close", new Error("socket hang up"));
+      await prompting;
+      expect(
+        events.some(
+          (event) => event.type === "turn_failed" && event.error.includes("socket hang up"),
+        ),
+      ).toBe(true);
+      expect(events.some((event) => event.type === "turn_closed")).toBe(true);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
   });
 });
 
