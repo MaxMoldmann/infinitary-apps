@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
+import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import { projectInstructions } from "../session/projectResources";
 import {
@@ -21,10 +22,10 @@ import {
   type ThinkingLevel,
 } from "../session/session";
 import {
+  acquireJcodeInstance,
   type JcodeInstance,
   jcodeEnabled,
-  startJcodeInstance,
-  stopJcodeInstance,
+  releaseJcodeInstance,
 } from "./jcodeInstance";
 import { JcodeRecord } from "./jcodeRecord";
 import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
@@ -125,6 +126,8 @@ export class JcodeSession implements ModelSession {
   private stopAtStart = false;
   private starting = false;
   private iterator: AsyncIterator<ApiEvent> | undefined;
+  /** The transport-error listener this session added to its daemon's client. */
+  private onClientError: ((error: Error) => void) | undefined;
   private readonly toolArgs = new Map<string, { name: string; args: string }>();
   private readonly toolNames = new Map<string, string>();
   private lettingGo: Promise<void> | undefined;
@@ -348,7 +351,11 @@ export class JcodeSession implements ModelSession {
   dispose(): void {
     if (this.life === "disposed") return;
     this.life = "disposed";
-    void this.letGo();
+    // Closing the client ends the events iterator without ending the turn it
+    // was reading, so a prompt awaiting that turn would never settle: end the
+    // turn here, then let the instance go and resolve `closed`.
+    this.endTurn();
+    void this.letGo().finally(() => this.onStopped());
   }
 
   closed(): Promise<void> {
@@ -380,14 +387,19 @@ export class JcodeSession implements ModelSession {
   }
 
   private async openInstance(): Promise<void> {
-    const instance = await startJcodeInstance({ home: this.deps.home, workingDir: this.spec.cwd });
+    const instance = await acquireJcodeInstance({
+      home: this.deps.home,
+      workingDir: this.spec.cwd,
+      env: withTaskShell(hostEnv(), this.spec.shell),
+    });
     this.instance = instance;
     try {
       this.client = instance.client;
       // The SDK's own "error" channel carries transport faults, and an
       // unlistened one is fatal to the process; the session holds it as the
       // running turn's failure instead.
-      instance.client.on("error", (error: Error) => this.failTurn(error.message));
+      this.onClientError = (error: Error) => this.failTurn(error.message);
+      instance.client.on("error", this.onClientError);
       const resumed = this.conversation
         ? await instance.client.attachSession(this.conversation).catch(() => undefined)
         : undefined;
@@ -436,7 +448,10 @@ export class JcodeSession implements ModelSession {
         await this.refreshRecord();
       }
     } catch (error) {
-      await stopJcodeInstance(instance).catch(() => {});
+      const onError = this.onClientError;
+      this.onClientError = undefined;
+      if (this.client && onError) this.client.off("error", onError);
+      await releaseJcodeInstance(instance).catch(() => {});
       this.instance = undefined;
       this.client = undefined;
       throw error;
@@ -545,8 +560,11 @@ export class JcodeSession implements ModelSession {
         this.toolArgs.delete(event.call_id);
         this.recordToolCall(event.call_id, name, held?.args ?? "", event.output, event.error);
         if (this.turn.kind === "running") {
-          this.turn.stop?.asked_calls.delete(event.call_id);
-          this.turn.stop?.settle();
+          const stop = this.turn.stop;
+          if (stop) {
+            stop.asked_calls.delete(event.call_id);
+            if (stop.asked_calls.size === 0) stop.settle();
+          }
         }
         this.emit({
           type: "tool_end",
@@ -756,15 +774,31 @@ export class JcodeSession implements ModelSession {
     const iterator = this.iterator;
     this.iterator = undefined;
     await iterator?.return?.();
+    const client = this.client;
+    const onError = this.onClientError;
     this.client = undefined;
+    this.onClientError = undefined;
+    // One daemon serves every session on its home, so a listener left on its
+    // client would keep this session reachable for the daemon's lifetime.
+    if (client && onError) client.off("error", onError);
   }
 
   private async letGo(): Promise<void> {
-    this.lettingGo ??= (async () => {
-      await this.letGoSession();
-      await this.dropInstance();
-    })().finally(() => this.onStopped());
-    await this.lettingGo;
+    let work = this.lettingGo;
+    if (!work) {
+      work = (async () => {
+        await this.letGoSession();
+        await this.dropInstance();
+      })();
+      this.lettingGo = work;
+    }
+    try {
+      await work;
+    } finally {
+      // A detached session may be reattached, which starts another instance:
+      // the next let-go runs again rather than awaiting this finished one.
+      if (this.lettingGo === work) this.lettingGo = undefined;
+    }
   }
 
   /** Stop the instance this session runs, and forget it. */
@@ -772,7 +806,7 @@ export class JcodeSession implements ModelSession {
     const instance = this.instance;
     this.instance = undefined;
     if (!instance) return;
-    await stopJcodeInstance(instance).catch((error: unknown) =>
+    await releaseJcodeInstance(instance).catch((error: unknown) =>
       // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
       this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
     );
