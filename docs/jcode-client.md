@@ -22,7 +22,8 @@ A pasted key has no renewal; signing in again rewrites it through the harness.
 `buildProviderViews` replaces Pi's OpenRouter row with this path's `api_key` row while the backend claims OpenRouter, and hides any older Pi OpenRouter account row.
 `AccountVault` records the owning backend on the row (`backend: "jcode"`), delegates login, health, sign-in again and removal to it, and `SessionBinder` refuses an account the claiming backend does not hold.
 A saved row whose recorded backend is not the provider's current owner stays out of the live rows, so the switch off hides the Jcode account until the backend returns.
-Each task bound to an account runs in its own home under that account's store (`tasks/<task>`), with the account's credential and config files linked into it by path; the app never reads their contents. A conversation resumes from its task's home, while a second task on the same account gets its own daemon, shell and store and runs beside the first.
+Each task bound to an account runs in its own home under that account's store (`tasks/<task>`), with the account's credential and config files linked into it by path; the app never reads their contents.
+A conversation resumes from its task's home, while a second task on the same account gets its own daemon, shell and store and runs beside the first.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
 
 Jcode's `listModels` ids are read per account through the harness and become the account's served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
@@ -41,7 +42,8 @@ Tasks on one account home each use their own daemon and shell, with the account'
 
 `launchInstance()` starts the daemon under the home below, and each session dials that instance's own socket with `JcodeClient.connect({ socketPath })`: the person's own running Jcode is never dialled, since attaching to it would share their sessions.
 One connection carries one attached session and its custom-tool callbacks, which an attach or create on it clears, so sessions of one task share the daemon but each has a connection of its own.
-The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, one home per task owner (`jcodeTaskHome`); a bound account's task home sits under that account's store (`tasks/<task>`), with the store's credential files linked into it by path and never read by the app. A resumed conversation finds the store its token names, and sessions of different tasks never share a daemon, because a daemon fixes its environment at launch and its bash carries that task's commit name and command search path.
+The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, one home per task owner (`jcodeTaskHome`); a bound account's task home sits under that account's store (`tasks/<task>`), with the store's credential files linked into it by path and never read by the app.
+A resumed conversation finds the store its token names, and sessions of different tasks never share a daemon, because a daemon fixes its environment at launch and its bash carries that task's commit name and command search path.
 The instance inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
 Wakes are `external`, so nothing in the instance starts a turn on its own.
