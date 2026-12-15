@@ -1,4 +1,6 @@
+import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { settingFrom } from "@shared/envSettings";
 import { checksModelsFree, type ModelCheckOutcome } from "@shared/modelCheck";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
@@ -151,7 +153,7 @@ export function createAccountStore(
     pi,
     modelsForAccount: ({ accountId, providerId }) => {
       const read = served?.read(accountId);
-      if (read)
+      if (read && (read.models.length > 0 || providerId !== OPENROUTER_PROVIDER_ID))
         return read.models.map((model) => ({
           provider: providerId,
           id: model.id,
@@ -159,6 +161,12 @@ export function createAccountStore(
         }));
       if (providerId === CLAUDE_PROVIDER_ID) return claudeAvailableModels();
       if (providerId === ANTIGRAVITY_PROVIDER_ID) return antigravityAvailableModels();
+      if (providerId === OPENROUTER_PROVIDER_ID)
+        return getBuiltinModels(OPENROUTER_PROVIDER_ID).map(({ id, name }) => ({
+          provider: OPENROUTER_PROVIDER_ID,
+          id,
+          name,
+        }));
       return [];
     },
     ...(rail === "home"

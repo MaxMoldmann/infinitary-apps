@@ -224,6 +224,7 @@ export class JcodeAccountBackend implements AccountBackend {
     if (request.type !== "api_key") {
       throw new Error("This provider signs in with an API key.");
     }
+    if (request.bridge.signal?.aborted) throw new Error(m.accountsJcodeSignInCancelled());
     const key = await this.askForApiKey(request);
     if (request.bridge.signal?.aborted) throw new Error(m.accountsJcodeSignInCancelled());
     if (typeof key !== "string" || key.trim().length === 0) {
