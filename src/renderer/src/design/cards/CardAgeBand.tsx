@@ -24,6 +24,9 @@ export function CardHeadBand({
   const now = useMinute();
   const fill = at === undefined ? 0 : cardAgeFill(now - at);
   const share = `${Math.round(fill * 100)}%`;
+  // The band's wash: at nothing it is the card, and at three days it is the
+  // dark yellow the captain asked for.
+  const wash = `color-mix(in oklab, var(--card-age-band) ${share}, transparent)`;
   return (
     <div
       data-card-head=""
@@ -31,10 +34,11 @@ export function CardHeadBand({
       style={
         {
           ...style,
-          // A wash of the dark yellow over the card's own surface: at nothing it
-          // is the card, and at three days it is the dark yellow the captain
-          // asked for.
-          background: `color-mix(in oklab, var(--card-age-band) ${share}, transparent)`,
+          background: wash,
+          // The wash reaches 6 points under the head's line into the air above
+          // the body without taking layout height, so the head keeps the height
+          // its line always had and a merge card's body loses no room.
+          boxShadow: `0 6px 0 0 ${wash}`,
           // The head's own words strengthen as the band yellows, from the meta
           // line's grey toward the secondary ink, so they keep their contrast
           // over the fill they sit on.
