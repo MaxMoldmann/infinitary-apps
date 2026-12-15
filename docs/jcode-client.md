@@ -43,7 +43,8 @@ Jcode's own store is never read by the app.
 
 A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected`; the session keeps each steer it sent and hands back, at the turn's end, the ones no such event named, as `takeUndeliveredSteers`.
 A stop is the daemon's `cancel`.
-The app's own safe stop refuses the calls the model asks for once it stands, answering them with the blocked words, and cuts the turn when the calls already running have finished.
+The app's own safe stop refuses the app-bound tools the model asks for once it stands, answering them with the blocked words, and cuts the turn when the calls already running have finished.
+Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop stands.
 
 ## The catalogue
 
