@@ -39,8 +39,8 @@ import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
  * coding session and nothing else yet; the question's one-shot and the first
  * mate's seat are later steps and are refused here rather than half-served.
  *
- * One private daemon per task or account home (`jcodeInstance.ts`), shared
- * by that home's sessions with one connection each, and the app's own record
+ * One private daemon per task home (`jcodeInstance.ts`), shared by that
+ * home's sessions with one connection each, and the app's own record
  * beside it (`jcodeRecord.ts`): a steer is a soft interrupt the model reads
  * at its next safe point, a stop is the daemon's cancel, and the app's tools
  * are Jcode custom tools inside the 60-second callback deadline (`jcodeTools.ts`).
