@@ -349,14 +349,12 @@ export function ResponseCard({
                 display: "flex",
                 alignItems: "flex-start",
                 gap: HEAD_GAP,
-                // The wash covers the head's line and reaches 6 points under it,
-                // so a card's age shows a little further into the card (the
-                // captain: "make the colored card bands extend a little more
-                // (e.g. 6 points)"), painted into the body's 12-point top gap
-                // with the matching negative margin: the head keeps the layout
-                // height it had, so a merge card's body loses no room.
-                padding: "14px 12px 6px 20px",
-                marginBottom: -6,
+                // The head keeps the height its line always had: the band's
+                // extra 6 points under it (the captain: "make the colored card
+                // bands extend a little more (e.g. 6 points)") are painted by
+                // the band's own shadow into the air above the body, so the
+                // card's body loses no room.
+                padding: "14px 12px 0 20px",
                 flexShrink: 0,
               }}
             >
