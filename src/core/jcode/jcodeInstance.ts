@@ -38,6 +38,18 @@ export function jcodeDevHome(userData: string): string {
   return join(userData, "dev", "jcode");
 }
 
+/**
+ * One home for every session of one task under the dev root. A daemon fixes
+ * its environment when it launches - its bash carries the task's commit name
+ * and command search path - so sessions of different tasks never share a
+ * daemon, while a resumed session of one task finds the same store its
+ * conversation token names.
+ */
+export function jcodeTaskHome(devHome: string, owner: string): string {
+  // encodeURIComponent keeps a task id with a slash or other separator one folder.
+  return join(devHome, encodeURIComponent(owner));
+}
+
 /** The SDK, loaded only once the switch has admitted the work (`open` never imports it earlier). */
 export type JcodeSdk = typeof import("@1jehuang/jcode-sdk");
 
@@ -135,39 +147,68 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   return { client, home: options.home };
 }
 
+type HeldHome =
+  | { state: "running"; started: Promise<JcodeInstance>; holders: number }
+  | { state: "stopping"; stopped: Promise<void> };
+
 /**
  * One daemon per home: the SDK's launch clears a running instance's sockets
  * when a second one starts on the same home, so a session on a home another
  * session already holds joins that instance and only the last holder to let
- * go stops it.
+ * go stops it. A home whose daemon is still stopping stays in the map, so an
+ * open arriving meanwhile waits for the stop rather than launching a second
+ * daemon on it.
  */
-const heldInstances = new Map<string, { started: Promise<JcodeInstance>; holders: number }>();
+const heldHomes = new Map<string, HeldHome>();
 
 export async function acquireJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
-  const held = heldInstances.get(options.home);
-  if (held) {
-    held.holders += 1;
-    return await held.started;
-  }
-  const started = startJcodeInstance(options);
-  heldInstances.set(options.home, { started, holders: 1 });
-  try {
-    return await started;
-  } catch (error) {
-    heldInstances.delete(options.home);
-    throw error;
+  for (;;) {
+    const held = heldHomes.get(options.home);
+    if (held?.state === "stopping") {
+      await held.stopped;
+      continue;
+    }
+    if (held) {
+      held.holders += 1;
+      return await held.started;
+    }
+    const started = startJcodeInstance(options);
+    const entry: HeldHome = { state: "running", started, holders: 1 };
+    heldHomes.set(options.home, entry);
+    try {
+      return await started;
+    } catch (error) {
+      if (heldHomes.get(options.home) === entry) heldHomes.delete(options.home);
+      throw error;
+    }
   }
 }
 
 /** Drop one hold on the instance; the last one stops the daemon. */
 export async function releaseJcodeInstance(instance: JcodeInstance): Promise<void> {
-  const held = heldInstances.get(instance.home);
-  if (held) {
-    held.holders -= 1;
-    if (held.holders > 0) return;
-    heldInstances.delete(instance.home);
+  const held = heldHomes.get(instance.home);
+  if (held?.state !== "running") {
+    await stopJcodeInstance(instance);
+    return;
   }
-  await stopJcodeInstance(instance);
+  held.holders -= 1;
+  if (held.holders > 0) return;
+  const stopped = stopJcodeInstance(instance);
+  // Waiters on this home see the stop finish (either way) before they launch a
+  // daemon of their own.
+  const stopping: HeldHome = {
+    state: "stopping",
+    stopped: stopped.then(
+      () => {},
+      () => {},
+    ),
+  };
+  heldHomes.set(instance.home, stopping);
+  try {
+    await stopped;
+  } finally {
+    if (heldHomes.get(instance.home) === stopping) heldHomes.delete(instance.home);
+  }
 }
 
 /** Stop the instance and wait for its daemon to be gone. */

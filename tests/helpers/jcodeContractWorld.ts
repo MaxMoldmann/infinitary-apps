@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { jcodeTaskHome } from "../../src/core/jcode/jcodeInstance";
 import { createJcodeSessionFactory } from "../../src/core/jcode/jcodeSession";
 import { BoundsWatcher } from "../../src/core/session/bounds";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
@@ -14,11 +15,11 @@ import type { ContractWorld } from "./sessionContract";
  * provider (`jcodeStub.ts`), with no provider login inherited and telemetry
  * off. Nothing is mocked inside the runtime and nothing reaches the network.
  *
- * The instance home is the world's own, one per case, so each case's
- * conversation starts in Jcode's store fresh and a resume finds the same
- * store its token names. It goes under `/tmp` by its short name because the
- * daemon's own sockets live in it, and a socket's whole path must fit in 104
- * bytes (`socketScratchDir`).
+ * The instance home is the world's own, one per case, with one home per task
+ * owner under it (`jcodeTaskHome`), so each case's conversation starts in
+ * Jcode's store fresh and a resume finds the same store its token names. It
+ * goes under `/tmp` by its short name because the daemon's own sockets live
+ * in it, and a socket's whole path must fit in 104 bytes (`socketScratchDir`).
  */
 
 const PROVIDER = "infinitary-stub";
@@ -51,9 +52,11 @@ export async function jcodeContractWorld(api: StubApi): Promise<ContractWorld> {
   const instanceHome = join(root, "instance");
   mkdirSync(homeDir, { recursive: true });
   mkdirSync(instanceHome, { recursive: true, mode: 0o700 });
-  writeFileSync(
-    join(instanceHome, "config.toml"),
-    `[provider]
+  const writeStubConfig = (home: string): void => {
+    mkdirSync(home, { recursive: true, mode: 0o700 });
+    writeFileSync(
+      join(home, "config.toml"),
+      `[provider]
 default_provider = "${PROVIDER}"
 default_model = "${MODEL}"
 
@@ -63,13 +66,21 @@ base_url = "${api.url}/v1"
 api_key = "stub-key"
 requires_api_key = true
 model_catalog = false
-default_model = "${MODEL}"
 models = [{ id = "${MODEL}", context_window = 128000, input = ["text"] }]
 
 [tools]
 auto_background_timeout_ms = 0
 `,
-  );
+    );
+  };
+  // The factory gives each task owner its own instance home, so every owner a
+  // case opens gets the stub provider's config in its home first.
+  const preparedOwners = new Set<string>();
+  const prepareOwner = (owner: string): void => {
+    if (preparedOwners.has(owner)) return;
+    preparedOwners.add(owner);
+    writeStubConfig(jcodeTaskHome(instanceHome, owner));
+  };
   const sessionsDir = join(root, "firstmate", "sessions");
   const first = api.requests.length;
   const clock = manualClock();
@@ -80,6 +91,7 @@ auto_background_timeout_ms = 0
   const factory: SessionFactory = {
     ...base,
     open: async (spec) => {
+      prepareOwner(spec.owner);
       const session = await base.open(spec);
       opened.set(session, false);
       void session.closed().then(() => opened.set(session, true));
