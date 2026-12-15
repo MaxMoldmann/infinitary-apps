@@ -64,6 +64,7 @@ export function CardAgeWords({ at }: { at: number }) {
       dateTime={new Date(at).toISOString()}
       role="img"
       aria-label={`${words} · ${exact}`}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a fact shown on rest is a stop of its own, so the keyboard reads it as the pointer does
       tabIndex={0}
       {...rest}
     >
