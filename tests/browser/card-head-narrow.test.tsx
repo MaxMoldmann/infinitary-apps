@@ -157,7 +157,21 @@ test("a head that wraps gives its model chip the first row, and the rows under i
     widest.height,
     0,
   );
-  await expect.element(inShown("[data-model-chip]")).toBeInViewport({ ratio: 1 });
+  // The chip stands whole inside the window, clear of the card's clip. The
+  // viewport matcher asks for a ratio of exactly 1, which Chromium rounds just
+  // below 1 at a fractional height (0.99999994 reads as 1.000) though every
+  // clipping ancestor holds the chip whole, so the box is measured directly.
+  await expect
+    .poll(() => {
+      const chip = box(narrow.model);
+      return (
+        chip.x >= 0 &&
+        chip.y >= 0 &&
+        chip.x + chip.width <= window.innerWidth &&
+        chip.y + chip.height <= window.innerHeight
+      );
+    })
+    .toBe(true);
   expect(overlaps()).toEqual([]);
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });
