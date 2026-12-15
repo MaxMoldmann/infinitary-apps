@@ -405,6 +405,7 @@
   "accountsJcodeKeyPrompt": "Pega tu clave de API de OpenRouter.",
   "accountsJcodeKeyRequired": "Se necesita una clave de API de OpenRouter para conectar.",
   "accountsJcodeSignInCancelled": "Se canceló el inicio de sesión de OpenRouter.",
+  "accountsNoSignInHere": "Este equipo aún no tiene un inicio de sesión propio para {provider}.",
   "accountsPanelPlace": "Cuenta {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go no encontró un plan Go activo para esta clave.",
   "accountsSavedResetBusy": "Infinitary ya está usando un restablecimiento guardado en {account}. Espera a que termine.",

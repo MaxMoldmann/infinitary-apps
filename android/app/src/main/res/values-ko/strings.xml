@@ -390,6 +390,7 @@
     <string name="accountsJcodeKeyPrompt">OpenRouter API 키를 붙여넣으세요.</string>
     <string name="accountsJcodeKeyRequired">연결하려면 OpenRouter API 키가 필요합니다.</string>
     <string name="accountsJcodeSignInCancelled">OpenRouter 로그인이 취소되었습니다.</string>
+    <string name="accountsNoSignInHere">이 컴퓨터에는 아직 %1$s에 대한 자체 로그인이 없어요.</string>
     <string name="accountsPanelPlace">계정 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go에서 이 키에 활성 Go 요금제를 찾지 못했어요.</string>
     <string name="accountsSavedResetBusy">Infinitary가 이미 %1$s에서 저장된 재설정을 사용하고 있어요. 끝날 때까지 기다리세요.</string>

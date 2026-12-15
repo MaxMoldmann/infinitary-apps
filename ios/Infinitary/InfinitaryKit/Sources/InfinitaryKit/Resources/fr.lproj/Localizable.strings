@@ -369,6 +369,7 @@
 "accountsJcodeKeyPrompt" = "Collez votre clé API OpenRouter.";
 "accountsJcodeKeyRequired" = "Une clé API OpenRouter est nécessaire pour se connecter.";
 "accountsJcodeSignInCancelled" = "La connexion à OpenRouter a été annulée.";
+"accountsNoSignInHere" = "Cet ordinateur n’a pas encore de connexion propre pour %1$@.";
 "accountsPanelPlace" = "Compte %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.";
 "accountsSavedResetBusy" = "Infinitary utilise déjà une réinitialisation enregistrée sur %1$@. Attendez qu’elle se termine.";

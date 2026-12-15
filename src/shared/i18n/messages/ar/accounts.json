@@ -423,6 +423,7 @@
   "accountsJcodeKeyPrompt": "الصق مفتاح API الخاص بـ OpenRouter.",
   "accountsJcodeKeyRequired": "يلزم مفتاح API من OpenRouter للاتصال.",
   "accountsJcodeSignInCancelled": "تم إلغاء تسجيل الدخول إلى OpenRouter.",
+  "accountsNoSignInHere": "لا يوجد على هذا الكمبيوتر تسجيل دخول خاص به إلى {provider} بعد.",
   "accountsPanelPlace": "الحساب {number}",
   "accountsQuotaOpenCodeGoNoPlan": "لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.",
   "accountsSavedResetBusy": "يستخدم Infinitary إعادة تعيين محفوظة على {account} بالفعل. انتظر حتى ينتهي.",

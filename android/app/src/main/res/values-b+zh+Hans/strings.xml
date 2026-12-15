@@ -390,6 +390,7 @@
     <string name="accountsJcodeKeyPrompt">粘贴你的 OpenRouter API 密钥。</string>
     <string name="accountsJcodeKeyRequired">连接需要 OpenRouter API 密钥。</string>
     <string name="accountsJcodeSignInCancelled">OpenRouter 登录已取消。</string>
+    <string name="accountsNoSignInHere">这台计算机还没有自己的 %1$s 登录。</string>
     <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go 没有找到这个密钥的有效 Go 套餐。</string>
     <string name="accountsSavedResetBusy">Infinitary 已在 %1$s 上使用已保存的重置。请等待它完成。</string>

@@ -369,6 +369,7 @@
 "accountsJcodeKeyPrompt" = "Вставьте ключ API OpenRouter.";
 "accountsJcodeKeyRequired" = "Для подключения нужен ключ API OpenRouter.";
 "accountsJcodeSignInCancelled" = "Вход в OpenRouter отменён.";
+"accountsNoSignInHere" = "На этом компьютере ещё нет собственного входа для %1$@.";
 "accountsPanelPlace" = "Аккаунт %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go не нашёл активного тарифа Go для этого ключа.";
 "accountsSavedResetBusy" = "Infinitary уже использует сохранённый сброс для аккаунта %1$@. Дождитесь завершения.";

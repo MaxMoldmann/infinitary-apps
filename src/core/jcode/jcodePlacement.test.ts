@@ -1,6 +1,7 @@
 import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import type { AccountView } from "@shared/accounts";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
+import * as m from "@shared/i18n/messages.generated";
 import { signInPlace } from "@shared/signIns";
 import { expect, it } from "vitest";
 import { computerSelectors } from "../../../tests/helpers/accountSelectors";
@@ -14,7 +15,12 @@ const shipped = getBuiltinModels(OPENROUTER_PROVIDER_ID)[0];
 if (!shipped) throw new Error("The shipped OpenRouter catalog is empty.");
 const MODEL = { provider: OPENROUTER_PROVIDER_ID, id: shipped.id };
 
-function placedWith(rows: () => AccountView[], changes: () => readonly string[]) {
+function placedWith(
+  rows: () => AccountView[],
+  changes: () => readonly string[],
+  modelsFor: (row: AccountView) => { provider: string; id: string }[] = (row) =>
+    row.providerId === MODEL.provider ? [MODEL] : [],
+) {
   const now = Date.parse("2026-12-03T12:00:00Z");
   const report = () => ({
     providers: [],
@@ -22,7 +28,7 @@ function placedWith(rows: () => AccountView[], changes: () => readonly string[])
     quota: null,
     served: rows().map((row) => ({
       accountId: row.id,
-      models: row.providerId === MODEL.provider ? [MODEL] : [],
+      models: modelsFor(row),
     })),
   });
   const selectors = computerSelectors(report, { now: () => now });
@@ -99,7 +105,7 @@ it("keeps a held Jcode conversation attachable on a compatible home and refuses 
   ];
   await expect(
     placement.placedBinding("mac-mini", OPENROUTER_PROVIDER_ID, "acct_jcode", MODEL, "task-1"),
-  ).rejects.toThrow(/no sign-in/i);
+  ).rejects.toThrow(m.accountsNoSignInHere({ provider: OPENROUTER_PROVIDER_ID }));
   await expect(
     placement.placedBinding(
       "mac-mini",
@@ -110,4 +116,20 @@ it("keeps a held Jcode conversation attachable on a compatible home and refuses 
       true,
     ),
   ).resolves.toEqual({ backend: "jcode", accountId: "acct_jcode" });
+});
+
+it("binds the Jcode account serving the task's model when accounts differ", async () => {
+  const otherModel = { provider: OPENROUTER_PROVIDER_ID, id: "other-served-model" };
+  const rows = [openRouterRow({ id: "acct_jcode_a" }), openRouterRow({ id: "acct_jcode_b" })];
+  const placement = placedWith(
+    () => rows,
+    () => [JCODE_ON_COMPUTERS],
+    (row) => (row.id === "acct_jcode_b" ? [otherModel] : [MODEL]),
+  );
+  await expect(
+    placement.placedBinding("mac-mini", OPENROUTER_PROVIDER_ID, undefined, otherModel),
+  ).resolves.toEqual({ backend: "jcode", accountId: "acct_jcode_b" });
+  await expect(
+    placement.placedBinding("mac-mini", OPENROUTER_PROVIDER_ID, "acct_jcode_b", otherModel),
+  ).resolves.toEqual({ backend: "jcode", accountId: "acct_jcode_b" });
 });

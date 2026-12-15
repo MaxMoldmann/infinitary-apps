@@ -42,11 +42,23 @@ import {
 import { jcodeSocketHome } from "./jcodeInstance";
 
 const fsProbe = vi.hoisted(() => ({ credentialReads: 0 }));
+const credentialNames = new Set([
+  "auth.json",
+  "openai-auth.json",
+  "antigravity_oauth.json",
+  "gemini_oauth.json",
+  "google_oauth.json",
+  "google_credentials.json",
+  "config.toml",
+]);
 
 vi.mock("node:fs", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs")>();
   const guard = (path: Parameters<typeof actual.readFileSync>[0]) => {
-    if (String(path).endsWith("providers/openrouter.env")) {
+    const name = String(path);
+    const inJcodeConfig = /[/\\]config[/\\]jcode[/\\][^/\\]+\.env$/.test(name);
+    const fileName = name.split(/[/\\]/).pop() ?? "";
+    if (inJcodeConfig || credentialNames.has(fileName)) {
       fsProbe.credentialReads += 1;
       throw new Error("Jcode credential file was opened");
     }
@@ -285,8 +297,8 @@ describe("Jcode credential health", () => {
     const backend = new JcodeAccountBackend({ binary: () => authCli(dir, "available", marker) });
     const home = join(dir, "home");
     mkdirSync(home, { recursive: true, mode: 0o700 });
-    mkdirSync(join(home, "providers"), { recursive: true, mode: 0o700 });
-    const secret = join(home, "providers", "openrouter.env");
+    mkdirSync(join(home, "config", "jcode"), { recursive: true, mode: 0o700 });
+    const secret = join(home, "config", "jcode", "openrouter.env");
     writeFileSync(secret, "OPENROUTER_API_KEY=sk-or-never-read\n", { mode: 0o600 });
     chmodSync(secret, 0o000);
     const ref = { providerId: JCODE_PROVIDER_ID, accountId: "acct_store", dir: home };

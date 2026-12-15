@@ -339,6 +339,7 @@ export class TaskPlacement {
     const backends = pool?.accountBackends;
     const jcodeThere = there && backends?.get(there) === "jcode";
     const jcodeServing = openrouter ? pool?.accounts.get(provider) : undefined;
+    const jcodeAccount = jcodeServing ? (jcodeThere ? there : jcodeServing) : undefined;
     const jcodeComputer =
       jcodeThere ||
       (jcodeServing !== undefined && backends?.get(jcodeServing) === "jcode") ||
@@ -349,11 +350,10 @@ export class TaskPlacement {
       if (reattach)
         return {
           backend: "jcode",
-          accountId: selectedAccount ?? jcodeServing ?? there ?? OPENROUTER_PROVIDER_ID,
+          accountId: selectedAccount ?? jcodeAccount ?? there ?? OPENROUTER_PROVIDER_ID,
         };
-      if (!jcodeServing)
-        throw new Error(`This computer has no sign-in of its own for ${provider} yet.`);
-      return { backend: "jcode", accountId: jcodeServing };
+      if (!jcodeAccount) throw new Error(m.accountsNoSignInHere({ provider }));
+      return { backend: "jcode", accountId: jcodeAccount };
     }
     if (antigravity) {
       const own = pool?.accounts.get(provider);

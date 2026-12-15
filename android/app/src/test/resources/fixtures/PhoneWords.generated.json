@@ -393,6 +393,7 @@
   {"said":{"m":"accountsJcodeKeyPrompt"},"words":"Paste your OpenRouter API key."},
   {"said":{"m":"accountsJcodeKeyRequired"},"words":"An OpenRouter API key is needed to connect."},
   {"said":{"m":"accountsJcodeSignInCancelled"},"words":"The OpenRouter sign-in was cancelled."},
+  {"said":{"m":"accountsNoSignInHere","a":{"provider":"‹provider›"}},"words":"This computer has no sign-in of its own for ‹provider› yet."},
   {"said":{"m":"accountsPanelPlace","a":{"number":"‹number›"}},"words":"Account ‹number›"},
   {"said":{"m":"accountsQuotaOpenCodeGoNoPlan"},"words":"OpenCode Go found no active Go plan for this key."},
   {"said":{"m":"accountsSavedResetBusy","a":{"account":"‹account›"}},"words":"Infinitary is already using a saved reset on ‹account›. Wait for it to finish."},
