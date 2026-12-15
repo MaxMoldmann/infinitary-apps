@@ -18767,6 +18767,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The OpenRouter sign-in was cancelled.`;
   }
+  function accountsNoSignInHere(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد على هذا الكمبيوتر تسجيل دخول خاص به إلى ${provider} بعد.`;
+      case "de":
+        return `Dieser Computer hat noch keine eigene Anmeldung für ${provider}.`;
+      case "es":
+        return `Este equipo aún no tiene un inicio de sesión propio para ${provider}.`;
+      case "fr":
+        return `Cet ordinateur n’a pas encore de connexion propre pour ${provider}.`;
+      case "ja":
+        return `このコンピューターにはまだ ${provider} 用の独自のサインインがありません。`;
+      case "ko":
+        return `이 컴퓨터에는 아직 ${provider}에 대한 자체 로그인이 없어요.`;
+      case "pt-BR":
+        return `Este computador ainda não tem um login próprio para ${provider}.`;
+      case "ru":
+        return `На этом компьютере ещё нет собственного входа для ${provider}.`;
+      case "vi":
+        return `Máy tính này chưa có đăng nhập riêng cho ${provider}.`;
+      case "zh-Hans":
+        return `这台计算机还没有自己的 ${provider} 登录。`;
+      case "zh-Hant":
+        return `這台電腦還沒有自己的 ${provider} 登入。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ĥáš ñö šîĝñ-îñ öƒ îţš öŵñ ƒöŕ ${provider} ýéţ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer has no sign-in of its own for ‬${provider}‮ yet.‬`;
+    }
+    return `This computer has no sign-in of its own for ${provider} yet.`;
+  }
   function accountsPanelPlace(input2) {
     const number2 = input2.number;
     switch (currentLanguage()) {
@@ -219596,6 +219628,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsJcodeKeyPrompt,
     accountsJcodeKeyRequired,
     accountsJcodeSignInCancelled,
+    accountsNoSignInHere,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
@@ -225904,6 +225937,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsJcodeKeyPrompt": [],
     "accountsJcodeKeyRequired": [],
     "accountsJcodeSignInCancelled": [],
+    "accountsNoSignInHere": ["provider"],
     "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
