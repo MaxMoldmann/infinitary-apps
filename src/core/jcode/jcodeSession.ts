@@ -52,6 +52,13 @@ import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
  * prose classifier reads; the harness protocol carries no provider status as
  * a typed field (`docs/jcode-client.md`).
  */
+/** The failure a turn reports when its connection closes before the daemon ends it. */
+// i18n-exempt: a turn's failure text, as the SDK's own transport prose beside it; a person reads crewProblem's line
+const JCODE_CONNECTION_CLOSED_TEXT = "The Jcode daemon closed its connection.";
+/** The failure a turn reports when its event stream ends before the daemon ends it. */
+// i18n-exempt: a turn's failure text, as the SDK's own transport prose beside it; a person reads crewProblem's line
+const JCODE_STREAM_CLOSED_TEXT = "The Jcode daemon closed its event stream.";
+
 export const JCODE_CONTROL_PROFILE: ControlProfile = {
   steer: "native",
   interruptGranularity: "turn",
@@ -418,7 +425,7 @@ export class JcodeSession implements ModelSession {
       this.onClientError = (error: Error) => this.failTurn(error.message);
       instance.client.on("error", this.onClientError);
       this.onClientClose = (error?: Error) =>
-        this.failClosedTurn(error?.message ?? "The Jcode daemon closed its connection.");
+        this.failClosedTurn(error?.message ?? JCODE_CONNECTION_CLOSED_TEXT);
       instance.client.on("close", this.onClientClose);
       const resumed = this.conversation
         ? await instance.client.attachSession(this.conversation).catch(() => undefined)
@@ -551,7 +558,7 @@ export class JcodeSession implements ModelSession {
       } catch {
         // Closing the connection ends this iterator; the close path reports it.
       }
-      this.failClosedTurn("The Jcode daemon closed its event stream.");
+      this.failClosedTurn(JCODE_STREAM_CLOSED_TEXT);
     })();
   }
 
