@@ -19,8 +19,8 @@ export interface ResponseCardProps {
   /**
    * When the card's shown version was written: the head is then the card's age band
    * (`ResponseCard.prompt.md`, "The age band"), the card's own colour for its first 15 minutes and
-   * `--card-age-band` by three days, and the age prints in words right after the kind chip on the
-   * head's top row, where a head wrapped onto two rows still keeps it. Absent on a view that is no
+   * `--card-age-band` by three days, and the age prints in words on the head's top row after the
+   * chips beside the kind, where a head wrapped onto two rows still keeps it. Absent on a view that is no
    * card, such as the conversation.
    */
   ageAt?: number;

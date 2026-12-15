@@ -21,7 +21,7 @@ The head is the card's age band (`cardAge.ts`; SCR-254, the captain: "at the top
 The kind chip, the words after it and the corner's controls keep their style and sit on one fill: the card's own colour for the card's first 15 minutes, then a wash of `--card-age-band` that grows quickly at first and then more slowly, whole at three days since the card's last update.
 The fill is the head's box, which reaches 6 points under the head's line, so the band covers a little more of the card than the line itself.
 The head's words strengthen from `--fg-3` toward `--fg-2` as the fill grows (`--card-head-ink`), so the line keeps its contrast over the yellow; the token's lightness follows each theme for the same reason.
-The card's age prints in words right after the kind chip on the head's top row - `<Badge>Decision</Badge> 3 days ago` - in the meta line's own mono style, ahead of the task's key and the words; the words take the row under it when the head wraps, and the age keeps its place on the first one.
+The card's age prints in words on the head's top row after the chips that sit beside the kind - the kind chip, the Review finding and Quick answer marks - ahead of the task's key and the words; the words take the row under it when the head wraps, and the age keeps its place on the first one.
 Its exact time shows on rest as every other age in the app does.
 A view that is no card of any kind, such as the conversation or a task's record, has no band.
 On that line of its own, a chip that still does not fit after the key and the place moves under them, so the chip never breaks its name letter by letter and nothing in the head is drawn over anything else.
