@@ -418,3 +418,55 @@ describe("the binary", () => {
     expect(jcodeBinary(sdk, {})).toBe("/sdk/bin/jcode");
   });
 });
+
+describe("a stop while a prompt is still opening", () => {
+  it("clears the stop when the opening fails so the next prompt can start", async () => {
+    const dir = scratchDir("jcode-unit-open-fail-");
+    const client = new FakeJcodeClient();
+    const createSession = client.createSession.bind(client);
+    let failNext = false;
+    let openingAt: (() => void) | undefined;
+    client.createSession = async (options) => {
+      if (failNext) {
+        failNext = false;
+        await new Promise<void>((resolve) => {
+          openingAt = resolve;
+        });
+        throw new Error("session open failed");
+      }
+      return createSession(options);
+    };
+    fakeInstance.current = {
+      client: client as unknown as JcodeClient,
+      home: dir,
+    };
+    const spec = {
+      ...crewmateSessionSpec(
+        appPathsFor(join(dir, "app")),
+        { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: dir, model: MODEL },
+        { backend: "jcode" },
+      ),
+      tools: [],
+    };
+    try {
+      const session = await factory(true).open(spec);
+      session.serveInstructions({ text: "fresh instructions", sha: "fresh" });
+      failNext = true;
+      const opening = session.prompt("hello");
+      await expect.poll(() => openingAt).toBeDefined();
+      expect(session.stopSafely).toBeDefined();
+      expect(await session.stopSafely?.()).toBe("stopped");
+      openingAt?.();
+      await expect(opening).rejects.toThrow(/session open failed/);
+
+      const next = session.prompt("again");
+      await expect.poll(() => client.sent).toBe(1);
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await next;
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});
