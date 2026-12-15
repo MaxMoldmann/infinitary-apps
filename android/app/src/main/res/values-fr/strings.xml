@@ -402,6 +402,7 @@
     <string name="accountsJcodeKeyPrompt">Collez votre clé API OpenRouter.</string>
     <string name="accountsJcodeKeyRequired">Une clé API OpenRouter est nécessaire pour se connecter.</string>
     <string name="accountsJcodeSignInCancelled">La connexion à OpenRouter a été annulée.</string>
+    <string name="accountsNoSignInHere">Cet ordinateur n’a pas encore de connexion propre pour %1$s.</string>
     <string name="accountsPanelPlace">Compte %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go n’a trouvé aucun forfait Go actif pour cette clé.</string>
     <string name="accountsSavedResetBusy">Infinitary utilise déjà une réinitialisation enregistrée sur %1$s. Attendez qu’elle se termine.</string>

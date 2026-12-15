@@ -117,7 +117,9 @@ export async function bindHere(
       vault.connectedSync(id) !== false &&
       vault.cutOff(id)?.class !== "signed_out";
     const here = vault?.list(JCODE_PROVIDER_ID).filter(signedIn) ?? [];
-    const account = here.find(({ id }) => allowed(id));
+    const account =
+      here.find(({ id }) => id === binding.accountId && allowed(id)) ??
+      here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
     if (!account) throw new Error(noSignInHere(JCODE_PROVIDER_ID));
     return { backend: "jcode", accountId: account.id };

@@ -138,6 +138,8 @@ const isolatedUnit = [
   "src/core/quota/homeQuota.budget.integration.test.ts",
   // It counts card bodies read through a module mock of the card words reader (INF-3909).
   "src/core/tasks/taskTimeline.test.ts",
+  // It mocks ./jcodeInstance, which placed sessions load unmocked in a shared worker.
+  "src/core/jcode/jcodeSession.test.ts",
   "src/core/pi/accountVault.test.ts",
   "src/core/pi/accountVault.cutOff.test.ts",
   "src/core/pi/classifierSession.realSession.test.ts",

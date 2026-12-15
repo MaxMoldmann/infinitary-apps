@@ -393,6 +393,7 @@
   "accountsJcodeKeyPrompt": "粘贴你的 OpenRouter API 密钥。",
   "accountsJcodeKeyRequired": "连接需要 OpenRouter API 密钥。",
   "accountsJcodeSignInCancelled": "OpenRouter 登录已取消。",
+  "accountsNoSignInHere": "这台计算机还没有自己的 {provider} 登录。",
   "accountsPanelPlace": "账户 {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go 没有找到这个密钥的有效 Go 套餐。",
   "accountsSavedResetBusy": "Infinitary 已在 {account} 上使用已保存的重置。请等待它完成。",

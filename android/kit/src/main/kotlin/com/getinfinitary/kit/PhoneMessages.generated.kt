@@ -380,6 +380,7 @@ object PhoneMessages {
     fun `accountsJcodeKeyPrompt`(): String = PhoneWords.format("accountsJcodeKeyPrompt", listOf())
     fun `accountsJcodeKeyRequired`(): String = PhoneWords.format("accountsJcodeKeyRequired", listOf())
     fun `accountsJcodeSignInCancelled`(): String = PhoneWords.format("accountsJcodeSignInCancelled", listOf())
+    fun `accountsNoSignInHere`(`provider`: String): String = PhoneWords.format("accountsNoSignInHere", listOf(`provider`))
     fun `accountsPanelPlace`(`number`: String): String = PhoneWords.format("accountsPanelPlace", listOf(`number`))
     fun `accountsQuotaOpenCodeGoNoPlan`(): String = PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", listOf())
     fun `accountsSavedResetBusy`(`account`: String): String = PhoneWords.format("accountsSavedResetBusy", listOf(`account`))

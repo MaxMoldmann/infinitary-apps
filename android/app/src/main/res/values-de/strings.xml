@@ -396,6 +396,7 @@
     <string name="accountsJcodeKeyPrompt">Füge deinen OpenRouter-API-Schlüssel ein.</string>
     <string name="accountsJcodeKeyRequired">Zum Verbinden ist ein OpenRouter-API-Schlüssel nötig.</string>
     <string name="accountsJcodeSignInCancelled">Die OpenRouter-Anmeldung wurde abgebrochen.</string>
+    <string name="accountsNoSignInHere">Dieser Computer hat noch keine eigene Anmeldung für %1$s.</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">OpenCode Go hat für diesen Schlüssel kein aktives Go-Abo gefunden.</string>
     <string name="accountsSavedResetBusy">Infinitary löst bereits einen gespeicherten Reset für %1$s ein. Warte, bis es fertig ist.</string>
