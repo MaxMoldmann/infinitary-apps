@@ -151,7 +151,7 @@ export class CardEvidence {
     const { lifecycleId, offerId } = card;
     if (!lifecycleId || !offerId) return;
     const at = this.host.now();
-    this.written.set(card.id, { offerId, at });
+    this.written.set(offerId, { cardId: card.id, at });
     this.host.cardStore.observe({
       id: offerId,
       kind: "offer",
@@ -477,23 +477,26 @@ export class CardEvidence {
   }
 
   /**
-   * When the offer this process wrote, or restored, was written, one per card
-   * on the stack: the snapshot's `updatedAt`, which the head's age band reads.
-   * Kept here rather than read from the store on every snapshot, which would
-   * compile a statement per card as the window redraws.
+   * When each offer this process wrote, or restored, was written, keyed by
+   * offer id: the snapshot's `updatedAt`, which the head's age band reads.
+   * Keyed by offer rather than by card because a staged revision can keep the
+   * stage on an older offer while a newer one is noted, and that older
+   * offer's time must still be found. Kept here rather than read from the
+   * store on every snapshot, which would compile a statement per card as the
+   * window redraws.
    */
-  private written = new Map<string, { offerId: string; at: number }>();
+  private written = new Map<string, { cardId: string; at: number }>();
 
   /** When the stage's offer was written; absent for one this process never saw written. */
   writtenAt(cardId: string, offerId: string | undefined): number | undefined {
-    const kept = offerId ? this.written.get(cardId) : undefined;
-    if (!kept || kept.offerId !== offerId) return undefined;
+    const kept = offerId ? this.written.get(offerId) : undefined;
+    if (!kept || kept.cardId !== cardId) return undefined;
     return kept.at;
   }
 
   /** An offer written before this process started, such as one a restart restored. */
   rememberWritten(cardId: string, offerId: string, at: number): void {
-    this.written.set(cardId, { offerId, at });
+    this.written.set(offerId, { cardId, at });
   }
 
   /** What changed is kept only for cards still on the stack. */
@@ -501,8 +504,8 @@ export class CardEvidence {
     for (const id of this.changes.keys()) {
       if (!this.cards.has(id)) this.changes.delete(id);
     }
-    for (const id of this.written.keys()) {
-      if (!this.cards.has(id)) this.written.delete(id);
+    for (const [offerId, kept] of this.written) {
+      if (!this.cards.has(kept.cardId)) this.written.delete(offerId);
     }
   }
 

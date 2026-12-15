@@ -826,8 +826,12 @@ function headLiftsChip(line: HTMLElement): boolean {
   if (!words || !chip || !age) return false;
   const room = line.clientWidth;
   // The age closes the chips' row: the Review finding and Quick answer marks
-  // sit before it, so its right edge is the row's end.
-  const chipsEnd = age.getBoundingClientRect().right - line.getBoundingClientRect().left;
+  // sit before it, so its inline-end edge is the row's end - the left edge
+  // in a right-to-left window, the right edge otherwise.
+  const lineRect = line.getBoundingClientRect();
+  const ageRect = age.getBoundingClientRect();
+  const rtl = getComputedStyle(line).direction === "rtl";
+  const chipsEnd = rtl ? lineRect.right - ageRect.left : ageRect.right - lineRect.left;
   const chipWidth = chip.getBoundingClientRect().width;
   const gap = Number.parseFloat(getComputedStyle(words).columnGap) || 0;
   const oneLine = chipsEnd + HEAD_GAP + wordsNeedOnOneLine(words) + gap + chipWidth;
