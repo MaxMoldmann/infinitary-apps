@@ -123,9 +123,51 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     startupTimeoutMs: 30_000,
     wakeMode: "external",
     ...(jcodeBinary(sdk, options.env) ? { binary: jcodeBinary(sdk, options.env) } : {}),
-    env: { JCODE_NO_TELEMETRY: "1", TMPDIR: join(options.home, "tmp") },
+    // The session's own shell (its task's commands) rides the launch's
+    // environment, so the crewmate's commit name and command search path
+    // reach the bash the daemon runs; telemetry stays off either way.
+    env: {
+      ...options.env,
+      JCODE_NO_TELEMETRY: "1",
+      TMPDIR: join(options.home, "tmp"),
+    },
   });
   return { client, home: options.home };
+}
+
+/**
+ * One daemon per home: the SDK's launch clears a running instance's sockets
+ * when a second one starts on the same home, so a session on a home another
+ * session already holds joins that instance and only the last holder to let
+ * go stops it.
+ */
+const heldInstances = new Map<string, { started: Promise<JcodeInstance>; holders: number }>();
+
+export async function acquireJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
+  const held = heldInstances.get(options.home);
+  if (held) {
+    held.holders += 1;
+    return await held.started;
+  }
+  const started = startJcodeInstance(options);
+  heldInstances.set(options.home, { started, holders: 1 });
+  try {
+    return await started;
+  } catch (error) {
+    heldInstances.delete(options.home);
+    throw error;
+  }
+}
+
+/** Drop one hold on the instance; the last one stops the daemon. */
+export async function releaseJcodeInstance(instance: JcodeInstance): Promise<void> {
+  const held = heldInstances.get(instance.home);
+  if (held) {
+    held.holders -= 1;
+    if (held.holders > 0) return;
+    heldInstances.delete(instance.home);
+  }
+  await stopJcodeInstance(instance);
 }
 
 /** Stop the instance and wait for its daemon to be gone. */
