@@ -365,6 +365,10 @@
 "accountsCustomApiUseProfileSizes" = "Usar estes tamanhos";
 "accountsCustomApiUseProfileSizesFor" = "Usar estes tamanhos para %1$@";
 "accountsCustomApiUseTitle" = "Usar %1$@ %2$@";
+"accountsJcodeKeyPlaceholder" = "cole a chave de API";
+"accountsJcodeKeyPrompt" = "Cole sua chave de API do OpenRouter.";
+"accountsJcodeKeyRequired" = "É necessária uma chave de API do OpenRouter para conectar.";
+"accountsJcodeSignInCancelled" = "O login do OpenRouter foi cancelado.";
 "accountsPanelPlace" = "Conta %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "O OpenCode Go não encontrou um plano Go ativo para esta chave.";
 "accountsSavedResetBusy" = "O Infinitary já está usando uma redefinição salva em %1$@. Espere terminar.";

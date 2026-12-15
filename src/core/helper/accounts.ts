@@ -15,6 +15,8 @@ import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
+import { JcodeAccountBackend } from "../jcode/jcodeAccountBackend";
+import { jcodeEnabled } from "../jcode/jcodeInstance";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
@@ -174,6 +176,7 @@ export async function startComputerAccounts(
     pasteCode: true,
   });
   const claudeDir = options.claude?.configDir ?? (() => defaultClaudeConfigDir());
+  const jcode = jcodeEnabled() ? new JcodeAccountBackend() : undefined;
   const pi = new PiAccountBackend({
     modelsPath: join(baseDir, "models.json"),
     ...(options.onModels ? { onCatalogRefreshed: options.onModels } : {}),
@@ -198,7 +201,7 @@ export async function startComputerAccounts(
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
     store: {
       pi,
-      backends: [claude],
+      backends: [claude, ...(jcode ? [jcode] : [])],
       packaged: options.packaged ?? false,
       claudeConfigDir: claudeDir,
       ...(options.claudeList ? { claudeList: options.claudeList } : {}),
@@ -221,7 +224,8 @@ export async function startComputerAccounts(
     allowance: sensor,
     antigravity,
   } = own;
-  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const providers = () =>
+    providerViewsOf(vault, base, [claude, antigravity.backend, ...(jcode ? [jcode] : [])]);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so

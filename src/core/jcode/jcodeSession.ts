@@ -37,11 +37,11 @@ import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
  * coding session and nothing else yet; the question's one-shot and the first
  * mate's seat are later steps and are refused here rather than half-served.
  *
- * One private instance per session (`jcodeInstance.ts`), one Jcode session
- * in it, and the app's own record beside it (`jcodeRecord.ts`): a steer is a
- * soft interrupt the model reads at its next safe point, a stop is the
- * daemon's cancel, and the app's tools are Jcode custom tools inside the
- * 60-second callback deadline (`jcodeTools.ts`).
+ * One private daemon per task or account home (`jcodeInstance.ts`), shared
+ * by that home's sessions with one connection each, and the app's own record
+ * beside it (`jcodeRecord.ts`): a steer is a soft interrupt the model reads
+ * at its next safe point, a stop is the daemon's cancel, and the app's tools
+ * are Jcode custom tools inside the 60-second callback deadline (`jcodeTools.ts`).
  */
 
 /**
@@ -72,6 +72,8 @@ export { JCODE_TOKEN };
 export type JcodeSessionDeps = {
   /** The dev root the instance homes sit under: one home per task owner. */
   home: string;
+  /** The isolated home of a bound Jcode account (`{ via: "jcode-home" }`). */
+  accountHome?: (accountId: string) => string | undefined;
   /** The dev switch, read at every open. */
   enabled?: () => boolean;
   log?: (line: string) => void;
@@ -207,8 +209,13 @@ export class JcodeSession implements ModelSession {
       if (this.turn.kind === "running")
         throw new Error("A Jcode session takes one prompt at a time.");
       await this.renewIfInstructionsChanged();
+      if (this.stopAtStart) {
+        this.stopAtStart = false;
+        throw new StoppedBeforeStartError();
+      }
       const client = this.requireClient();
       const turn = this.startTurn();
+      this.starting = false;
       const read: PendingRead = { text, order, sha: sha256(text) };
       this.reads.push(read);
       try {
@@ -921,7 +928,12 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
       }
       // A fenced reader opens like any crewmate and gets none of Jcode's
       // coding tools, only the app's bound tools (`daemonTools`).
-      return await JcodeSession.open(spec, { ...deps, home: jcodeTaskHome(deps.home, spec.owner) });
+      const accountId = spec.binding.accountId;
+      const home = accountId ? deps.accountHome?.(accountId) : jcodeTaskHome(deps.home, spec.owner);
+      if (!home) {
+        throw new Error("This Jcode account has no isolated home to run in.");
+      }
+      return await JcodeSession.open(spec, { ...deps, home });
     },
   };
 }

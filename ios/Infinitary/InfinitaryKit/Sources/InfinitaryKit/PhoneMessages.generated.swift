@@ -376,6 +376,10 @@ public enum PhoneMessages {
     public static func `accountsCustomApiUseProfileSizes`() -> String { PhoneWords.format("accountsCustomApiUseProfileSizes", []) }
     public static func `accountsCustomApiUseProfileSizesFor`(`name`: String) -> String { PhoneWords.format("accountsCustomApiUseProfileSizesFor", [`name`]) }
     public static func `accountsCustomApiUseTitle`(`name`: String, `on`: String) -> String { PhoneWords.format("accountsCustomApiUseTitle", [`name`, `on`]) }
+    public static func `accountsJcodeKeyPlaceholder`() -> String { PhoneWords.format("accountsJcodeKeyPlaceholder", []) }
+    public static func `accountsJcodeKeyPrompt`() -> String { PhoneWords.format("accountsJcodeKeyPrompt", []) }
+    public static func `accountsJcodeKeyRequired`() -> String { PhoneWords.format("accountsJcodeKeyRequired", []) }
+    public static func `accountsJcodeSignInCancelled`() -> String { PhoneWords.format("accountsJcodeSignInCancelled", []) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
@@ -7986,6 +7990,10 @@ extension PhoneWords {
         "accountsCustomApiUseProfileSizes": [],
         "accountsCustomApiUseProfileSizesFor": ["name"],
         "accountsCustomApiUseTitle": ["name", "on"],
+        "accountsJcodeKeyPlaceholder": [],
+        "accountsJcodeKeyPrompt": [],
+        "accountsJcodeKeyRequired": [],
+        "accountsJcodeSignInCancelled": [],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],

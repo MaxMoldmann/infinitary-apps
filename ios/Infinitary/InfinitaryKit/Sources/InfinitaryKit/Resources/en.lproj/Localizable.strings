@@ -365,6 +365,10 @@
 "accountsCustomApiUseProfileSizes" = "Use these sizes";
 "accountsCustomApiUseProfileSizesFor" = "Use these sizes for %1$@";
 "accountsCustomApiUseTitle" = "Use %1$@ %2$@";
+"accountsJcodeKeyPlaceholder" = "paste the API key";
+"accountsJcodeKeyPrompt" = "Paste your OpenRouter API key.";
+"accountsJcodeKeyRequired" = "An OpenRouter API key is needed to connect.";
+"accountsJcodeSignInCancelled" = "The OpenRouter sign-in was cancelled.";
 "accountsPanelPlace" = "Account %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go found no active Go plan for this key.";
 "accountsSavedResetBusy" = "Infinitary is already using a saved reset on %1$@. Wait for it to finish.";

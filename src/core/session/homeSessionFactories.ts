@@ -103,7 +103,16 @@ export function startHomeSessionFactories({
     // admitting no role in a packaged build (docs/jcode-client.md).
     ...(jcodeEnabled()
       ? {
-          jcode: bounds.factory(createJcodeSessionFactory({ home: jcodeDevHome(paths.userData) })),
+          jcode: bounds.factory(
+            createJcodeSessionFactory({
+              home: jcodeDevHome(paths.userData),
+              accountHome: (accountId) => {
+                if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+                const binding = vault.binding(accountId);
+                return binding.via === "jcode-home" ? binding.home : undefined;
+              },
+            }),
+          ),
         }
       : {}),
   };

@@ -1,4 +1,15 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readlinkSync,
+  symlinkSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
 
@@ -127,6 +138,38 @@ export type JcodeDaemon = {
   shutdown: () => Promise<void>;
 };
 
+const UNIX_SOCKET_PATH_MAX = 99;
+
+/**
+ * The path to hand Jcode as its `JCODE_HOME` so its Unix sockets fit the
+ * platform path limit. An account's real home under the app's store can exceed
+ * macOS's 99-byte `sun_path` limit once `/run/jcode-api.sock` is appended, so a
+ * short per-user temporary symlink points at the same 0700 home; state still
+ * lives only in the real home, and the binding keeps naming it.
+ */
+export function jcodeSocketHome(home: string): string {
+  if (process.platform === "win32") return home;
+  if (Buffer.byteLength(join(home, "run", "jcode-api.sock")) <= UNIX_SOCKET_PATH_MAX) return home;
+  const uid = typeof process.getuid === "function" ? String(process.getuid()) : "user";
+  const preferred = join(tmpdir(), `jc-${uid}`);
+  const fallback = `/tmp/jc-${uid}`;
+  const fits = (dir: string) =>
+    Buffer.byteLength(join(dir, "000000000000", "run", "jcode-api.sock")) <= UNIX_SOCKET_PATH_MAX;
+  const dir = fits(preferred) ? preferred : fallback;
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  chmodSync(dir, 0o700);
+  const alias = join(dir, createHash("sha256").update(home).digest("hex").slice(0, 12));
+  try {
+    const existing = lstatSync(alias);
+    if (existing.isSymbolicLink() && readlinkSync(alias) === home) return alias;
+    if (existing.isSymbolicLink() || existing.isFile()) unlinkSync(alias);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
+  symlinkSync(home, alias, "dir");
+  return alias;
+}
+
 /**
  * Start the private daemon under its home. Provider logins are never
  * inherited: an instance that inherited the person's own sign-ins would spend
@@ -141,7 +184,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   prepareJcodeHome(options.home);
   const binary = jcodeBinary(sdk, options.env);
   const launched = await sdk.launchInstance({
-    jcodeHome: options.home,
+    jcodeHome: jcodeSocketHome(options.home),
     workingDir: options.workingDir,
     inheritLogins: false,
     inheritStderr: false,
