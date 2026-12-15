@@ -15,8 +15,9 @@ import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
-import { JcodeAccountBackend } from "../jcode/jcodeAccountBackend";
-import { jcodeEnabled } from "../jcode/jcodeInstance";
+import { JcodeAccountBackend, type JcodeAccountBackendOptions } from "../jcode/jcodeAccountBackend";
+import { jcodeDevHome, jcodeEnabled } from "../jcode/jcodeInstance";
+import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { servedStartersFile } from "../models/servedStarters";
 import { appPathsFor } from "../paths";
@@ -30,6 +31,7 @@ import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
 import { readStandIns } from "../standIns";
+import type { SessionFactory } from "../session/session";
 
 /**
  * A computer that runs work's own sign-ins (docs/helper.md, "Its own
@@ -65,6 +67,10 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 export type ComputerAccounts = {
   vault: AccountVault;
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
+  /** This computer's own Jcode sessions, when its dev switch admits Jcode. */
+  jcodeSessions?: SessionFactory;
+  /** Whether the Jcode backend owns this provider on this computer. */
+  jcodeOwns?: (providerId: string) => boolean;
   /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`). */
   antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
@@ -131,6 +137,8 @@ export type ComputerAccountsOptions = {
   dataDir: string;
   clientVersion?: string;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** A stand-in Jcode backend for tests, or its options; absent, the dev switch decides. */
+  jcode?: JcodeAccountBackendOptions;
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -182,7 +190,11 @@ export async function startComputerAccounts(
     pasteCode: true,
   });
   const claudeDir = options.claude?.configDir ?? (() => defaultClaudeConfigDir());
-  const jcode = jcodeEnabled() ? new JcodeAccountBackend() : undefined;
+  const jcodeAdmitted =
+    options.jcode?.enabled ?? (options.jcode ? () => true : () => jcodeEnabled());
+  const jcode = jcodeAdmitted()
+    ? new JcodeAccountBackend({ ...options.jcode, enabled: jcodeAdmitted })
+    : undefined;
   const pi = new PiAccountBackend({
     modelsPath: join(baseDir, "models.json"),
     ...(options.onModels ? { onCatalogRefreshed: options.onModels } : {}),
@@ -241,6 +253,18 @@ export async function startComputerAccounts(
   } = own;
   const providers = () =>
     providerViewsOf(vault, base, [claude, antigravity.backend, ...(jcode ? [jcode] : [])]);
+  const jcodeSessions = jcode
+    ? createJcodeSessionFactory({
+        home: jcodeDevHome(options.dataDir),
+        enabled: jcodeAdmitted,
+        accountHome: (accountId) => {
+          if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+          const binding = vault.binding(accountId);
+          return binding.via === "jcode-home" ? binding.home : undefined;
+        },
+        ...(options.log ? { log: options.log } : {}),
+      })
+    : undefined;
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so
@@ -376,6 +400,8 @@ export async function startComputerAccounts(
   if (vault.list().length > 0) void readAntigravity("startup");
   return {
     vault,
+    ...(jcodeSessions ? { jcodeSessions } : {}),
+    jcodeOwns: (providerId) => jcode?.claimsProvider(providerId) ?? false,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
     readModels: readAccount,

@@ -25,6 +25,7 @@ import {
 import { frameRoom } from "../connection/orderFrame";
 import { saveThereFor } from "../devices/saveThere";
 import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
+import { JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
@@ -400,10 +401,14 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     const antigravity = this.listsChange(machine, ANTIGRAVITY_ON_COMPUTERS)
       ? this.factory(machine, "antigravity")
       : undefined;
+    const jcode = this.listsChange(machine, JCODE_ON_COMPUTERS)
+      ? this.factory(machine, "jcode")
+      : undefined;
     return {
       pi: this.factory(machine, "pi") as SessionFactory,
       ...(claude ? { claude } : {}),
       ...(antigravity ? { antigravity } : {}),
+      ...(jcode ? { jcode } : {}),
     };
   }
 

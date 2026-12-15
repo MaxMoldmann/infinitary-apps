@@ -1,6 +1,6 @@
 import { type PlacedEvent, type PlacedEventRecord, placedEventsAnswerSchema } from "@shared/work";
-import { eventsForHome } from "../antigravity/placedContract";
 import { HomeLinkStoppedError } from "../devices/homeLink";
+import { comesFromBackend, eventsForHome } from "../placed/backendContract";
 import type { SessionEvent } from "../session/session";
 import type { PlacedTaskState } from "./placedTasks";
 import type { SessionHostOptions } from "./sessionHostOptions";
@@ -36,6 +36,7 @@ type OutboxHost = {
   live: () => boolean;
   updateHolding: () => boolean;
   homeTakesAntigravity: () => boolean;
+  homeTakesJcode: () => boolean;
 };
 
 export class SessionHostOutbox {
@@ -111,7 +112,14 @@ export class SessionHostOutbox {
       return;
     // On disk before it is sent: what the home has not kept survives a quit,
     // and a start after a power loss never numbers an event the home holds.
-    const batch = eventsForHome(held, this.host.homeTakesAntigravity());
+    const takesAntigravity = this.host.homeTakesAntigravity();
+    const takesJcode = this.host.homeTakesJcode();
+    const batch = eventsForHome(
+      held,
+      (record) =>
+        (!takesAntigravity && comesFromBackend(record, "antigravity")) ||
+        (!takesJcode && comesFromBackend(record, "jcode")),
+    );
     if (batch.length === 0) {
       this.settleFlushes(held);
       return;

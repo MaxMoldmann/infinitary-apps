@@ -24,6 +24,8 @@ import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
+import { JCODE_PROVIDER_ID } from "../jcode/jcodeAccountBackend";
+import { JCODE_CONTROL_PROFILE } from "../jcode/jcodeSession";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
@@ -107,6 +109,18 @@ export async function bindHere(
     if (!account && here.length > 0) throw new UseOnLeftOut();
     if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
     return { backend: "antigravity", accountId: account.id };
+  }
+  if (binding.backend === "jcode") {
+    const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
+      enabled &&
+      vault?.backendIdOf(id) === "jcode" &&
+      vault.connectedSync(id) !== false &&
+      vault.cutOff(id)?.class !== "signed_out";
+    const here = vault?.list(JCODE_PROVIDER_ID).filter(signedIn) ?? [];
+    const account = here.find(({ id }) => allowed(id));
+    if (!account && here.length > 0) throw new UseOnLeftOut();
+    if (!account) throw new Error(noSignInHere(JCODE_PROVIDER_ID));
+    return { backend: "jcode", accountId: account.id };
   }
   const provider =
     binding.backend === "claude"
@@ -417,6 +431,15 @@ export async function startConversations(options: {
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
     factories: (options.watchFactories ?? ((factories) => factories))({
+      jcode: {
+        backend: "jcode",
+        controlProfile: JCODE_CONTROL_PROFILE,
+        open: async (spec) => {
+          const factory = (await options.accounts?.())?.jcodeSessions;
+          if (!factory) throw new Error(noSignInHere(JCODE_PROVIDER_ID));
+          return factory.open(spec);
+        },
+      },
       antigravity: {
         backend: "antigravity",
         controlProfile: ANTIGRAVITY_CONTROL_PROFILE,

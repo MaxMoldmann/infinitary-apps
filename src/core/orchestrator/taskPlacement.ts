@@ -1,5 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOffClass } from "@shared/authFailure";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { isRepairAssessment } from "@shared/checkRepair";
 import { isCustomApiProvider } from "@shared/customApi";
 import { COMPUTER, HERE, PLACE_SAID } from "@shared/deviceNames";
@@ -38,6 +39,7 @@ import { resolveWorkComputer, takesNoNewWorkWords } from "@shared/workComputer";
 import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { seatTool } from "../axi/appToolWords";
 import { contractChange } from "../connection/contractChanges";
+import { JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import { providerWord } from "../placed/placedAccounts";
 import type { PreparedRouteOptions, RouteOptions, RouteResult, Router } from "../routing/router";
 import type { PiModelRef } from "../routing/routingEngine";
@@ -325,14 +327,17 @@ export class TaskPlacement {
   ): Promise<SessionBinding> {
     if (!provider) return this.options.bind(undefined, undefined);
     const antigravity = backendForProvider(provider) === "antigravity";
+    const openrouter = provider === OPENROUTER_PROVIDER_ID;
     if (antigravity) {
       if (!this.options.machines?.listsChange?.(machine, ANTIGRAVITY_ON_COMPUTERS))
         throw new Error(m.accountsConnectUpdateThere());
       if (reattach)
         return { backend: "antigravity", accountId: selectedAccount ?? ANTIGRAVITY_PROVIDER_ID };
     }
+    // OpenRouter's owner may be Jcode rather than Pi, which only that computer's
+    // own account rows say, so its backend is read from the pool there too.
     const pool =
-      selectedAccount && !antigravity
+      selectedAccount && !antigravity && !openrouter
         ? undefined
         : await this.options.machines?.served(machine, false, taskId);
     const there =
@@ -345,6 +350,25 @@ export class TaskPlacement {
       );
     if (backendForProvider(provider) === "claude")
       return { backend: "claude", accountId: there ?? "claude" };
+    const backends = pool?.accountBackends;
+    const jcodeThere = there && backends?.get(there) === "jcode";
+    const jcodeServing = openrouter ? pool?.accounts.get(provider) : undefined;
+    const jcodeComputer =
+      jcodeThere ||
+      (jcodeServing !== undefined && backends?.get(jcodeServing) === "jcode") ||
+      (openrouter && [...(backends?.values() ?? [])].includes("jcode"));
+    if (jcodeComputer) {
+      if (!this.options.machines?.listsChange?.(machine, JCODE_ON_COMPUTERS))
+        throw new Error(m.accountsConnectUpdateThere());
+      if (reattach)
+        return {
+          backend: "jcode",
+          accountId: selectedAccount ?? jcodeServing ?? there ?? OPENROUTER_PROVIDER_ID,
+        };
+      if (!jcodeServing)
+        throw new Error(`This computer has no sign-in of its own for ${provider} yet.`);
+      return { backend: "jcode", accountId: jcodeServing };
+    }
     if (antigravity) {
       const own = pool?.accounts.get(provider);
       if (!own)

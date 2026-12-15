@@ -425,6 +425,7 @@
         "!src/core/claude/claudeSession.contract.integration.test.ts",
         "!src/core/claude/claudeRollingSession.integration.test.ts",
         "!src/core/jcode/jcodeSession.contract.integration.test.ts",
+        "!src/core/jcode/jcodeHelper.integration.test.ts",
         "!src/core/antigravity/antigravityAccount.integration.test.ts",
         "!src/core/antigravity/antigravityThinking.integration.test.ts",
         "!src/core/antigravity/antigravityHelper.integration.test.ts",

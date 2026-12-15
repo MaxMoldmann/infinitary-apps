@@ -471,7 +471,9 @@ function refuseUnheld(
       ? "A Pi session"
       : backend === "claude"
         ? "A Claude session"
-        : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
+        : backend === "jcode"
+          ? "A Jcode session"
+          : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
   if (spec.machine !== deviceId)
     throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
   if (spec.binding.backend !== backend)
