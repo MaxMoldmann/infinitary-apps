@@ -155,9 +155,10 @@ export const JCODE_TOKEN = "jcode:";
 
 /**
  * The name a resume token's record takes in a task's sessions folder
- * (`<name>.jsonl`): a Claude session's id, or an Antigravity conversation's
- * id without its prefix, the name `AntigravityRecord` writes. A Pi token is
- * its own file's path and keeps it.
+ * (`<name>.jsonl`): a Claude session's id, an Antigravity conversation's id
+ * without its `antigravity:` prefix, the name `AntigravityRecord` writes, or
+ * a Jcode conversation's id without its `jcode:` prefix. A Pi token is its
+ * own file's path and keeps it.
  */
 export function recordNameOf(token: string): string {
   if (token.startsWith(ANTIGRAVITY_TOKEN)) return token.slice(ANTIGRAVITY_TOKEN.length);
