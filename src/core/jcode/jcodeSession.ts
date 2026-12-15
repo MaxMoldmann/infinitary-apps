@@ -235,6 +235,7 @@ export class JcodeSession implements ModelSession {
       await turn.ended;
     } finally {
       this.starting = false;
+      this.stopAtStart = false;
     }
   }
 

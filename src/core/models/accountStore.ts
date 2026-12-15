@@ -1,4 +1,6 @@
+import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { settingFrom } from "@shared/envSettings";
 import { checksModelsFree, type ModelCheck, type ModelCheckList } from "@shared/modelCheck";
 import { backendForProvider, CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
@@ -158,17 +160,24 @@ export function createAccountStore(
     pi,
     modelsForAccount: ({ accountId, providerId }) => {
       const read = served?.read(accountId);
-      const models: { provider: string; id: string; name?: string }[] = read
-        ? read.models.map((model) => ({
-            provider: providerId,
-            id: model.id,
-            ...(model.name ? { name: model.name } : {}),
-          }))
-        : providerId === CLAUDE_PROVIDER_ID
-          ? claudeAvailableModels()
-          : providerId === ANTIGRAVITY_PROVIDER_ID
-            ? antigravityAvailableModels()
-            : [];
+      const models: { provider: string; id: string; name?: string }[] =
+        read && (read.models.length > 0 || providerId !== OPENROUTER_PROVIDER_ID)
+          ? read.models.map((model) => ({
+              provider: providerId,
+              id: model.id,
+              ...(model.name ? { name: model.name } : {}),
+            }))
+          : providerId === CLAUDE_PROVIDER_ID
+            ? claudeAvailableModels()
+            : providerId === ANTIGRAVITY_PROVIDER_ID
+              ? antigravityAvailableModels()
+              : providerId === OPENROUTER_PROVIDER_ID
+                ? getBuiltinModels(OPENROUTER_PROVIDER_ID).map(({ id, name }) => ({
+                    provider: OPENROUTER_PROVIDER_ID,
+                    id,
+                    name,
+                  }))
+                : [];
       if (providerId !== ANTIGRAVITY_PROVIDER_ID || !antigravityOffers) return models;
       // Each model's own thinking menu, as the program last named it on this sign-in.
       return models.map((model) => ({

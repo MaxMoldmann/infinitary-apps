@@ -11,14 +11,18 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import * as m from "@shared/i18n/messages.generated";
 import { listedIds } from "@shared/modelListing";
 import { backendForProvider } from "@shared/providers";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { seedAccountRegistry } from "../../../tests/e2e/accountFixtures";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { buildProviderViews } from "../accounts/providerViews";
+import { withheldModelsOf } from "../computers/accountChoice";
+import { ownAccountFacts } from "../computers/accountFacts";
 import { createAccountStore } from "../models/accountStore";
 import { AccountVault } from "../pi/accountVault";
 import type { AuthInteractionBridge } from "../pi/piAuth";
@@ -36,6 +40,27 @@ import {
   jcodeOpenRouterModelIds,
 } from "./jcodeAccountBackend";
 import { jcodeSocketHome } from "./jcodeInstance";
+
+const fsProbe = vi.hoisted(() => ({ credentialReads: 0 }));
+
+vi.mock("node:fs", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("node:fs")>();
+  const guard = (path: Parameters<typeof actual.readFileSync>[0]) => {
+    if (String(path).endsWith("providers/openrouter.env")) {
+      fsProbe.credentialReads += 1;
+      throw new Error("Jcode credential file was opened");
+    }
+  };
+  const readFileSync = ((...args: Parameters<typeof actual.readFileSync>) => {
+    guard(args[0]);
+    return actual.readFileSync(...args);
+  }) as typeof actual.readFileSync;
+  const openSync = ((...args: Parameters<typeof actual.openSync>) => {
+    guard(args[0]);
+    return actual.openSync(...args);
+  }) as typeof actual.openSync;
+  return { ...actual, readFileSync, openSync };
+});
 
 let scriptSeq = 0;
 
@@ -164,6 +189,7 @@ describe("JcodeAccountBackend sign-in and home", () => {
     controller.abort();
     const prompt = { ...bridge("sk-or-late"), signal: controller.signal };
     await expect(vault.add(JCODE_PROVIDER_ID, "api_key", prompt)).rejects.toThrow(/cancelled/);
+    expect(prompt.prompts).toEqual([]);
     expect(setCalls).toBe(0);
     expect(vault.list(JCODE_PROVIDER_ID)).toEqual([]);
   });
@@ -252,7 +278,8 @@ describe("Jcode credential health", () => {
     expect(await missing.health(ref)).toEqual({ state: "degraded", reason: "client_missing" });
   });
 
-  it("reads health and status only through jcode auth status --json, never Jcode's credential file", async () => {
+  it("reads health and status through jcode auth status --json without opening Jcode's credential file", async () => {
+    fsProbe.credentialReads = 0;
     const dir = scratchDir("jcode-account-store-");
     const marker = join(dir, "home-read.txt");
     const backend = new JcodeAccountBackend({ binary: () => authCli(dir, "available", marker) });
@@ -266,6 +293,7 @@ describe("Jcode credential health", () => {
     expect(await backend.health(ref)).toEqual({ state: "healthy", authType: "api_key" });
     expect(await backend.status(ref)).toMatchObject({ connected: true, authType: "api_key" });
     expect(readFileSync(marker, "utf8")).toBe(home);
+    expect(fsProbe.credentialReads).toBe(0);
   });
 });
 
@@ -508,5 +536,88 @@ describe("Jcode provider row and account-only routing", () => {
       }
     }
     expect(jcodeSocketHome("/tmp/short-jcode-home")).toBe("/tmp/short-jcode-home");
+  });
+
+  it("hides a saved Jcode OpenRouter account while its backend is switched off and shows it again when on", async () => {
+    const dir = scratchDir("jcode-account-switch-");
+    let on = true;
+    const backend = new JcodeAccountBackend({
+      enabled: () => on,
+      binary: () => authCli(dir, "available"),
+      setApiKey: async () => {},
+    });
+    const vault = freshAccountVault(dir, backend);
+    const account = await vault.add(JCODE_PROVIDER_ID, "api_key", bridge("sk-or-test"));
+    expect((await vault.views()).map((view) => view.id)).toContain(account.id);
+    expect((await vault.views()).find((view) => view.id === account.id)?.backend).toBe("jcode");
+
+    on = false;
+    expect((await vault.views()).map((view) => view.id)).not.toContain(account.id);
+    expect(vault.list(JCODE_PROVIDER_ID)).toEqual([]);
+
+    on = true;
+    expect((await vault.views()).map((view) => view.id)).toContain(account.id);
+  });
+
+  it("falls back to the shipped OpenRouter catalog when Jcode listModels fails or returns nothing", async () => {
+    const shipped = getBuiltinModels("openrouter").map((model) => model.id);
+    for (const listModels of [
+      async () => {
+        throw new Error("daemon refused");
+      },
+      async () => [],
+    ]) {
+      const dir = scratchDir("jcode-account-fallback-");
+      const backend = new JcodeAccountBackend({
+        binary: () => authCli(dir, "available"),
+        setApiKey: async () => {},
+        listModels,
+      });
+      const store = createAccountStore(
+        { accountsDir: join(dir, "accounts") },
+        {
+          packaged: false,
+          claudeConfigDir: () => join(dir, "claude"),
+          rail: "home",
+          backends: [backend],
+          now: () => 1000,
+        },
+      );
+      const account = await store.vault.add(JCODE_PROVIDER_ID, "api_key", bridge("sk-or-test"));
+      await store.readAccount(account.id);
+      expect(store.served.read(account.id)).toBeUndefined();
+      expect(store.vault.listedModels(account).map((model) => model.id)).toEqual(shipped);
+    }
+  });
+
+  it("names a withheld Jcode-held OpenRouter account's listed models by its own backend", async () => {
+    const dir = scratchDir("jcode-account-withheld-");
+    const ids = ["~anthropic/claude-opus-latest", "anthropic/claude-opus-5.5"];
+    const backend = new JcodeAccountBackend({
+      binary: () => authCli(dir, "available"),
+      setApiKey: async () => {},
+      listModels: async () => ids,
+    });
+    const store = createAccountStore(
+      { accountsDir: join(dir, "accounts") },
+      {
+        packaged: false,
+        claudeConfigDir: () => join(dir, "claude"),
+        rail: "home",
+        backends: [backend],
+        now: () => 1000,
+      },
+    );
+    const account = await store.vault.add(JCODE_PROVIDER_ID, "api_key", bridge("sk-or-test"));
+    await store.readAccount(account.id);
+    store.vault.noteCutOff(account.id, { class: "signed_out" });
+    const facts = ownAccountFacts({
+      rows: () => store.vault.viewsNow(),
+      vault: store.vault,
+      allowance: () => null,
+    });
+    expect(withheldModelsOf(facts, Date.now(), (row) => store.vault.listedModels(row))).toEqual(
+      ids.map((id) => ({ provider: JCODE_PROVIDER_ID, id, reason: CUT_OFF_SIGNED_OUT })),
+    );
   });
 });

@@ -21,6 +21,7 @@ A pasted key has no renewal; signing in again rewrites it through the harness.
 
 `buildProviderViews` replaces Pi's OpenRouter row with this path's `api_key` row while the backend claims OpenRouter, and hides any older Pi OpenRouter account row.
 `AccountVault` records the owning backend on the row (`backend: "jcode"`), delegates login, health, sign-in again and removal to it, and `SessionBinder` refuses an account the claiming backend does not hold.
+A saved row whose recorded backend is not the provider's current owner stays out of the live rows, so the switch off hides the Jcode account until the backend returns.
 The Jcode session factory runs a bound account in that account's own home instead of the dev task home.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
 
@@ -67,7 +68,7 @@ Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop st
 
 The daemon lists every model of every provider it knows, available or not, as bare ids - `claude-opus-5-5`, `openai/gpt-oss-120b`, `accounts/fireworks/models/kimi-k2p5` - and `runtime_info` reports the provider serving the session beside its routes.
 Some ids carry a bracket suffix for a variant, such as `claude-opus-4-6[1m]` and `gpt-5.6-pro[web]`, so the app reads an id as one opaque string and never trims it.
-For a Jcode-held OpenRouter account, the account's own `listModels` read feeds model identity, the listing rule, model slots and burn through its served models; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
+For a Jcode-held OpenRouter account, the account's own `listModels` read feeds model identity, the listing rule, model slots and burn through its served models; a failed or empty read falls back to the shipped OpenRouter catalog; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
 
 ## Refusals that become a failed turn
 

@@ -277,10 +277,12 @@ export class AccountVault {
     // Read after the status, so the row says what stands as it is sent.
     const cutOff = this.cutOff(account.id);
     const modelHolds = this.modelHolds.standing(account.id);
+    const backend = this.backendIdFor(account);
     return {
       id: account.id,
       providerId: account.providerId,
       kind: account.kind,
+      ...(backend !== backendForProvider(account.providerId) ? { backend } : {}),
       label: account.label,
       enabled: account.enabled,
       connected: status?.connected ?? true,
@@ -1592,7 +1594,7 @@ export class AccountVault {
     return this.registry.accounts.filter((account) => {
       if (isProviderOff(account.providerId)) return false;
       const owner = this.owningBackend(account.providerId);
-      return !owner || owner.id === "pi" || this.backendIdFor(account) === owner.id;
+      return this.backendIdFor(account) === (owner?.id ?? backendForProvider(account.providerId));
     });
   }
 
