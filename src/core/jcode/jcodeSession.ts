@@ -196,13 +196,17 @@ export class JcodeSession implements ModelSession {
       await this.renewIfInstructionsChanged();
       const client = this.requireClient();
       const turn = this.startTurn();
-      this.reads.push({ text, order, sha: sha256(text) });
+      const read: PendingRead = { text, order, sha: sha256(text) };
+      this.reads.push(read);
       try {
         await client.sendMessage(this.id ?? "", text, toJcodeImages(images), {
           waitForAccept: true,
         });
       } catch (error) {
-        // The daemon never took the words: the owner sends them again.
+        // The daemon never took the words: the owner sends them again, and the
+        // read goes with them so a later turn never names words no model read.
+        const at = this.reads.indexOf(read);
+        if (at >= 0) this.reads.splice(at, 1);
         turn.failure = error instanceof Error ? error.message : String(error);
         this.turn = { kind: "idle" };
         turn.close();
@@ -815,6 +819,14 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
       }
       if (!admits(JCODE_CONTROL_PROFILE, spec.needs)) {
         throw new Error("A Jcode session cannot steer the way this session needs.");
+      }
+      // A reader's session is fenced: no shell and no file change
+      // (docs/agents-reach.md), and Jcode's coding tools always hold bash, edit
+      // and write, so a reader is refused before anything starts.
+      if (spec.fenced) {
+        throw new Error(
+          "A Jcode session cannot serve a fenced reader: its coding tools include a shell.",
+        );
       }
       return await JcodeSession.open(spec, deps);
     },
