@@ -24,8 +24,10 @@ import {
 import {
   acquireJcodeInstance,
   type JcodeInstance,
+  jcodeAccountTaskHome,
   jcodeEnabled,
   jcodeTaskHome,
+  linkJcodeAccountStore,
   releaseJcodeInstance,
 } from "./jcodeInstance";
 import { JcodeRecord } from "./jcodeRecord";
@@ -930,10 +932,14 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
       // A fenced reader opens like any crewmate and gets none of Jcode's
       // coding tools, only the app's bound tools (`daemonTools`).
       const accountId = spec.binding.accountId;
-      const home = accountId ? deps.accountHome?.(accountId) : jcodeTaskHome(deps.home, spec.owner);
-      if (!home) {
+      const accountHome = accountId ? deps.accountHome?.(accountId) : undefined;
+      if (accountId && !accountHome) {
         throw new Error("This Jcode account has no isolated home to run in.");
       }
+      const home = accountHome
+        ? jcodeAccountTaskHome(accountHome, spec.owner)
+        : jcodeTaskHome(deps.home, spec.owner);
+      if (accountHome) linkJcodeAccountStore(accountHome, home);
       return await JcodeSession.open(spec, { ...deps, home });
     },
   };
