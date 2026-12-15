@@ -157,19 +157,27 @@ test("a head that wraps gives its model chip the first row, and the rows under i
     widest.height,
     0,
   );
-  // The chip stands whole inside the window, clear of the card's clip. The
-  // viewport matcher asks for a ratio of exactly 1, which Chromium rounds just
-  // below 1 at a fractional height (0.99999994 reads as 1.000) though every
-  // clipping ancestor holds the chip whole, so the box is measured directly.
+  // The chip stands whole inside the window and inside every ancestor that
+  // clips it, the guard toBeInViewport({ ratio: 1 }) gave. That matcher's ratio
+  // rounds just below 1 at a fractional height (0.99999994 reads as 1.000), so
+  // the boxes are compared directly, with half a pixel of tolerance.
   await expect
     .poll(() => {
       const chip = box(narrow.model);
-      return (
-        chip.x >= 0 &&
-        chip.y >= 0 &&
-        chip.x + chip.width <= window.innerWidth &&
-        chip.y + chip.height <= window.innerHeight
-      );
+      const slack = 0.5;
+      const within = (outer: Rect) =>
+        chip.x >= outer.x - slack &&
+        chip.y >= outer.y - slack &&
+        chip.x + chip.width <= outer.x + outer.width + slack &&
+        chip.y + chip.height <= outer.y + outer.height + slack;
+      if (!within({ x: 0, y: 0, width: window.innerWidth, height: window.innerHeight }))
+        return false;
+      for (let node = narrow.model.parentElement; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+        if (!within(box(node))) return false;
+      }
+      return true;
     })
     .toBe(true);
   expect(overlaps()).toEqual([]);
