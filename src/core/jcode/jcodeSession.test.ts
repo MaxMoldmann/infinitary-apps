@@ -1,4 +1,5 @@
 import { EventEmitter } from "node:events";
+import { mkdirSync, readlinkSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
 import { Type } from "typebox";
@@ -13,6 +14,7 @@ import {
   JCODE_SWITCH_ENV,
   type JcodeInstance,
   type JcodeSdk,
+  jcodeAccountTaskHome,
   jcodeBinary,
   jcodeDevHome,
   jcodeEnabled,
@@ -196,23 +198,45 @@ describe("the factory's refusals", () => {
 });
 
 describe("a bound Jcode account home", () => {
-  it("opens under the account's isolated home and refuses when it has none", async () => {
+  it("opens under a per-task home linked to the account store and refuses when it has none", async () => {
     const dir = scratchDir("jcode-unit-account-home-");
     const client = new FakeJcodeClient();
     fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
     try {
       const accountHome = join(dir, "account-home");
+      const config = join(accountHome, "config.toml");
+      const credential = join(accountHome, "config", "jcode", "openrouter.env");
+      mkdirSync(join(accountHome, "config", "jcode"), { recursive: true, mode: 0o700 });
+      writeFileSync(config, "[tools]\nauto_background_timeout_ms = 0\n");
+      writeFileSync(credential, "OPENROUTER_API_KEY=sk-or-test\n", { mode: 0o600 });
       const accountFactory = createJcodeSessionFactory({
         home: HOME,
         enabled: () => true,
         accountHome: (accountId) => (accountId === "acct_jcode" ? accountHome : undefined),
       });
-      const session = await accountFactory.open(
-        crewmateSpec({ backend: "jcode", accountId: "acct_jcode" }),
+      const spec = crewmateSpec({ backend: "jcode", accountId: "acct_jcode" });
+      const session = await accountFactory.open(spec);
+      const firstHome = fakeInstance.lastHome;
+      expect(firstHome).toBe(jcodeAccountTaskHome(accountHome, spec.owner));
+      expect(firstHome).not.toBe(accountHome);
+      expect(readlinkSync(join(firstHome ?? "", "config.toml"))).toBe(config);
+      expect(readlinkSync(join(firstHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
+        credential,
       );
-      expect(fakeInstance.lastHome).toBe(accountHome);
+      expect(statSync(firstHome ?? "").mode & 0o777).toBe(0o700);
       session.dispose();
       await session.closed();
+
+      const other = await accountFactory.open({ ...spec, owner: "INA-10" });
+      const secondHome = fakeInstance.lastHome;
+      expect(secondHome).toBe(jcodeAccountTaskHome(accountHome, "INA-10"));
+      expect(secondHome).not.toBe(firstHome);
+      expect(readlinkSync(join(secondHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
+        credential,
+      );
+      other.dispose();
+      await other.closed();
+
       const missing = createJcodeSessionFactory({ home: HOME, enabled: () => true });
       await expect(
         missing.open(crewmateSpec({ backend: "jcode", accountId: "acct_missing" })),
