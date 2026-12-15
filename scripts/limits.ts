@@ -1340,6 +1340,14 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "both wordings show whole and unmarked side by side; the captain reads them as written",
     ),
   },
+  // Jcode's runtime sockets live under its home, and Unix-domain socket paths
+  // are capped by the operating system, so a long account home runs through a
+  // short per-user temporary symlink to that same home.
+  "src/core/jcode/jcodeInstance.ts": {
+    UNIX_SOCKET_PATH_MAX: physical(
+      "the daemon starts under a short per-user temporary symlink to the same 0700 home; state stays in the real home",
+    ),
+  },
 };
 
 /** Each limit that rests on a number the app made up, by file, with its way out ("none yet" when it has none). */

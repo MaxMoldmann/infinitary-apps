@@ -147,9 +147,15 @@ export function jcodeOpenRouterModelIds(
         // Jcode labels OpenRouter routes by their upstream provider (Google,
         // Amazon Bedrock, auto...) and names the OpenRouter method in
         // api_method; a route without that field still matches by provider.
-        const method = String(route.api_method ?? "").trim().toLowerCase();
+        const method = String(route.api_method ?? "")
+          .trim()
+          .toLowerCase();
         if (method) return method === wanted;
-        return String(route.provider ?? "").trim().toLowerCase() === wanted;
+        return (
+          String(route.provider ?? "")
+            .trim()
+            .toLowerCase() === wanted
+        );
       })
       .map((route) => route.model),
   );
