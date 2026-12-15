@@ -26,7 +26,7 @@ Left at its 3-second default, a slow call would move to the background and the m
 
 Each bound tool from `src/core/session/tools.ts` becomes a Jcode custom tool with the same name, description and JSON Schema (`jcodeTools.ts`).
 Jcode's own `read`, `bash`, `edit` and `write` stay enabled for a crewmate; its swarm, browser, schedule, memory, todo and search tools stay off, because the app owns those capabilities as typed tools and they would start work outside the task, the worktree and the record.
-A fenced unsafe data reader is refused at the factory when its session opens, because those coding tools include a shell and a fenced session has none (`docs/agents-reach.md`).
+A fenced unsafe data reader is served only its app's own tools: Jcode's `read`, `bash`, `edit` and `write` stay off for it, because they include a shell and a fenced session has none (`docs/agents-reach.md`).
 A tool's pictures and structured details do not cross: a Jcode tool result is one text answer.
 
 A custom tool's callback may not outlive **60 seconds** - the SDK's own ceiling (`timeoutMs` 1..60000, default 60000), measured on INA-9 with a call held past it.
