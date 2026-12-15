@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { awayWord } from "@shared/devices";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry } from "@shared/providers";
@@ -450,7 +451,7 @@ function refuseUnheld(
       : backend === "claude"
         ? "A Claude session"
         : backend === "jcode"
-          ? "A Jcode session"
+          ? (catalogEntry(OPENROUTER_PROVIDER_ID)?.name ?? backend)
           : (catalogEntry(ANTIGRAVITY_PROVIDER_ID)?.name ?? backend);
   if (spec.machine !== deviceId)
     throw new Error(`${name} held on another computer cannot run on machine ${spec.machine}.`);
