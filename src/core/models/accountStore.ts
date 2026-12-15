@@ -7,6 +7,7 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
+import { type JcodeAccountBackend, jcodeCatalogReader } from "../jcode/jcodeAccountBackend";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
@@ -149,6 +150,9 @@ export function createAccountStore(
   let served: ServedModels | undefined;
   // Held here too, so one account's catalog can be asked for alone.
   const pi = vaultOptions.pi ?? new PiAccountBackend();
+  const jcode = vaultOptions.backends?.find(
+    (backend): backend is JcodeAccountBackend => backend.id === "jcode",
+  );
   const vault = AccountVault.create(paths, {
     ...vaultOptions,
     pi,
@@ -207,6 +211,15 @@ export function createAccountStore(
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
       xai: grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+      ...(jcode
+        ? {
+            openrouter: jcodeCatalogReader(jcode, (accountId) => {
+              if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+              const binding = vault.binding(accountId);
+              return binding.via === "jcode-home" ? binding.home : undefined;
+            }),
+          }
+        : {}),
     },
     accounts: () =>
       vault
@@ -220,7 +233,7 @@ export function createAccountStore(
       ? {}
       : {
           accept: (account: CatalogAccount, models: readonly ServedModel[]) =>
-            backendForProvider(account.providerId) !== "pi"
+            vault.backendIdOf(account.accountId) !== "pi"
               ? { ok: true as const }
               : railVerdict({
                   answer: models,
@@ -241,25 +254,35 @@ export function createAccountStore(
   // When each Pi account's catalog was last asked for here; its own list's
   // tries are the served reads' own (`ServedModels.lastTried`).
   const piTried = new Map<string, number>();
-  const isPi = (providerId: string) => backendForProvider(providerId) === "pi";
+  const isPiAccount = (accountId: string) => vault.backendIdOf(accountId) === "pi";
   const refreshCatalogs = async (passOptions?: { clientLists?: boolean }): Promise<void> => {
     const enabled = vault.list().filter((account) => account.enabled);
-    for (const account of enabled) if (isPi(account.providerId)) piTried.set(account.id, now());
+    for (const account of enabled) if (isPiAccount(account.id)) piTried.set(account.id, now());
     const clients = passOptions?.clientLists
       ? enabled
           .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
           .map((account) => ownLists.refresh(account.id))
       : [];
+    const jcodeLists = enabled
+      .filter(
+        (account) =>
+          vault.backendIdOf(account.id) === "jcode" && ownLists.reads(account.providerId),
+      )
+      .map((account) => ownLists.refresh(account.id));
     await Promise.all([
       vault.refreshPiCatalogs().then(() =>
         Promise.all(
           vault
             .list()
-            .filter((account) => isPi(account.providerId) && ownLists.reads(account.providerId))
+            .filter(
+              (account) =>
+                isPiAccount(account.id) && account.enabled && ownLists.reads(account.providerId),
+            )
             .map((account) => ownLists.refresh(account.id)),
         ),
       ),
       ...clients,
+      ...jcodeLists,
     ]);
   };
   // Settles as the account's own list did; a Pi account with no list of its
@@ -274,7 +297,7 @@ export function createAccountStore(
   ): Promise<CatalogReadSettled | undefined> => {
     const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
     if (!account) return undefined;
-    if (!isPi(account.providerId)) return ownLists.refresh(accountId);
+    if (!isPiAccount(accountId)) return ownLists.refresh(accountId);
     piTried.set(accountId, now());
     const landed = await pi.refreshCatalog(
       { accountId, providerId: account.providerId },

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-openrouter-account",
+      "reason": "The Jcode account path is admitted only by the unpackaged development switch, so no packaged build exposes it to a person."
+    }
+  ]
+}

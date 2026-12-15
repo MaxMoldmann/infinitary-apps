@@ -18,9 +18,10 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * never a secret.
  *
  * Phase 7 registers the second backend (Claude) behind the first (Pi). The
- * shape is deliberately backend-neutral, but the set is closed: a supported
- * subscription runs through Pi, and Claude and Antigravity are the two
- * exceptions (captain, 2026-09-24 and 2026-11-11).
+ * shape is deliberately backend-neutral, and the set is closed: a supported
+ * subscription runs through Pi, and Claude, Antigravity and Jcode's
+ * OpenRouter account are the three exceptions the captain approved
+ * (2026-09-24, 2026-11-11 and 2026-12-07).
  */
 
 /**
@@ -34,14 +35,16 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * sign-in the installed Antigravity program keeps for this user, which only
  * the program reads; `antigravity-folder` is an Antigravity account's own
  * isolated `.gemini` folder in the vault, run with `--gemini-dir` and
- * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
+ * `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`; `jcode-home` is a Jcode account's own
+ * isolated home in the vault, where its harness stores the pasted key.
  */
 export type AccountBinding =
   | { via: "pi-runtime"; authPath: string; modelsPath: string }
   | { via: "own-folder"; configDir: string }
   | { via: "default-login" }
   | { via: "antigravity-login" }
-  | { via: "antigravity-folder"; geminiDir: string };
+  | { via: "antigravity-folder"; geminiDir: string }
+  | { via: "jcode-home"; home: string };
 
 export type AccountStatus = {
   connected: boolean;
@@ -136,6 +139,12 @@ export interface AccountBackend {
    * The renderer speaks only of subscriptions and keys - never of harnesses.
    */
   authTypes(providerId: string): ("oauth" | "api_key")[];
+  /**
+   * Whether this backend owns new accounts and routing for a provider whose
+   * catalog entry names another backend, such as Jcode on OpenRouter
+   * (`docs/jcode-client.md`). Absent means no claim beyond the catalog.
+   */
+  claimsProvider?(providerId: string): boolean;
   /**
    * Why `authTypes` is empty right now, when the backend can say and the
    * provider should still be listed (disabled, with the words): the client

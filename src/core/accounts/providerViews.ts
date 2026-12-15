@@ -50,13 +50,19 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       });
       continue;
     }
-    if (entry.backend === "pi") {
-      const view = piViews.get(entry.id);
-      if (view) views.push(view);
+    const backend =
+      entry.backend === "pi"
+        ? [...sources.backends.values()].find(
+            (candidate) => candidate.id !== "pi" && candidate.claimsProvider?.(entry.id) === true,
+          )
+        : sources.backends.get(entry.backend);
+    if (!backend) {
+      if (entry.backend === "pi") {
+        const view = piViews.get(entry.id);
+        if (view) views.push(view);
+      }
       continue;
     }
-    const backend = sources.backends.get(entry.backend);
-    if (!backend) continue;
     const authTypes = backend.authTypes(entry.id);
     // A backend with no way to sign in is listed only when it can say why
     // (a client the person installs, F14) - the chip then renders disabled
@@ -73,7 +79,14 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       authTypes,
       ...(unavailable ? { unavailable } : {}),
       connected,
-      ...(connected ? { activeAuthType: "oauth" as const } : {}),
+      ...(connected
+        ? {
+            activeAuthType:
+              authTypes.length > 0 && !authTypes.includes("oauth")
+                ? ("api_key" as const)
+                : ("oauth" as const),
+          }
+        : {}),
       // Subscriptions bill by plan window, not per token (D-18).
       billedPerToken: false,
       ...(keepsOneAccount(entry.id) ? { oneAccount: true as const } : {}),

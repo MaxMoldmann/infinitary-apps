@@ -3,6 +3,7 @@ import { ClaudeAuthBackend } from "./claude/claudeAuth";
 import { primeClaudeExecutable } from "./claude/claudeCli";
 import { defaultClaudeConfigDir } from "./claude/claudeQuota";
 import { signOutCodexHome } from "./codex/savedResets";
+import { JcodeAccountBackend } from "./jcode/jcodeAccountBackend";
 import type { HostCapabilities } from "./host";
 import type { AppPaths } from "./paths";
 import { appPiAccountBackend } from "./pi/appPiAccountBackend";
@@ -18,6 +19,7 @@ export function startHomeAccounts({
   protectedIds,
   holdSeat,
   onCatalogSettled,
+  jcodeBackend,
 }: {
   host: Pick<HostCapabilities, "app" | "keychain">;
   paths: AppPaths;
@@ -27,6 +29,7 @@ export function startHomeAccounts({
   protectedIds: ModelSlots["protectedIds"];
   holdSeat: (accountId: string) => Promise<() => void> | undefined;
   onCatalogSettled: () => void;
+  jcodeBackend?: JcodeAccountBackend;
 }) {
   // The registered account backends (broker phase 7). Pi serves everything
   // it can reach; a subscription it cannot reach gets its own first-party
@@ -53,7 +56,7 @@ export function startHomeAccounts({
     servedStarters: { store: settings, url: standIns.startersUrl, starters: true },
     store: {
       pi: piBackend,
-      backends: [claudeBackend],
+      backends: [claudeBackend, ...(jcodeBackend ? [jcodeBackend] : [])],
       holdSeat: async (accountId) => (await holdSeat(accountId)) ?? (() => {}),
       signOutCodex: (home) => signOutCodexHome(home, host.app.version),
       packaged: host.app.packaged,

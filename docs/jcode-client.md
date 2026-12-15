@@ -2,13 +2,30 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Only the first step is built: a crewmate's rolling session on a private instance of its own.
-The account Jcode signs in, the first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
+Two steps are built: a crewmate's rolling session on a private instance of its own, and one OpenRouter account whose home Jcode signs in.
+The first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
 
 ## The dev switch
 
 `INFINITARY_JCODE=1` in an unpackaged checkout admits the backend: `startHomeSessionFactories` then registers its factory (`src/core/session/homeSessionFactories.ts`), and the factory refuses every open without it.
-A packaged build never sets it, and the session is reached by no provider row, no routing and no account.
+With the switch on, the account build registers `JcodeAccountBackend` too: Settings then offers OpenRouter on the Jcode path, and crewmate routing sends OpenRouter work only to an account that backend holds.
+A packaged build never sets the switch, and the session is reached by no provider row, no routing and no account.
+
+## The account
+
+An OpenRouter account connects through Jcode with a pasted API key and gets its own 0700 home under the vault, bound as `{ via: "jcode-home", home }`.
+The key is asked for in the app's secret prompt and handed only to the harness's `set_api_key` request; a refused prompt, empty key, non-`api_key` method or refused harness rejects the connect and the vault sweeps the home.
+The app never reads or parses a credential file in Jcode's store.
+Health and status come only from `jcode auth status --json` run with that home: `available` is connected as an API key, `expired` is a lapsed login to sign in again, `not_configured` is unsigned, and a process or parse failure is unknown rather than a sign-out.
+A pasted key has no renewal; signing in again rewrites it through the harness.
+
+`buildProviderViews` replaces Pi's OpenRouter row with this path's `api_key` row while the backend claims OpenRouter, and hides any older Pi OpenRouter account row.
+`AccountVault` records the owning backend on the row (`backend: "jcode"`), delegates login, health, sign-in again and removal to it, and `SessionBinder` refuses an account the claiming backend does not hold.
+The Jcode session factory runs a bound account in that account's own home instead of the dev task home.
+When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
+
+Jcode's `listModels` ids are read per account through the harness and become the account's served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
+Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
 
 ## The private instance
 
@@ -50,7 +67,7 @@ Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop st
 
 The daemon lists every model of every provider it knows, available or not, as bare ids - `claude-opus-5-5`, `openai/gpt-oss-120b`, `accounts/fireworks/models/kimi-k2p5` - and `runtime_info` reports the provider serving the session beside its routes.
 Some ids carry a bracket suffix for a variant, such as `claude-opus-4-6[1m]` and `gpt-5.6-pro[web]`, so the app reads an id as one opaque string and never trims it.
-The app's own model identity, routing and burn stay on Pi until the account step maps them (`docs/routing.md`, `docs/model-lists.md`).
+For a Jcode-held OpenRouter account, the account's own `listModels` read feeds model identity, the listing rule, model slots and burn through its served models; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
 
 ## Refusals that become a failed turn
 
@@ -58,5 +75,5 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 ## What is not built
 
-No account, no provider row, no routing, no quota read, no model mapping, and no place for the first mate's seat or the exchange between agents.
-Nothing of the app's existing providers, accounts, catalogue or quota reads changes: they stay on Pi.
+No quota reader for OpenRouter, and no place for the first mate's seat or the exchange between agents.
+Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
