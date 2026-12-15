@@ -779,7 +779,15 @@ export class JcodeSession implements ModelSession {
   private async letGoSession(): Promise<void> {
     const iterator = this.iterator;
     this.iterator = undefined;
-    await iterator?.return?.();
+    try {
+      await iterator?.return?.();
+    } catch (error) {
+      // A stream that already ended in error rejects its return; nothing of it
+      // is left to release, and letting go must not fail its caller, so
+      // dispose still resolves closed.
+      // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
+      this.deps.log?.(`a Jcode event stream did not close cleanly: ${String(error)}`);
+    }
     const client = this.client;
     const onError = this.onClientError;
     this.client = undefined;
