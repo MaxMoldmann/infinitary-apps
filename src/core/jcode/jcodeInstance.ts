@@ -4,13 +4,14 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readlinkSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { dirname, isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
 import { hostPlatform } from "../platform";
 
@@ -61,6 +62,64 @@ export function jcodeDevHome(userData: string): string {
 export function jcodeTaskHome(devHome: string, owner: string): string {
   // encodeURIComponent keeps a task id with a slash or other separator one folder.
   return join(devHome, encodeURIComponent(owner));
+}
+
+/**
+ * One home for a bound account's task, nested under its account store so a
+ * removed account takes its task stores with it. Only credential and config
+ * files are linked into it; sessions, logs and the daemon stay task-private.
+ */
+export function jcodeAccountTaskHome(accountHome: string, owner: string): string {
+  return jcodeTaskHome(join(accountHome, "tasks"), owner);
+}
+
+const JCODE_ACCOUNT_CREDENTIAL_FILES = [
+  "auth.json",
+  "openai-auth.json",
+  "antigravity_oauth.json",
+  "gemini_oauth.json",
+  "google_oauth.json",
+  "google_credentials.json",
+] as const;
+
+/**
+ * Link an account home's credential and config files into a task home, without
+ * reading any file's contents: the account store keeps rotation coherent and
+ * the task daemon sees its own home, lock and shell. Links are files, never
+ * directories, so neither the SDK's cleanup nor a task can traverse into the
+ * account store.
+ */
+export function linkJcodeAccountStore(accountHome: string, taskHome: string): void {
+  mkdirSync(taskHome, { recursive: true, mode: 0o700 });
+  chmodSync(taskHome, 0o700);
+  const linkFile = (source: string, destination: string): void => {
+    try {
+      const existing = lstatSync(destination);
+      if (existing.isSymbolicLink() && readlinkSync(destination) === source) return;
+      if (existing.isDirectory()) return;
+      unlinkSync(destination);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    mkdirSync(dirname(destination), { recursive: true, mode: 0o700 });
+    symlinkSync(source, destination, "file");
+  };
+  const config = join(accountHome, "config.toml");
+  if (existsSync(config)) linkFile(config, join(taskHome, "config.toml"));
+  for (const name of JCODE_ACCOUNT_CREDENTIAL_FILES) {
+    const source = join(accountHome, name);
+    if (existsSync(source)) linkFile(source, join(taskHome, name));
+  }
+  const envDir = join(accountHome, "config", "jcode");
+  try {
+    for (const entry of readdirSync(envDir, { withFileTypes: true })) {
+      if (!entry.name.endsWith(".env")) continue;
+      if (!entry.isFile() && !entry.isSymbolicLink()) continue;
+      linkFile(join(envDir, entry.name), join(taskHome, "config", "jcode", entry.name));
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+  }
 }
 
 /** The SDK, loaded only once the switch has admitted the work (`open` never imports it earlier). */
