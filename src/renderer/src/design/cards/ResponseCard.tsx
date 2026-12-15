@@ -351,8 +351,11 @@ export function ResponseCard({
                 // The wash covers the head's line and reaches 6 points under it,
                 // so a card's age shows a little further into the card (the
                 // captain: "make the colored card bands extend a little more
-                // (e.g. 6 points)").
+                // (e.g. 6 points)"), painted into the body's 12-point top gap
+                // with the matching negative margin: the head keeps the layout
+                // height it had, so a merge card's body loses no room.
                 padding: "14px 12px 6px 20px",
+                marginBottom: -6,
                 flexShrink: 0,
               }}
             >
