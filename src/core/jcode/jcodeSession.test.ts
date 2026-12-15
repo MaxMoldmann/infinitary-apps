@@ -68,6 +68,12 @@ describe("the factory's refusals", () => {
     ).rejects.toThrow("A Jcode session cannot serve a claude binding.");
   });
 
+  it("refuses an unsafe data reader's fenced session, whose tools would carry a shell", async () => {
+    await expect(factory(true).open({ ...crewmateSpec(), fenced: true })).rejects.toThrow(
+      "A Jcode session cannot serve a fenced reader: its coding tools include a shell.",
+    );
+  });
+
   it("refuses a session for another computer", async () => {
     const spec = crewmateSpec();
     await expect(factory(true).open({ ...spec, machine: "another-mac" })).rejects.toThrow(
