@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { Type } from "typebox";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { jcodeContractWorld } from "../../../tests/helpers/jcodeContractWorld";
@@ -130,3 +132,56 @@ describe("a crewmate conversation resumed on a new connection", () => {
     await expect.poll(() => world.released(), { timeout: 20_000 }).toBe(true);
   });
 });
+
+/**
+ * Two sessions of one task share its daemon but never a connection: the SDK
+ * attaches one session and its custom-tool callbacks to a connection, and the
+ * next attach or create clears them. Opening the second session must leave
+ * the first session's app tool registered and running.
+ */
+describe("a second session on the same task's daemon", () => {
+  it("keeps the first session's app tool registered on its own connection", async () => {
+    const world = await jcodeContractWorld(api);
+    let runs = 0;
+    const tool = boundTool({
+      name: "look_up",
+      label: "Look up",
+      description: "Look the contract answer up.",
+      parameters: Type.Object({}),
+      run: async () => {
+        runs += 1;
+        return { text: "The record says left." };
+      },
+    });
+    const spec = (cwd: string) => ({
+      ...crewmateSessionSpec(
+        appPathsFor(world.homeDir),
+        {
+          taskId: "INA-9",
+          machineId: LOCAL_MACHINE_ID,
+          cwd,
+          model: world.model,
+        },
+        world.binding,
+      ),
+      tools: [tool],
+    });
+    // A different working copy gives the two sessions conversations of their own on the one daemon.
+    const secondDir = join(world.homeDir, "second");
+    mkdirSync(secondDir, { recursive: true });
+
+    const first = await world.factory.open(spec(world.homeDir));
+    const second = await world.factory.open(spec(secondDir));
+    expect(second.sessionId).not.toBe(first.sessionId);
+    world.answer({ tool: "look_up", answer: "left" });
+    await first.prompt("Which way?");
+    expect(runs).toBe(1);
+
+    first.dispose();
+    await first.closed();
+    second.dispose();
+    await second.closed();
+    await expect.poll(() => world.released(), { timeout: 20_000 }).toBe(true);
+  });
+});
+

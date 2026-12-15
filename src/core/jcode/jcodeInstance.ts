@@ -4,8 +4,9 @@ import type { JcodeClient } from "@1jehuang/jcode-sdk";
 
 /**
  * The Jcode daemon Infinitary runs for itself: one private instance under a
- * home this app owns, never the person's own `~/.jcode` and never the
- * `connect()` path that would attach to a running one. The plan the captain
+ * home this app owns, never the person's own `~/.jcode`: every connection
+ * dials the socket inside our own home, never the default one that would
+ * attach to their running Jcode. The plan the captain
  * approved on the INA-7 card (2026-12-07) admits it as a second agent
  * runtime behind a dev switch, so nothing here is reached by a packaged
  * build's routing, and the app's own providers, quota reads and accounts
@@ -104,6 +105,11 @@ export function prepareJcodeHome(home: string): void {
 }
 
 export type JcodeInstance = {
+  /**
+   * This session's own connection to the daemon. The SDK attaches one session
+   * and its custom-tool callbacks to a connection, and an attach or create on
+   * it clears the callbacks it held, so two sessions never share one.
+   */
   client: JcodeClient;
   home: string;
 };
@@ -115,26 +121,33 @@ export type JcodeInstanceOptions = {
   env?: NodeJS.ProcessEnv;
 };
 
+/** The private daemon one home holds: its socket serves a connection per session. */
+export type JcodeDaemon = {
+  socketPath: string;
+  shutdown: () => Promise<void>;
+};
+
 /**
- * Start the private instance and hand back its connected client. Provider
- * logins are never inherited: an instance that inherited the person's own
- * sign-ins would spend them from a second runtime the app does not account
- * for, which is step 2's account to give on purpose.
+ * Start the private daemon under its home. Provider logins are never
+ * inherited: an instance that inherited the person's own sign-ins would spend
+ * them from a second runtime the app does not account for, which is step 2's
+ * account to give on purpose.
  *
  * Wakes are `external`, so nothing in the instance decides on its own to
  * start a turn; the app owns every turn a crewmate runs.
  */
-export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeInstance> {
+export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeDaemon> {
   const sdk = await loadJcodeSdk();
   prepareJcodeHome(options.home);
-  const client = await sdk.JcodeClient.launch({
+  const binary = jcodeBinary(sdk, options.env);
+  const launched = await sdk.launchInstance({
     jcodeHome: options.home,
     workingDir: options.workingDir,
     inheritLogins: false,
     inheritStderr: false,
     startupTimeoutMs: 30_000,
     wakeMode: "external",
-    ...(jcodeBinary(sdk, options.env) ? { binary: jcodeBinary(sdk, options.env) } : {}),
+    ...(binary ? { binary } : {}),
     // The session's own shell (its task's commands) rides the launch's
     // environment, so the crewmate's commit name and command search path
     // reach the bash the daemon runs; telemetry stays off either way.
@@ -144,20 +157,27 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
       TMPDIR: join(options.home, "tmp"),
     },
   });
-  return { client, home: options.home };
+  return { socketPath: launched.socketPath, shutdown: () => launched.shutdown() };
+}
+
+/** One session's own connection to the daemon's socket, dialled inside our home. */
+async function connectJcodeDaemon(daemon: JcodeDaemon): Promise<JcodeClient> {
+  const sdk = await loadJcodeSdk();
+  return sdk.JcodeClient.connect({ socketPath: daemon.socketPath });
 }
 
 type HeldHome =
-  | { state: "running"; started: Promise<JcodeInstance>; holders: number }
+  | { state: "running"; started: Promise<JcodeDaemon>; holders: number }
   | { state: "stopping"; stopped: Promise<void> };
 
 /**
  * One daemon per home: the SDK's launch clears a running instance's sockets
  * when a second one starts on the same home, so a session on a home another
- * session already holds joins that instance and only the last holder to let
- * go stops it. A home whose daemon is still stopping stays in the map, so an
- * open arriving meanwhile waits for the stop rather than launching a second
- * daemon on it.
+ * session already holds joins that daemon and only the last holder to let go
+ * stops it. A home whose daemon is still stopping stays in the map, so an open
+ * arriving meanwhile waits for the stop rather than launching a second daemon
+ * on it. Each hold dials its own connection to that daemon, because the SDK
+ * keeps one attached session and its custom-tool callbacks per connection.
  */
 const heldHomes = new Map<string, HeldHome>();
 
@@ -170,30 +190,46 @@ export async function acquireJcodeInstance(options: JcodeInstanceOptions): Promi
     }
     if (held) {
       held.holders += 1;
-      return await held.started;
+      try {
+        const daemon = await held.started;
+        return { client: await connectJcodeDaemon(daemon), home: options.home };
+      } catch (error) {
+        await letGo(options.home, undefined).catch(() => {});
+        throw error;
+      }
     }
     const started = startJcodeInstance(options);
     const entry: HeldHome = { state: "running", started, holders: 1 };
     heldHomes.set(options.home, entry);
     try {
-      return await started;
+      return { client: await connectJcodeDaemon(await started), home: options.home };
     } catch (error) {
-      if (heldHomes.get(options.home) === entry) heldHomes.delete(options.home);
+      await letGo(options.home, undefined).catch(() => {});
       throw error;
     }
   }
 }
 
-/** Drop one hold on the instance; the last one stops the daemon. */
+/** Drop one hold: close this session's connection; the last hold stops the daemon. */
 export async function releaseJcodeInstance(instance: JcodeInstance): Promise<void> {
-  const held = heldHomes.get(instance.home);
+  await letGo(instance.home, instance.client);
+}
+
+async function letGo(home: string, client: JcodeClient | undefined): Promise<void> {
+  const held = heldHomes.get(home);
   if (held?.state !== "running") {
-    await stopJcodeInstance(instance);
+    await client?.close();
     return;
   }
   held.holders -= 1;
-  if (held.holders > 0) return;
-  const stopped = stopJcodeInstance(instance);
+  if (held.holders > 0) {
+    await client?.close();
+    return;
+  }
+  const stopped = (async () => {
+    await client?.close();
+    await (await held.started).shutdown();
+  })();
   // Waiters on this home see the stop finish (either way) before they launch a
   // daemon of their own.
   const stopping: HeldHome = {
@@ -203,15 +239,10 @@ export async function releaseJcodeInstance(instance: JcodeInstance): Promise<voi
       () => {},
     ),
   };
-  heldHomes.set(instance.home, stopping);
+  heldHomes.set(home, stopping);
   try {
     await stopped;
   } finally {
-    if (heldHomes.get(instance.home) === stopping) heldHomes.delete(instance.home);
+    if (heldHomes.get(home) === stopping) heldHomes.delete(home);
   }
-}
-
-/** Stop the instance and wait for its daemon to be gone. */
-export async function stopJcodeInstance(instance: JcodeInstance): Promise<void> {
-  await instance.client.close();
 }
