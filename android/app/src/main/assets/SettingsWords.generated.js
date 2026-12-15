@@ -22994,7 +22994,7 @@ ${events}` : prompt;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity"]);
+  _enum(["pi", "claude", "antigravity", "jcode"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
