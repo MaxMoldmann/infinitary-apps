@@ -230,6 +230,7 @@ describe("a safe stop when its session is disposed while it waits", () => {
     world.answer({ tool: "look_up", answer: "left" });
     const prompting = session.prompt("Which way?");
     await started;
+    if (!session.stopSafely) throw new Error("this session serves no safe stop");
     const stopping = session.stopSafely();
     session.dispose();
     await expect(stopping).resolves.toBe("stopped");
