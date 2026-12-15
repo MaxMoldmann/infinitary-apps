@@ -439,14 +439,14 @@ export class JcodeSession implements ModelSession {
         // app's tools runs, and the daemon's default policy turns its own
         // swarm, browser, schedule, memory, todo and search tools back on.
         await instance.client.configureTools(this.id, {
-          enabled: [...JCODE_CODING_TOOLS],
+          enabled: this.daemonTools(),
           custom: this.customTools(),
         });
       } else {
         const created = await instance.client.createSession({
           workingDir: this.spec.cwd,
           systemPrompt: this.instructions(),
-          tools: { enabled: [...JCODE_CODING_TOOLS], custom: this.customTools() },
+          tools: { enabled: this.daemonTools(), custom: this.customTools() },
         });
         this.id = created.session_id;
         this.conversation = created.session_id;
@@ -745,6 +745,16 @@ export class JcodeSession implements ModelSession {
   }
 
   /**
+   * The daemon's own tools this session may use. A fenced reader gets none of
+   * Jcode's coding tools (`docs/agents-reach.md`): they include bash, edit and
+   * write, and its `read` has no path fence. It keeps only the app's own bound
+   * tools, which obey the fence themselves.
+   */
+  private daemonTools(): string[] {
+    return this.spec.fenced ? [] : [...JCODE_CODING_TOOLS];
+  }
+
+  /**
    * A call the model asks for while a stop stands never runs, and the model
    * reads why when its turn carries on: the blocked words are the result the
    * next request carries (INF-2223's approved plan).
@@ -909,14 +919,8 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
       if (!admits(JCODE_CONTROL_PROFILE, spec.needs)) {
         throw new Error("A Jcode session cannot steer the way this session needs.");
       }
-      // A reader's session is fenced: no shell and no file change
-      // (docs/agents-reach.md), and Jcode's coding tools always hold bash, edit
-      // and write, so a reader is refused before anything starts.
-      if (spec.fenced) {
-        throw new Error(
-          "A Jcode session cannot serve a fenced reader: its coding tools include a shell.",
-        );
-      }
+      // A fenced reader opens like any crewmate and gets none of Jcode's
+      // coding tools, only the app's bound tools (`daemonTools`).
       return await JcodeSession.open(spec, { ...deps, home: jcodeTaskHome(deps.home, spec.owner) });
     },
   };

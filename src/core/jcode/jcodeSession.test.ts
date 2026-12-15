@@ -42,15 +42,19 @@ vi.mock("./jcodeInstance", async (importOriginal) => {
  * makes: one session, an event stream that ends on "close", and a prompt that
  * is accepted and left running until its turn ends.
  */
+type FakeTools = { enabled?: string[]; custom?: { name: string }[] };
+
 class FakeJcodeClient extends EventEmitter {
   sent = 0;
+  readonly created: { tools?: FakeTools }[] = [];
 
   private readonly stream: { closed: boolean; wake: (() => void)[] } = {
     closed: false,
     wake: [],
   };
 
-  async createSession(): Promise<{ session_id: string }> {
+  async createSession(options?: { tools?: FakeTools }): Promise<{ session_id: string }> {
+    this.created.push(options ?? {});
     return { session_id: "jcode-fake-1" };
   }
 
@@ -159,12 +163,6 @@ describe("the factory's refusals", () => {
     ).rejects.toThrow("A Jcode session cannot serve a claude binding.");
   });
 
-  it("refuses an unsafe data reader's fenced session, whose tools would carry a shell", async () => {
-    await expect(factory(true).open({ ...crewmateSpec(), fenced: true })).rejects.toThrow(
-      "A Jcode session cannot serve a fenced reader: its coding tools include a shell.",
-    );
-  });
-
   it("refuses a session for another computer", async () => {
     const spec = crewmateSpec();
     await expect(factory(true).open({ ...spec, machine: "another-mac" })).rejects.toThrow(
@@ -246,6 +244,48 @@ describe("the app's tools, as Jcode custom tools", () => {
     expect(ran).toBe(0);
     await expect(tool.execute({}, { callId: "c4" } as never)).resolves.toEqual({ output: "ran" });
     expect(ran).toBe(1);
+  });
+});
+
+describe("a fenced crewmate on Jcode", () => {
+  it("opens with none of Jcode's coding tools and keeps the app's own tools", async () => {
+    const dir = scratchDir("jcode-unit-fenced-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = {
+      client: client as unknown as JcodeClient,
+      home: dir,
+    };
+    const lookUp = boundTool({
+      name: "look_up",
+      label: "Look up",
+      description: "Read a named thing.",
+      parameters: Type.Object({}),
+      run: async () => ({ text: "read" }),
+    });
+    const spec = (fenced: boolean) => ({
+      ...crewmateSessionSpec(
+        appPathsFor(join(dir, "app")),
+        { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: dir, model: MODEL },
+        { backend: "jcode" },
+      ),
+      ...(fenced ? { fenced: true as const } : {}),
+      tools: [lookUp],
+    });
+    try {
+      const fenced = await factory(true).open(spec(true));
+      expect(client.created[0]?.tools?.enabled).toEqual([]);
+      expect(client.created[0]?.tools?.custom?.map((tool) => tool.name)).toEqual(["look_up"]);
+      fenced.dispose();
+      await fenced.closed();
+
+      client.created.length = 0;
+      const open = await factory(true).open(spec(false));
+      expect(client.created[0]?.tools?.enabled).toEqual(JCODE_CODING_TOOLS);
+      open.dispose();
+      await open.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
   });
 });
 
