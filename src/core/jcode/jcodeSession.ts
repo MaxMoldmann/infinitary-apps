@@ -353,9 +353,17 @@ export class JcodeSession implements ModelSession {
     this.life = "disposed";
     // Closing the client ends the events iterator without ending the turn it
     // was reading, so a prompt awaiting that turn would never settle: end the
-    // turn here, then let the instance go and resolve `closed`.
-    this.endTurn();
-    void this.letGo().finally(() => this.onStopped());
+    // turn, write its record and tell its owner first, then let the instance
+    // go and resolve `closed`, so an owner that waits on `closed` never misses
+    // the disposed turn's record or usage.
+    void (async () => {
+      try {
+        await this.endTurn();
+      } finally {
+        await this.letGo();
+        this.onStopped();
+      }
+    })();
   }
 
   closed(): Promise<void> {
@@ -656,32 +664,30 @@ export class JcodeSession implements ModelSession {
    * input it read is named by the row that holds it, and its owner hears the
    * answer, the failure, or nothing when the cut was the app's own.
    */
-  private endTurn(): void {
+  private async endTurn(): Promise<void> {
     const turn = this.turn;
     if (turn.kind !== "running") return;
     this.turn = { kind: "idle" };
-    void (async () => {
-      await this.refreshRecord();
-      this.nameReads();
-      const usage = turn.usage;
-      this.emit({
-        type: "turn_end",
-        taskId: this.spec.owner,
-        ...(usage ? { usage: { input: usage.input, output: usage.output } } : {}),
-      });
-      const failure = turn.abort?.failure ?? turn.failure;
-      if (failure !== undefined) {
-        this.emit({ type: "turn_failed", taskId: this.spec.owner, error: failure });
-        this.emit({ type: "turn_closed" });
-      } else {
-        this.emit({ type: "turn_closed", ...(turn.text ? { text: turn.text } : {}) });
-      }
-      for (const [clientId, steer] of this.steers) {
-        if (!steer.delivered) this.held.push({ text: steer.text, order: steer.order });
-        this.steers.delete(clientId);
-      }
-      turn.close();
-    })();
+    await this.refreshRecord();
+    this.nameReads();
+    const usage = turn.usage;
+    this.emit({
+      type: "turn_end",
+      taskId: this.spec.owner,
+      ...(usage ? { usage: { input: usage.input, output: usage.output } } : {}),
+    });
+    const failure = turn.abort?.failure ?? turn.failure;
+    if (failure !== undefined) {
+      this.emit({ type: "turn_failed", taskId: this.spec.owner, error: failure });
+      this.emit({ type: "turn_closed" });
+    } else {
+      this.emit({ type: "turn_closed", ...(turn.text ? { text: turn.text } : {}) });
+    }
+    for (const [clientId, steer] of this.steers) {
+      if (!steer.delivered) this.held.push({ text: steer.text, order: steer.order });
+      this.steers.delete(clientId);
+    }
+    turn.close();
   }
 
   private emit(event: SessionEvent): void {
