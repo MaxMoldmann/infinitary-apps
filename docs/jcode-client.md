@@ -2,7 +2,7 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Two steps are built: a crewmate's rolling session on a private instance of its own, and one OpenRouter account whose home Jcode signs in.
+Three steps are built: a crewmate's rolling session on a private instance of its own, one OpenRouter account whose home Jcode signs in, and both of them on a paired computer that runs work.
 The first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
 
 ## The dev switch
@@ -27,6 +27,15 @@ When that home is long enough that Jcode's Unix socket path would exceed the pla
 
 Jcode's `listModels` ids are read per account through the harness and become the account's served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
 Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
+
+## On a computer that runs work
+
+A paired computer that runs work offers its own Jcode OpenRouter sign-in under its own Add account controls when both computers list `jcode-on-computers`.
+It uses its own Jcode account home and OpenRouter key, never the home's sign-in.
+A home that does not list the change receives no Jcode provider row, account row, allowance row or served models from that computer; its sign-in start is refused with the update notice, placement refuses the Jcode binding with the same notice, an open or reattach answers that a new conversation is needed, and its save waits until a home that lists the change reconnects.
+A crewmate routed there binds only an enabled, connected account of that computer that is not signed out, opens through that computer's own Jcode factory in the account's home, and reports the Jcode backend in its placed state.
+Pending events that carry a Jcode turn's end do not cross a gap to an older home; they stay in order in the outbox until a compatible home reconnects.
+The shared daemon across tasks on one account home is unchanged until the captain decides it.
 
 ## The private instance
 

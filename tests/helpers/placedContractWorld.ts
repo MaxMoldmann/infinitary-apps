@@ -11,6 +11,7 @@ import { joinHome } from "../../src/core/helper/join";
 import { PlacedTasks } from "../../src/core/helper/placedTasks";
 import { type HelperRun, startHelper } from "../../src/core/helper/run";
 import { SessionHost } from "../../src/core/helper/sessionHost";
+import { JCODE_CONTROL_PROFILE } from "../../src/core/jcode/jcodeSession";
 import { appPathsFor } from "../../src/core/paths";
 import { PlacedSessions } from "../../src/core/placed/placedSessions";
 import { WorkDevices } from "../../src/core/placed/workDevices";
@@ -150,6 +151,7 @@ export async function placedContractWorld<T extends Pick<ContractWorld, "factory
       ...(inner.factory.backend === "antigravity"
         ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE }
         : {}),
+      ...(inner.factory.backend === "jcode" ? { jcode: JCODE_CONTROL_PROFILE } : {}),
     },
     deviceName: () => "Mac mini",
     projectName: () => undefined,

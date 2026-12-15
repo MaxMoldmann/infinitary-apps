@@ -47,6 +47,7 @@ import {
   dueRule,
   keptWrites,
 } from "../integrations";
+import { checkJcodeSave, JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { JobExit } from "../jobs/jobManager";
 import {
   crewmateContractStamp,
@@ -175,8 +176,7 @@ type Held = OutboxTask & {
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
   /**
-   * The backend the computer opened this conversation on. A computer offers the
-   * three backends it can run there; Jcode runs on the home's own computer only.
+   * The backend the computer opened this conversation on.
    */
   backend: PlacedState["backend"] | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
@@ -272,6 +272,7 @@ export class SessionHost {
       live: () => this.live,
       updateHolding: () => this.updates.holding,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
     });
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
       synced: (task, through) => {
@@ -470,6 +471,7 @@ export class SessionHost {
     if (channel === "inf:session:roster") return this.roster() as WorkOrderResponse<C>;
     if (channel === WORK_SAVE_ORDER) {
       if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
+      if (!this.homeTakesJcode()) checkJcodeSave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -680,6 +682,10 @@ export class SessionHost {
     return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
   }
 
+  private homeTakesJcode(): boolean {
+    return listsChange(this.options.homeChanges?.(), JCODE_ON_COMPUTERS);
+  }
+
   private roster(): WorkOrderResponse<"inf:session:roster"> {
     const open = [...this.held.values()].filter((held) => held.session).map((held) => held.task);
     const copies = this.options.copies;
@@ -700,7 +706,9 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
+          held.session &&
+          (held.backend !== "antigravity" || this.homeTakesAntigravity()) &&
+          (held.backend !== "jcode" || this.homeTakesJcode())
             ? this.stateOf(held)
             : undefined;
         const account = held.account ?? held.state.account;
@@ -739,10 +747,10 @@ export class SessionHost {
   ): Promise<PlacedState | undefined> {
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
-    if (
-      (spec.binding.backend === "antigravity" || held.backend === "antigravity") &&
-      !this.homeTakesAntigravity()
-    ) {
+    const unsupported = (backend: string | null | undefined) =>
+      (backend === "antigravity" && !this.homeTakesAntigravity()) ||
+      (backend === "jcode" && !this.homeTakesJcode());
+    if (unsupported(spec.binding.backend) || unsupported(held.backend)) {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }
@@ -791,11 +799,6 @@ export class SessionHost {
       const own = ownPolicy();
       refuseSessionOpen(spec, held.approval, own, this.options.homeChanges?.());
       const binding = await this.options.bind(spec.binding, spec.model);
-      // A Jcode instance runs on the home's own computer under its dev switch,
-      // so no computer's spec opens one and its state names the three backends
-      // a computer runs.
-      if (binding.backend === "jcode")
-        throw new Error("A Jcode conversation runs on its own computer only.");
       const factory = this.options.factories[binding.backend];
       if (!factory) throw new Error(`This computer holds no ${binding.backend} conversations.`);
       if (this.options.copies && !this.options.copies.has(held.task))

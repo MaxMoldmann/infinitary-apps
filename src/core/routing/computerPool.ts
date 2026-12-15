@@ -3,6 +3,7 @@ import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { type CrewSpeed, SPEED_FRESH_MS } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
+import { type BackendId, backendForProvider } from "@shared/providers";
 import { type QuotaProviderView, type QuotaWindowView, servedModelKey } from "@shared/quota";
 import { type ComputerSignIns, type DeviceSignIns, signInPlace } from "@shared/signIns";
 import { withheldModelsOf } from "../computers/accountChoice";
@@ -23,6 +24,8 @@ import type { RoutingPool } from "./router";
 export type ComputerPool = RoutingPool & {
   /** The account there a pick takes for each provider, by provider id. */
   accounts: ReadonlyMap<string, string>;
+  /** The backend that owns each account there, by account id, as its rows say. */
+  accountBackends?: ReadonlyMap<string, BackendId>;
   /**
    * The account there a pick takes for each model it lists, by
    * provider/id. A model no account there serves now has none, so its
@@ -214,6 +217,9 @@ export function computerPool(
   choice: PoolChoice,
 ): ComputerPool {
   const accounts = new Map<string, string>();
+  const accountBackends = new Map<string, BackendId>();
+  for (const account of signIns?.accounts ?? [])
+    accountBackends.set(account.id, account.backend ?? backendForProvider(account.providerId));
   const offering = (account: AccountView) =>
     choice.serves(account) || choice.heldSpent?.(account) === true;
   const serving = signIns?.accounts.filter(offering) ?? [];
@@ -283,6 +289,7 @@ export function computerPool(
     catalog,
     ...(quota ? { readings } : {}),
     accounts,
+    ...(accountBackends.size > 0 ? { accountBackends } : {}),
     place: who,
     note: `${who}'s own sign-ins (${providers.length > 0 ? providers.join(", ") : "none"}): ${count}`,
     withheld: withheldModelsOf(signIns, nowMs, (account) =>

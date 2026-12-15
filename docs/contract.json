@@ -155600,7 +155600,8 @@
                                       "enum": [
                                         "pi",
                                         "claude",
-                                        "antigravity"
+                                        "antigravity",
+                                        "jcode"
                                       ]
                                     },
                                     "controlProfile": {
@@ -182811,7 +182812,8 @@
                         "enum": [
                           "pi",
                           "claude",
-                          "antigravity"
+                          "antigravity",
+                          "jcode"
                         ]
                       },
                       "controlProfile": {
@@ -183229,7 +183231,8 @@
                           "enum": [
                             "pi",
                             "claude",
-                            "antigravity"
+                            "antigravity",
+                            "jcode"
                           ]
                         },
                         "accountId": {
@@ -183643,7 +183646,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "jcode"
                   ]
                 },
                 "controlProfile": {
@@ -184871,7 +184875,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "jcode"
                   ]
                 },
                 "controlProfile": {
