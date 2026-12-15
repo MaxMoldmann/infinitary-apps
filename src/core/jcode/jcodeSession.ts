@@ -127,8 +127,10 @@ export class JcodeSession implements ModelSession {
   private stopAtStart = false;
   private starting = false;
   private iterator: AsyncIterator<ApiEvent> | undefined;
-  /** The transport-error listener this session added to its daemon's client. */
+  /** The transport-error listener this session added to its daemon's connection. */
   private onClientError: ((error: Error) => void) | undefined;
+  /** The close listener: a connection that closes under a turn ends it. */
+  private onClientClose: ((error?: Error) => void) | undefined;
   private readonly toolArgs = new Map<string, { name: string; args: string }>();
   private readonly toolNames = new Map<string, string>();
   private lettingGo: Promise<void> | undefined;
@@ -406,9 +408,14 @@ export class JcodeSession implements ModelSession {
       this.client = instance.client;
       // The SDK's own "error" channel carries transport faults, and an
       // unlistened one is fatal to the process; the session holds it as the
-      // running turn's failure instead.
+      // running turn's failure instead. The SDK reports a lost transport on
+      // "close" and ends the events iterator, so a turn the connection was
+      // reading ends as failed there; the turn never gets its `turn_done`.
       this.onClientError = (error: Error) => this.failTurn(error.message);
       instance.client.on("error", this.onClientError);
+      this.onClientClose = (error?: Error) =>
+        this.failClosedTurn(error?.message ?? "The Jcode daemon closed its connection.");
+      instance.client.on("close", this.onClientClose);
       const resumed = this.conversation
         ? await instance.client.attachSession(this.conversation).catch(() => undefined)
         : undefined;
@@ -458,8 +465,11 @@ export class JcodeSession implements ModelSession {
       }
     } catch (error) {
       const onError = this.onClientError;
+      const onClose = this.onClientClose;
       this.onClientError = undefined;
+      this.onClientClose = undefined;
       if (this.client && onError) this.client.off("error", onError);
+      if (this.client && onClose) this.client.off("close", onClose);
       await releaseJcodeInstance(instance).catch(() => {});
       this.instance = undefined;
       this.client = undefined;
@@ -535,8 +545,9 @@ export class JcodeSession implements ModelSession {
           this.handle(next.value);
         }
       } catch {
-        // Closing the client ends this iterator; the close path reports it.
+        // Closing the connection ends this iterator; the close path reports it.
       }
+      this.failClosedTurn("The Jcode daemon closed its event stream.");
     })();
   }
 
@@ -637,6 +648,18 @@ export class JcodeSession implements ModelSession {
   private failTurn(message: string): void {
     const turn = this.turn;
     if (turn.kind === "running") turn.failure ??= message;
+  }
+
+  /**
+   * A connection that closed under a running turn: the daemon sends no
+   * `turn_done` for it any more, so the turn ends here with the fault as its
+   * failure and the prompt awaiting it settles.
+   */
+  private failClosedTurn(message: string): void {
+    const turn = this.turn;
+    if (turn.kind !== "running") return;
+    turn.failure ??= message;
+    void this.endTurn();
   }
 
   // ---- one turn's life -----------------------------------------------------
@@ -791,11 +814,14 @@ export class JcodeSession implements ModelSession {
     }
     const client = this.client;
     const onError = this.onClientError;
+    const onClose = this.onClientClose;
     this.client = undefined;
     this.onClientError = undefined;
-    // One daemon serves every session on its home, so a listener left on its
-    // client would keep this session reachable for the daemon's lifetime.
+    this.onClientClose = undefined;
+    // A listener left on the connection would keep this session reachable
+    // for as long as the connection lives.
     if (client && onError) client.off("error", onError);
+    if (client && onClose) client.off("close", onClose);
   }
 
   private async letGo(): Promise<void> {
