@@ -13,7 +13,8 @@ A packaged build never sets it, and the session is reached by no provider row, n
 ## The private instance
 
 `JcodeClient.launch()` starts the instance, and `JcodeClient.connect()` is never called: attaching to a running daemon would share the person's own Jcode sessions.
-The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, and it inherits no provider login, so it cannot spend an account the app does not account for.
+The instance gets its own home under the app's data (`userData/dev/jcode`), 0700, one home per task owner (`jcodeTaskHome`): a resumed conversation finds the store its token names, and sessions of different tasks never share a daemon, because a daemon fixes its environment at launch and its bash carries that task's commit name and command search path.
+The instance inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
 Wakes are `external`, so nothing in the instance starts a turn on its own.
 
