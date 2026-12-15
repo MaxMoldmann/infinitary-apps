@@ -25,6 +25,7 @@ import {
   acquireJcodeInstance,
   type JcodeInstance,
   jcodeEnabled,
+  jcodeTaskHome,
   releaseJcodeInstance,
 } from "./jcodeInstance";
 import { JcodeRecord } from "./jcodeRecord";
@@ -62,7 +63,7 @@ export const JCODE_CONTROL_PROFILE: ControlProfile = {
 export { JCODE_TOKEN };
 
 export type JcodeSessionDeps = {
-  /** The private instance's own home; its Jcode sessions live there. */
+  /** The dev root the instance homes sit under: one home per task owner. */
   home: string;
   /** The dev switch, read at every open. */
   enabled?: () => boolean;
@@ -876,7 +877,7 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
           "A Jcode session cannot serve a fenced reader: its coding tools include a shell.",
         );
       }
-      return await JcodeSession.open(spec, deps);
+      return await JcodeSession.open(spec, { ...deps, home: jcodeTaskHome(deps.home, spec.owner) });
     },
   };
 }
