@@ -19346,7 +19346,7 @@ ${events}` : prompt;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity", "jcode"]);
+  const backendIdSchema = _enum(["pi", "claude", "antigravity", "jcode"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
@@ -22665,6 +22665,8 @@ ${events}` : prompt;
     id: string(),
     providerId: string(),
     kind: credentialKindSchema,
+    /** The backend that owns this row when it differs from the provider catalog's default. */
+    backend: backendIdSchema.optional(),
     /** User-facing name: Claude follows its current identity; other providers can be renamed. */
     label: string(),
     /** Disabled accounts keep their credentials but leave the selection pool. */
