@@ -83,6 +83,23 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     await expect(
       bindHere({ backend: "jcode", provider: OPENROUTER_PROVIDER_ID }, accounts),
     ).resolves.toEqual({ backend: "jcode", accountId: account.id });
+    const second = await accounts.vault.add(OPENROUTER_PROVIDER_ID, "api_key", PROMPT);
+    await expect(
+      bindHere(
+        { backend: "jcode", provider: OPENROUTER_PROVIDER_ID, accountId: second.id },
+        accounts,
+      ),
+    ).resolves.toEqual({ backend: "jcode", accountId: second.id });
+    await expect(
+      bindHere({ backend: "jcode", provider: OPENROUTER_PROVIDER_ID }, accounts),
+    ).resolves.toEqual({ backend: "jcode", accountId: account.id });
+    accounts.vault.setEnabled(second.id, false);
+    await expect(
+      bindHere(
+        { backend: "jcode", provider: OPENROUTER_PROVIDER_ID, accountId: second.id },
+        accounts,
+      ),
+    ).resolves.toEqual({ backend: "jcode", accountId: account.id });
     accounts.vault.setEnabled(account.id, false);
     await expect(
       bindHere({ backend: "jcode", provider: OPENROUTER_PROVIDER_ID }, accounts),

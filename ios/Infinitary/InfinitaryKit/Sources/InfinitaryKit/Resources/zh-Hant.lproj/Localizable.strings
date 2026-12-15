@@ -369,6 +369,7 @@
 "accountsJcodeKeyPrompt" = "貼上你的 OpenRouter API 金鑰。";
 "accountsJcodeKeyRequired" = "連線需要 OpenRouter API 金鑰。";
 "accountsJcodeSignInCancelled" = "OpenRouter 登入已取消。";
+"accountsNoSignInHere" = "這台電腦還沒有自己的 %1$@ 登入。";
 "accountsPanelPlace" = "帳號 %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go 找不到這個金鑰的有效 Go 方案。";
 "accountsSavedResetBusy" = "Infinitary 已在 %1$@ 上使用已儲存的重設。請等待它完成。";

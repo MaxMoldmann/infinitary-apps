@@ -380,6 +380,7 @@ public enum PhoneMessages {
     public static func `accountsJcodeKeyPrompt`() -> String { PhoneWords.format("accountsJcodeKeyPrompt", []) }
     public static func `accountsJcodeKeyRequired`() -> String { PhoneWords.format("accountsJcodeKeyRequired", []) }
     public static func `accountsJcodeSignInCancelled`() -> String { PhoneWords.format("accountsJcodeSignInCancelled", []) }
+    public static func `accountsNoSignInHere`(`provider`: String) -> String { PhoneWords.format("accountsNoSignInHere", [`provider`]) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
     public static func `accountsSavedResetBusy`(`account`: String) -> String { PhoneWords.format("accountsSavedResetBusy", [`account`]) }
@@ -8899,6 +8900,7 @@ extension PhoneWords {
         "accountsJcodeKeyPrompt": [],
         "accountsJcodeKeyRequired": [],
         "accountsJcodeSignInCancelled": [],
+        "accountsNoSignInHere": ["provider"],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],
         "accountsSavedResetBusy": ["account"],

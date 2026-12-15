@@ -14,7 +14,6 @@ import {
   JCODE_SWITCH_ENV,
   type JcodeInstance,
   type JcodeSdk,
-  jcodeAccountTaskHome,
   jcodeBinary,
   jcodeDevHome,
   jcodeEnabled,
@@ -217,7 +216,7 @@ describe("a bound Jcode account home", () => {
       const spec = crewmateSpec({ backend: "jcode", accountId: "acct_jcode" });
       const session = await accountFactory.open(spec);
       const firstHome = fakeInstance.lastHome;
-      expect(firstHome).toBe(jcodeAccountTaskHome(accountHome, spec.owner));
+      expect(firstHome).toBe(join(accountHome, "tasks", encodeURIComponent(spec.owner)));
       expect(firstHome).not.toBe(accountHome);
       expect(readlinkSync(join(firstHome ?? "", "config.toml"))).toBe(config);
       expect(readlinkSync(join(firstHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
@@ -229,7 +228,7 @@ describe("a bound Jcode account home", () => {
 
       const other = await accountFactory.open({ ...spec, owner: "INA-10" });
       const secondHome = fakeInstance.lastHome;
-      expect(secondHome).toBe(jcodeAccountTaskHome(accountHome, "INA-10"));
+      expect(secondHome).toBe(join(accountHome, "tasks", encodeURIComponent("INA-10")));
       expect(secondHome).not.toBe(firstHome);
       expect(readlinkSync(join(secondHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
         credential,

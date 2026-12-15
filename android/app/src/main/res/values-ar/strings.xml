@@ -420,6 +420,7 @@
     <string name="accountsJcodeKeyPrompt">الصق مفتاح API الخاص بـ OpenRouter.</string>
     <string name="accountsJcodeKeyRequired">يلزم مفتاح API من OpenRouter للاتصال.</string>
     <string name="accountsJcodeSignInCancelled">تم إلغاء تسجيل الدخول إلى OpenRouter.</string>
+    <string name="accountsNoSignInHere">لا يوجد على هذا الكمبيوتر تسجيل دخول خاص به إلى %1$s بعد.</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsQuotaOpenCodeGoNoPlan">لم يجد OpenCode Go خطة Go نشطة لهذا المفتاح.</string>
     <string name="accountsSavedResetBusy">يستخدم Infinitary إعادة تعيين محفوظة على %1$s بالفعل. انتظر حتى ينتهي.</string>

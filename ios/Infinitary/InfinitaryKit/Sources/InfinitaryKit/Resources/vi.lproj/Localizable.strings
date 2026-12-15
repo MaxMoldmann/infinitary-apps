@@ -369,6 +369,7 @@
 "accountsJcodeKeyPrompt" = "Dán khóa API OpenRouter của bạn.";
 "accountsJcodeKeyRequired" = "Cần có khóa API OpenRouter để kết nối.";
 "accountsJcodeSignInCancelled" = "Đăng nhập OpenRouter đã bị hủy.";
+"accountsNoSignInHere" = "Máy tính này chưa có đăng nhập riêng cho %1$@.";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsQuotaOpenCodeGoNoPlan" = "OpenCode Go không tìm thấy gói Go nào đang hoạt động cho khóa này.";
 "accountsSavedResetBusy" = "Infinitary đang dùng một lượt đặt lại đã lưu trên %1$@. Hãy chờ quá trình hoàn tất.";

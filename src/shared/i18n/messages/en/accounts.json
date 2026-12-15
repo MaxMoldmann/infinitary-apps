@@ -399,6 +399,7 @@
   "accountsJcodeKeyPrompt": "Paste your OpenRouter API key.",
   "accountsJcodeKeyRequired": "An OpenRouter API key is needed to connect.",
   "accountsJcodeSignInCancelled": "The OpenRouter sign-in was cancelled.",
+  "accountsNoSignInHere": "This computer has no sign-in of its own for {provider} yet.",
   "accountsPanelPlace": "Account {number}",
   "accountsQuotaOpenCodeGoNoPlan": "OpenCode Go found no active Go plan for this key.",
   "accountsSavedResetBusy": "Infinitary is already using a saved reset on {account}. Wait for it to finish.",
