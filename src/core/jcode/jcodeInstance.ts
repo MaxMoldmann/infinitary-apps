@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
+import { hostPlatform } from "../platform";
 
 /**
  * The Jcode daemon Infinitary runs for itself: one private instance under a
@@ -148,7 +149,7 @@ const UNIX_SOCKET_PATH_MAX = 99;
  * lives only in the real home, and the binding keeps naming it.
  */
 export function jcodeSocketHome(home: string): string {
-  if (process.platform === "win32") return home;
+  if (hostPlatform() === "win32") return home;
   if (Buffer.byteLength(join(home, "run", "jcode-api.sock")) <= UNIX_SOCKET_PATH_MAX) return home;
   const uid = typeof process.getuid === "function" ? String(process.getuid()) : "user";
   const preferred = join(tmpdir(), `jc-${uid}`);

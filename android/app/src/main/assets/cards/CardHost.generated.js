@@ -18643,6 +18643,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsJcodeKeyPlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق مفتاح API`;
+      case "de":
+        return `API-Schlüssel einfügen`;
+      case "es":
+        return `pega la clave de API`;
+      case "fr":
+        return `collez la clé API`;
+      case "ja":
+        return `API キーを貼り付け`;
+      case "ko":
+        return `API 키 붙여넣기`;
+      case "pt-BR":
+        return `cole a chave de API`;
+      case "ru":
+        return `вставьте ключ API`;
+      case "vi":
+        return `dán khóa API`;
+      case "zh-Hans":
+        return `粘贴 API 密钥`;
+      case "zh-Hant":
+        return `貼上 API 金鑰`;
+      case "en-XA":
+        return `[þášţé ţĥé ÅÞÎ ķéý ~~~~~~]`;
+      case "ar-XB":
+        return `‮paste the API key‬`;
+    }
+    return `paste the API key`;
+  }
+  function accountsJcodeKeyPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق مفتاح API الخاص بـ OpenRouter.`;
+      case "de":
+        return `Füge deinen OpenRouter-API-Schlüssel ein.`;
+      case "es":
+        return `Pega tu clave de API de OpenRouter.`;
+      case "fr":
+        return `Collez votre clé API OpenRouter.`;
+      case "ja":
+        return `OpenRouter の API キーを貼り付けてください。`;
+      case "ko":
+        return `OpenRouter API 키를 붙여넣으세요.`;
+      case "pt-BR":
+        return `Cole sua chave de API do OpenRouter.`;
+      case "ru":
+        return `Вставьте ключ API OpenRouter.`;
+      case "vi":
+        return `Dán khóa API OpenRouter của bạn.`;
+      case "zh-Hans":
+        return `粘贴你的 OpenRouter API 密钥。`;
+      case "zh-Hant":
+        return `貼上你的 OpenRouter API 金鑰。`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ ÖþéñŔöûţéŕ ÅÞÎ ķéý. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your OpenRouter API key.‬`;
+    }
+    return `Paste your OpenRouter API key.`;
+  }
+  function accountsJcodeKeyRequired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلزم مفتاح API من OpenRouter للاتصال.`;
+      case "de":
+        return `Zum Verbinden ist ein OpenRouter-API-Schlüssel nötig.`;
+      case "es":
+        return `Se necesita una clave de API de OpenRouter para conectar.`;
+      case "fr":
+        return `Une clé API OpenRouter est nécessaire pour se connecter.`;
+      case "ja":
+        return `接続するには OpenRouter の API キーが必要です。`;
+      case "ko":
+        return `연결하려면 OpenRouter API 키가 필요합니다.`;
+      case "pt-BR":
+        return `É necessária uma chave de API do OpenRouter para conectar.`;
+      case "ru":
+        return `Для подключения нужен ключ API OpenRouter.`;
+      case "vi":
+        return `Cần có khóa API OpenRouter để kết nối.`;
+      case "zh-Hans":
+        return `连接需要 OpenRouter API 密钥。`;
+      case "zh-Hant":
+        return `連線需要 OpenRouter API 金鑰。`;
+      case "en-XA":
+        return `[Åñ ÖþéñŔöûţéŕ ÅÞÎ ķéý îš ñééðéð ţö çöññéçţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮An OpenRouter API key is needed to connect.‬`;
+    }
+    return `An OpenRouter API key is needed to connect.`;
+  }
+  function accountsJcodeSignInCancelled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تم إلغاء تسجيل الدخول إلى OpenRouter.`;
+      case "de":
+        return `Die OpenRouter-Anmeldung wurde abgebrochen.`;
+      case "es":
+        return `Se canceló el inicio de sesión de OpenRouter.`;
+      case "fr":
+        return `La connexion à OpenRouter a été annulée.`;
+      case "ja":
+        return `OpenRouter のサインインはキャンセルされました。`;
+      case "ko":
+        return `OpenRouter 로그인이 취소되었습니다.`;
+      case "pt-BR":
+        return `O login do OpenRouter foi cancelado.`;
+      case "ru":
+        return `Вход в OpenRouter отменён.`;
+      case "vi":
+        return `Đăng nhập OpenRouter đã bị hủy.`;
+      case "zh-Hans":
+        return `OpenRouter 登录已取消。`;
+      case "zh-Hant":
+        return `OpenRouter 登入已取消。`;
+      case "en-XA":
+        return `[Ţĥé ÖþéñŔöûţéŕ šîĝñ-îñ ŵáš çáñçéļļéð. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The OpenRouter sign-in was cancelled.‬`;
+    }
+    return `The OpenRouter sign-in was cancelled.`;
+  }
   function accountsPanelPlace(input2) {
     const number2 = input2.number;
     switch (currentLanguage()) {
@@ -218706,6 +218830,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsJcodeKeyPlaceholder,
+    accountsJcodeKeyPrompt,
+    accountsJcodeKeyRequired,
+    accountsJcodeSignInCancelled,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
     accountsSavedResetBusy,
@@ -224996,6 +225124,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsJcodeKeyPlaceholder": [],
+    "accountsJcodeKeyPrompt": [],
+    "accountsJcodeKeyRequired": [],
+    "accountsJcodeSignInCancelled": [],
     "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
     "accountsSavedResetBusy": ["account"],
@@ -245083,7 +245215,7 @@ ${startersHtml()}`;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity"]);
+  _enum(["pi", "claude", "antigravity", "jcode"]);
   const STATUS_PATTERNS = [
     // formatProviderError "<status>: <body>"; SDK messages leading with the status.
     /^\s*40[13]\b/,
