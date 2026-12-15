@@ -64,6 +64,7 @@ export function CardAgeWords({ at }: { at: number }) {
       dateTime={new Date(at).toISOString()}
       role="img"
       aria-label={`${words} · ${exact}`}
+      tabIndex={0}
       {...rest}
     >
       {words}
