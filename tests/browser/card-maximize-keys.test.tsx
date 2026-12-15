@@ -67,8 +67,15 @@ test("a card maximizes from the keyboard, keeps Tab round it and its pager, and 
   // Point at leads the card's head, before Find in this card.
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(() => focused() === control(POINT_AT)).toBe(true);
+  // The card's age shows its exact time on rest (docs/keyboard.md, "Facts
+  // shown on rest"), so it is a Tab stop of its own in the head beside the
+  // chips, before Point at.
+  await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
+  await expect.poll(() => focused()?.hasAttribute("data-card-age-words")).toBe(true);
   await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
   await expect.poll(() => focused()?.closest("[data-card-pager]") !== null).toBe(true);
+  await userEvent.keyboard("{Tab}");
+  await expect.poll(() => focused()?.hasAttribute("data-card-age-words")).toBe(true);
   await userEvent.keyboard("{Tab}");
   await expect.poll(() => focused() === control(POINT_AT)).toBe(true);
   await userEvent.keyboard("{Tab}");
