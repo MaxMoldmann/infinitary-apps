@@ -28083,6 +28083,15 @@
                               "api_key"
                             ]
                           },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
+                            ]
+                          },
                           "label": {
                             "type": "string"
                           },
@@ -57084,6 +57093,15 @@
                 "api_key"
               ]
             },
+            "backend": {
+              "type": "string",
+              "enum": [
+                "pi",
+                "claude",
+                "antigravity",
+                "jcode"
+              ]
+            },
             "label": {
               "type": "string"
             },
@@ -57314,6 +57332,15 @@
                 "enum": [
                   "subscription_oauth",
                   "api_key"
+                ]
+              },
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "pi",
+                  "claude",
+                  "antigravity",
+                  "jcode"
                 ]
               },
               "label": {
@@ -57551,6 +57578,15 @@
                 "enum": [
                   "subscription_oauth",
                   "api_key"
+                ]
+              },
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "pi",
+                  "claude",
+                  "antigravity",
+                  "jcode"
                 ]
               },
               "label": {
@@ -170922,6 +170958,15 @@
                         "api_key"
                       ]
                     },
+                    "backend": {
+                      "type": "string",
+                      "enum": [
+                        "pi",
+                        "claude",
+                        "antigravity",
+                        "jcode"
+                      ]
+                    },
                     "label": {
                       "type": "string"
                     },
@@ -192730,6 +192775,15 @@
                               "api_key"
                             ]
                           },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
+                            ]
+                          },
                           "label": {
                             "type": "string"
                           },
@@ -195505,6 +195559,15 @@
                             "enum": [
                               "subscription_oauth",
                               "api_key"
+                            ]
+                          },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
                             ]
                           },
                           "label": {
@@ -201520,6 +201583,15 @@
                     "enum": [
                       "subscription_oauth",
                       "api_key"
+                    ]
+                  },
+                  "backend": {
+                    "type": "string",
+                    "enum": [
+                      "pi",
+                      "claude",
+                      "antigravity",
+                      "jcode"
                     ]
                   },
                   "label": {
