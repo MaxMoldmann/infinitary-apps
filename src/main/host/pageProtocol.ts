@@ -552,6 +552,15 @@ export type ProtocolPage = {
   url: () => string;
   /** The clipboard of the computer that runs the page, which a paste reads and a copy writes. */
   clipboard: PageClipboard;
+  /**
+   * Turns a mouse event into a cross-site frame's own session, at its point
+   * in that frame, when the engine's window cannot route the event itself;
+   * null leaves it with the page.
+   */
+  routeMouse?: (params: Record<string, unknown>) => Promise<{
+    params: Record<string, unknown>;
+    sessionId: string;
+  } | null>;
 };
 
 /** The part of the computer's clipboard a page's paste and copy use (`systemClipboard`). */
@@ -1158,6 +1167,17 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
   const send = pageSend(page);
   const { frames } = state;
 
+  /** A mouse event, carried into the cross-site frame under its point when the window is put away. */
+  const pointer = async (params: Record<string, unknown>): Promise<unknown> => {
+    const routed =
+      params.type !== "mouseWheel" && page.routeMouse
+        ? await page.routeMouse(params).catch(() => null)
+        : null;
+    return routed
+      ? sendTo("Input.dispatchMouseEvent", routed.params, routed.sessionId)
+      : send("Input.dispatchMouseEvent", params);
+  };
+
   /** The session and the browser's own number for the element a core number names. */
   const placed = (target: number): { sessionId: string | undefined; node: number } => {
     const at = frames.placeOf(target);
@@ -1237,13 +1257,13 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       await sendTo("DOM.setFileInputFiles", { backendNodeId: node, files: [...paths] }, sessionId);
     },
     click: async ({ x, y }) => {
-      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await pointer({ type: "mouseMoved", x, y });
       for (const type of ["mousePressed", "mouseReleased"]) {
-        await send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
+        await pointer({ type, x, y, button: "left", clickCount: 1 });
       }
     },
     hover: async ({ x, y }) => {
-      await send("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+      await pointer({ type: "mouseMoved", x, y });
     },
     drag: async (source, destination) => {
       // Scroll first, then measure both without moving the viewport again.
@@ -1252,7 +1272,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       let to = await boxOf(destination, false);
       if (!from || !to) return false;
       let a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
-      await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...a });
+      await pointer({ type: "mouseMoved", ...a });
       // Hover can close a menu and move both elements. Measure after moving
       // the pointer, before pressing, rather than dragging from an old box.
       from = await boxOf(source, false);
@@ -1260,8 +1280,8 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       if (!from || !to) return false;
       a = { x: from.x + from.width / 2, y: from.y + from.height / 2 };
       const b = { x: to.x + to.width / 2, y: to.y + to.height / 2 };
-      await send("Input.dispatchMouseEvent", { type: "mouseMoved", ...a });
-      await send("Input.dispatchMouseEvent", {
+      await pointer({ type: "mouseMoved", ...a });
+      await pointer({
         type: "mousePressed",
         ...a,
         button: "left",
@@ -1270,7 +1290,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       });
       try {
         for (let step = 1; step <= 12; step++) {
-          await send("Input.dispatchMouseEvent", {
+          await pointer({
             type: "mouseMoved",
             x: a.x + ((b.x - a.x) * step) / 12,
             y: a.y + ((b.y - a.y) * step) / 12,
@@ -1279,7 +1299,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           });
         }
       } finally {
-        await send("Input.dispatchMouseEvent", {
+        await pointer({
           type: "mouseReleased",
           ...b,
           button: "left",
@@ -1511,7 +1531,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       case "pointer": {
         // A move with a button held is a drag, which selects words and moves sliders.
         const held = POINTER_BUTTONS[input.button];
-        return send("Input.dispatchMouseEvent", {
+        return pointer({
           type:
             input.type === "move"
               ? "mouseMoved"

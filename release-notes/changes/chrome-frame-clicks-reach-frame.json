@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "chrome-frame-clicks-reach-frame",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Clicks inside an embedded frame reach it in Google Chrome and Microsoft Edge",
+      "body": "When a task's browser runs in Google Chrome or Microsoft Edge, the crewmate's click, hover or drag on a control inside a frame from another site now reaches that frame, including a frame inside another frame, such as a payment box or a sign-in panel. Before, the click stopped at the frame's edge and the control never acted.",
+      "noPicture": "No view changes: the page looks the same before and after, and what changes is that controls inside embedded frames respond to a click, which a still picture cannot show.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

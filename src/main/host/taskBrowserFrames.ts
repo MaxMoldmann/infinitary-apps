@@ -175,6 +175,13 @@ export class PageFrames {
     return [...this.bySession.keys()];
   }
 
+  /** The session of a frame from another site, by Chrome's frame id (its target id), while it is attached. */
+  sessionFor(frameId: string): string | undefined {
+    for (const frame of this.bySession.values())
+      if (frame.frameId === frameId) return frame.sessionId;
+    return undefined;
+  }
+
   /** The number the core holds for an element of a session, from the browser's own. */
   targetOf(node: number, sessionId: string | undefined): number {
     const frame = sessionId ? this.bySession.get(sessionId) : undefined;

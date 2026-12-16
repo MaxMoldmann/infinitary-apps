@@ -26,6 +26,7 @@ import {
   streamCapture,
 } from "../pageProtocol";
 import type { CdpPipe } from "./cdpPipe";
+import { routeMouseToFrame } from "./mouseToFrame";
 import { PageFrameIds } from "./pageFrameIds";
 
 /**
@@ -204,6 +205,9 @@ type LoadWait = {
  */
 export async function driveChromePage(input: ChromePageInput): Promise<ChromePage> {
   const { pipe, sessionId, targetId, events, open } = input;
+  // The page's window starts in the Dock and stays hidden until a passkey
+  // prompt needs it; a hidden window cannot route input into a cross-site frame.
+  let shown = false;
   // No session is the page's own document, as on the built-in engine; a
   // frame from another site is reached through its own.
   const shared: ProtocolPage = {
@@ -224,6 +228,15 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   // A frame Chrome could not prepare stays held: its preparation is what
   // holds its own frames and workers for the core.
   const state = protocolState(shared, input.viewport, true);
+  shared.routeMouse = (params) =>
+    shown
+      ? Promise.resolve(null)
+      : routeMouseToFrame({
+          send: (method, sent, to) => pipe.send(method, sent, to),
+          pageSession: sessionId,
+          frames: state.frames,
+          params,
+        });
   let closed = false;
   let url = "";
   let title = "";
@@ -807,7 +820,10 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
       await layOut(send, state);
       if (!closed) await restream(send, state);
     },
-    showWindow: input.showWindow,
+    showWindow: async (next) => {
+      await input.showWindow(next);
+      shown = next;
+    },
     close: () => {
       if (closed) return;
       closed = true;
