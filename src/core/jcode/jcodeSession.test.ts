@@ -87,6 +87,9 @@ class FakeJcodeClient extends EventEmitter {
 
   async configureTools(): Promise<void> {}
 
+  runtime = { provider: MODEL.provider, model: MODEL.id };
+  modelsSet: string[] = [];
+
   async getRuntimeInfo() {
     return {
       server: "jcode-fake",
@@ -94,14 +97,19 @@ class FakeJcodeClient extends EventEmitter {
       capabilities: [],
       healthy: true as const,
       sessionId: "jcode-fake-1",
-      provider: MODEL.provider,
-      model: MODEL.id,
+      provider: this.runtime.provider,
+      model: this.runtime.model,
       providers: [],
       routes: [],
     };
   }
 
-  async setModel(): Promise<void> {}
+  async setModel(_sessionId: string, model: string): Promise<void> {
+    this.modelsSet.push(model);
+    this.runtime = model.startsWith("openrouter:")
+      ? { provider: "OpenRouter", model: model.slice("openrouter:".length) }
+      : { provider: MODEL.provider, model };
+  }
 
   async setReasoningEffort(): Promise<void> {}
 
@@ -576,6 +584,36 @@ describe("the first mate seat on Jcode", () => {
     } finally {
       fakeInstance.current = undefined;
       fakeInstance.lastEnv = undefined;
+    }
+  });
+
+  it("chooses an OpenRouter account's model by naming OpenRouter, not by a bare id another provider shares", async () => {
+    const dir = scratchDir("jcode-unit-seat-openrouter-model-");
+    const client = new FakeJcodeClient();
+    client.runtime = { provider: "OpenRouter", model: "anthropic/claude-sonnet-4" };
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    try {
+      const accountHome = join(dir, "account-home");
+      mkdirSync(accountHome, { recursive: true, mode: 0o700 });
+      const accountFactory = createJcodeSessionFactory({
+        home: HOME,
+        enabled: () => true,
+        accountHome: (accountId) => (accountId === "acct_openrouter" ? accountHome : undefined),
+      });
+      const spec = seatSpec({
+        cwd: dir,
+        sessionsDir: join(dir, "firstmate"),
+        binding: { backend: "jcode", accountId: "acct_openrouter" },
+        model: { provider: "openrouter", id: "claude-haiku-4-5" },
+        tools: [lookUp],
+        instructions: SERVED,
+      });
+      const session = await accountFactory.open(spec);
+      expect(client.modelsSet).toEqual(["openrouter:claude-haiku-4-5"]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
     }
   });
 
