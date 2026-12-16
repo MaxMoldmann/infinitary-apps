@@ -28,6 +28,7 @@ type Part =
 
 const PI_SESSION_VERSION = 3;
 const CONTRACT_ENTRY = "fm-contract";
+const HISTORY_CURSOR_ENTRY = "jcode-history-read";
 
 export class JcodeRecord {
   private leaf: string | null = null;
@@ -36,7 +37,7 @@ export class JcodeRecord {
   private stamped: string | null = null;
   /** The newest contract entry this record holds: the one it opened with, or the one it stamped. */
   private recorded: Record<string, unknown> | undefined;
-  /** History rows already on the file, so a later read appends only what is new. */
+  /** Full history rows already read, including any the record leaves out, so a reopen appends only what is new. */
   private read = 0;
   /** The entry that holds each prompt or steer, so the owner can name the row it read. */
   private readonly rows = new Map<string, string>();
@@ -60,7 +61,7 @@ export class JcodeRecord {
       });
     } else {
       this.leaf = lastEntryId(path);
-      this.read = conversationRows(path);
+      this.read = historyCursor(path) ?? conversationRows(path);
       this.recorded = lastContractData(path);
       this.stamped = this.recorded ? JSON.stringify(canonicalStamp(this.recorded)) : null;
     }
@@ -121,11 +122,13 @@ export class JcodeRecord {
   /**
    * Append the history rows this record has not written: a prompt, a steer
    * the model read, an answer, and a tool row the stream did not already
-   * write. `read` counts history rows, not files, so a reopened conversation
-   * continues the file the earlier instance wrote. Jcode returns a
-   * file-touch notice as a `file_activity` row; writing only the three
-   * conversation roles keeps that notice, another agent's account to this
-   * model, out of the task's record.
+   * write. `read` counts rows in Jcode's full history, including rows the
+   * record keeps out, and is persisted in a cursor entry so a reopened
+   * conversation continues where the full history left off rather than at
+   * its written-row count. Jcode returns a file-touch notice as a
+   * `file_activity` row; writing only the three conversation roles keeps
+   * that notice, another agent's account to this model, out of the task's
+   * record.
    */
   sync(messages: readonly HistoryMessage[]): void {
     for (let index = this.read; index < messages.length; index += 1) {
@@ -169,7 +172,14 @@ export class JcodeRecord {
         });
       }
     }
-    this.read = messages.length;
+    if (messages.length !== this.read) {
+      this.read = messages.length;
+      this.entry({
+        type: "custom",
+        customType: HISTORY_CURSOR_ENTRY,
+        data: { read: this.read },
+      });
+    }
   }
 
   /** The entry holding a prompt or steer this record wrote, by its words. */
@@ -268,6 +278,30 @@ function canonicalStamp(data: Record<string, unknown>): Record<string, unknown> 
     if (data[key] !== undefined) canonical[key] = data[key];
   }
   return canonical;
+}
+
+/** The newest full-history cursor an earlier open wrote, when it has one. */
+function historyCursor(path: string): number | undefined {
+  let found: number | undefined;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (!line) continue;
+    try {
+      const entry = JSON.parse(line) as {
+        type?: string;
+        customType?: string;
+        data?: unknown;
+      };
+      if (entry.type !== "custom" || entry.customType !== HISTORY_CURSOR_ENTRY) continue;
+      const read =
+        entry.data && typeof entry.data === "object" && !Array.isArray(entry.data)
+          ? (entry.data as Record<string, unknown>).read
+          : undefined;
+      if (typeof read === "number" && Number.isInteger(read) && read >= 0) found = read;
+    } catch {
+      // A torn line is not a cursor.
+    }
+  }
+  return found;
 }
 
 /** The newest `fm-contract` entry in a record this app wrote earlier. */

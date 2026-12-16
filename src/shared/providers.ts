@@ -116,12 +116,13 @@ export const authNoticeSchema = z.object({
 export type AuthNotice = z.infer<typeof authNoticeSchema>;
 
 /**
- * Which backend serves a provider's accounts. `pi` is the default; `claude`
- * and `antigravity` are the two subscriptions Pi cannot reach, and `jcode`
- * is the OpenRouter account path Jcode holds (docs/jcode-client.md). Pi and
- * Claude each have a Firstmate seat of their own
- * (`src/core/orchestrator/seat.ts`); Antigravity runs crewmates only
- * (docs/antigravity-client.md).
+ * Which backend serves a provider's accounts. `pi` is the default; `claude`,
+ * `antigravity` and Cursor (through Grok Build, crew only) are the three
+ * subscription exceptions to running through Pi, and `jcode` is the
+ * OpenRouter API-key account path Jcode holds (docs/jcode-client.md,
+ * docs/principles.md). Pi, Claude and Jcode each have a Firstmate seat of
+ * their own (`src/core/orchestrator/seat.ts`); Antigravity and Cursor run
+ * crewmates only (docs/antigravity-client.md, docs/principles.md).
  */
 export const backendIdSchema = z.enum(["pi", "claude", "antigravity", "jcode"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
