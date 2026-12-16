@@ -13,9 +13,12 @@ import type { HostBrowserBox } from "@core/host";
  * page's own elements keep the browser's number, and a frame target's
  * carry that frame's place above `FRAME_SPAN`, so a number names its
  * frame as well as its element and is never used in another frame.
- * Clicks and typing still go to the page's own session, which routes
- * them to the frame under the point or holding the focus; only a box is
- * moved by where its frames sit on the page.
+ * Typing goes to the page's own session, which sends it to the frame
+ * holding the focus, and so does a click, hover or drag while the
+ * window is shown; a hidden Chrome window cannot hit-test a cross-site
+ * frame, so the page carries its mouse events into the frame under the
+ * point (`routeMouseToFrame`, src/main/host/chrome/mouseToFrame.ts). A
+ * box is moved by where its frames sit on the page.
  */
 
 /** The protocol, sent to the page's own session or to one of its frames'. */
