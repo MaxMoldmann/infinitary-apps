@@ -229,7 +229,8 @@ The list is a floor, never a claim that nothing else is a check: a check drawn i
 
 The host reads a frame from the page's own site in the page's own session, and a frame from another site, which the browser runs apart from the page, through a session of its own that it attaches as the frame starts and lets run only once it is prepared as the page is (`PageFrames`, `src/main/host/taskBrowserFrames.ts`).
 Each element inside such a frame gets a number of its own for the core, its frame's place and the browser's own number in one (`PageFrames.targetOf`), so the core's actions stay the same for every element.
-A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click lands at that point through the page's own input, and typing goes to the element the frame focused.
+A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click, hover or drag lands at that point, and typing still goes through the page's own session to the element the frame focused.
+A mouse event while the window is shown goes through the page's own input, which routes it to the frame under the point.
 An installed browser's window stays hidden, so Chrome cannot hit-test a cross-site frame under the point: the host finds the frame under it, at any depth, and sends the mouse event to that frame's own session at its point there, leaving the event on the page's own session when no cross-site frame is under it (`routeMouseToFrame`, `src/main/host/chrome/mouseToFrame.ts`).
 
 ## A passkey request
