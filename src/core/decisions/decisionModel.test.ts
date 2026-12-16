@@ -492,6 +492,130 @@ it("does not move an unavailable named custom decision connection to another acc
   expect(runtimeFor).not.toHaveBeenCalled();
 });
 
+it("skips a Jcode-owned OpenRouter model for a background question and walks to a one-shot backend", async () => {
+  const runtimeFor = vi.fn(async () => ({}) as never);
+  const jcodeOpen = vi.fn(async () => {
+    throw new Error("A Jcode question one-shot is not built");
+  });
+  const answer = {
+    subscribe: (listener: (event: unknown) => void) => {
+      answer.listener = listener;
+      return () => {};
+    },
+    listener: (_event: unknown) => {},
+    prompt: async () => {
+      answer.listener({ type: "turn_closed", taskId: "task-9", text: "left" });
+      answer.listener({ type: "turn_end", taskId: "task-9" });
+    },
+    abort: async () => {},
+    dispose: () => {},
+  };
+  const piOpen = vi.fn(async () => answer as never);
+  const adapter = new AdaptedDecisionModel({
+    homeDir: "/synthetic",
+    availableModels: () => [
+      { provider: "openrouter", id: "gpt-5-mini", slot: "low" },
+      { provider: "xai", id: "grok-cheap", slot: "low" },
+    ],
+    quotaModels: () => undefined,
+    selectAccount: (_task, provider) => (provider === "openrouter" ? "acct_jcode" : "acct_pi"),
+    flagshipAccountId: () => null,
+    runtimeFor,
+    providerBackend: (provider) => (provider === "openrouter" ? "jcode" : undefined),
+    accountBackend: (accountId) => (accountId === "acct_jcode" ? "jcode" : "pi"),
+    sessions: {
+      pi: {
+        backend: "pi",
+        controlProfile: {
+          steer: "native",
+          interruptGranularity: "turn",
+          quotaEvents: false,
+          backgroundWork: "host",
+          failureSignals: "text",
+        },
+        open: piOpen,
+      },
+      jcode: {
+        backend: "jcode",
+        controlProfile: {
+          steer: "native",
+          interruptGranularity: "turn",
+          quotaEvents: false,
+          backgroundWork: "client",
+          failureSignals: "text",
+        },
+        open: jcodeOpen,
+      },
+    },
+  });
+  const result = await adapter.decide(
+    { purpose: "synthetic" },
+    { facts: { text: "Synthetic question" } },
+    { q: QUESTION },
+    new AbortController().signal,
+  );
+  expect(result.answers.q).toMatchObject({ value: "left", outcome: "answered" });
+  expect(jcodeOpen).not.toHaveBeenCalled();
+  expect(piOpen).toHaveBeenCalledOnce();
+  expect(runtimeFor).toHaveBeenCalledWith("acct_pi");
+  expect(runtimeFor).not.toHaveBeenCalledWith("acct_jcode");
+});
+
+it("skips a Jcode-owned account from the account's own backend when the provider catalog still says Pi", async () => {
+  const runtimeFor = vi.fn(async () => ({}) as never);
+  const piOpen = vi.fn(async () => {
+    const session = {
+      subscribe: (listener: (event: unknown) => void) => {
+        session.listener = listener;
+        return () => {};
+      },
+      listener: (_event: unknown) => {},
+      prompt: async () => {
+        session.listener({ type: "turn_closed", taskId: "task-9", text: "left" });
+        session.listener({ type: "turn_end", taskId: "task-9" });
+      },
+      abort: async () => {},
+      dispose: () => {},
+    };
+    return session as never;
+  });
+  const adapter = new AdaptedDecisionModel({
+    homeDir: "/synthetic",
+    availableModels: () => [
+      { provider: "openrouter", id: "gpt-5-mini", slot: "low" },
+      { provider: "xai", id: "grok-cheap", slot: "low" },
+    ],
+    quotaModels: () => undefined,
+    selectAccount: (_task, provider) => (provider === "openrouter" ? "acct_jcode" : "acct_pi"),
+    flagshipAccountId: () => null,
+    runtimeFor,
+    accountBackend: (accountId) => (accountId === "acct_jcode" ? "jcode" : "pi"),
+    sessions: {
+      pi: {
+        backend: "pi",
+        controlProfile: {
+          steer: "native",
+          interruptGranularity: "turn",
+          quotaEvents: false,
+          backgroundWork: "host",
+          failureSignals: "text",
+        },
+        open: piOpen,
+      },
+    },
+  });
+  const result = await adapter.decide(
+    { purpose: "synthetic" },
+    { facts: { text: "Synthetic question" } },
+    { q: QUESTION },
+    new AbortController().signal,
+  );
+  expect(result.answers.q).toMatchObject({ value: "left", outcome: "answered" });
+  expect(piOpen).toHaveBeenCalledOnce();
+  expect(runtimeFor).toHaveBeenCalledWith("acct_pi");
+  expect(runtimeFor).not.toHaveBeenCalledWith("acct_jcode");
+});
+
 // The usage ledger's request marks (docs/usage.md, "What a request was"): a
 // Pi request no accounting reader had a record for reaches Observe alone,
 // and Settings keeps the record it kept before.

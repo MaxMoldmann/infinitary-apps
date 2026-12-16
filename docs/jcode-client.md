@@ -45,7 +45,7 @@ The seat opens on the binding's Jcode account (`seatSessionSpec`), on a rolling 
 Jcode's own `read`, `bash`, `edit` and `write` stay off (`builtins: "none"`): the seat's model request carries the app's own bound tools alone.
 The seat's `maxOutputTokens` bound reaches Jcode through `JCODE_OPENROUTER_MAX_TOKENS` in the instance's environment, because a Jcode session has no per-session output cap in its API.
 Jcode has no model-turn cap of its own, so the session counts the model requests the daemon starts (`connection_phase` `sending request`) and, after the last allowed request's tools have run, cancels inside the tool callback while the daemon still waits on it; the failed turn names the cap (`modelTurnsErrorMessage`), never a cut-off.
-A changed served instruction starts a new conversation under its own id with its own contract stamp, as it does on Claude.
+A changed contract - prompt, tools, version or served instruction - starts a new conversation under its own id with its own contract stamp, as it does on Claude.
 
 The seat's conversation id is kept in the `firstmate-jcode-session` settings row, beside Pi's session file and Claude's session id; a context recovery or forgetting the seat clears it with the other backends' pointers.
 The account-fact pause ladder reads the same vault facts as every other backend, and a turn's failed provider text is read by the one prose auth classifier, as Pi's is.
@@ -77,11 +77,11 @@ A call still running then is reported to the model as the tool error `SDK tool c
 
 One session per role session, on one instance (`jcodeSession.ts`): a rolling record keeps its own conversation and a resume token names it, `jcode:<daemon session id>`, read by `crewmateResume`.
 A token another backend wrote starts a fresh conversation rather than failing the resume.
-A changed served instruction starts a new conversation, as it does on Claude, because Jcode fixes a session's system prompt at creation.
+A changed contract - prompt, tools, version or served instruction - starts a new conversation, as it does on Claude, because Jcode fixes a session's system prompt and tools at creation.
 
 The record is the app's own copy in the Pi session dialect, read by the one reader (`src/core/storage/sessionReader.ts`): its history at each turn's end, and the stream's tool calls, in a file named for the session under the task's sessions folder.
 Jcode's own store is never read by the app.
-Each new conversation's record is stamped once with the contract it serves, in the snake_case shape every backend's record uses, with the served instructions' `instructions_sha` beside the prompt and tools shas; a resumed record keeps its stamp and renews only when the served text changes.
+Each new conversation's record is stamped once with the contract it serves, in the snake_case shape every backend's record uses, with the served instructions' `instructions_sha` beside the prompt and tools shas; a resumed record keeps its stamp when it matches the full contract and renews when any field changes.
 
 A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected`; the session keeps each steer it sent and hands back, at the turn's end, the ones no such event named, as `takeUndeliveredSteers`.
 When `turn_done` reports `pending_soft_interrupts`, the session clears the daemon's queue (`cancelSoftInterrupts`) before returning those steers, so the next prompt never receives them twice.

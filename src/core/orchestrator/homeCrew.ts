@@ -371,6 +371,8 @@ export function startHomeCrew({
     ...auth.accountless(),
     accounts: {
       ...selectorsAttachment(selectors),
+      backendOf: (accountId) => vault.backendIdOf(accountId),
+      providerBackend: (providerId) => vault.backendIdForProvider(providerId),
       // An account a computer that runs work holds is named by its key there.
       accessOf: (accountId) => placed.accessOf(accountId) ?? vault.accessSync(accountId),
       allowsTask: (accountId, taskId) =>

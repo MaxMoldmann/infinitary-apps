@@ -61,6 +61,7 @@ type FakeTools = { enabled?: string[]; custom?: FakeCustomTool[] };
 class FakeJcodeClient extends EventEmitter {
   sent = 0;
   readonly created: { systemPrompt?: string; tools?: FakeTools }[] = [];
+  private nextId = 0;
 
   private readonly stream: { closed: boolean; queue: ApiEvent[]; wake: (() => void)[] } = {
     closed: false,
@@ -78,11 +79,15 @@ class FakeJcodeClient extends EventEmitter {
     tools?: FakeTools;
   }): Promise<{ session_id: string }> {
     this.created.push(options ?? {});
-    return { session_id: `jcode-fake-${this.created.length}` };
+    this.nextId += 1;
+    return { session_id: `jcode-fake-${this.nextId}` };
   }
 
-  async attachSession(): Promise<undefined> {
-    return undefined;
+  async attachSession(sessionId?: string): Promise<{ session_id: string } | undefined> {
+    if (!sessionId) return undefined;
+    const known = /^jcode-fake-(\d+)$/.exec(sessionId);
+    if (known) this.nextId = Math.max(this.nextId, Number(known[1]));
+    return { session_id: sessionId };
   }
 
   async configureTools(): Promise<void> {}
@@ -617,6 +622,36 @@ describe("the first mate seat on Jcode", () => {
     }
   });
 
+  it("names OpenRouter even when the runtime reports the same bare model id on another provider", async () => {
+    const dir = scratchDir("jcode-unit-seat-openrouter-same-id-");
+    const client = new FakeJcodeClient();
+    client.runtime = { provider: "Claude", model: "claude-haiku-4-5" };
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    try {
+      const accountHome = join(dir, "account-home");
+      mkdirSync(accountHome, { recursive: true, mode: 0o700 });
+      const accountFactory = createJcodeSessionFactory({
+        home: HOME,
+        enabled: () => true,
+        accountHome: (accountId) => (accountId === "acct_openrouter" ? accountHome : undefined),
+      });
+      const spec = seatSpec({
+        cwd: dir,
+        sessionsDir: join(dir, "firstmate"),
+        binding: { backend: "jcode", accountId: "acct_openrouter" },
+        model: { provider: "openrouter", id: "claude-haiku-4-5" },
+        tools: [lookUp],
+        instructions: SERVED,
+      });
+      const session = await accountFactory.open(spec);
+      expect(client.modelsSet).toEqual(["openrouter:claude-haiku-4-5"]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+
   it("starts a new conversation with its own contract stamp when the served instructions change", async () => {
     const { client, spec } = seatSetup("jcode-unit-seat-changed-");
     try {
@@ -634,6 +669,84 @@ describe("the first mate seat on Jcode", () => {
       expect(session.recordPath()).not.toBe(firstPath);
       expect(readRecord(session.recordPath())).toEqual([
         expect.objectContaining({ instructions_sha: "sha-two" }),
+      ]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+
+  it("renews and stamps a resumed conversation when the prompt, tools or version changed, even with the same served instructions", async () => {
+    const dir = scratchDir("jcode-unit-seat-resume-stamp-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    try {
+      const sessionsDir = join(dir, "firstmate");
+      mkdirSync(sessionsDir, { recursive: true });
+      const spec = seatSpec({
+        cwd: dir,
+        sessionsDir,
+        binding: { backend: "jcode" },
+        model: MODEL,
+        tools: [lookUp],
+        instructions: SERVED,
+        resume: { backend: "jcode", sessionId: "jcode-fake-1" },
+      });
+      const oldPath = join(sessionsDir, "jcode-fake-1.jsonl");
+      writeFileSync(
+        oldPath,
+        [
+          JSON.stringify({
+            type: "session",
+            version: 3,
+            id: "jcode-fake-1",
+            timestamp: "2026-12-16T00:00:00.000Z",
+            cwd: dir,
+          }),
+          JSON.stringify({
+            type: "custom",
+            customType: "fm-contract",
+            data: {
+              version: "old-version",
+              prompt_sha: "old-prompt",
+              tools_sha: "old-tools",
+              instructions_sha: SERVED.sha,
+            },
+            id: "old-contract",
+            parentId: null,
+            timestamp: "2026-12-16T00:00:00.000Z",
+          }),
+        ].join("\n") + "\n",
+      );
+      const session = await factory(true).open(spec);
+      expect(session.sessionId).toBe("jcode-fake-1");
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      expect(session.sessionId).not.toBe("jcode-fake-1");
+      expect(session.takeRenewal()).toEqual({
+        from: "jcode-fake-1",
+        changed: ["prompt", "instructions"],
+      });
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await prompting;
+      expect(session.recordPath()).not.toBe(oldPath);
+      expect(readRecord(oldPath)).toEqual([
+        expect.objectContaining({
+          version: "old-version",
+          prompt_sha: "old-prompt",
+          tools_sha: "old-tools",
+          instructions_sha: SERVED.sha,
+        }),
+      ]);
+      expect(readRecord(session.recordPath())).toEqual([
+        expect.objectContaining({
+          version: spec.shape.turns === "rolling" ? spec.shape.record.stamp?.version : undefined,
+          prompt_sha:
+            spec.shape.turns === "rolling" ? spec.shape.record.stamp?.promptSha : undefined,
+          tools_sha: spec.shape.turns === "rolling" ? spec.shape.record.stamp?.toolsSha : undefined,
+          instructions_sha: SERVED.sha,
+        }),
       ]);
       session.dispose();
       await session.closed();

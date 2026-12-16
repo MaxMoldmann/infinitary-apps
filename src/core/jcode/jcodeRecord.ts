@@ -81,17 +81,18 @@ export class JcodeRecord {
    */
   stamp(stamp: ContractStamp | undefined, instructionsSha?: string): void {
     if (!stamp) return;
-    const data: Record<string, unknown> = {
-      version: stamp.version,
-      prompt_sha: stamp.promptSha,
-      ...(instructionsSha ? { instructions_sha: instructionsSha } : {}),
-      tools_sha: stamp.toolsSha,
-    };
+    const data = contractData(stamp, instructionsSha);
     const key = JSON.stringify(canonicalStamp(data));
     if (key === this.stamped) return;
     this.stamped = key;
     this.recorded = data;
     this.entry({ type: "custom", customType: CONTRACT_ENTRY, data });
+  }
+
+  /** Whether the newest contract this record holds matches this stamp and served instructions sha. */
+  matchesContract(stamp: ContractStamp | undefined, instructionsSha?: string): boolean {
+    if (!stamp) return true;
+    return contractKey(stamp, instructionsSha) === this.stamped;
   }
 
   /** The newest contract entry this record holds, from the open or from its stamp. */
@@ -237,6 +238,24 @@ function conversationRows(path: string): number {
     }
   }
   return rows;
+}
+
+/** The contract fields every backend's stamp records, in this backend's snake_case dialect. */
+function contractData(stamp: ContractStamp, instructionsSha?: string): Record<string, unknown> {
+  return {
+    version: stamp.version,
+    prompt_sha: stamp.promptSha,
+    ...(instructionsSha ? { instructions_sha: instructionsSha } : {}),
+    tools_sha: stamp.toolsSha,
+  };
+}
+
+/** The canonical key of a contract stamp, so resume compares every field, not instructions alone. */
+export function contractKey(
+  stamp: ContractStamp | undefined,
+  instructionsSha?: string,
+): string | undefined {
+  return stamp ? JSON.stringify(canonicalStamp(contractData(stamp, instructionsSha))) : undefined;
 }
 
 /** Only the keys the contract stamp reads, so an older entry's extra fields never defeat the compare. */

@@ -31,7 +31,7 @@ import {
   linkJcodeAccountStore,
   releaseJcodeInstance,
 } from "./jcodeInstance";
-import { JcodeRecord } from "./jcodeRecord";
+import { contractKey, JcodeRecord } from "./jcodeRecord";
 import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
 
 /**
@@ -135,6 +135,8 @@ export class JcodeSession implements ModelSession {
   private served: ServedInstructions | undefined;
   /** The served instruction sha the current conversation was created with. */
   private openedServedSha: string | undefined;
+  /** The canonical contract key the current conversation was created under. */
+  private openedContract: string | undefined;
   /** Model requests the open prompt has made; the seat's model-turn cap counts them. */
   private modelRequests = 0;
   private renewed: SessionRenewal | undefined;
@@ -214,7 +216,7 @@ export class JcodeSession implements ModelSession {
       }
       if (this.turn.kind === "running")
         throw new Error("A Jcode session takes one prompt at a time.");
-      await this.renewIfInstructionsChanged();
+      await this.renewIfContractChanged();
       if (this.stopAtStart) {
         this.stopAtStart = false;
         throw new StoppedBeforeStartError();
@@ -476,16 +478,19 @@ export class JcodeSession implements ModelSession {
       // A routed model is named by the app; a provider that has no dial for
       // it is the daemon's refusal, not a session that silently keeps another.
       const before = await instance.client.getRuntimeInfo(this.id);
-      if (this.spec.model && before.model !== this.spec.model.id) {
+      if (this.spec.model) {
         // Jcode resolves a bare model id through every provider it knows, so a
         // name two providers share can pick one the account has no credential
         // for. A Jcode OpenRouter account's models all come from OpenRouter, so
-        // name that provider explicitly.
+        // name that provider explicitly, even when the runtime reports the same
+        // bare id on another provider.
+        const openrouter = this.spec.model.provider === "openrouter";
         const named =
-          this.spec.model.provider === "openrouter" && !this.spec.model.id.startsWith("openrouter:")
+          openrouter && !this.spec.model.id.startsWith("openrouter:")
             ? `openrouter:${this.spec.model.id}`
             : this.spec.model.id;
-        await instance.client.setModel(this.id, named);
+        if (openrouter || before.model !== this.spec.model.id)
+          await instance.client.setModel(this.id, named);
       }
       if (this.thinking !== "off") await this.applyThinking();
       this.startListening();
@@ -500,15 +505,20 @@ export class JcodeSession implements ModelSession {
           this.id,
           this.spec.cwd,
         );
+        const stamp = this.spec.shape.record.stamp;
         if (resumed) {
-          // A resumed conversation's served instructions are the sha its
-          // record was stamped with; a changed one renews at the next prompt,
-          // when this record is left as it was.
+          // A resumed conversation's record holds the contract it was created
+          // under; any changed field renews at the next prompt, leaving this
+          // record as it was.
           const recorded = this.record.lastContract()?.instructions_sha;
           this.openedServedSha = typeof recorded === "string" ? recorded : undefined;
+          this.openedContract = this.record.matchesContract(stamp, this.served?.sha)
+            ? contractKey(stamp, this.served?.sha)
+            : undefined;
         } else {
-          this.record.stamp(this.spec.shape.record.stamp, this.served?.sha);
+          this.record.stamp(stamp, this.served?.sha);
           this.openedServedSha = this.served?.sha;
+          this.openedContract = contractKey(stamp, this.served?.sha);
         }
         await this.refreshRecord();
       }
@@ -538,14 +548,18 @@ export class JcodeSession implements ModelSession {
   }
 
   /**
-   * A changed served instruction starts a new conversation, as Claude's does:
-   * Jcode fixes a session's system prompt when it is created and persists it
-   * for its resume. The earlier conversation's record stays where it is, and
-   * the next open stamps the contract it serves (`takeRenewal`).
+   * A changed contract starts a new conversation, as Claude's does: Jcode
+   * fixes a session's system prompt and tools when it is created and persists
+   * them for its resume. The earlier conversation's record stays where it is,
+   * and the next open stamps the contract it serves (`takeRenewal`).
    */
-  private async renewIfInstructionsChanged(): Promise<void> {
-    if (!this.served || !this.id) return;
-    if (this.served.sha === this.openedServedSha) return;
+  private async renewIfContractChanged(): Promise<void> {
+    if (!this.id) return;
+    const stamp = this.spec.shape.turns === "rolling" ? this.spec.shape.record.stamp : undefined;
+    const contract = contractKey(stamp, this.served?.sha);
+    const contractChanged = contract !== undefined && contract !== this.openedContract;
+    const servedChanged = this.served !== undefined && this.served.sha !== this.openedServedSha;
+    if (!contractChanged && !servedChanged) return;
     const from = this.id;
     await this.letGoSession();
     // The next open starts an instance of its own, so the one this conversation

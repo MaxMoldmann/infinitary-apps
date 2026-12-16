@@ -108,7 +108,7 @@ The backend adds `instructions_sha` when captain-served instructions are on the 
 
 - **Pi**: an `fm-contract` custom entry in the session JSONL, `{version, prompt_sha, instructions_sha?, tools_sha}` (`src/core/pi/session.ts`).
   The dispatch extractor carries `version`, `prompt_sha` and `instructions_sha` into its records, not `tools_sha` (`docs/dispatch-extractor.md`).
-- **Jcode**: the same `fm-contract` custom entry in the app's record JSONL, the same fields (`src/core/jcode/jcodeRecord.ts`); a changed served instruction starts a new conversation whose record carries the new `instructions_sha`.
+- **Jcode**: the same `fm-contract` custom entry in the app's record JSONL, the same fields (`src/core/jcode/jcodeRecord.ts`); a resumed conversation whose stamp differs in prompt, tools, version or served instructions starts a new conversation whose record carries the new stamp and `instructions_sha`.
 - **Claude**: a `contract` line in the record's sidecar, the same fields (below).
 
 A Pi crewmate's session writes no `fm-contract` entry: Pi serves the current prompt on every request, so nothing compares it.

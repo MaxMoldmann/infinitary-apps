@@ -105,7 +105,7 @@ it("keeps a held Jcode conversation attachable on a compatible home and refuses 
   ];
   await expect(
     placement.placedBinding("mac-mini", OPENROUTER_PROVIDER_ID, "acct_jcode", MODEL, "task-1"),
-  ).rejects.toThrow(m.accountsNoSignInHere({ provider: OPENROUTER_PROVIDER_ID }));
+  ).rejects.toThrow(m.accountsNoSignInHere({ provider: "OpenRouter" }));
   await expect(
     placement.placedBinding(
       "mac-mini",

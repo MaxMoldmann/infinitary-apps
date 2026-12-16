@@ -9,7 +9,7 @@ import type { JobExit } from "../jobs/jobManager";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
-import type { ModelSession, SessionFactories } from "../session/session";
+import type { ModelSession, SessionBackend, SessionFactories } from "../session/session";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import type { PlacedCopy } from "./placedCopies";
 
@@ -158,6 +158,8 @@ export type PlacedHost = {
         | {
             model: { provider: string; id: string };
             accountId?: string;
+            /** The backend owning the account or provider that serves this pick; absent reads the catalog. */
+            backend?: SessionBackend;
             thinking: {
               level: "low" | "medium" | "high" | "xhigh" | "max" | "off";
               quick?: boolean;
