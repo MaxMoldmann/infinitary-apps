@@ -84,7 +84,12 @@ auto_background_timeout_ms = 0
   const sessionsDir = join(root, "firstmate", "sessions");
   const first = api.requests.length;
   const clock = manualClock();
-  const opened = new Map<ModelSession, boolean>();
+  // Whether a session currently holds no daemon connection: true at detach
+  // and after its dispose settles, false while it runs a prompt.
+  const holdsNothing = new Map<ModelSession, boolean>();
+  const confirmed = (session: ModelSession): void => {
+    holdsNothing.set(session, true);
+  };
   const base: SessionFactory = new BoundsWatcher(clock).factory(
     createJcodeSessionFactory({ home: instanceHome, enabled: () => true }),
   );
@@ -93,8 +98,18 @@ auto_background_timeout_ms = 0
     open: async (spec) => {
       prepareOwner(spec.owner);
       const session = await base.open(spec);
-      opened.set(session, false);
-      void session.closed().then(() => opened.set(session, true));
+      holdsNothing.set(session, false);
+      void session.closed().then(() => confirmed(session));
+      const detach = session.detach.bind(session);
+      session.detach = async () => {
+        await detach();
+        confirmed(session);
+      };
+      const prompt = session.prompt.bind(session);
+      session.prompt = async (...args) => {
+        holdsNothing.set(session, false);
+        return await prompt(...args);
+      };
       return session;
     },
   };
@@ -120,6 +135,6 @@ auto_background_timeout_ms = 0
     served: () => api.requests.slice(first).map(servedByJcodeStub),
     records: () => filesUnder(root).filter((name) => name.endsWith(".jsonl")),
     stamps: async () => contractEntries(sessionsDir),
-    released: () => [...opened.values()].every((closed) => closed),
+    released: () => [...holdsNothing.values()].every((idle) => idle),
   };
 }

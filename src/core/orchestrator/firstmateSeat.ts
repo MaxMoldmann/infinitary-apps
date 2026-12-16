@@ -269,6 +269,7 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
     this.options.settings.setFirstmateAntigravitySession(null);
+    this.options.settings.setFirstmateJcodeSession?.(null);
     // The turns the digest carries across belong to the sessions just forgotten.
     this.options.settings.setFirstmateSeatDigest([]);
     // The Claude seat copies its transcript as the client exits. Wait for that
@@ -567,9 +568,10 @@ export class FirstmateSeat {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
     }
-    // The seat's Jcode conversation keeps its own pointer once that step lands;
-    // a seat never opens on it yet, so it resumes from nothing.
-    if (backend === "jcode") return undefined;
+    if (backend === "jcode") {
+      const sessionId = settings.getFirstmateJcodeSession?.();
+      return sessionId ? { backend, sessionId } : undefined;
+    }
     const sessionFile = settings.getFirstmateSessionFile();
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }
@@ -581,6 +583,8 @@ export class FirstmateSeat {
       settings.setFirstmateClaudeSession(resume.sessionId);
     } else if (resume?.backend === "antigravity") {
       settings.setFirstmateAntigravitySession(resume.sessionId);
+    } else if (resume?.backend === "jcode") {
+      settings.setFirstmateJcodeSession?.(resume.sessionId);
     } else if (resume?.backend === "pi") {
       settings.setFirstmateSessionFile(resume.sessionFile);
     }

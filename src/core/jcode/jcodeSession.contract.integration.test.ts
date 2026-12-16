@@ -13,9 +13,9 @@ import { boundTool } from "../session/tools";
 /**
  * Jcode's harness for the session contract: the real daemon, in a private
  * instance of its own, on a stub OpenAI-compatible provider. The crewmate's
- * cases are the ones this step of the Jcode plan serves (the plan the
- * captain approved on the INA-7 card); the question's one-shot and the first
- * mate's seat are later steps and the factory refuses them.
+ * and the first mate seat's cases are the ones this step of the Jcode plan
+ * serves (the plan the captain approved on the INA-7 card); the question's
+ * one-shot is a later step and the factory refuses it.
  *
  * A case launches one daemon and stops it again, which is the measured work
  * the budget is sized to (`docs/test-cohorts.md`).
@@ -36,14 +36,14 @@ afterAll(async () => {
 describeSessionContract({
   name: "Jcode, real daemon, against a stub provider",
   backend: "jcode",
-  roles: ["crewmate"],
+  roles: ["crewmate", "seat"],
   world: () => jcodeContractWorld(api),
 });
 
 /**
- * The crewmate's changed-instruction case sits in the seat's describe, which
- * `roles: ["crewmate"]` skips, and the plan this step serves names the rule:
- * a changed served instruction starts a new conversation, as Claude's does.
+ * The crewmate's changed-instruction case is separate from the seat's case,
+ * and the plan this step serves names the rule: a changed served instruction
+ * starts a new conversation, as Claude's does.
  */
 describe("a changed served instruction on a crewmate's rolling session", () => {
   it("opens a new conversation and names the one it left", async () => {

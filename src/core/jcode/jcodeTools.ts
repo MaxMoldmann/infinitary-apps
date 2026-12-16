@@ -30,6 +30,12 @@ export const JCODE_TOOL_DEADLINE_MS = 60_000;
 export type JcodeToolHooks = {
   /** The blocked words a stop answers with, or undefined to run the call. */
   beforeRun?: (callId: string, name: string) => string | undefined;
+  /**
+   * Runs after a call's own work and before its result is handed back to
+   * the daemon: the seat's model-turn cap cancels there, while the daemon
+   * still waits on the callback, so no next request leaves.
+   */
+  afterRun?: (callId: string, name: string) => void | Promise<void>;
 };
 
 /**
@@ -47,12 +53,15 @@ export function jcodeToolsOf(tools: readonly BoundTool[], hooks?: JcodeToolHooks
     execute: async (input, context) => {
       const blocked = hooks?.beforeRun?.(context.callId, tool.name);
       if (blocked !== undefined) return { output: "", error: blocked };
+      let result: { output: string; error?: string };
       try {
         const output = await tool.run(input, context.signal);
-        return { output: output.text };
+        result = { output: output.text };
       } catch (error) {
-        return { output: "", error: error instanceof Error ? error.message : String(error) };
+        result = { output: "", error: error instanceof Error ? error.message : String(error) };
       }
+      await hooks?.afterRun?.(context.callId, tool.name);
+      return result;
     },
   }));
 }

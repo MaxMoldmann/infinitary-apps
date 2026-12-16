@@ -1,11 +1,13 @@
 import { EventEmitter } from "node:events";
-import { mkdirSync, readlinkSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { seatSpec } from "../../../tests/helpers/seatSession";
 import { crewmateSessionSpec } from "../orchestrator/crewSession";
+import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import { appPathsFor } from "../paths";
 import { LOCAL_MACHINE_ID, type SessionEvent, type SessionSpec } from "../session/session";
 import { boundTool } from "../session/tools";
@@ -25,14 +27,19 @@ import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTo
 const fakeInstance = vi.hoisted(() => ({
   current: undefined as JcodeInstance | undefined,
   lastHome: undefined as string | undefined,
+  lastEnv: undefined as Record<string, string | undefined> | undefined,
 }));
 
 vi.mock("./jcodeInstance", async (importOriginal) => {
   const actual = await importOriginal<typeof import("./jcodeInstance")>();
   return {
     ...actual,
-    acquireJcodeInstance: async (options: { home: string }) => {
+    acquireJcodeInstance: async (options: {
+      home: string;
+      env?: Record<string, string | undefined>;
+    }) => {
       fakeInstance.lastHome = options.home;
+      fakeInstance.lastEnv = options.env;
       if (!fakeInstance.current) throw new Error("no fake instance is set");
       return fakeInstance.current;
     },
@@ -45,11 +52,15 @@ vi.mock("./jcodeInstance", async (importOriginal) => {
  * makes: one session, an event stream that ends on "close", and a prompt that
  * is accepted and left running until its turn ends.
  */
-type FakeTools = { enabled?: string[]; custom?: { name: string }[] };
+type FakeCustomTool = {
+  name: string;
+  execute(input: unknown, context: { callId: string }): Promise<{ output: string; error?: string }>;
+};
+type FakeTools = { enabled?: string[]; custom?: FakeCustomTool[] };
 
 class FakeJcodeClient extends EventEmitter {
   sent = 0;
-  readonly created: { tools?: FakeTools }[] = [];
+  readonly created: { systemPrompt?: string; tools?: FakeTools }[] = [];
 
   private readonly stream: { closed: boolean; queue: ApiEvent[]; wake: (() => void)[] } = {
     closed: false,
@@ -62,9 +73,12 @@ class FakeJcodeClient extends EventEmitter {
     for (const wake of this.stream.wake.splice(0)) wake();
   }
 
-  async createSession(options?: { tools?: FakeTools }): Promise<{ session_id: string }> {
+  async createSession(options?: {
+    systemPrompt?: string;
+    tools?: FakeTools;
+  }): Promise<{ session_id: string }> {
     this.created.push(options ?? {});
-    return { session_id: "jcode-fake-1" };
+    return { session_id: `jcode-fake-${this.created.length}` };
   }
 
   async attachSession(): Promise<undefined> {
@@ -99,7 +113,26 @@ class FakeJcodeClient extends EventEmitter {
     this.sent += 1;
   }
 
-  async cancel(): Promise<void> {}
+  cancelled = 0;
+  softSteers: { text: string; clientId?: string }[] = [];
+
+  async softInterruptWithId(
+    _sessionId: string,
+    text: string,
+    options?: { clientId?: string },
+  ): Promise<void> {
+    this.softSteers.push({ text, clientId: options?.clientId });
+  }
+
+  async cancelSoftInterrupts(): Promise<void> {
+    this.cancelled += 1;
+  }
+
+  cancels = 0;
+
+  async cancel(): Promise<void> {
+    this.cancels += 1;
+  }
 
   async close(): Promise<void> {}
 
@@ -185,11 +218,8 @@ describe("the factory's refusals", () => {
     );
   });
 
-  it("refuses the seat's rolling session and a question's one-shot, naming the step that builds them", async () => {
+  it("refuses a question's one-shot, naming the rolling session it serves", async () => {
     const spec = crewmateSpec();
-    await expect(factory(true).open({ ...spec, builtins: "none" })).rejects.toThrow(
-      "the first mate's seat is a later step",
-    );
     await expect(factory(true).open({ ...spec, shape: { turns: "one" } })).rejects.toThrow(
       "rolling session only",
     );
@@ -493,3 +523,189 @@ describe("a stop while a prompt is still opening", () => {
     }
   });
 });
+
+describe("the first mate seat on Jcode", () => {
+  const lookUp = boundTool({
+    name: "look_up",
+    label: "Look up",
+    description: "Read a named thing.",
+    parameters: Type.Object({}),
+    run: async () => ({ text: "read" }),
+  });
+
+  const SERVED = { text: "Serve the contract in one word.", sha: "sha-served-one" };
+
+  function seatSetup(name: string, tools = [lookUp]) {
+    const dir = scratchDir(name);
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    fakeInstance.lastEnv = undefined;
+    const spec = seatSpec({
+      cwd: dir,
+      sessionsDir: join(dir, "firstmate"),
+      binding: { backend: "jcode" },
+      model: MODEL,
+      tools,
+      instructions: SERVED,
+    });
+    return { client, spec };
+  }
+
+  it("opens with Jcode's own tools off, the app's tools alone, the seat's output cap and a stamped record", async () => {
+    const { client, spec } = seatSetup("jcode-unit-seat-open-");
+    try {
+      const session = await factory(true).open(spec);
+      expect(client.created[0]?.tools?.enabled).toEqual([]);
+      expect(client.created[0]?.tools?.custom?.map((tool) => tool.name)).toEqual(["look_up"]);
+      expect(client.created[0]?.systemPrompt).toContain(SERVED.text);
+      expect(fakeInstance.lastEnv?.JCODE_OPENROUTER_MAX_TOKENS).toBe(
+        String(FIRSTMATE_MAX_OUTPUT_TOKENS),
+      );
+      expect(spec.shape.turns).toBe("rolling");
+      const stamps = readRecord(session.recordPath());
+      expect(stamps).toEqual([
+        expect.objectContaining({
+          version: expect.any(String),
+          prompt_sha: expect.any(String),
+          tools_sha: expect.any(String),
+          instructions_sha: SERVED.sha,
+        }),
+      ]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+      fakeInstance.lastEnv = undefined;
+    }
+  });
+
+  it("starts a new conversation with its own contract stamp when the served instructions change", async () => {
+    const { client, spec } = seatSetup("jcode-unit-seat-changed-");
+    try {
+      const session = await factory(true).open(spec);
+      const firstPath = session.recordPath();
+      expect(firstPath).toEqual(expect.any(String));
+      session.serveInstructions({ text: "Serve the contract in two words.", sha: "sha-two" });
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      expect(client.created).toHaveLength(2);
+      expect(client.created[1]?.systemPrompt).toContain("Serve the contract in two words.");
+      expect(client.created[1]?.systemPrompt).not.toContain(SERVED.text);
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await prompting;
+      expect(session.recordPath()).not.toBe(firstPath);
+      expect(readRecord(session.recordPath())).toEqual([
+        expect.objectContaining({ instructions_sha: "sha-two" }),
+      ]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+
+  it("stops a model that keeps calling its tools at the model-turn cap, after the last allowed tools ran", async () => {
+    const { client, spec } = seatSetup("jcode-unit-seat-cap-");
+    try {
+      const capped = {
+        ...spec,
+        bounds: { ...spec.bounds, request: { ...spec.bounds?.request, maxModelTurns: 2 } },
+      };
+      const session = await factory(true).open(capped);
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      const prompting = session.prompt("loop");
+      await expect.poll(() => client.sent).toBe(1);
+      const tool = client.created[0]?.tools?.custom?.[0];
+      if (!tool) throw new Error("the seat registered no tool");
+      client.push({ ev: "connection_phase", phase: "sending request" } as ApiEvent);
+      await tool.execute({}, { callId: "c1" });
+      expect(client.cancels).toBe(0);
+      client.push({ ev: "connection_phase", phase: "sending request" } as ApiEvent);
+      await tool.execute({}, { callId: "c2" });
+      expect(client.cancels).toBe(1);
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await prompting;
+      expect(events.filter((event) => event.type === "turn_failed")).toEqual([
+        { type: "turn_failed", taskId: "firstmate", error: expect.stringContaining("2") },
+      ]);
+      expect(session.isStreaming()).toBe(false);
+      const next = session.prompt("again");
+      await expect.poll(() => client.sent).toBe(2);
+      client.push({ ev: "turn_done" } as ApiEvent);
+      await next;
+      expect(events.filter((event) => event.type === "turn_failed")).toHaveLength(1);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+
+  it("clears a pending soft interrupt at turn end and returns the undelivered steer exactly once", async () => {
+    const { client, spec } = seatSetup("jcode-unit-seat-pending-");
+    try {
+      const session = await factory(true).open(spec);
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      await session.steer("one more thing");
+      expect(client.softSteers).toEqual([expect.objectContaining({ text: "one more thing" })]);
+      expect(session.takeUndeliveredSteers()).toEqual([]);
+      client.push({ ev: "turn_done", pending_soft_interrupts: 1 } as ApiEvent);
+      await prompting;
+      expect(client.cancelled).toBe(1);
+      expect(session.takeUndeliveredSteers()).toEqual(["one more thing"]);
+      expect(session.takeUndeliveredSteers()).toEqual([]);
+      expect(events.some((event) => event.type === "turn_closed")).toBe(true);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+
+  it("returns no steer and clears nothing when the steer was injected before the turn ended", async () => {
+    const { client, spec } = seatSetup("jcode-unit-seat-delivered-");
+    try {
+      const session = await factory(true).open(spec);
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      await session.steer("seen in time");
+      const clientId = sessionSteerClientId(session);
+      expect(clientId).toBeDefined();
+      client.push({
+        ev: "soft_interrupt_injected",
+        point: "B",
+        client_ids: [clientId],
+      } as ApiEvent);
+      client.push({ ev: "turn_done", pending_soft_interrupts: 0 } as ApiEvent);
+      await prompting;
+      expect(client.cancelled).toBe(0);
+      expect(session.takeUndeliveredSteers()).toEqual([]);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});
+
+function sessionSteerClientId(session: unknown): string | undefined {
+  const steers = (session as { steers?: Map<string, unknown> }).steers;
+  return steers ? [...steers.keys()][0] : undefined;
+}
+
+function readRecord(path: string | undefined): Record<string, unknown>[] {
+  if (!path) throw new Error("the session kept no record");
+  return readFileSync(path, "utf8")
+    .trim()
+    .split("\n")
+    .map(
+      (line) =>
+        JSON.parse(line) as { type?: string; customType?: string; data?: Record<string, unknown> },
+    )
+    .filter((entry) => entry.type === "custom" && entry.customType === "fm-contract")
+    .map((entry) => entry.data ?? {});
+}
