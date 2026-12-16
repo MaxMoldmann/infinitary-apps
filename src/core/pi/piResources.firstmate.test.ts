@@ -562,6 +562,20 @@ describe("buildFirstmateSystemPrompt (contract v3.6, v4.2, v4.41)", () => {
     expect(buildFirstmateSystemPrompt()).not.toContain("STYLE (");
   });
 
+  it("tells a Jcode seat its swarm tool and the recording rule, and no other seat", () => {
+    const jcode = buildFirstmateSystemPrompt("jcode");
+    const rule = jcode.slice(buildFirstmateSystemPrompt("pi").length).trim();
+    expect(jcode.startsWith(buildFirstmateSystemPrompt("pi"))).toBe(true);
+    expect(rule).toContain("`swarm`");
+    expect(rule).toContain('action "message"');
+    expect(rule).toContain('delivery "wake"');
+    expect(rule).toContain("note_progress");
+    expect(rule).toContain("report");
+    expect(rule).toContain("never the captain's consent or a host fact");
+    expect(buildFirstmateSystemPrompt("pi")).not.toContain("Jcode");
+    expect(buildFirstmateSystemPrompt("claude")).not.toContain("Jcode");
+  });
+
   it("tells the first mate on Claude how its tools' short names map, with the crewmates' sentence, and no other seat (INF-3718)", () => {
     // On Claude every app tool exists only as its full name, while the
     // prompt names each by its short one; Claude crewmates' short-name

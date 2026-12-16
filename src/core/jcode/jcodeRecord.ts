@@ -122,7 +122,10 @@ export class JcodeRecord {
    * Append the history rows this record has not written: a prompt, a steer
    * the model read, an answer, and a tool row the stream did not already
    * write. `read` counts history rows, not files, so a reopened conversation
-   * continues the file the earlier instance wrote.
+   * continues the file the earlier instance wrote. Jcode returns a
+   * file-touch notice as a `file_activity` row; writing only the three
+   * conversation roles keeps that notice, another agent's account to this
+   * model, out of the task's record.
    */
   sync(messages: readonly HistoryMessage[]): void {
     for (let index = this.read; index < messages.length; index += 1) {

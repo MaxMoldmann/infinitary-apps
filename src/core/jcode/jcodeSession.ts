@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
-import { hostEnv, withTaskShell } from "../hostEnv";
-import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { FIRSTMATE_SESSION_ID } from "@shared/observe";
+import {
+  FIRSTMATE_MAX_OUTPUT_TOKENS,
+  type ServedInstructions,
+  type ServedState,
+} from "../orchestrator/seat";
 import { modelTurnsErrorMessage } from "../session/bounds";
 import { projectInstructions } from "../session/projectResources";
 import {
@@ -25,14 +29,14 @@ import {
 import {
   acquireJcodeInstance,
   type JcodeInstance,
-  jcodeAccountTaskHome,
+  jcodeDaemonHome,
   jcodeEnabled,
-  jcodeTaskHome,
-  linkJcodeAccountStore,
   releaseJcodeInstance,
+  removeJcodeSessionEnv,
+  writeJcodeSessionEnv,
 } from "./jcodeInstance";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
-import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
+import { JCODE_CODING_TOOLS, JCODE_EXCHANGE_TOOLS, jcodeToolsOf } from "./jcodeTools";
 
 /**
  * The Jcode backend's factory and session: task 1 of the plan the captain
@@ -41,11 +45,12 @@ import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
  * typed-tool session; the question's one-shot is a later step and is refused
  * here rather than half-served.
  *
- * One private daemon per task home (`jcodeInstance.ts`), shared by that
- * home's sessions with one connection each, and the app's own record
- * beside it (`jcodeRecord.ts`): a steer is a soft interrupt the model reads
- * at its next safe point, a stop is the daemon's cancel, and the app's tools
- * are Jcode custom tools inside the 60-second callback deadline (`jcodeTools.ts`).
+ * One private daemon per shared home (`jcodeInstance.ts`), holding the seat
+ * and its crewmates, each session with its own connection and shell env, and
+ * the app's own record beside it (`jcodeRecord.ts`): a steer is a soft
+ * interrupt the model reads at its next safe point, a stop is the daemon's
+ * cancel, and the app's tools are Jcode custom tools inside the 60-second
+ * callback deadline (`jcodeTools.ts`).
  */
 
 /**
@@ -74,7 +79,7 @@ export const JCODE_CONTROL_PROFILE: ControlProfile = {
 export { JCODE_TOKEN };
 
 export type JcodeSessionDeps = {
-  /** The dev root the instance homes sit under: one home per task owner. */
+  /** The dev root the shared instance home sits under; a bound account's home replaces it. */
   home: string;
   /** The isolated home of a bound Jcode account (`{ via: "jcode-home" }`). */
   accountHome?: (accountId: string) => string | undefined;
@@ -425,18 +430,22 @@ export class JcodeSession implements ModelSession {
   }
 
   private async openInstance(): Promise<void> {
+    // One daemon holds the seat and its crewmates; each open dials its own
+    // connection and takes a hold on that shared daemon, so two sessions
+    // never share one connection's attached session and tool callbacks.
     const instance = await acquireJcodeInstance({
       home: this.deps.home,
       workingDir: this.spec.cwd,
       env: {
-        ...withTaskShell(hostEnv(), this.spec.shell),
         // Jcode has no per-session output bound in its API; this is the
         // daemon's own cap for the provider requests, applied from the seat
         // spec's `maxOutputTokens`. It reads it for every compatible route,
-        // as the contract's stub provider measured.
-        ...(this.spec.bounds?.request?.maxOutputTokens !== undefined
-          ? { JCODE_OPENROUTER_MAX_TOKENS: String(this.spec.bounds.request.maxOutputTokens) }
-          : {}),
+        // as the contract's stub provider measured. The daemon is shared
+        // with the seat's crewmates and fixes the cap at launch, so a
+        // crewmate opening the home first passes the seat's default.
+        JCODE_OPENROUTER_MAX_TOKENS: String(
+          this.spec.bounds?.request?.maxOutputTokens ?? FIRSTMATE_MAX_OUTPUT_TOKENS,
+        ),
         // Jcode extracts memories by calling the model again when a
         // conversation closes, outside the app's turn, bounds and tool
         // surface; the app owns memory as typed tools, so keep it off.
@@ -479,6 +488,9 @@ export class JcodeSession implements ModelSession {
         this.id = created.session_id;
         this.conversation = created.session_id;
       }
+      // The shared daemon's bash wrapper finds this session's own shell here:
+      // its task's commit name, AXI channel and command search path.
+      writeJcodeSessionEnv(this.deps.home, this.id, this.spec.shell);
       // A routed model is named by the app; a provider that has no dial for
       // it is the daemon's refusal, not a session that silently keeps another.
       const before = await instance.client.getRuntimeInfo(this.id);
@@ -566,8 +578,9 @@ export class JcodeSession implements ModelSession {
     if (!contractChanged && !servedChanged) return;
     const from = this.id;
     await this.letGoSession();
-    // The next open starts an instance of its own, so the one this conversation
-    // ran is stopped first: two daemons on one home are unsupported.
+    // Release this connection and its hold before dialling the fresh one: a
+    // Jcode connection carries one session, while the shared daemon stays up
+    // for the seat's crewmates and serves this renewal a new conversation.
     await this.dropInstance();
     // A system prompt is fixed when a session is created, so the next open
     // creates one; the previous conversation stays named in the renewal.
@@ -712,6 +725,19 @@ export class JcodeSession implements ModelSession {
         }
         return;
       }
+      case "wake_requested": {
+        // In external wake mode Jcode does not start a turn or queue the
+        // message: the app receives this typed request and wakes the owner
+        // through its own lane so the exchange stays on the record.
+        if (event.reason === "communication_delivery") {
+          this.emit({
+            type: "crewmate_announcement",
+            reason: event.reason,
+            notification: event.notification,
+          });
+        }
+        return;
+      }
       default:
         return;
     }
@@ -851,8 +877,12 @@ export class JcodeSession implements ModelSession {
    * tools, which obey the fence themselves.
    */
   private daemonTools(): string[] {
-    if (this.spec.builtins !== "coding" || this.spec.fenced) return [];
-    return [...JCODE_CODING_TOOLS];
+    if (this.spec.fenced) return [];
+    if (this.spec.builtins === "coding") return [...JCODE_CODING_TOOLS, ...JCODE_EXCHANGE_TOOLS];
+    // The seat keeps its typed tools alone except Jcode's one messaging tool:
+    // the harness has no request for a direct message between agents.
+    if (this.spec.owner === FIRSTMATE_SESSION_ID) return [...JCODE_EXCHANGE_TOOLS];
+    return [];
   }
 
   /**
@@ -926,6 +956,7 @@ export class JcodeSession implements ModelSession {
    * last turn. A renewal clears the conversation itself, beside this call.
    */
   private async letGoSession(): Promise<void> {
+    removeJcodeSessionEnv(this.deps.home, this.id);
     const iterator = this.iterator;
     this.iterator = undefined;
     try {
@@ -967,7 +998,7 @@ export class JcodeSession implements ModelSession {
     }
   }
 
-  /** Stop the instance this session runs, and forget it. */
+  /** Release this session's hold on the shared daemon; it stops when no session holds it. */
   private async dropInstance(): Promise<void> {
     const instance = this.instance;
     this.instance = undefined;
@@ -1022,11 +1053,14 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
       if (accountId && !accountHome) {
         throw new Error("This Jcode account has no isolated home to run in.");
       }
-      const home = accountHome
-        ? jcodeAccountTaskHome(accountHome, spec.owner)
-        : jcodeTaskHome(deps.home, spec.owner);
-      if (accountHome) linkJcodeAccountStore(accountHome, home);
-      return await JcodeSession.open(spec, { ...deps, home });
+      // One daemon holds the seat and its crewmates: the account's one home
+      // (or the dev root's) is the daemon home for every session it serves,
+      // and each session's own shell rides `writeJcodeSessionEnv` instead of
+      // a separate daemon per task.
+      return await JcodeSession.open(spec, {
+        ...deps,
+        home: jcodeDaemonHome(deps.home, accountHome),
+      });
     },
   };
 }

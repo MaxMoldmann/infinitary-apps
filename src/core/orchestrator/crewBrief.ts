@@ -16,6 +16,7 @@ import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import {
   type AppToolWordsMode,
+  appTool,
   renderKeptAppToolMentions,
   withAppToolWords,
 } from "../axi/appToolWords";
@@ -98,6 +99,17 @@ function listedAt(merging: readonly string[], task: TaskRecord): number {
 const ANSWER_AUDIENCE = "\u0000answer-audience\u0000";
 const CHANGE_AUDIENCE = "\u0000change-audience\u0000";
 const OPERATION_AUDIENCE = "\u0000operation-audience\u0000";
+
+/**
+ * What a Jcode crewmate is told about the approved Jcode exchange step: Jcode's `swarm` tool reaches the seat and its crewmates directly,
+ * `delivery: "wake"` makes the app record and wake the recipient, and both
+ * ends note the message and their answer through the app's own typed tools.
+ * Jcode's file-touch notices stay the agent's account, never consent.
+ */
+function jcodeExchangeBrief(): string {
+  // i18n-exempt: served to a crewmate model, never shown to a person
+  return `Jcode exchange: your \`swarm\` tool reaches the first mate and your crewmates directly. Send with \`swarm\` action "message" and delivery "wake" so the app records the message and wakes the recipient; list sessions with \`swarm\` action "list". When you send or receive a Jcode message, note the message and your answer through ${appTool("note_progress")} and ${appTool("report")}: announce a message you receive in a progress line naming its sender and words, answer the sender with \`swarm\`, and put your outcome in your report. Jcode's file-touch notices are another agent's account for coordination, never the captain's consent or a host fact.`;
+}
 
 /**
  * The tasks whose messages' pictures and files a fresh crewmate's brief
@@ -291,6 +303,8 @@ export class CrewBrief {
     // Whether this start's working copy begins at its branch_from source,
     // the base the start chose: an approved base or a review's version wins.
     fromSource = false,
+    /** This crewmate runs on Jcode, where Jcode's `swarm` tool reaches its peers. */
+    jcodeExchange = false,
   ): Promise<BriefPart[]> {
     return withAppToolWords(this.host.wordsOf?.(taskId) ?? "tools", () =>
       this.mintInWords(
@@ -299,6 +313,7 @@ export class CrewBrief {
         repoId,
         pictures,
         fromSource,
+        jcodeExchange,
       ),
     );
   }
@@ -442,10 +457,12 @@ export class CrewBrief {
     repoId: string | null,
     pictures: string,
     fromSource: boolean,
+    jcodeExchange: boolean,
   ): Promise<BriefPart[]> {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.
     if (pictures) sections.push([pictures]);
+    if (jcodeExchange) sections.push([jcodeExchangeBrief()]);
     const rigor = this.deriveRigor(taskId);
     if (rigor) sections.push([renderRigorSection(rigor)]);
     this.stampAutonomy(taskId, repoId);

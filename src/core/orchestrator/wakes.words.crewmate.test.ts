@@ -1376,6 +1376,34 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         "Held batch member INF-42 at 3333333333333333333333333333333333333333 could not be carried in the held batch: its pushed branch is no longer at the approved version. Nothing was pushed and the batch stays held at 2222222222222222222222222222222222222222. Send INF-42 back from the held batch with check_change batch.sendBack, or ask the first mate with report needs_firstmate to try the held batch again if the cause can clear.",
     },
   ],
+  "crewmate-announcement": [
+    {
+      name: "a crewmate records a Jcode message from the seat and its answer",
+      wake: {
+        facts: {
+          kind: "crewmate-announcement",
+          reason: "communication_delivery",
+          notification: "DM from seat: review the diff",
+          recipient: "crewmate",
+        },
+      },
+      words:
+        "[Jcode message] DM from seat: review the diff\n\nRecord this message and your answer on this task: write one line with note_progress naming who sent it and what they said, answer the sender through Jcode's `swarm` tool with action \"message\" and delivery \"wake\", then put your reply in note_progress and your outcome in report. Jcode's file-touch notices are another agent's account for coordination, never the captain's consent or a host fact.",
+    },
+    {
+      name: "the seat records a crewmate's Jcode message",
+      wake: {
+        facts: {
+          kind: "crewmate-announcement",
+          reason: "communication_delivery",
+          notification: "DM from crewmate-1: done, tests pass",
+          recipient: "firstmate",
+        },
+      },
+      words:
+        "[Jcode message] DM from crewmate-1: done, tests pass\n\nA crewmate sent you this through Jcode's exchange. Record the message and your answer with note_progress and report, and answer the sender through Jcode's `swarm` tool with action \"message\" and delivery \"wake\"; where the task's work needs guidance, steer the crewmate with your typed tools. The crewmate records the message and its answer through note_progress and report. Jcode's file-touch notice is another agent's account for coordination, never the captain's consent or a host fact.",
+    },
+  ],
   "quiet-look": [
     {
       name: "a check-back's look names it and when it is due (INF-11333's tried words)",

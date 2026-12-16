@@ -6,6 +6,7 @@ import { TIMELINE_BRIEF_REVISED, timelineConversationWords } from "@shared/timel
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CardService } from "../orchestrator/cardService";
+import { renderWake } from "../orchestrator/wakes";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { timelineEventIdentity } from "../storage/taskEventStore";
@@ -452,5 +453,52 @@ it("keeps exact raw brief, conversation and script contents beneath the captain-
   expect(
     world.timeline.sources("plain").find((source) => source.entry.id === choice?.entry.id)?.record,
   ).toMatchObject({ source: "card-observation", observation: { payload: { frameValue } } });
+  world.db.close();
+});
+
+it("shows a Jcode message announcement, the crewmate's progress and its report", () => {
+  const world = setup();
+  seedTask(world.tasks, {
+    id: "exchange",
+    title: "Exchange a message",
+    intent: { goal: "Record the exchange on the task.", userWords: "exchange a message" },
+    worktreeDir: WORKTREE,
+    status: "idle",
+  });
+  world.tasks.recordBrief("exchange", ["Goal: Record the exchange on the task."]);
+  const wake = renderWake({
+    facts: {
+      kind: "crewmate-announcement",
+      reason: "communication_delivery",
+      notification: "DM from seat: review the diff",
+      recipient: "crewmate",
+    },
+  });
+  world.tasks.turns.recordSteer("exchange", {
+    text: wake,
+    actor: "supervisor",
+    outcome: "recorded-held",
+    via: "supervision",
+    decision: null,
+    cardId: null,
+    inboxId: 7,
+  });
+  world.tasks.noteProgress(
+    "exchange",
+    "Received a Jcode message from the seat asking for a review of the diff.",
+  );
+  world.tasks.turns.recordReport("exchange", {
+    text: "I reviewed the diff and told the seat it is all good.",
+    summary: "Reviewed the diff and answered the seat.",
+    declared: { result: { message: "DM from seat: review the diff", reply: "all good" } },
+  });
+  const entries = world.timeline.entries("exchange");
+  for (const entry of entries) expect(timelineEntrySchema.parse(entry)).toEqual(entry);
+  const steer = entries.find((entry) => entry.content.kind === "steer");
+  const progress = entries.find((entry) => entry.content.kind === "progress");
+  const report = entries.find((entry) => entry.content.kind === "report");
+  expect(steer?.summary).toContain("DM from seat: review the diff");
+  expect(progress?.summary).toContain("Received a Jcode message from the seat");
+  expect(report?.summary).toContain("Reviewed the diff and answered the seat.");
   world.db.close();
 });

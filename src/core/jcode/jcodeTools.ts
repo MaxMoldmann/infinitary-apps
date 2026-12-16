@@ -5,12 +5,23 @@ import type { BoundTool } from "../session/tools";
  * Jcode's own coding tools a crewmate keeps beside the app's bound tools.
  * The set is the one the session contract's crewmate case names (read, bash,
  * edit, write), which is also the reach a Pi or Claude crewmate has through
- * its coding set. Everything else the runtime offers - its swarm, browser,
- * schedule, memory, todo and search tools - is a capability the app owns as a
- * typed tool, so it stays off rather than starting work outside the task, the
+ * its coding set. Everything else the runtime offers - its browser, schedule,
+ * memory, todo and search tools - is a capability the app owns as a typed
+ * tool, so it stays off rather than starting work outside the task, the
  * worktree and the record.
  */
 export const JCODE_CODING_TOOLS = ["read", "bash", "edit", "write"] as const;
+
+/**
+ * Jcode's agent-to-agent messaging tool, admitted on the seat and its
+ * crewmates by the approved Jcode plan. It is the one
+ * non-app tool the seat carries: the harness has no client request for a
+ * direct message, so the first mate reaches a crewmate only through this
+ * tool, and the app records the delivered message and its answer when each
+ * end notes it with its typed tools. A fenced reader and the coding tools of
+ * the seat stay off (`jcodeSession.ts`).
+ */
+export const JCODE_EXCHANGE_TOOLS = ["swarm"] as const;
 
 /**
  * The longest a custom tool's answer may take. It is the SDK's own ceiling -

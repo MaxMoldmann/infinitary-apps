@@ -1,6 +1,5 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { jcodeTaskHome } from "../../src/core/jcode/jcodeInstance";
 import { createJcodeSessionFactory } from "../../src/core/jcode/jcodeSession";
 import { BoundsWatcher } from "../../src/core/session/bounds";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
@@ -15,11 +14,12 @@ import type { ContractWorld } from "./sessionContract";
  * provider (`jcodeStub.ts`), with no provider login inherited and telemetry
  * off. Nothing is mocked inside the runtime and nothing reaches the network.
  *
- * The instance home is the world's own, one per case, with one home per task
- * owner under it (`jcodeTaskHome`), so each case's conversation starts in
- * Jcode's store fresh and a resume finds the same store its token names. It
- * goes under `/tmp` by its short name because the daemon's own sockets live
- * in it, and a socket's whole path must fit in 104 bytes (`socketScratchDir`).
+ * The instance home is the world's own, one per case: the seat and its
+ * crewmates share that one home and daemon (task 4), so each case's
+ * conversations start in Jcode's store fresh and a resume finds the same
+ * store its token names. It goes under `/tmp` by its short name because the
+ * daemon's own sockets live in it, and a socket's whole path must fit in 104
+ * bytes (`socketScratchDir`).
  */
 
 const PROVIDER = "infinitary-stub";
@@ -73,13 +73,13 @@ auto_background_timeout_ms = 0
 `,
     );
   };
-  // The factory gives each task owner its own instance home, so every owner a
-  // case opens gets the stub provider's config in its home first.
-  const preparedOwners = new Set<string>();
-  const prepareOwner = (owner: string): void => {
-    if (preparedOwners.has(owner)) return;
-    preparedOwners.add(owner);
-    writeStubConfig(jcodeTaskHome(instanceHome, owner));
+  // One daemon home serves every session of a case, so the stub provider's
+  // config is written there once before the first open.
+  let prepared = false;
+  const prepareHome = (): void => {
+    if (prepared) return;
+    prepared = true;
+    writeStubConfig(instanceHome);
   };
   const sessionsDir = join(root, "firstmate", "sessions");
   const first = api.requests.length;
@@ -96,7 +96,7 @@ auto_background_timeout_ms = 0
   const factory: SessionFactory = {
     ...base,
     open: async (spec) => {
-      prepareOwner(spec.owner);
+      prepareHome();
       const session = await base.open(spec);
       holdsNothing.set(session, false);
       void session.closed().then(() => confirmed(session));

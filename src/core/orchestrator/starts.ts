@@ -795,6 +795,7 @@ export class CrewStarts {
         spec.repoId,
         pictures.section,
         fromSource,
+        task.backend === "jcode",
       );
       if (this.core.tasks.get(taskId) !== task)
         throw new Error("The task closed while its source work was being copied.");
