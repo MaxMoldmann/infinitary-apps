@@ -108,6 +108,7 @@ export class CrewSessionPlacement {
       return {
         model: routed.model,
         ...(routed.binding ? { accountId: routed.binding } : {}),
+        backend: routed.backend,
         thinking: { level: routed.thinkingLevel, ...(routed.quick ? { quick: true } : {}) },
         commit: routed.commit,
         passOver: routed.passOver,

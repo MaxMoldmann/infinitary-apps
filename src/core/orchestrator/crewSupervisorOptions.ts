@@ -242,6 +242,10 @@ export type AccountAttachment = {
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
   /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
   providerOf?(accountId: string, deviceId?: string | null): string | undefined;
+  /** The backend owning an account row now (AccountVault.backendIdOf); absent reads the catalog. */
+  backendOf?(accountId: string): import("@shared/providers").BackendId | undefined;
+  /** The backend owning a provider's accounts now (AccountVault.backendIdForProvider); absent reads the catalog. */
+  providerBackend?(providerId: string): import("@shared/providers").BackendId | undefined;
   /**
    * Where a Claude account's access comes from when it is not a
    * subscription: one of this Mac's by its id, a computer's by its key there.

@@ -366,7 +366,8 @@ export class TaskPlacement {
           backend: "jcode",
           accountId: selectedAccount ?? jcodeAccount ?? there ?? OPENROUTER_PROVIDER_ID,
         };
-      if (!jcodeAccount) throw new Error(m.accountsNoSignInHere({ provider }));
+      if (!jcodeAccount)
+        throw new Error(m.accountsNoSignInHere({ provider: providerWord(provider) }));
       return { backend: "jcode", accountId: jcodeAccount };
     }
     if (antigravity) {

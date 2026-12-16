@@ -571,6 +571,8 @@ type OpenedThere = { model?: { provider: string; id: string }; account?: string 
 type ReopenRoute = {
   model: { provider: string; id: string };
   accountId?: string;
+  /** The backend owning the account or provider that serves this pick; absent reads the catalog. */
+  backend?: SessionBackend;
   thinking: PlacedSpec["thinking"];
   commit(opened: OpenedThere): Promise<"committed" | "stale" | "again">;
   /** Passes this model and account over, once that computer answered that nothing opened on it. */
@@ -624,7 +626,8 @@ export async function askReopen<S>(
   if (routed === "stale" || !o.ours()) return undefined;
   if (
     routed === "wait" ||
-    (routed && backendForProvider(routed.model.provider) !== opened.binding.backend)
+    (routed &&
+      (routed.backend ?? backendForProvider(routed.model.provider)) !== opened.binding.backend)
   ) {
     // Nothing opens in this session: the task's next turn opens a new
     // conversation through the ordinary resume, which routes it again.

@@ -50,11 +50,19 @@ export function startHomeDecisions(options: {
   >;
   /** Secrets, where the user's own keys for native models live. */
   secrets: DecisionKeysDeps["secrets"];
-  vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew">;
+  vault: Pick<AccountVault, "runtimeFor" | "list" | "connectedSync" | "piModelRuntimes" | "renew"> &
+    Partial<Pick<AccountVault, "backendIdOf" | "backendIdForProvider">>;
   baseRuntime: ModelRuntime;
   adapted: Pick<
     AdaptedDecisionModelOptions,
-    "availableModels" | "namedModels" | "capabilityFor" | "quotaModels" | "sessions" | "noteCutOff"
+    | "availableModels"
+    | "namedModels"
+    | "capabilityFor"
+    | "quotaModels"
+    | "sessions"
+    | "noteCutOff"
+    | "accountBackend"
+    | "providerBackend"
   >;
   /** AccountSelector.selectForSpawn, so the burn is attributable. */
   selectAccount: (

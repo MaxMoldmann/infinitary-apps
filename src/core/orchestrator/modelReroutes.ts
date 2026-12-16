@@ -2,9 +2,10 @@ import { isCustomApiProvider } from "@shared/customApi";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import { offeringKey } from "@shared/modelSlots";
 import type { PlacementWait } from "@shared/placement";
+import { backendForProvider } from "@shared/providers";
 import { levelDefaultReasoning } from "@shared/routingPolicy";
 import type { ComputerPool, ServedPool } from "../routing/computerPool";
-import { LOCAL_MACHINE_ID } from "../session/session";
+import { LOCAL_MACHINE_ID, type SessionBackend } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { briefCarriesPictures } from "./crewBrief";
 import type { CrewmateSpec } from "./crewSession";
@@ -20,6 +21,8 @@ export type RoutedAgain = {
   accountId?: string;
   /** The account of a computer that runs work that serves it there. */
   binding?: string;
+  /** The backend owning the account or provider that serves this pick. */
+  backend: SessionBackend;
   thinkingLevel: NonNullable<CrewmateSpec["thinkingLevel"]>;
   /** Quick care opens a rung lower, as its start did, unless an effort was chosen. */
   quick?: true;
@@ -463,10 +466,18 @@ export class ModelReroutes {
         const level = now.preview.result.servedBucket ?? now.preview.result.bucket;
         const chosen =
           record.shape?.override_reasoning ?? router.reasoningChoice(to, level) ?? undefined;
+        const owner = pool
+          ? binding !== undefined
+            ? pool.accountBackends?.get(binding)
+            : undefined
+          : ((accountId !== undefined
+              ? this.options.accounts?.backendOf?.(accountId)
+              : undefined) ?? this.options.accounts?.providerBackend?.(to.provider));
         return {
           model: to,
           ...(accountId ? { accountId } : {}),
           ...(binding ? { binding } : {}),
+          backend: owner ?? backendForProvider(to.provider),
           thinkingLevel: chosen ?? levelDefaultReasoning(level),
           ...(record.shape?.rigor === "quick" && !chosen ? { quick: true as const } : {}),
           providerName: this.host.providerName(to.provider),
