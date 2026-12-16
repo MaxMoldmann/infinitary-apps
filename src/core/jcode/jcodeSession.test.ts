@@ -574,6 +574,7 @@ describe("the first mate seat on Jcode", () => {
       expect(fakeInstance.lastEnv?.JCODE_OPENROUTER_MAX_TOKENS).toBe(
         String(FIRSTMATE_MAX_OUTPUT_TOKENS),
       );
+      expect(fakeInstance.lastEnv?.JCODE_MEMORY_ENABLED).toBe("0");
       expect(spec.shape.turns).toBe("rolling");
       const stamps = readRecord(session.recordPath());
       expect(stamps).toEqual([

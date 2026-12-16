@@ -437,6 +437,10 @@ export class JcodeSession implements ModelSession {
         ...(this.spec.bounds?.request?.maxOutputTokens !== undefined
           ? { JCODE_OPENROUTER_MAX_TOKENS: String(this.spec.bounds.request.maxOutputTokens) }
           : {}),
+        // Jcode extracts memories by calling the model again when a
+        // conversation closes, outside the app's turn, bounds and tool
+        // surface; the app owns memory as typed tools, so keep it off.
+        JCODE_MEMORY_ENABLED: "0",
       },
     });
     this.instance = instance;
