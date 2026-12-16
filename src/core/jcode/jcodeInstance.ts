@@ -146,6 +146,7 @@ export function prepareJcodeHome(home: string): void {
  * task's commit name, AXI channel and command search path reach its own
  * bash and never another task's.
  */
+// i18n-exempt: shell code written into a shared daemon's wrapper, never shown in the window.
 const JCODE_BASH_WRAPPER = `#!/bin/sh
 # Infinitary per-session shell environment for a shared Jcode daemon.
 if [ -n "$JCODE_SESSION_ID" ] && [ -n "$JCODE_HOME" ]; then
@@ -180,6 +181,7 @@ export function writeJcodeSessionEnv(
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
     lines.push(`export ${key}=${shellQuote(value)}`);
   }
+  // i18n-exempt: a shell assignment written into a session's private env file, never shown in the window.
   if (shell.path.length > 0)
     lines.push(`export PATH=${shellQuote(shell.path.join(delimiter))}:"$PATH"`);
   const file = join(dir, `${sessionId}.env`);
