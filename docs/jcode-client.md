@@ -58,6 +58,7 @@ The instance gets its own home under the app's data (`userData/dev/jcode`), 0700
 A resumed conversation finds the store its token names, and sessions of different tasks never share a daemon, because a daemon fixes its environment at launch and its bash carries that task's commit name and command search path.
 The instance inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
+Memory extraction is off (`JCODE_MEMORY_ENABLED=0`): left on, Jcode calls the model again when a conversation closes, outside the app's turn, bounds and tool surface.
 Wakes are `external`, so nothing in the instance starts a turn on its own.
 
 The home's `config.toml` turns off the runtime's automatic tool handoff (`[tools] auto_background_timeout_ms = 0`).
