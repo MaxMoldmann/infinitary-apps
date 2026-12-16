@@ -13,6 +13,7 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { CardService } from "../orchestrator/cardService";
 import { taskCardRowsWithHolds } from "../storage/cardHolds";
+import { renderWake } from "../orchestrator/wakes";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { timelineEventIdentity } from "../storage/taskEventStore";
@@ -836,5 +837,50 @@ it("words a record's own event lines and an offer's recommended mark in the wind
   expect(own(shownInEnglish)).toEqual(english);
   expect(offer(shownInEnglish)).toBe(offer(record));
   world.cards.dispose();
+
+it("shows a Jcode message announcement, the crewmate's progress and its report", () => {
+  const world = setup();
+  seedTask(world.tasks, {
+    id: "exchange",
+    title: "Exchange a message",
+    intent: { goal: "Record the exchange on the task.", userWords: "exchange a message" },
+    worktreeDir: WORKTREE,
+    status: "idle",
+  });
+  world.tasks.recordBrief("exchange", ["Goal: Record the exchange on the task."]);
+  const wake = renderWake({
+    facts: {
+      kind: "crewmate-announcement",
+      reason: "communication_delivery",
+      notification: "DM from seat: review the diff",
+      recipient: "crewmate",
+    },
+  });
+  world.tasks.turns.recordSteer("exchange", {
+    text: wake,
+    actor: "supervisor",
+    outcome: "recorded-held",
+    via: "supervision",
+    decision: null,
+    cardId: null,
+    inboxId: 7,
+  });
+  world.tasks.noteProgress(
+    "exchange",
+    "Received a Jcode message from the seat asking for a review of the diff.",
+  );
+  world.tasks.turns.recordReport("exchange", {
+    text: "I reviewed the diff and told the seat it is all good.",
+    summary: "Reviewed the diff and answered the seat.",
+    declared: { result: { message: "DM from seat: review the diff", reply: "all good" } },
+  });
+  const entries = world.timeline.entries("exchange");
+  for (const entry of entries) expect(timelineEntrySchema.parse(entry)).toEqual(entry);
+  const steer = entries.find((entry) => entry.content.kind === "steer");
+  const progress = entries.find((entry) => entry.content.kind === "progress");
+  const report = entries.find((entry) => entry.content.kind === "report");
+  expect(steer?.summary).toContain("DM from seat: review the diff");
+  expect(progress?.summary).toContain("Received a Jcode message from the seat");
+  expect(report?.summary).toContain("Reviewed the diff and answered the seat.");
   world.db.close();
 });

@@ -4,15 +4,17 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
-  readdirSync,
+  readFileSync,
   readlinkSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join } from "node:path";
+import { delimiter, dirname, isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
+import { hostEnv } from "../hostEnv";
+import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
 
 /**
@@ -53,73 +55,23 @@ export function jcodeDevHome(userData: string): string {
 }
 
 /**
- * One home for every session of one task under the dev root. A daemon fixes
- * its environment when it launches - its bash carries the task's commit name
- * and command search path - so sessions of different tasks never share a
- * daemon, while a resumed session of one task finds the same store its
- * conversation token names.
+ * One home for the seat and its crewmates on an account or under the dev
+ * root: Jcode's swarm state and file-touch tracking live in the daemon for
+ * one home, so seat and crewmates share a daemon and a home instead of each
+ * task keeping its own. An account's home sits under its own store; the dev
+ * switch uses `jcodeDevHome`.
  */
-export function jcodeTaskHome(devHome: string, owner: string): string {
-  // encodeURIComponent keeps a task id with a slash or other separator one folder.
-  return join(devHome, encodeURIComponent(owner));
+export function jcodeDaemonHome(devHome: string, accountHome?: string): string {
+  return accountHome ?? devHome;
 }
 
 /**
- * One home for a bound account's task, nested under its account store so a
- * removed account takes its task stores with it. Only credential and config
- * files are linked into it; sessions, logs and the daemon stay task-private.
+ * The swarm id a daemon home's sessions join. It is derived from the home
+ * so every seat and crewmate on that home is in one swarm, and a resumed
+ * conversation rejoins the same swarm after a restart.
  */
-export function jcodeAccountTaskHome(accountHome: string, owner: string): string {
-  return jcodeTaskHome(join(accountHome, "tasks"), owner);
-}
-
-const JCODE_ACCOUNT_CREDENTIAL_FILES = [
-  "auth.json",
-  "openai-auth.json",
-  "antigravity_oauth.json",
-  "gemini_oauth.json",
-  "google_oauth.json",
-  "google_credentials.json",
-] as const;
-
-/**
- * Link an account home's credential and config files into a task home, without
- * reading any file's contents: the account store keeps rotation coherent and
- * the task daemon sees its own home, lock and shell. Links are files, never
- * directories, so neither the SDK's cleanup nor a task can traverse into the
- * account store.
- */
-export function linkJcodeAccountStore(accountHome: string, taskHome: string): void {
-  mkdirSync(taskHome, { recursive: true, mode: 0o700 });
-  chmodSync(taskHome, 0o700);
-  const linkFile = (source: string, destination: string): void => {
-    try {
-      const existing = lstatSync(destination);
-      if (existing.isSymbolicLink() && readlinkSync(destination) === source) return;
-      if (existing.isDirectory()) return;
-      unlinkSync(destination);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    }
-    mkdirSync(dirname(destination), { recursive: true, mode: 0o700 });
-    symlinkSync(source, destination, "file");
-  };
-  const config = join(accountHome, "config.toml");
-  if (existsSync(config)) linkFile(config, join(taskHome, "config.toml"));
-  for (const name of JCODE_ACCOUNT_CREDENTIAL_FILES) {
-    const source = join(accountHome, name);
-    if (existsSync(source)) linkFile(source, join(taskHome, name));
-  }
-  const envDir = join(accountHome, "config", "jcode");
-  try {
-    for (const entry of readdirSync(envDir, { withFileTypes: true })) {
-      if (!entry.name.endsWith(".env")) continue;
-      if (!entry.isFile() && !entry.isSymbolicLink()) continue;
-      linkFile(join(envDir, entry.name), join(taskHome, "config", "jcode", entry.name));
-    }
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
+export function jcodeSwarmId(home: string): string {
+  return `infinitary-${createHash("sha256").update(home).digest("hex").slice(0, 16)}`;
 }
 
 /** The SDK, loaded only once the switch has admitted the work (`open` never imports it earlier). */
@@ -160,6 +112,17 @@ export function prepareJcodeHome(home: string): void {
   mkdirSync(join(home, "tmp"), { recursive: true, mode: 0o700 });
   const marker = join(home, "no_telemetry");
   if (!existsSync(marker)) writeFileSync(marker, "");
+  // One daemon serves the seat and its crewmates, so its environment is
+  // fixed once: a per-session bash wrapper sources the session's own shell
+  // file (below) when `/bin/bash` is spawned through this home's `bin`.
+  const bin = join(home, "bin");
+  mkdirSync(bin, { recursive: true, mode: 0o700 });
+  mkdirSync(join(home, "session-env"), { recursive: true, mode: 0o700 });
+  const wrapper = join(bin, "bash");
+  if (!existsSync(wrapper) || readFileSync(wrapper, "utf8") !== JCODE_BASH_WRAPPER) {
+    writeFileSync(wrapper, JCODE_BASH_WRAPPER, { mode: 0o755 });
+    chmodSync(wrapper, 0o755);
+  }
   const config = join(home, "config.toml");
   if (!existsSync(config)) {
     // i18n-exempt: a comment written into the daemon's own config file, never shown in the window.
@@ -172,6 +135,65 @@ export function prepareJcodeHome(home: string): void {
         "",
       ].join("\n"),
     );
+  }
+}
+
+/**
+ * Wraps the shell Jcode's bash tool spawns. The daemon's environment is
+ * fixed at launch, but one daemon now holds the seat and its crewmates:
+ * before handing the call to `/bin/bash`, the wrapper sources the file
+ * written for this call's Jcode session (`writeJcodeSessionEnv`), so the
+ * task's commit name, AXI channel and command search path reach its own
+ * bash and never another task's.
+ */
+const JCODE_BASH_WRAPPER = `#!/bin/sh
+# Infinitary per-session shell environment for a shared Jcode daemon.
+if [ -n "$JCODE_SESSION_ID" ] && [ -n "$JCODE_HOME" ]; then
+  env_file="$JCODE_HOME/session-env/$JCODE_SESSION_ID.env"
+  if [ -f "$env_file" ]; then
+    . "$env_file"
+  fi
+fi
+exec /bin/bash "$@"
+`;
+
+function shellQuote(value: string): string {
+  return `'${value.replace(/'/g, `'\\''`)}'`;
+}
+
+/**
+ * Write one Jcode session's shell environment for the shared daemon's bash
+ * wrapper. The file lives under the daemon home's private `session-env`
+ * folder and is named by the daemon's session id; it overrides only this
+ * session's shell variables and prepends this session's search path.
+ */
+export function writeJcodeSessionEnv(
+  home: string,
+  sessionId: string,
+  shell: { env: Readonly<Record<string, string>>; path: readonly string[] } | undefined,
+): void {
+  if (!shell || !/^[A-Za-z0-9_.-]+$/.test(sessionId)) return;
+  const dir = join(home, "session-env");
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  const lines: string[] = [];
+  for (const [key, value] of Object.entries(shell.env)) {
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
+    lines.push(`export ${key}=${shellQuote(value)}`);
+  }
+  if (shell.path.length > 0)
+    lines.push(`export PATH=${shellQuote(shell.path.join(delimiter))}:"$PATH"`);
+  const file = join(dir, `${sessionId}.env`);
+  writeFileSync(file, `${lines.join("\n")}\n`, { mode: 0o600 });
+  chmodSync(file, 0o600);
+}
+
+/** Drop one session's shell file when its session lets go of the shared daemon. */
+export function removeJcodeSessionEnv(home: string, sessionId: string | undefined): void {
+  if (!sessionId || !/^[A-Za-z0-9_.-]+$/.test(sessionId)) return;
+  try {
+    unlinkSync(join(home, "session-env", `${sessionId}.env`));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
 }
 
@@ -243,6 +265,10 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   const sdk = await loadJcodeSdk();
   prepareJcodeHome(options.home);
   const binary = jcodeBinary(sdk, options.env);
+  const base = { ...hostEnv(), ...options.env };
+  const path = [join(options.home, "bin"), base.PATH]
+    .filter((entry): entry is string => Boolean(entry))
+    .join(delimiter);
   const launched = await sdk.launchInstance({
     jcodeHome: jcodeSocketHome(options.home),
     workingDir: options.workingDir,
@@ -251,12 +277,23 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     startupTimeoutMs: 30_000,
     wakeMode: "external",
     ...(binary ? { binary } : {}),
-    // The session's own shell (its task's commands) rides the launch's
-    // environment, so the crewmate's commit name and command search path
-    // reach the bash the daemon runs; telemetry stays off either way.
+    // One daemon holds the seat and its crewmates, so this environment is
+    // the daemon's, not a task's: the wrapper on PATH overlays each
+    // session's own shell, and the swarm id joins them in one swarm so
+    // messaging and file-touch notices work between them. Telemetry and
+    // memory extraction stay off either way.
     env: {
-      ...options.env,
+      ...base,
+      PATH: path,
       JCODE_NO_TELEMETRY: "1",
+      JCODE_MEMORY_ENABLED: "0",
+      JCODE_SWARM_ENABLED: "1",
+      JCODE_SWARM_ID: jcodeSwarmId(options.home),
+      // The daemon fixes the provider output cap at launch; an account
+      // operation may start the shared daemon before the seat, so the seat's
+      // bound is always present unless a caller names its own.
+      JCODE_OPENROUTER_MAX_TOKENS:
+        base.JCODE_OPENROUTER_MAX_TOKENS ?? String(FIRSTMATE_MAX_OUTPUT_TOKENS),
       TMPDIR: join(options.home, "tmp"),
     },
   });

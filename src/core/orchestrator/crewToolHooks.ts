@@ -701,6 +701,28 @@ export class CrewToolHooks {
           task.lastTurnError ??= event.error;
           return;
         }
+        if (event.type === "crewmate_announcement") {
+          // A message Jcode delivered to this crewmate was held for the app
+          // in external wake mode: record it as the typed crewmate
+          // announcement on the task's lane and wake its turn.
+          void this.core.steer
+            .steerInternal(
+              task.id,
+              {
+                facts: {
+                  kind: "crewmate-announcement",
+                  reason: event.reason,
+                  notification: event.notification,
+                  recipient: "crewmate",
+                },
+              },
+              { actor: "supervisor", via: "supervision", decision: null, cardId: null },
+            )
+            .catch(() => {
+              console.warn("[crew] A Jcode announcement could not be recorded on the task's lane.");
+            });
+          return;
+        }
         if (!isBroadcastEvent(event)) return;
         this.core.watch.noteTaskActivity(task);
         // Model output ends a run of quiet turns. An interrupted turn's own

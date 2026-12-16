@@ -466,6 +466,13 @@ export type SessionEvent =
   | ToolObservation
   /** One model turn closed, with its closing words when it said any. */
   | { type: "turn_closed"; text?: string }
+  /**
+   * Jcode delivered an agent's message to this session as a typed wake
+   * request (`wake_requested`, reason `communication_delivery`) instead of
+   * starting a turn itself. Owner-only: the owner records it as a typed
+   * announcement and wakes the recipient through its own lane.
+   */
+  | { type: "crewmate_announcement"; reason: string; notification: string }
   /** A model request began: the watched request clock starts over. */
   | { type: "request_started" }
   /**

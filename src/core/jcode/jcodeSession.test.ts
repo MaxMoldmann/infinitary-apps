@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { mkdirSync, readFileSync, readlinkSync, statSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
 import { Type } from "typebox";
@@ -19,9 +19,17 @@ import {
   jcodeBinary,
   jcodeDevHome,
   jcodeEnabled,
+  jcodeSwarmId,
+  prepareJcodeHome,
+  writeJcodeSessionEnv,
 } from "./jcodeInstance";
 import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession";
-import { JCODE_CODING_TOOLS, type JcodeToolHooks, jcodeToolsOf } from "./jcodeTools";
+import {
+  JCODE_CODING_TOOLS,
+  JCODE_EXCHANGE_TOOLS,
+  type JcodeToolHooks,
+  jcodeToolsOf,
+} from "./jcodeTools";
 
 /** The fake instance the session opens in the connection-loss case. */
 const fakeInstance = vi.hoisted(() => ({
@@ -240,17 +248,15 @@ describe("the factory's refusals", () => {
 });
 
 describe("a bound Jcode account home", () => {
-  it("opens under a per-task home linked to the account store and refuses when it has none", async () => {
+  it("opens on the account's one home shared by the seat and its crewmates, and refuses when it has none", async () => {
     const dir = scratchDir("jcode-unit-account-home-");
     const client = new FakeJcodeClient();
     fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
     try {
       const accountHome = join(dir, "account-home");
-      const config = join(accountHome, "config.toml");
-      const credential = join(accountHome, "config", "jcode", "openrouter.env");
+      mkdirSync(accountHome, { recursive: true, mode: 0o700 });
       mkdirSync(join(accountHome, "config", "jcode"), { recursive: true, mode: 0o700 });
-      writeFileSync(config, "[tools]\nauto_background_timeout_ms = 0\n");
-      writeFileSync(credential, "OPENROUTER_API_KEY=sk-or-test\n", { mode: 0o600 });
+      writeFileSync(join(accountHome, "config.toml"), "[tools]\nauto_background_timeout_ms = 0\n");
       const accountFactory = createJcodeSessionFactory({
         home: HOME,
         enabled: () => true,
@@ -258,24 +264,12 @@ describe("a bound Jcode account home", () => {
       });
       const spec = crewmateSpec({ backend: "jcode", accountId: "acct_jcode" });
       const session = await accountFactory.open(spec);
-      const firstHome = fakeInstance.lastHome;
-      expect(firstHome).toBe(join(accountHome, "tasks", encodeURIComponent(spec.owner)));
-      expect(firstHome).not.toBe(accountHome);
-      expect(readlinkSync(join(firstHome ?? "", "config.toml"))).toBe(config);
-      expect(readlinkSync(join(firstHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
-        credential,
-      );
-      expect(statSync(firstHome ?? "").mode & 0o777).toBe(0o700);
+      expect(fakeInstance.lastHome).toBe(accountHome);
       session.dispose();
       await session.closed();
 
       const other = await accountFactory.open({ ...spec, owner: "INA-10" });
-      const secondHome = fakeInstance.lastHome;
-      expect(secondHome).toBe(join(accountHome, "tasks", encodeURIComponent("INA-10")));
-      expect(secondHome).not.toBe(firstHome);
-      expect(readlinkSync(join(secondHome ?? "", "config", "jcode", "openrouter.env"))).toBe(
-        credential,
-      );
+      expect(fakeInstance.lastHome).toBe(accountHome);
       other.dispose();
       await other.closed();
 
@@ -357,7 +351,7 @@ describe("the app's tools, as Jcode custom tools", () => {
 });
 
 describe("a fenced crewmate on Jcode", () => {
-  it("opens with none of Jcode's coding tools and keeps the app's own tools", async () => {
+  it("gives a fenced crewmate none of Jcode's tools and an open one its coding and exchange tools", async () => {
     const dir = scratchDir("jcode-unit-fenced-");
     const client = new FakeJcodeClient();
     fakeInstance.current = {
@@ -389,7 +383,10 @@ describe("a fenced crewmate on Jcode", () => {
 
       client.created.length = 0;
       const open = await factory(true).open(spec(false));
-      expect(client.created[0]?.tools?.enabled).toEqual(JCODE_CODING_TOOLS);
+      expect(client.created[0]?.tools?.enabled).toEqual([
+        ...JCODE_CODING_TOOLS,
+        ...JCODE_EXCHANGE_TOOLS,
+      ]);
       open.dispose();
       await open.closed();
     } finally {
@@ -568,7 +565,7 @@ describe("the first mate seat on Jcode", () => {
     const { client, spec } = seatSetup("jcode-unit-seat-open-");
     try {
       const session = await factory(true).open(spec);
-      expect(client.created[0]?.tools?.enabled).toEqual([]);
+      expect(client.created[0]?.tools?.enabled).toEqual([...JCODE_EXCHANGE_TOOLS]);
       expect(client.created[0]?.tools?.custom?.map((tool) => tool.name)).toEqual(["look_up"]);
       expect(client.created[0]?.systemPrompt).toContain(SERVED.text);
       expect(fakeInstance.lastEnv?.JCODE_OPENROUTER_MAX_TOKENS).toBe(
@@ -861,3 +858,68 @@ function readRecord(path: string | undefined): Record<string, unknown>[] {
     .filter((entry) => entry.type === "custom" && entry.customType === "fm-contract")
     .map((entry) => entry.data ?? {});
 }
+
+describe("the shared Jcode daemon's per-session shell", () => {
+  it("writes each session's private shell env for the bash wrapper and keeps the swarm id per home", () => {
+    const dir = scratchDir("jcode-unit-shell-env-");
+    prepareJcodeHome(dir);
+    writeJcodeSessionEnv(dir, "session_a", {
+      env: { GIT_AUTHOR_NAME: "Crew A", INFINITARY_TASK_ID: "INA-101", QUOTED: "it's fine" },
+      path: ["/task-a/bin"],
+    });
+    writeJcodeSessionEnv(dir, "session_b", {
+      env: { GIT_AUTHOR_NAME: "Crew B", INFINITARY_TASK_ID: "INA-102" },
+      path: ["/task-b/bin"],
+    });
+    const envA = readFileSync(join(dir, "session-env", "session_a.env"), "utf8");
+    const envB = readFileSync(join(dir, "session-env", "session_b.env"), "utf8");
+    expect(envA).toContain("export GIT_AUTHOR_NAME='Crew A'");
+    expect(envA).toContain("export INFINITARY_TASK_ID='INA-101'");
+    expect(envA).toContain("export QUOTED='it'\\''s fine'");
+    expect(envA).toContain("export PATH='/task-a/bin':\"$PATH\"");
+    expect(envB).toContain("export GIT_AUTHOR_NAME='Crew B'");
+    expect(envB).toContain("export PATH='/task-b/bin':\"$PATH\"");
+    expect(envB).not.toContain("Crew A");
+    const wrapper = readFileSync(join(dir, "bin", "bash"), "utf8");
+    expect(wrapper).toContain('env_file="$JCODE_HOME/session-env/$JCODE_SESSION_ID.env"');
+    expect(wrapper).toContain('exec /bin/bash "$@"');
+    expect(statSync(join(dir, "session-env", "session_a.env")).mode & 0o777).toBe(0o600);
+    expect(statSync(join(dir, "bin", "bash")).mode & 0o777).toBe(0o755);
+    expect(jcodeSwarmId(dir)).toBe(jcodeSwarmId(dir));
+    expect(jcodeSwarmId(dir)).not.toBe(jcodeSwarmId(`${dir}-other`));
+  });
+});
+
+describe("a Jcode message wake", () => {
+  it("hands the delivery to the owner as a typed announcement instead of starting a turn", async () => {
+    const dir = scratchDir("jcode-unit-wake-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = {
+      client: client as unknown as JcodeClient,
+      home: dir,
+    };
+    try {
+      const session = await factory(true).open(crewmateSpec());
+      const events: SessionEvent[] = [];
+      session.subscribe((event) => events.push(event));
+      client.push({
+        ev: "wake_requested",
+        session_id: session.sessionId,
+        reason: "communication_delivery",
+        notification: "DM from calf: review the diff",
+      } as ApiEvent);
+      await vi.waitFor(() =>
+        expect(events).toContainEqual({
+          type: "crewmate_announcement",
+          reason: "communication_delivery",
+          notification: "DM from calf: review the diff",
+        }),
+      );
+      expect(client.sent).toBe(0);
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});

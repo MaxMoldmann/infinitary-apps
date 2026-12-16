@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-agent-exchange",
+      "reason": "The Jcode seat and crewmate exchange is admitted only by the unpackaged development switch, so no packaged build exposes Jcode messaging or file-touch notices to a person."
+    }
+  ]
+}

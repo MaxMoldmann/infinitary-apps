@@ -37,6 +37,7 @@ describeSessionContract({
   name: "Jcode, real daemon, against a stub provider",
   backend: "jcode",
   roles: ["crewmate", "seat"],
+  seatExtraTools: 1,
   world: () => jcodeContractWorld(api),
 });
 
