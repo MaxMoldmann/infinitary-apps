@@ -27,6 +27,7 @@ A conversation resumes from its task's home, while a second task on the same acc
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
 
 Jcode's `listModels` ids are read per account through the harness and become the account's served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
+A session that switches to one of those ids names the provider (`openrouter:<id>`), because Jcode otherwise resolves a bare id through every provider it knows and can pick one the account has no credential for.
 Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
 
 ## On a computer that runs work

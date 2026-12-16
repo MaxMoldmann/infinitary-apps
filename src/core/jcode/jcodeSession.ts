@@ -477,7 +477,15 @@ export class JcodeSession implements ModelSession {
       // it is the daemon's refusal, not a session that silently keeps another.
       const before = await instance.client.getRuntimeInfo(this.id);
       if (this.spec.model && before.model !== this.spec.model.id) {
-        await instance.client.setModel(this.id, this.spec.model.id);
+        // Jcode resolves a bare model id through every provider it knows, so a
+        // name two providers share can pick one the account has no credential
+        // for. A Jcode OpenRouter account's models all come from OpenRouter, so
+        // name that provider explicitly.
+        const named =
+          this.spec.model.provider === "openrouter" && !this.spec.model.id.startsWith("openrouter:")
+            ? `openrouter:${this.spec.model.id}`
+            : this.spec.model.id;
+        await instance.client.setModel(this.id, named);
       }
       if (this.thinking !== "off") await this.applyThinking();
       this.startListening();
