@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
+import { modelTurnsErrorMessage } from "../session/bounds";
 import { projectInstructions } from "../session/projectResources";
 import {
   admits,
@@ -35,9 +36,10 @@ import { JCODE_CODING_TOOLS, jcodeToolsOf } from "./jcodeTools";
 
 /**
  * The Jcode backend's factory and session: task 1 of the plan the captain
- * approved on the INA-7 card (2026-12-07). It serves the crewmate's rolling
- * coding session and nothing else yet; the question's one-shot and the first
- * mate's seat are later steps and are refused here rather than half-served.
+ * approved on the INA-7 card (2026-12-07), with task 3's first mate seat. It
+ * serves the crewmate's rolling coding session and the seat's rolling
+ * typed-tool session; the question's one-shot is a later step and is refused
+ * here rather than half-served.
  *
  * One private daemon per task home (`jcodeInstance.ts`), shared by that
  * home's sessions with one connection each, and the app's own record
@@ -131,8 +133,10 @@ export class JcodeSession implements ModelSession {
   private model: { provider: string; id: string } | undefined;
   private thinking: ThinkingLevel | "off";
   private served: ServedInstructions | undefined;
-  /** The served instruction text the current conversation was created with. */
-  private openedServed: string | undefined;
+  /** The served instruction sha the current conversation was created with. */
+  private openedServedSha: string | undefined;
+  /** Model requests the open prompt has made; the seat's model-turn cap counts them. */
+  private modelRequests = 0;
   private renewed: SessionRenewal | undefined;
   /** A stop that met a prompt before its turn started: nothing of it runs. */
   private stopAtStart = false;
@@ -216,6 +220,7 @@ export class JcodeSession implements ModelSession {
         throw new StoppedBeforeStartError();
       }
       const client = this.requireClient();
+      this.modelRequests = 0;
       const turn = this.startTurn();
       this.starting = false;
       const read: PendingRead = { text, order, sha: sha256(text) };
@@ -283,10 +288,9 @@ export class JcodeSession implements ModelSession {
   }
 
   /**
-   * The seat's own handle on what it served - the session file, the prompt and
-   * the steers - which a crewmate never reads. A changed instruction starts a
-   * new conversation here, so there is nothing for a renewed seat to name; the
-   * seat step fills this in with its own.
+   * Jcode's daemon history carries no entry ids to locate a prompt against, and
+   * its record is rebuilt only at each turn's end; like Antigravity's, the
+   * handle names no served prefix rather than guessing one.
    */
   servedState(): ServedState | undefined {
     return undefined;
@@ -422,7 +426,16 @@ export class JcodeSession implements ModelSession {
     const instance = await acquireJcodeInstance({
       home: this.deps.home,
       workingDir: this.spec.cwd,
-      env: withTaskShell(hostEnv(), this.spec.shell),
+      env: {
+        ...withTaskShell(hostEnv(), this.spec.shell),
+        // Jcode has no per-session output bound in its API; this is the
+        // daemon's own cap for the provider requests, applied from the seat
+        // spec's `maxOutputTokens`. It reads it for every compatible route,
+        // as the contract's stub provider measured.
+        ...(this.spec.bounds?.request?.maxOutputTokens !== undefined
+          ? { JCODE_OPENROUTER_MAX_TOKENS: String(this.spec.bounds.request.maxOutputTokens) }
+          : {}),
+      },
     });
     this.instance = instance;
     try {
@@ -442,7 +455,6 @@ export class JcodeSession implements ModelSession {
         : undefined;
       if (resumed) {
         this.id = resumed.session_id;
-        this.openedServed = this.served?.text;
         // The SDK's tool policy and its callbacks belong to the connection
         // that registered them and are not saved with the transcript, so a
         // resumed conversation registers them again: without this none of the
@@ -460,7 +472,6 @@ export class JcodeSession implements ModelSession {
         });
         this.id = created.session_id;
         this.conversation = created.session_id;
-        this.openedServed = this.served?.text;
       }
       // A routed model is named by the app; a provider that has no dial for
       // it is the daemon's refusal, not a session that silently keeps another.
@@ -481,7 +492,16 @@ export class JcodeSession implements ModelSession {
           this.id,
           this.spec.cwd,
         );
-        this.record.stamp(this.spec.shape.record.stamp);
+        if (resumed) {
+          // A resumed conversation's served instructions are the sha its
+          // record was stamped with; a changed one renews at the next prompt,
+          // when this record is left as it was.
+          const recorded = this.record.lastContract()?.instructions_sha;
+          this.openedServedSha = typeof recorded === "string" ? recorded : undefined;
+        } else {
+          this.record.stamp(this.spec.shape.record.stamp, this.served?.sha);
+          this.openedServedSha = this.served?.sha;
+        }
         await this.refreshRecord();
       }
     } catch (error) {
@@ -517,7 +537,7 @@ export class JcodeSession implements ModelSession {
    */
   private async renewIfInstructionsChanged(): Promise<void> {
     if (!this.served || !this.id) return;
-    if (this.served.text === (this.openedServed ?? "")) return;
+    if (this.served.sha === this.openedServedSha) return;
     const from = this.id;
     await this.letGoSession();
     // The next open starts an instance of its own, so the one this conversation
@@ -575,7 +595,10 @@ export class JcodeSession implements ModelSession {
   private handle(event: ApiEvent): void {
     switch (event.ev) {
       case "connection_phase":
-        if (event.phase === "sending request") this.emit({ type: "request_started" });
+        if (event.phase === "sending request") {
+          this.modelRequests += 1;
+          this.emit({ type: "request_started" });
+        }
         return;
       case "tool_start": {
         this.toolNames.set(event.call_id, event.name);
@@ -652,7 +675,9 @@ export class JcodeSession implements ModelSession {
         return;
       }
       case "turn_done": {
-        if (this.turn.kind === "running") this.endTurn();
+        if (this.turn.kind === "running") {
+          void this.endTurn(event.pending_soft_interrupts ?? 0);
+        }
         return;
       }
       case "model_info": {
@@ -709,13 +734,23 @@ export class JcodeSession implements ModelSession {
    * input it read is named by the row that holds it, and its owner hears the
    * answer, the failure, or nothing when the cut was the app's own.
    */
-  private async endTurn(): Promise<void> {
+  private async endTurn(pendingSoftInterrupts = 0): Promise<void> {
     const turn = this.turn;
     if (turn.kind !== "running") return;
     this.turn = { kind: "idle" };
     // A safe stop waiting on this turn settles with it: the turn is over, and
     // `stopSafely` sees `this.turn` changed so it skips its cut.
     turn.stop?.settle();
+    // A turn can end with queued steers the model never saw. The daemon keeps
+    // them for the next turn, but the owner hands undelivered steers back
+    // itself, so clear the daemon's queue first and let them return once.
+    const undelivered = [...this.steers.values()].filter((steer) => !steer.delivered);
+    if (pendingSoftInterrupts > 0 && undelivered.length > 0 && this.client && this.id) {
+      await this.client.cancelSoftInterrupts(this.id).catch((error: unknown) => {
+        // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
+        this.deps.log?.(`the Jcode pending steers did not clear: ${String(error)}`);
+      });
+    }
     await this.refreshRecord();
     this.nameReads();
     const usage = turn.usage;
@@ -751,7 +786,36 @@ export class JcodeSession implements ModelSession {
   private customTools(): SdkTool[] {
     return jcodeToolsOf(this.spec.tools, {
       beforeRun: () => this.beforeToolRun(),
+      afterRun: () => this.stopAtModelTurnCap(),
     });
+  }
+
+  /**
+   * The seat's model-turn cap (`maxModelTurns`): after the last allowed
+   * request's tools have run, cancel the turn while the daemon still waits on
+   * the callback, so no next model request leaves. The failure names the cap
+   * once the daemon's end of the turn arrives.
+   */
+  private async stopAtModelTurnCap(): Promise<void> {
+    const cap = this.spec.bounds?.request?.maxModelTurns ?? 0;
+    if (cap <= 0 || this.modelRequests < cap) return;
+    const turn = this.turn;
+    if (turn.kind !== "running" || turn.stop?.asked === true || turn.abort !== undefined) return;
+    turn.abort = { failure: modelTurnsErrorMessage(cap) };
+    const client = this.client;
+    const id = this.id;
+    if (!client || !id) {
+      if (this.turn.kind === "running") void this.endTurn();
+      return;
+    }
+    this.modelRequests = 0;
+    try {
+      await client.cancel(id);
+    } catch (error: unknown) {
+      // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
+      this.deps.log?.(`a Jcode cancel at the model-turn cap did not take: ${String(error)}`);
+      if (this.turn === turn) void this.endTurn();
+    }
   }
 
   /**
@@ -761,7 +825,8 @@ export class JcodeSession implements ModelSession {
    * tools, which obey the fence themselves.
    */
   private daemonTools(): string[] {
-    return this.spec.fenced ? [] : [...JCODE_CODING_TOOLS];
+    if (this.spec.builtins !== "coding" || this.spec.fenced) return [];
+    return [...JCODE_CODING_TOOLS];
   }
 
   /**
@@ -918,12 +983,7 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
         throw new Error(
           spec.builtins === "coding"
             ? "A Jcode session serves the coding built-ins on a rolling session only."
-            : "A Jcode session serves a crewmate's rolling session only.",
-        );
-      }
-      if (spec.builtins !== "coding") {
-        throw new Error(
-          "A Jcode session serves a crewmate's coding session only; the first mate's seat is a later step.",
+            : "A Jcode session serves the first mate's rolling seat only, not a one-shot.",
         );
       }
       if (!admits(JCODE_CONTROL_PROFILE, spec.needs)) {

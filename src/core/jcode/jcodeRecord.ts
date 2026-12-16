@@ -32,7 +32,10 @@ const CONTRACT_ENTRY = "fm-contract";
 export class JcodeRecord {
   private leaf: string | null = null;
   private open: { parts: Part[]; at: string } | undefined;
+  /** The canonical stamp this record last holds, from an earlier open or this one. */
   private stamped: string | null = null;
+  /** The newest contract entry this record holds: the one it opened with, or the one it stamped. */
+  private recorded: Record<string, unknown> | undefined;
   /** History rows already on the file, so a later read appends only what is new. */
   private read = 0;
   /** The entry that holds each prompt or steer, so the owner can name the row it read. */
@@ -58,6 +61,8 @@ export class JcodeRecord {
     } else {
       this.leaf = lastEntryId(path);
       this.read = conversationRows(path);
+      this.recorded = lastContractData(path);
+      this.stamped = this.recorded ? JSON.stringify(canonicalStamp(this.recorded)) : null;
     }
   }
 
@@ -69,13 +74,29 @@ export class JcodeRecord {
     return join(dir, `${sessionId}.jsonl`);
   }
 
-  /** The contract that served the turns after it, once per change. */
-  stamp(stamp: ContractStamp | undefined): void {
+  /**
+   * The contract that served the turns after it, once per change, in the
+   * snake_case shape every other backend's record stamps beside the
+   * captain's served `instructions_sha` (`docs/sequences.md`).
+   */
+  stamp(stamp: ContractStamp | undefined, instructionsSha?: string): void {
     if (!stamp) return;
-    const key = JSON.stringify(stamp);
+    const data: Record<string, unknown> = {
+      version: stamp.version,
+      prompt_sha: stamp.promptSha,
+      ...(instructionsSha ? { instructions_sha: instructionsSha } : {}),
+      tools_sha: stamp.toolsSha,
+    };
+    const key = JSON.stringify(canonicalStamp(data));
     if (key === this.stamped) return;
     this.stamped = key;
-    this.entry({ type: "custom", customType: CONTRACT_ENTRY, data: stamp });
+    this.recorded = data;
+    this.entry({ type: "custom", customType: CONTRACT_ENTRY, data });
+  }
+
+  /** The newest contract entry this record holds, from the open or from its stamp. */
+  lastContract(): Record<string, unknown> | undefined {
+    return this.recorded ? { ...this.recorded } : undefined;
   }
 
   /** A call the model asked for, before its result: the assistant message that carried it. */
@@ -216,6 +237,37 @@ function conversationRows(path: string): number {
     }
   }
   return rows;
+}
+
+/** Only the keys the contract stamp reads, so an older entry's extra fields never defeat the compare. */
+function canonicalStamp(data: Record<string, unknown>): Record<string, unknown> {
+  const canonical: Record<string, unknown> = {};
+  for (const key of ["version", "prompt_sha", "instructions_sha", "tools_sha"]) {
+    if (data[key] !== undefined) canonical[key] = data[key];
+  }
+  return canonical;
+}
+
+/** The newest `fm-contract` entry in a record this app wrote earlier. */
+function lastContractData(path: string): Record<string, unknown> | undefined {
+  let found: Record<string, unknown> | undefined;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (!line) continue;
+    try {
+      const entry = JSON.parse(line) as {
+        type?: string;
+        customType?: string;
+        data?: unknown;
+      };
+      if (entry.type !== "custom" || entry.customType !== CONTRACT_ENTRY) continue;
+      if (entry.data && typeof entry.data === "object" && !Array.isArray(entry.data)) {
+        found = entry.data as Record<string, unknown>;
+      }
+    } catch {
+      // A torn line is not a row.
+    }
+  }
+  return found;
 }
 
 function lastEntryId(path: string): string | null {

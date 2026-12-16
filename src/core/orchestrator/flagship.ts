@@ -62,9 +62,14 @@ import {
 export const SEAT_BINDINGS: Readonly<Partial<Record<BackendId, readonly string[]>>> = {
   pi: ["pi-runtime"],
   claude: ["own-folder", "default-login"],
+  jcode: ["jcode-home"],
 };
 
 export type FlagshipVaultView = {
+  /** The backend that owns this account row now; absent reads the catalog. */
+  backendIdOf?(accountId: string): BackendId | undefined;
+  /** The backend that owns new accounts of this provider now (Jcode on OpenRouter); absent reads the catalog. */
+  backendIdForProvider?(providerId: string): BackendId;
   list(providerId?: string): {
     id: string;
     providerId: string;
@@ -144,10 +149,26 @@ export class Flagship {
   private readonly binder: SessionBinder;
 
   constructor(private readonly options: FlagshipOptions) {
+    const vault = options.vault;
+    // A vault that names its owning backends (the real one) walks the binder
+    // through them; older stand-ins keep the catalog's answer.
+    const owners =
+      vault.backendIdOf && vault.backendIdForProvider
+        ? {
+            accountBackend: (accountId: string) => vault.backendIdOf?.(accountId),
+            providerBackend: (providerId: string) => vault.backendIdForProvider?.(providerId),
+          }
+        : {};
     this.binder = new SessionBinder({
-      runtimeFor: (accountId) => options.vault.runtimeFor(accountId),
+      runtimeFor: (accountId) => vault.runtimeFor(accountId),
       baseRuntime: options.baseRuntime,
+      ...owners,
     });
+  }
+
+  /** The backend owning a provider's accounts now, catalog or vault (`Jcode on OpenRouter`). */
+  private ownerOf(providerId: string): BackendId {
+    return this.options.vault.backendIdForProvider?.(providerId) ?? backendForProvider(providerId);
   }
 
   /**
@@ -168,7 +189,7 @@ export class Flagship {
         throw new Error(
           "This custom connection is paused, unchecked or disconnected. Choose its use in Intelligence.",
         );
-      if (modelProvider && backendForProvider(modelProvider) !== "pi") {
+      if (modelProvider && this.ownerOf(modelProvider) !== "pi") {
         throw new Error(
           `No signed-in model is available for your first mate: ${this.providerNameOf(modelProvider)} is not connected.`,
         );
@@ -278,7 +299,7 @@ export class Flagship {
     if (!isOfferedProvider(account.providerId) && !isCustomApiProvider(account.providerId))
       return false;
     if (!providerServesRole(account.providerId, "firstmate")) return false;
-    const seat = SEAT_BINDINGS[backendForProvider(account.providerId)];
+    const seat = SEAT_BINDINGS[this.ownerOf(account.providerId)];
     if (!seat) return false;
     try {
       return seat.includes(this.options.vault.binding(accountId).via);
@@ -302,7 +323,7 @@ export class Flagship {
       return selected?.provider === providerId && Boolean(accountId && this.isEligible(accountId));
     }
     const accounts = this.options.vault.list(providerId);
-    if (accounts.length === 0) return backendForProvider(providerId) === "pi";
+    if (accounts.length === 0) return this.ownerOf(providerId) === "pi";
     return accounts.some((account) => this.isEligible(account.id));
   }
 

@@ -1489,6 +1489,19 @@ export class SettingsStore {
   }
 
   /**
+   * The Firstmate's rolling session on the Jcode seat, by the daemon's
+   * conversation id, kept beside the Pi file's and Claude's pointers.
+   */
+  getFirstmateJcodeSession(): string | null {
+    const value = this.get("firstmate-jcode-session");
+    return typeof value === "string" && value.length > 0 ? value : null;
+  }
+
+  setFirstmateJcodeSession(sessionId: string | null): void {
+    this.set("firstmate-jcode-session", sessionId);
+  }
+
+  /**
    * Where the Firstmate's seat was when the captain moved it off a paused
    * account (W1 S9): the provider and account it left and why, and whether
    * the "move back" card has been offered since that account served again.

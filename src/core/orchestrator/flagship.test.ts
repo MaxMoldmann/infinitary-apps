@@ -1,7 +1,7 @@
 import type { QuotaSnapshotView } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import type { ModelRuntime } from "../pi/types";
-import { Flagship, type FlagshipVaultView } from "./flagship";
+import { Flagship, type FlagshipVaultView, SEAT_BINDINGS } from "./flagship";
 import {
   firstmatePauseCard,
   KEEP_GOING_ON_CREDITS_LABEL,
@@ -19,6 +19,8 @@ type FakeAccount = {
   cutOff?: { class: "signed_out" | "no_headroom" | "refused"; resetsAt?: number };
   /** Simulates a non-Pi store (the Claude backend, phase 7). */
   via?: string;
+  /** The backend owning the account row, when the vault tracks it (Jcode). */
+  backend?: "pi" | "claude" | "antigravity" | "jcode";
   keepGoingOnCredits?: boolean;
 };
 
@@ -753,5 +755,126 @@ describe("a seat whose allowance is spent but whose provider has credits", () =>
       op: "keep-going-on-credits",
       arg: "acct",
     });
+  });
+});
+
+describe("an OpenRouter account on Jcode seats the Firstmate through its Jcode home", () => {
+  const jcode = (overrides: Partial<FakeAccount> = {}): FakeAccount => ({
+    id: "acct_openrouter",
+    providerId: "openrouter",
+    label: "OpenRouter",
+    enabled: true,
+    connected: true,
+    via: "jcode-home",
+    backend: "jcode",
+    ...overrides,
+  });
+  const codex: FakeAccount = {
+    id: "acct_codex",
+    providerId: "openai-codex",
+    label: "Codex",
+    enabled: true,
+    connected: true,
+  };
+
+  function jcodeVault(pool: FakeAccount[]) {
+    const base = vaultOf(pool);
+    return {
+      ...base,
+      backendIdOf: (accountId: string) =>
+        pool.find((account) => account.id === accountId)?.backend ?? "pi",
+      backendIdForProvider: (providerId: string) =>
+        providerId === "openrouter" ? ("jcode" as const) : ("pi" as const),
+    };
+  }
+
+  function flagshipOver(pool: FakeAccount[], initialPin: string | null = null) {
+    const settings = settingsOf(initialPin);
+    const vault = jcodeVault(pool);
+    return {
+      settings,
+      vault,
+      flagship: new Flagship({
+        vault,
+        settings,
+        quota: {
+          latest: () => snapshot([{ accountId: "acct_openrouter", percent: 99 }]),
+        },
+        baseRuntime,
+      }),
+    };
+  }
+
+  it("adds jcode to SEAT_BINDINGS on its own account home only", () => {
+    expect(SEAT_BINDINGS.jcode).toEqual(["jcode-home"]);
+  });
+
+  it("is eligible on the Jcode home and refuses a binding the seat does not stand on", () => {
+    const { flagship } = flagshipOver([jcode(), codex]);
+    expect(flagship.seatable("acct_openrouter")).toBe(true);
+    expect(flagship.isEligible("acct_openrouter")).toBe(true);
+    expect(flagship.servesFirstmate("openrouter")).toBe(true);
+    expect(flagship.ineligibilityReason("acct_openrouter")).toBeUndefined();
+    // A Pi binding on an OpenRouter account Jcode owns is not a seat Jcode stands on.
+    const wrongBinding = flagshipOver([jcode({ via: "pi-runtime" })]).flagship;
+    expect(wrongBinding.seatable("acct_openrouter")).toBe(false);
+    expect(wrongBinding.isEligible("acct_openrouter")).toBe(false);
+    expect(wrongBinding.servesFirstmate("openrouter")).toBe(false);
+    expect(wrongBinding.ineligibilityReason("acct_openrouter")).toBe(
+      "OpenRouter cannot run your first mate.",
+    );
+    expect(wrongBinding.standsOnCutOff()).toBe(false);
+    // A Jcode account withheld by a fact is ineligible like any other.
+    expect(
+      flagshipOver([jcode({ withheld: "refused" })]).flagship.isEligible("acct_openrouter"),
+    ).toBe(false);
+    expect(
+      flagshipOver([jcode({ withheld: "signed_out" })]).flagship.isEligible("acct_openrouter"),
+    ).toBe(false);
+  });
+
+  it("binds the Jcode seat on its home, never reaching for a Pi runtime", async () => {
+    const { flagship, settings, vault } = flagshipOver([jcode(), codex]);
+    expect(await flagship.resolveBinding("openrouter")).toEqual({
+      backend: "jcode",
+      accountId: "acct_openrouter",
+    });
+    expect(settings.getFirstmateAccount()).toBe("acct_openrouter");
+    expect(vault.runtimes).toEqual([]);
+  });
+
+  it("pauses on the account's own facts through the existing ladder", () => {
+    expect(flagshipOver([jcode()]).flagship.pause("acct_openrouter")).toBeUndefined();
+    expect(flagshipOver([jcode({ enabled: false })]).flagship.pause("acct_openrouter")).toEqual({
+      class: "unavailable",
+    });
+    expect(flagshipOver([jcode({ connected: false })]).flagship.pause("acct_openrouter")).toEqual({
+      class: "signed_out",
+    });
+    expect(
+      flagshipOver([jcode({ withheld: "client_missing" })]).flagship.pause("acct_openrouter"),
+    ).toEqual({
+      class: "client",
+    });
+    expect(
+      flagshipOver([jcode({ withheld: "refused" })]).flagship.pause("acct_openrouter"),
+    ).toEqual({
+      class: "refused",
+    });
+    const resetsAt = Date.now() + 3_600_000;
+    expect(
+      flagshipOver([jcode({ cutOff: { class: "no_headroom", resetsAt } })]).flagship.pause(
+        "acct_openrouter",
+      ),
+    ).toEqual({ class: "no_headroom", resetsAt });
+  });
+
+  it("serves the Firstmate on Jcode only while an account on its home is there", () => {
+    expect(flagshipOver([codex]).flagship.servesFirstmate("openrouter")).toBe(false);
+    expect(flagshipOver([]).flagship.servesFirstmate("openrouter")).toBe(false);
+    // A Pi account on All projects is still not a Jcode-binding seat while Jcode owns OpenRouter.
+    expect(
+      flagshipOver([jcode({ via: "pi-runtime" })]).flagship.servesFirstmate("openrouter"),
+    ).toBe(false);
   });
 });

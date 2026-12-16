@@ -2,13 +2,13 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Three steps are built: a crewmate's rolling session on a private instance of its own, one OpenRouter account whose home Jcode signs in, and both of them on a paired computer that runs work.
-The first mate's seat, the exchange between agents and shipping the binary are later steps of the same plan.
+Four steps are built: a crewmate's rolling session on a private instance of its own, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, and the first mate's seat on the same account.
+The question's one-shot session, the exchange between agents and shipping the binary are later steps of the same plan.
 
 ## The dev switch
 
 `INFINITARY_JCODE=1` in an unpackaged checkout admits the backend: `startHomeSessionFactories` then registers its factory (`src/core/session/homeSessionFactories.ts`), and the factory refuses every open without it.
-With the switch on, the account build registers `JcodeAccountBackend` too: Settings then offers OpenRouter on the Jcode path, and crewmate routing sends OpenRouter work only to an account that backend holds.
+With the switch on, the account build registers `JcodeAccountBackend` too: Settings then offers OpenRouter on the Jcode path, crewmate routing sends OpenRouter work only to an account that backend holds, and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
 A packaged build never sets the switch, and the session is reached by no provider row, no routing and no account.
 
 ## The account
@@ -38,6 +38,17 @@ A crewmate routed there binds only an enabled, connected account of that compute
 Pending events that carry a Jcode turn's end do not cross a gap to an older home; they stay in order in the outbox until a compatible home reconnects.
 Tasks on one account home each use their own daemon and shell, with the account's signed-in credential files linked into their per-task homes.
 
+## The first mate's seat
+
+The seat opens on the binding's Jcode account (`seatSessionSpec`), on a rolling session with the Firstmate prompt and the captain's served instructions.
+Jcode's own `read`, `bash`, `edit` and `write` stay off (`builtins: "none"`): the seat's model request carries the app's own bound tools alone.
+The seat's `maxOutputTokens` bound reaches Jcode through `JCODE_OPENROUTER_MAX_TOKENS` in the instance's environment, because a Jcode session has no per-session output cap in its API.
+Jcode has no model-turn cap of its own, so the session counts the model requests the daemon starts (`connection_phase` `sending request`) and, after the last allowed request's tools have run, cancels inside the tool callback while the daemon still waits on it; the failed turn names the cap (`modelTurnsErrorMessage`), never a cut-off.
+A changed served instruction starts a new conversation under its own id with its own contract stamp, as it does on Claude.
+
+The seat's conversation id is kept in the `firstmate-jcode-session` settings row, beside Pi's session file and Claude's session id; a context recovery or forgetting the seat clears it with the other backends' pointers.
+The account-fact pause ladder reads the same vault facts as every other backend, and a turn's failed provider text is read by the one prose auth classifier, as Pi's is.
+
 ## The private instance
 
 `launchInstance()` starts the daemon under the home below, and each session dials that instance's own socket with `JcodeClient.connect({ socketPath })`: the person's own running Jcode is never dialled, since attaching to it would share their sessions.
@@ -55,7 +66,7 @@ Left at its 3-second default, a slow call would move to the background and the m
 
 Each bound tool from `src/core/session/tools.ts` becomes a Jcode custom tool with the same name, description and JSON Schema (`jcodeTools.ts`).
 Jcode's own `read`, `bash`, `edit` and `write` stay enabled for a crewmate; its swarm, browser, schedule, memory, todo and search tools stay off, because the app owns those capabilities as typed tools and they would start work outside the task, the worktree and the record.
-A fenced unsafe data reader is served only its app's own tools: Jcode's `read`, `bash`, `edit` and `write` stay off for it, because they include a shell and a fenced session has none (`docs/agents-reach.md`).
+A fenced unsafe data reader and the first mate's seat are served only their app's own tools: Jcode's `read`, `bash`, `edit` and `write` stay off for them, because they include a shell a fenced session does not have (`docs/agents-reach.md`) and the seat's whole surface is its typed tools.
 A tool's pictures and structured details do not cross: a Jcode tool result is one text answer.
 
 A custom tool's callback may not outlive **60 seconds** - the SDK's own ceiling (`timeoutMs` 1..60000, default 60000), measured on INA-9 with a call held past it.
@@ -69,8 +80,10 @@ A changed served instruction starts a new conversation, as it does on Claude, be
 
 The record is the app's own copy in the Pi session dialect, read by the one reader (`src/core/storage/sessionReader.ts`): its history at each turn's end, and the stream's tool calls, in a file named for the session under the task's sessions folder.
 Jcode's own store is never read by the app.
+Each new conversation's record is stamped once with the contract it serves, in the snake_case shape every backend's record uses, with the served instructions' `instructions_sha` beside the prompt and tools shas; a resumed record keeps its stamp and renews only when the served text changes.
 
 A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected`; the session keeps each steer it sent and hands back, at the turn's end, the ones no such event named, as `takeUndeliveredSteers`.
+When `turn_done` reports `pending_soft_interrupts`, the session clears the daemon's queue (`cancelSoftInterrupts`) before returning those steers, so the next prompt never receives them twice.
 A stop is the daemon's `cancel`.
 The app's own safe stop refuses the app-bound tools the model asks for once it stands, answering them with the blocked words, and cuts the turn when the calls already running have finished.
 Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop stands.
@@ -87,5 +100,5 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 ## What is not built
 
-No quota reader for OpenRouter, and no place for the first mate's seat or the exchange between agents.
+No quota reader for OpenRouter, no question one-shot session, and no exchange between agents.
 Every other provider's accounts, catalogue, quota reads and routing stay on Pi.

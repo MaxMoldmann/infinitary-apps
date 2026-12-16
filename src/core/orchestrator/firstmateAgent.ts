@@ -1572,7 +1572,8 @@ export class FirstmateAgent {
       if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null);
       else if (backend === "antigravity") {
         this.options.settings.setFirstmateAntigravitySession(null);
-      } else this.options.settings.setFirstmateSessionFile(null);
+      } else if (backend === "jcode") this.options.settings.setFirstmateJcodeSession?.(null);
+      else this.options.settings.setFirstmateSessionFile(null);
       const recent = digestFor(this.options.settings.getFirstmateSeatDigest(), "");
       this.options.inbox.enqueue(
         FIRSTMATE_RECIPIENT,
