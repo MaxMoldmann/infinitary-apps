@@ -448,13 +448,15 @@ export function ResponseCard({
                     {(taskKey || meta || place || model) && (
                       // The meta line and the model chip share the room after the
                       // chips. The line asks for the key, the place and the chip
-                      // whole; the meta words ask for nothing and take what is left,
-                      // so a long meta line (a task's title) truncates with an
-                      // ellipsis, and it is the one that gives way. When even the
-                      // key and the chip do not fit beside the chips, the whole line
-                      // moves under them; on a line of its own too narrow for both,
-                      // the chip moves under the key, wrapping inside itself only
-                      // when its name is longer than all the room there is.
+                      // whole; a string meta asks for nothing and takes what is
+                      // left, so a long meta line (a task's title) truncates with
+                      // an ellipsis, and it is the one that gives way, while a
+                      // first-mate author label keeps its width like a task key.
+                      // When even the key and the chip do not fit beside the
+                      // chips, the whole line moves under them; on a line of its
+                      // own too narrow for both, the chip moves under the key,
+                      // wrapping inside itself only when its name is longer than
+                      // all the room there is.
                       <span
                         data-card-words=""
                         style={{
@@ -846,9 +848,10 @@ function headLiftsChip(line: HTMLElement): boolean {
 /**
  * The width the words ask of the head's row before it is drawn: the group
  * laid out at its widest, with the chip set aside, then given back before
- * the frame draws. The meta line gives way by its own zero width, so it adds
- * nothing to what the row must hold, while the chip is what a row without it
- * would be measured short of.
+ * the frame draws. A string meta gives way by its own zero width and adds
+ * nothing to what the row must hold, while a first-mate author label keeps
+ * its width like a task key; the chip is set aside here and its width added
+ * by the caller.
  */
 function wordsNeedOnOneLine(words: HTMLElement): number {
   const chip = words.querySelector<HTMLElement>("[data-model-chip]");
