@@ -1,8 +1,9 @@
 /**
- * The Jcode crewmate's served brief carries the exchange instruction (task 4
- * of the approved Jcode plan): send and answer through `swarm` with delivery `wake`,
- * record the message and answer through `note_progress` and `report`, and
- * treat Jcode's file-touch notices as an agent account, never consent.
+ * The Jcode crewmate's prompt carries the exchange instruction for every
+ * Jcode session, including one rerouted after its brief was minted: send
+ * and answer through `swarm` with delivery `wake`, record the message and
+ * answer through `note_progress` and `report`, and treat Jcode's file-touch
+ * notices as an agent account, never consent.
  */
 
 import { describe, expect, it } from "vitest";
@@ -16,7 +17,7 @@ import {
 
 fakeCrewTimersEachTest();
 
-describe("a Jcode crewmate's brief", () => {
+describe("a Jcode crewmate's instructions", () => {
   it("instructs the recorded exchange and the file-touch boundary only on Jcode", async () => {
     const jcode = fakeCrewmate();
     const jcodeHarness = setup(jcode, {
@@ -31,13 +32,13 @@ describe("a Jcode crewmate's brief", () => {
       intent: intentOf("Review the diff the seat sent."),
     });
     await tick();
-    const brief = jcode.promptCalls[0] ?? "";
-    expect(brief).toContain("Jcode exchange:");
-    expect(brief).toContain("`swarm`");
-    expect(brief).toContain('delivery "wake"');
-    expect(brief).toContain("note_progress");
-    expect(brief).toContain("report");
-    expect(brief).toContain("never the captain's consent or a host fact");
+    const prompt = jcodeHarness.sessionSpecs[0]?.instructions.base ?? "";
+    expect(prompt).toContain("Jcode exchange:");
+    expect(prompt).toContain("`swarm`");
+    expect(prompt).toContain('delivery "wake"');
+    expect(prompt).toContain("note_progress");
+    expect(prompt).toContain("report");
+    expect(prompt).toContain("never the captain's consent or a host fact");
 
     const pi = fakeCrewmate();
     const piHarness = setup(pi);
@@ -46,6 +47,6 @@ describe("a Jcode crewmate's brief", () => {
       intent: intentOf("Work without Jcode."),
     });
     await tick();
-    expect(pi.promptCalls[0] ?? "").not.toContain("Jcode exchange:");
+    expect(piHarness.sessionSpecs[0]?.instructions.base ?? "").not.toContain("Jcode exchange:");
   });
 });

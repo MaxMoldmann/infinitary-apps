@@ -19,9 +19,11 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  *
  * Phase 7 registers the second backend (Claude) behind the first (Pi). The
  * shape is deliberately backend-neutral, and the set is closed: a supported
- * subscription runs through Pi, and Claude, Antigravity and Jcode's
- * OpenRouter account are the three exceptions the captain approved
- * (2026-09-24, 2026-11-11 and 2026-12-07).
+ * subscription runs through Pi, and Claude, Antigravity and Cursor (through
+ * Grok Build, crew only) are the three subscription exceptions the captain
+ * approved (2026-09-24, 2026-11-11 and 2026-12-11). Jcode's OpenRouter
+ * account is an API-key path outside that subscription rule, approved for
+ * Jcode on 2026-12-07 (docs/jcode-client.md).
  */
 
 /**
