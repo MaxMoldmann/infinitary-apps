@@ -6,6 +6,7 @@ import {
   type ServedInstructions,
   type ServedState,
 } from "../orchestrator/seat";
+import { hostPlatform } from "../platform";
 import { modelTurnsErrorMessage } from "../session/bounds";
 import { projectInstructions } from "../session/projectResources";
 import {
@@ -35,8 +36,14 @@ import {
   removeJcodeSessionEnv,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
+import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
-import { JCODE_CODING_TOOLS, JCODE_EXCHANGE_TOOLS, jcodeToolsOf } from "./jcodeTools";
+import {
+  JCODE_CODING_TOOLS,
+  JCODE_EXCHANGE_TOOLS,
+  JCODE_WINDOWS_CODING_TOOLS,
+  jcodeToolsOf,
+} from "./jcodeTools";
 
 /**
  * The Jcode backend's factory and session: task 1 of the plan the captain
@@ -85,6 +92,10 @@ export type JcodeSessionDeps = {
   accountHome?: (accountId: string) => string | undefined;
   /** The dev switch, read at every open. */
   enabled?: () => boolean;
+  /** The host platform; a test names win32 to read the Windows bash path. */
+  platform?: string;
+  /** Git Bash lookup on Windows; defaults to the app's own (`windowsBash`). */
+  gitBash?: () => string | undefined;
   log?: (line: string) => void;
 };
 
@@ -488,8 +499,10 @@ export class JcodeSession implements ModelSession {
         this.id = created.session_id;
         this.conversation = created.session_id;
       }
-      // The shared daemon's bash wrapper finds this session's own shell here:
-      // its task's commit name, AXI channel and command search path.
+      // On macOS and Linux the shared daemon's bash wrapper finds this
+      // session's own shell here: its task's commit name, AXI channel and
+      // command search path. Windows uses the app's Git Bash tool instead
+      // (`jcodeBashTool.ts`).
       writeJcodeSessionEnv(this.deps.home, this.id, this.spec.shell);
       // A routed model is named by the app; a provider that has no dial for
       // it is the daemon's refusal, not a session that silently keeps another.
@@ -836,10 +849,33 @@ export class JcodeSession implements ModelSession {
   // ---- the app's own tools, as Jcode custom tools --------------------------
 
   private customTools(): SdkTool[] {
-    return jcodeToolsOf(this.spec.tools, {
+    const tools = this.usesWindowsBash()
+      ? [
+          ...this.spec.tools,
+          jcodeWindowsBashTool({
+            cwd: this.spec.cwd,
+            ...(this.spec.shell ? { shell: this.spec.shell } : {}),
+            ...(this.deps.gitBash ? { findBash: this.deps.gitBash } : {}),
+          }),
+        ]
+      : this.spec.tools;
+    return jcodeToolsOf(tools, {
       beforeRun: () => this.beforeToolRun(),
       afterRun: () => this.stopAtModelTurnCap(),
     });
+  }
+
+  /**
+   * A Windows coding session replaces Jcode's cmd.exe `bash` with the app's
+   * Git Bash tool (`jcodeBashTool.ts`); a fenced reader has no shell and the
+   * seat keeps its typed tools alone.
+   */
+  private usesWindowsBash(): boolean {
+    return (
+      !this.spec.fenced &&
+      this.spec.builtins === "coding" &&
+      (this.deps.platform ?? hostPlatform()) === "win32"
+    );
   }
 
   /**
@@ -878,7 +914,10 @@ export class JcodeSession implements ModelSession {
    */
   private daemonTools(): string[] {
     if (this.spec.fenced) return [];
-    if (this.spec.builtins === "coding") return [...JCODE_CODING_TOOLS, ...JCODE_EXCHANGE_TOOLS];
+    if (this.spec.builtins === "coding") {
+      const coding = this.usesWindowsBash() ? JCODE_WINDOWS_CODING_TOOLS : JCODE_CODING_TOOLS;
+      return [...coding, ...JCODE_EXCHANGE_TOOLS];
+    }
     // The seat keeps its typed tools alone except Jcode's one messaging tool:
     // the harness has no request for a direct message between agents.
     if (this.spec.owner === FIRSTMATE_SESSION_ID) return [...JCODE_EXCHANGE_TOOLS];

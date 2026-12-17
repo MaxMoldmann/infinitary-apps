@@ -37,11 +37,12 @@ It uses its own Jcode account home and OpenRouter key, never the home's sign-in.
 A home that does not list the change receives no Jcode provider row, account row, allowance row or served models from that computer; its sign-in start is refused with the update notice, placement refuses the Jcode binding with the same notice, an open or reattach answers that a new conversation is needed, and its save waits until a home that lists the change reconnects.
 A crewmate routed there binds only an enabled, connected account of that computer that is not signed out, opens through that computer's own Jcode factory on that account's home, and reports the Jcode backend in its placed state.
 Pending events that carry a Jcode turn's end do not cross a gap to an older home; they stay in order in the outbox until a compatible home reconnects.
-The seat and the crewmates on one account home share its daemon, and each Jcode session's bash gets its own task's shell environment from the per-session wrapper.
+The seat and the crewmates on one account home share its daemon, and each Jcode session's bash gets its own task's shell environment: from the per-session wrapper on macOS and Linux, and from the app's Git Bash tool on Windows.
 
 ## The first mate's seat
 
 The seat opens on the binding's Jcode account (`seatSessionSpec`), on a rolling session with the Firstmate prompt and the captain's served instructions.
+The seat holds the first mate's own `note_progress` and `report` tools (`seatRecordTools.ts`), which write a progress line or a report row as the first mate on the task named by their `task` parameter; the exchange rule uses them to record both ends on the task's own record.
 Jcode's own `read`, `bash`, `edit` and `write` stay off (`builtins: "none"`): the seat's model request carries the app's own bound tools plus Jcode's one messaging tool, `swarm`, because the harness has no client request for a direct message (`JCODE_SEAT_EXCHANGE_RULE` in the seat's prompt).
 The seat's `maxOutputTokens` bound reaches Jcode through `JCODE_OPENROUTER_MAX_TOKENS` in the instance's environment, because a Jcode session has no per-session output cap in its API; the shared daemon takes that cap at launch, with the seat's bound as its default when a crewmate starts the home first.
 Jcode has no model-turn cap of its own, so the session counts the model requests the daemon starts (`connection_phase` `sending request`) and, after the last allowed request's tools have run, cancels inside the tool callback while the daemon still waits on it; the failed turn names the cap (`modelTurnsErrorMessage`), never a cut-off.
@@ -56,7 +57,11 @@ The account-fact pause ladder reads the same vault facts as every other backend,
 One connection carries one attached session and its custom-tool callbacks, which an attach or create on it clears, so the seat and its crewmates share the daemon while each session has a connection of its own.
 The instance gets one home: under the app's data at `userData/dev/jcode`, 0700, for the dev switch, or a bound account's home under that account's store; the seat and its crewmates on that home share it, and no per-task home is made.
 A daemon fixes its environment at launch, so each session's shell environment - its task's commit name, AXI channel and command search path - is written to the home's private `session-env/<session id>.env` and sourced by a `/bin/bash` wrapper on the daemon's search path (`writeJcodeSessionEnv`, `prepareJcodeHome`); one task's shell never leaks into another's.
-The wrapper covers Jcode's `bash` tool on macOS and Linux; on Windows that tool runs `cmd.exe`, which does not read the wrapper, so a shared daemon's sessions keep its own environment there.
+The wrapper covers Jcode's `bash` tool on macOS and Linux.
+On Windows Jcode's own `bash` runs `cmd.exe` and never reads the wrapper, so a coding session there replaces it with the app's Git Bash custom tool (`jcodeBashTool.ts`, under the same `bash` name): it runs each command from the session's working folder in that session's own task shell environment.
+Jcode's custom-tool callback deadline is 60 seconds, so that tool stops a command after 55 seconds and answers exit 124; it is synchronous and has no background mode.
+A computer without Git for Windows gets the app's refusal telling the crewmate to install Git for Windows.
+A fenced reader and the seat still get no shell tool.
 The daemon's environment turns swarm on (`JCODE_SWARM_ENABLED=1`) with a stable id derived from the home (`JCODE_SWARM_ID`), so messaging and Jcode's file-touch notices act between the seat and its crewmates.
 The instance inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
@@ -69,7 +74,7 @@ Left at its 3-second default, a slow call would move to the background and the m
 ## Tools
 
 Each bound tool from `src/core/session/tools.ts` becomes a Jcode custom tool with the same name, description and JSON Schema (`jcodeTools.ts`).
-Jcode's own `read`, `bash`, `edit` and `write` stay enabled for a crewmate, and `swarm` joins them for the seat's exchange; its browser, schedule, memory, todo and search tools stay off, because the app owns those capabilities as typed tools and they would start work outside the task, the worktree and the record.
+Jcode's own `read`, `bash`, `edit` and `write` stay enabled for a crewmate, and `swarm` joins them for the seat's exchange (on Windows the app's Git Bash tool stands in for Jcode's `bash` while `read`, `edit` and `write` stay Jcode's); its browser, schedule, memory, todo and search tools stay off, because the app owns those capabilities as typed tools and they would start work outside the task, the worktree and the record.
 A fenced unsafe data reader gets none of Jcode's tools, `swarm` included, only the app's bound tools (`docs/agents-reach.md`); the seat gets its typed tools plus `swarm` alone, Jcode's coding tools staying off.
 Both ends of an exchange are instructed to record it: a Jcode crewmate's backend note (`crewmateBackendNote` for Jcode) and the seat's backend rule tell them to use `swarm` action `message` with delivery `wake`, to note the message and answer through `note_progress` and `report`, and that Jcode's file-touch notices are another agent's account for coordination, never the captain's consent or a host fact.
 Jcode's file-touch notices need no separate switch: they follow the shared swarm and shared daemon, and they stay soft-interrupt context in the recipient's model turn with no host fact or consent derived from them.

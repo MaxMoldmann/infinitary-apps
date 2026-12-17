@@ -953,6 +953,8 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "update_task", module: "src/core/pi/taskTools.ts" },
   { name: "link_tasks", module: "src/core/pi/taskTools.ts" },
   { name: "tasks", module: "src/core/pi/taskTools.ts" },
+  { name: "note_progress", module: "src/core/orchestrator/seatRecordTools.ts" },
+  { name: "report", module: "src/core/orchestrator/seatRecordTools.ts" },
   { name: "locate_project", module: "src/core/pi/locateTool.ts" },
   { name: "schedule_prompt", module: "src/core/pi/scheduleTools.ts" },
   { name: "cancel_schedule", module: "src/core/pi/scheduleTools.ts" },

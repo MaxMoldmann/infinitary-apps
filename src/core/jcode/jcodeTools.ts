@@ -13,6 +13,13 @@ import type { BoundTool } from "../session/tools";
 export const JCODE_CODING_TOOLS = ["read", "bash", "edit", "write"] as const;
 
 /**
+ * A coding session's Jcode tools on Windows: `bash` is replaced by the app's
+ * own Git Bash custom tool (`jcodeBashTool.ts`), which carries the session's
+ * task shell environment; read, edit and write stay Jcode's own.
+ */
+export const JCODE_WINDOWS_CODING_TOOLS = JCODE_CODING_TOOLS.filter((name) => name !== "bash");
+
+/**
  * Jcode's agent-to-agent messaging tool, admitted on the seat and its
  * crewmates by the approved Jcode plan. It is the one
  * non-app tool the seat carries: the harness has no client request for a
