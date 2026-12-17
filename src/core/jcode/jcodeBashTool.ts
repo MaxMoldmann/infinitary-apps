@@ -39,8 +39,13 @@ export function jcodeWindowsBashTool(input: {
     parameters: Type.Object({
       command: Type.String({ description: "The bash command to run, with bash -c" }),
     }),
-    run: (params) =>
+    run: (params, signal) =>
       new Promise((resolve) => {
+        if (signal?.aborted) {
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
+          resolve({ text: "exit 130 (cancelled)\n(no output)" });
+          return;
+        }
         const bash = (input.findBash ?? windowsBash)();
         if (!bash) {
           resolve({ text: NO_GIT_BASH });
@@ -52,10 +57,12 @@ export function jcodeWindowsBashTool(input: {
         let truncated = false;
         let settled = false;
         let timer: ReturnType<typeof setTimeout> | undefined;
+        let abortListener: (() => void) | undefined;
         const finish = (text: string) => {
           if (settled) return;
           settled = true;
           if (timer) clearTimeout(timer);
+          if (signal && abortListener) signal.removeEventListener("abort", abortListener);
           resolve({ text });
         };
         let child: ReturnType<typeof spawn>;
@@ -72,6 +79,24 @@ export function jcodeWindowsBashTool(input: {
           // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
           resolve({ text: `exit 127\n${message}` });
           return;
+        }
+        const onAbort = () => {
+          killGroup({ child, windows }, "SIGKILL");
+          child.stdout?.destroy();
+          child.stderr?.destroy();
+          const body = output || "(no output)"; // i18n-exempt: tool answer text, served to the model
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
+          finish(
+            `exit 130 (cancelled)\n${body}${truncated ? "\n... (earlier output truncated)" : ""}`,
+          );
+        };
+        if (signal) {
+          if (signal.aborted) {
+            onAbort();
+            return;
+          }
+          abortListener = onAbort;
+          signal.addEventListener("abort", onAbort, { once: true });
         }
         const append = (chunk: Buffer) => {
           output += chunk.toString("utf8");
