@@ -653,6 +653,7 @@ export class TaskEventStore {
   latestReportWithObject(taskId: string, key: string): TaskEvent | undefined {
     const row = this.db
       .prepare(
+        // i18n-exempt: a SQL statement, read by the database and never by a person
         `SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate'
          AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'object'
          ORDER BY at DESC, id DESC LIMIT 1`,
