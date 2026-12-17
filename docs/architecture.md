@@ -680,7 +680,8 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   The rebind is contract-tested against real Pi (`firstmateSession.rebind.contract.test.ts`).
 - **Backend admission** (`admits` in `src/core/session/session.ts`): every session factory declares a `ControlProfile`; the first mate seat needs native steer; followup-queue backends serve crewmates only; `steer: none` is not representable.
   Pi and Claude serve every role, and Antigravity serves crewmates only, neither the seat nor the one-shot roles (`startHomeSessionFactories` in `src/core/session/homeSessionFactories.ts`).
-  Every packaged build registers a fourth factory whose profile has native steer; an unpackaged checkout registers it only with `INFINITARY_JCODE=1` (`docs/jcode-client.md`). It serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
+  Every packaged build registers a fourth factory whose profile has native steer; an unpackaged checkout registers it only with `INFINITARY_JCODE=1` (`docs/jcode-client.md`).
+  It serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
   Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; every other provider stays on Pi.
   The runtime ships beside the app as its own extra resource, outside `app.asar`, signed with the app's own signing material (`docs/jcode-client.md`, "Shipping the runtime").
 - **Product surface**: the Subscriptions tab shows provider groups of labeled accounts with per-account meters - and never the word "harness" (e2e-asserted).
