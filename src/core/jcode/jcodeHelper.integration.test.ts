@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { type PlacedEventRecord, type PlacedSpec, workRequests } from "@shared/work";
 import { WORK_SAVE_ORDER } from "@shared/workUpdate";
-import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { expect, it } from "vitest";
 import { startJcodeStub } from "../../../tests/helpers/jcodeStub";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -13,6 +12,7 @@ import type { HeldForges } from "../helper/forges";
 import { PlacedTasks } from "../helper/placedTasks";
 import { SessionHost } from "../helper/sessionHost";
 import { SignInHost } from "../helper/signIns";
+import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { JCODE_PROVIDER_ID } from "./jcodeAccountBackend";
 import { JCODE_ON_COMPUTERS } from "./placedContract";
 

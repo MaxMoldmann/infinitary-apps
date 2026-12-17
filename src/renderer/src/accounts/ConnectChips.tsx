@@ -548,6 +548,7 @@ export function AuthPromptPanel({
   return (
     <div
       className="fm-connect-aside"
+      data-connect-prompt={prompt.providerId}
       style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>{prompt.message}</div>

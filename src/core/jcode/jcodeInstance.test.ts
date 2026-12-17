@@ -118,7 +118,13 @@ describe("where the packaged runtime comes from", () => {
     const resourcesDir = scratchDir("jcbin-res-");
     const location = { packaged: true, resourcesDir, projectRoot: resourcesDir };
     expect(
-      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "/elsewhere/jcode" }, location, "darwin", "arm64"),
+      jcodeBinary(
+        sdkPackage,
+        { INFINITARY_JCODE_BINARY: "/elsewhere/jcode" },
+        location,
+        "darwin",
+        "arm64",
+      ),
     ).toBe(join(resourcesDir, "jcode", "darwin-arm64", "jcode"));
     expect(jcodeBinary(sdkPackage, {}, location, "darwin", "x64")).toBe(
       join(resourcesDir, "jcode", "darwin-x64", "jcode"),
@@ -149,10 +155,22 @@ describe("where the packaged runtime comes from", () => {
     chmodSync(vendored, 0o755);
     const location = { packaged: false, resourcesDir: "/res", projectRoot };
     expect(
-      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "/custom/jcode" }, location, "darwin", "arm64"),
+      jcodeBinary(
+        sdkPackage,
+        { INFINITARY_JCODE_BINARY: "/custom/jcode" },
+        location,
+        "darwin",
+        "arm64",
+      ),
     ).toBe("/custom/jcode");
     expect(
-      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "relative/jcode" }, location, "darwin", "arm64"),
+      jcodeBinary(
+        sdkPackage,
+        { INFINITARY_JCODE_BINARY: "relative/jcode" },
+        location,
+        "darwin",
+        "arm64",
+      ),
     ).toBeUndefined();
     expect(jcodeBinary(sdkPackage, {}, location, "darwin", "arm64")).toBe(vendored);
     expect(
