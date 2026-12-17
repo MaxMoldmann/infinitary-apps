@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ Du verwaltest sie in den Einstellungen unter **Intelligenz** in der Liste **KI-A
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
 4. Wenn die Anmeldung abgeschlossen ist, erscheint das neue Konto in der Liste.
+
+OpenRouter fragt nach einem API-Schlüssel, statt einen Browser zu öffnen: Füge einen Schlüssel aus deinem OpenRouter-Konto ein.
+Konten, die du vor dieser Version mit OpenRouter verbunden hast, bleiben auf der Festplatte, werden aber ausgeblendet, solange Infinitary OpenRouter auf diese Weise verwaltet.
 
 Du kannst mehr als ein Konto desselben Anbieters hinzufügen.
 Die Schaltfläche heißt dann zum Beispiel **Weiteres Codex-Konto hinzufügen**.

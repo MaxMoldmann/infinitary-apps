@@ -45,7 +45,7 @@ In order; the order IS the rule.
 What the table turns on.
 
 **A Jcode message reaches its recipient through the task's lane, not through the first mate.**
-On Jcode the seat can reach a crewmate directly with Jcode's `swarm` tool (the approved Jcode exchange step); when the recipient's daemon reports the delivery (`wake_requested`, reason `communication_delivery`), the host records a typed `crewmate-announcement` wake on the recipient's own lane and as a `steered` event on the task's record, attributed to the supervisor (`CrewToolHooks.follow`).
+On Jcode, in every packaged build since rev-19 (and an unpackaged checkout with `INFINITARY_JCODE=1`), the seat can reach a crewmate directly with Jcode's `swarm` tool (the approved Jcode exchange step); when the recipient's daemon reports the delivery (`wake_requested`, reason `communication_delivery`), the host records a typed `crewmate-announcement` wake on the recipient's own lane and as a `steered` event on the task's record, attributed to the supervisor (`CrewToolHooks.follow`).
 That row is guidance the lane will deliver, so row 3 treats it as moving like any pending steer, and the first mate is not woken to relay the message.
 The crewmate records the message and its answer with `note_progress` and `report`; its report then sorts by this same table, woken only when the table above says the first mate or the captain has a turn.
 The seat's copy of a message from a crewmate is announced on its own lane with the same typed wake, and is recorded there rather than by this table.

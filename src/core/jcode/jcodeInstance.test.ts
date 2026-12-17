@@ -1,9 +1,13 @@
-import { join } from "node:path";
+import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { socketScratchDir } from "../../../tests/helpers/scratchDirs";
+import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import {
   acquireJcodeInstance,
+  type JcodeSdk,
+  jcodeAdmitted,
+  jcodeBinary,
   jcodeDaemonHome,
   jcodeSwarmId,
   releaseJcodeInstance,
@@ -102,5 +106,70 @@ describe("one Jcode daemon per home", () => {
     expect(sdk.launches.at(-1)?.env?.JCODE_SWARM_ENABLED).toBe("1");
     expect(sdk.launches.at(-1)?.jcodeHome).toBe(home);
     await daemon.shutdown();
+  });
+});
+
+describe("where the packaged runtime comes from", () => {
+  const sdkPackage = {
+    bundledJcodeBinary: () => "/sdk/package/jcode",
+  } as unknown as JcodeSdk;
+
+  it("runs the packaged app's own resource copy, whatever the environment points at", () => {
+    const resourcesDir = scratchDir("jcbin-res-");
+    const location = { packaged: true, resourcesDir, projectRoot: resourcesDir };
+    expect(
+      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "/elsewhere/jcode" }, location, "darwin", "arm64"),
+    ).toBe(join(resourcesDir, "jcode", "darwin-arm64", "jcode"));
+    expect(jcodeBinary(sdkPackage, {}, location, "darwin", "x64")).toBe(
+      join(resourcesDir, "jcode", "darwin-x64", "jcode"),
+    );
+    expect(jcodeBinary(sdkPackage, {}, location, "win32", "x64")).toBe(
+      join(resourcesDir, "jcode", "win32-x64", "jcode.exe"),
+    );
+  });
+
+  it("returns the packaged path even when the bundled binary is missing, never a search-path jcode", () => {
+    const resourcesDir = scratchDir("jcbin-missing-");
+    const resolved = jcodeBinary(
+      sdkPackage,
+      {},
+      { packaged: true, resourcesDir },
+      "darwin",
+      "arm64",
+    );
+    expect(resolved).toBe(join(resourcesDir, "jcode", "darwin-arm64", "jcode"));
+    expect(existsSync(resolved ?? "")).toBe(false);
+  });
+
+  it("prefers a checkout's named binary, then its vendored copy, then the SDK package", () => {
+    const projectRoot = scratchDir("jcbin-proj-");
+    const vendored = join(projectRoot, "vendor", "jcode", "darwin-arm64", "jcode");
+    mkdirSync(dirname(vendored), { recursive: true });
+    writeFileSync(vendored, "#!/bin/sh\n");
+    chmodSync(vendored, 0o755);
+    const location = { packaged: false, resourcesDir: "/res", projectRoot };
+    expect(
+      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "/custom/jcode" }, location, "darwin", "arm64"),
+    ).toBe("/custom/jcode");
+    expect(
+      jcodeBinary(sdkPackage, { INFINITARY_JCODE_BINARY: "relative/jcode" }, location, "darwin", "arm64"),
+    ).toBeUndefined();
+    expect(jcodeBinary(sdkPackage, {}, location, "darwin", "arm64")).toBe(vendored);
+    expect(
+      jcodeBinary(
+        sdkPackage,
+        {},
+        { ...location, projectRoot: scratchDir("jcbin-empty-") },
+        "darwin",
+        "arm64",
+      ),
+    ).toBe("/sdk/package/jcode");
+  });
+
+  it("admits Jcode in every packaged build and otherwise only with the dev switch", () => {
+    expect(jcodeAdmitted(true, {})).toBe(true);
+    expect(jcodeAdmitted(true, { INFINITARY_JCODE: "0" })).toBe(true);
+    expect(jcodeAdmitted(false, {})).toBe(false);
+    expect(jcodeAdmitted(false, { INFINITARY_JCODE: "1" })).toBe(true);
   });
 });

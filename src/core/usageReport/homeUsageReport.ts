@@ -46,8 +46,7 @@ export function homeOrgTelemetry<Task extends { key: string; accountId: string |
     harnessOf: (owner) => {
       const account = tasks.get(owner)?.accountId;
       const backend = account ? home.backendOf?.(account) : undefined;
-      // A Jcode session runs only in a dev checkout and records no audit
-      // harness, as orgTelemetry says.
+      // A Jcode session records no audit harness, as orgTelemetry says.
       return backend === "jcode" ? undefined : backend;
     },
     managedSettings: home.standIns.managedClaudeSettings,

@@ -16,7 +16,7 @@ import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
 import { JcodeAccountBackend, type JcodeAccountBackendOptions } from "../jcode/jcodeAccountBackend";
-import { jcodeDevHome, jcodeEnabled } from "../jcode/jcodeInstance";
+import { type JcodeBinaryLocation, jcodeAdmitted, jcodeDevHome } from "../jcode/jcodeInstance";
 import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { appPathsFor } from "../paths";
@@ -64,7 +64,7 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 export type ComputerAccounts = {
   vault: AccountVault;
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
-  /** This computer's own Jcode sessions, when its dev switch admits Jcode. */
+  /** This computer's own Jcode sessions, in a packaged build or a checkout with its dev switch. */
   jcodeSessions?: SessionFactory;
   /** Whether the Jcode backend owns this provider on this computer. */
   jcodeOwns?: (providerId: string) => boolean;
@@ -134,8 +134,10 @@ export type ComputerAccountsOptions = {
   dataDir: string;
   clientVersion?: string;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
-  /** A stand-in Jcode backend for tests, or its options; absent, the dev switch decides. */
+  /** A stand-in Jcode backend for tests, or its options; absent, admission follows `jcodeAdmitted(packaged)`. */
   jcode?: JcodeAccountBackendOptions;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  binaryLocation?: JcodeBinaryLocation;
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -184,10 +186,15 @@ export async function startComputerAccounts(
     pasteCode: true,
   });
   const claudeDir = options.claude?.configDir ?? (() => defaultClaudeConfigDir());
-  const jcodeAdmitted =
-    options.jcode?.enabled ?? (options.jcode ? () => true : () => jcodeEnabled());
-  const jcode = jcodeAdmitted()
-    ? new JcodeAccountBackend({ ...options.jcode, enabled: jcodeAdmitted })
+  const jcodeOn =
+    options.jcode?.enabled ??
+    (options.jcode ? () => true : () => jcodeAdmitted(options.packaged ?? false));
+  const jcode = jcodeOn()
+    ? new JcodeAccountBackend({
+        ...options.jcode,
+        enabled: jcodeOn,
+        ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
+      })
     : undefined;
   const pi = new PiAccountBackend({
     modelsPath: join(baseDir, "models.json"),
@@ -241,7 +248,8 @@ export async function startComputerAccounts(
   const jcodeSessions = jcode
     ? createJcodeSessionFactory({
         home: jcodeDevHome(options.dataDir),
-        enabled: jcodeAdmitted,
+        enabled: jcodeOn,
+        ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
         accountHome: (accountId) => {
           if (vault.backendIdOf(accountId) !== "jcode") return undefined;
           const binding = vault.binding(accountId);

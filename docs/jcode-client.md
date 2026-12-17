@@ -2,14 +2,42 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Five steps are built: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates.
-The question's one-shot session and shipping the binary are later steps of the same plan.
+Five steps are built and shipped: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates. The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
+The question's one-shot session remains out of scope.
 
-## The dev switch
+## Admission
 
-`INFINITARY_JCODE=1` in an unpackaged checkout admits the backend: `startHomeSessionFactories` then registers its factory (`src/core/session/homeSessionFactories.ts`), and the factory refuses every open without it.
-With the switch on, the account build registers `JcodeAccountBackend` too: Settings then offers OpenRouter on the Jcode path, crewmate routing sends OpenRouter work only to an account that backend holds, and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
-A packaged build never sets the switch, and the session is reached by no provider row, no routing and no account.
+Every packaged build admits Jcode (`jcodeAdmitted(packaged)` in `src/core/jcode/jcodeInstance.ts`).
+`startHomeSessionFactories` registers its factory (`src/core/session/homeSessionFactories.ts`), and the account build registers `JcodeAccountBackend`: Settings offers OpenRouter with a pasted API key, crewmate routing sends OpenRouter work only to an account that backend holds, and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
+A paired computer running a packaged app admits the same backend and factory for its own OpenRouter account homes.
+OpenRouter's older Pi sign-in is hidden while the Jcode backend claims OpenRouter: its provider row shows the API-key path, and an account row recorded on Pi stays on disk but out of the live rows.
+Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
+
+An unpackaged checkout admits the backend only with `INFINITARY_JCODE=1` in its environment (the dev switch); without it the session factory refuses every open and the account build hides the Jcode rows as the Pi OpenRouter path did before.
+
+## Shipping the runtime
+
+The Jcode runtime is a native executable per platform and chip, published in the SDK's pinned optional packages (`@1jehuang/jcode-sdk@1.2.0` depends on `@1jehuang/jcode-<platform>-<arch>` 1.2.0: `darwin`, `linux` and `win32` on `arm64` and `x64`; the binary reports `jcode v0.94.0 (b6c63ff04)`).
+`scripts/ensure-bundled-jcode.ts` runs in `postinstall` and in the packaging scripts; it copies each target's binary from its installed platform package into `vendor/jcode/<platform>-<arch>/jcode` (or `jcode.exe`), verifies the package version against the SDK's pin, and writes a `.infinitary-source` stamp beside it.
+A Mac checkout vendors both chips, because the app ships universal; Linux and Windows vendor the host chip, which is the architecture their package jobs build.
+
+`electron-builder.yml` keeps the platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`) and ships `vendor/jcode` through `extraResources` to `Contents/Resources/jcode`; on Windows and Linux the same inherited rule puts it in the app's `resources/jcode`.
+The universal Mac merge takes each chip's binary as-is (`mac.x64ArchFiles` names `jcode/darwin-arm64` and `jcode/darwin-x64`).
+The runtime is signed by the same code that signs the app: the release signing hook (`scripts/sign-release-mac.mjs`) and the local packaging hook (`scripts/local-codesign.mjs`) walk the bundle deepest-first, so the copied binaries are signed with the app's own identity. No release builder signs them in place of the app's signing material.
+
+`NOTICE` carries Jcode's MIT license in prose, and `LICENSE` names the bundled runtime; the SDK's own license text ships beside the app's other licenses as `licenses/jcode-LICENSE.md` (`extraResources`, because `files` drops `.md` files from the archive). The shipped binary's upstream, package and commit are named in `NOTICE`.
+`scripts/check-bundled-jcode.sh` runs from `scripts/verify-app.sh` on every Mac build: it checks both chips' Mach-O slices under `Contents/Resources/jcode/darwin-<arch>/jcode`, runs the host binary under an empty environment and requires a `jcode v` answer, requires the license file, and refuses the platform packages under `app.asar.unpacked`.
+
+`jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`) chooses the executable:
+
+- **Packaged**: `Contents/Resources/jcode/<platform>-<arch>/jcode[.exe]`, built from `host.app.packaged` and `host.app.resourcesDir`. A packaged build returns that path even when the file is missing, so a damaged bundle fails its spawn instead of falling back to a `jcode` on the search path; it ignores `INFINITARY_JCODE_BINARY`.
+- **Unpackaged checkout**: `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable, else the SDK's `bundledJcodeBinary()` from the installed platform package.
+
+The same location travels to the helper process as `jcodeBinaryLocation`, so work run for a paired computer resolves that computer's bundled copy rather than the SDK's package.
+
+The shipped payload adds about 124 MiB on the Apple silicon slice and 129 MiB on the Intel slice (130 MB and 135 MB); a universal Mac app carries both.
+**Windows ships the runtime untested**: `win32-x64` is vendored from the SDK's pinned package and resolved as `jcode.exe`, and no Windows machine has run it in this change.
+The packaged app's measured size change is in this change's report.
 
 ## The account
 
@@ -21,7 +49,7 @@ A pasted key has no renewal; signing in again rewrites it through the harness.
 
 `buildProviderViews` replaces Pi's OpenRouter row with this path's `api_key` row while the backend claims OpenRouter, and hides any older Pi OpenRouter account row.
 `AccountVault` records the owning backend on the row (`backend: "jcode"`), delegates login, health, sign-in again and removal to it, and `SessionBinder` refuses an account the claiming backend does not hold.
-A saved row whose recorded backend is not the provider's current owner stays out of the live rows, so the switch off hides the Jcode account until the backend returns.
+A saved row whose recorded backend is not the provider's current owner stays out of the live rows, so an unpackaged checkout without the dev switch hides the Jcode account and shows the older Pi OpenRouter rows until the backend returns.
 The seat and its crewmates on one account share that account's single home and daemon, so Jcode's swarm and file-touch state see them all; the app still never reads a credential file's contents.
 A conversation resumes from that home, while the seat and crewmates on the same account share its daemon, each with its own connection, conversation and per-session shell environment.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
@@ -55,7 +83,7 @@ The account-fact pause ladder reads the same vault facts as every other backend,
 
 `launchInstance()` starts the daemon under the home below, and each session dials that instance's own socket with `JcodeClient.connect({ socketPath })`: the person's own running Jcode is never dialled, since attaching to it would share their sessions.
 One connection carries one attached session and its custom-tool callbacks, which an attach or create on it clears, so the seat and its crewmates share the daemon while each session has a connection of its own.
-The instance gets one home: under the app's data at `userData/dev/jcode`, 0700, for the dev switch, or a bound account's home under that account's store; the seat and its crewmates on that home share it, and no per-task home is made.
+The instance gets one home: under the app's data at `userData/dev/jcode`, 0700, for an unpackaged checkout's dev switch, or a bound account's home under that account's store (the packaged path); the seat and its crewmates on that home share it, and no per-task home is made.
 A daemon fixes its environment at launch, so each session's shell environment - its task's commit name, AXI channel and command search path - is written to the home's private `session-env/<session id>.env` and sourced by a `/bin/bash` wrapper on the daemon's search path (`writeJcodeSessionEnv`, `prepareJcodeHome`); one task's shell never leaks into another's.
 The wrapper covers Jcode's `bash` tool on macOS and Linux.
 On Windows Jcode's own `bash` runs `cmd.exe` and never reads the wrapper, so a coding session there replaces it with the app's Git Bash custom tool (`jcodeBashTool.ts`, under the same `bash` name): it runs each command from the session's working folder in that session's own task shell environment.

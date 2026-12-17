@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 3. 제공자가 요청하는 방식으로 로그인하세요.
    브라우저를 여는 제공자도 있고, 사이트에 입력할 코드를 보여 주는 제공자도 있고, 붙여 넣는 키를 받는 제공자도 있어요.
 4. 로그인이 끝나면 새 계정이 목록에 나타나요.
+
+OpenRouter는 브라우저를 여는 대신 API 키를 요청해요: OpenRouter 계정의 키를 붙여넣으세요.
+이 버전 이전에 OpenRouter에 연결한 계정은 디스크에 남아 있지만, Infinitary가 이 방식으로 OpenRouter를 관리하는 동안 숨겨져요.
 
 같은 제공자의 계정을 여러 개 추가할 수 있어요.
 그러면 버튼이 예를 들어 **다른 Codex 계정 추가**로 바뀌어요.

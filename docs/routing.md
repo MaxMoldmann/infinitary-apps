@@ -43,6 +43,15 @@ Every model move of a task whose brief carries pictures routes with the need too
 A move to another computer checks before it moves that the destination serves the task's current model; the new conversation it opens there then follows "A model that left every level" below, which can route it to another model there.
 Making pictures is not a routing need.
 
+## OpenRouter on the Jcode backend
+
+In every packaged build OpenRouter is served by Jcode (`docs/jcode-client.md`), so its model list and account ownership come from that path while every other provider stays on Pi.
+Crewmate routing sends OpenRouter work only to an account the Jcode backend holds and that is enabled, connected and not signed out; an older Pi OpenRouter row stays saved but is not a live candidate while the Jcode backend claims the provider.
+The account's served models are the ids Jcode lists for it: opaque ids, bracket suffixes included, placed by the listing rule and model slots; an id the app cannot place stays reachable by name.
+A session that names one of those ids sends `openrouter:<id>` to Jcode so the provider is unambiguous.
+Its spend comes from the turn's `token_usage` events onto `turn_end` usage, and its budget, when one is set, ranks it as any OpenRouter account with a budget reading (`docs/quota.md`, "A spending budget").
+An unpackaged checkout without `INFINITARY_JCODE=1` routes OpenRouter on Pi as before.
+
 ## Models no allowance is read for
 
 A model whose allowance nobody reads has no quota-catalog row: a checked custom connection's with no allowance reader or spending budget, OpenRouter's and Amazon Bedrock's (billed by the token) with no budget, on the home or on a computer that runs work.

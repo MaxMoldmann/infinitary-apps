@@ -45,6 +45,13 @@ files:
   # node_modules for dev and CI and never enter the package;
   # tests/release-contract.test.ts pins this line.
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**"
+  # The Jcode runtime's platform packages (one ~130-135 MB binary per
+  # platform, the SDK's optionalDependencies) are vendored by
+  # scripts/ensure-bundled-jcode.ts and ship outside the archive with
+  # `extraResources`, where a spawn can execute them and the universal merge
+  # takes each chip's copy as-is. Leave them in node_modules for dev and CI;
+  # tests/release-contract.test.ts pins these lines.
+  - "!node_modules/@1jehuang/jcode-*/**"
   # Chord depends on esbuild only for `@earendil-works/chord/bundler`. The
   # app and the Pi sessions it runs import chord, chord/context, and
   # chord/delta, never the bundler, so the binary is not a runtime need.
@@ -83,6 +90,11 @@ extraResources:
   # drops every .md file, its license with them; its terms ride here instead.
   - from: node_modules/@anthropic-ai/claude-agent-sdk/LICENSE.md
     to: licenses/claude-agent-sdk-LICENSE.md
+  # The Jcode runtime binary ships under its own MIT license, which
+  # NOTICE carries too (docs/jcode-client.md). The packaged platform packages
+  # are excluded from the archive, so the license rides here.
+  - from: node_modules/@1jehuang/jcode-sdk/LICENSE
+    to: licenses/jcode-LICENSE.md
   # PDF.js is bundled into the file viewer's scripts, which keep no license
   # text; the Apache License asks for its copy beside the app's licenses.
   - from: node_modules/pdfjs-dist/LICENSE
@@ -130,6 +142,13 @@ extraResources:
   # beside bundled git and signed with the app.
   - from: vendor/tailscale
     to: tailscale
+  # The Jcode agent runtime's binary (Jcode plan step 5, docs/jcode-client.md):
+  # per-platform copies vendored by scripts/ensure-bundled-jcode.ts from the
+  # SDK's pinned platform packages and picked at run time by platform and chip
+  # (src/core/jcode/jcodeInstance.ts). Spawned by path, so it ships outside
+  # app.asar beside bundled git and signed with the app.
+  - from: vendor/jcode
+    to: jcode
   # The task commands' launcher (docs/axi-commands.md): one shell script and
   # its infinitary-<tool>-axi links, put first on the search path of a task's shell
   # that has the tool (src/core/axi/channel.ts). A shell runs it by path, so
@@ -227,8 +246,9 @@ mac:
   # SDK's platform binaries are excluded from `files` and never reach the
   # merge.
   # The app's own git ships both architectures' trees side by side in each
-  # slice (Contents/Resources/git/darwin-{arm64,x64}), the same shape.
-  x64ArchFiles: "Contents/Resources/{app.asar.unpacked/node_modules/{koffi,@koromix/koffi-darwin-arm64,@koromix/koffi-darwin-x64,@earendil-works/pi-tui/native,@mariozechner/clipboard-darwin-arm64,@mariozechner/clipboard-darwin-x64,better-sqlite3/prebuilds,onnxruntime-node/bin},git/darwin-arm64,git/darwin-x64,tailscale/darwin-arm64,tailscale/darwin-x64}/**"
+  # slice (Contents/Resources/git/darwin-{arm64,x64}), the same shape, and so
+  # does the bundled Jcode runtime (Contents/Resources/jcode/darwin-{arm64,x64}).
+  x64ArchFiles: "Contents/Resources/{app.asar.unpacked/node_modules/{koffi,@koromix/koffi-darwin-arm64,@koromix/koffi-darwin-x64,@earendil-works/pi-tui/native,@mariozechner/clipboard-darwin-arm64,@mariozechner/clipboard-darwin-x64,better-sqlite3/prebuilds,onnxruntime-node/bin},git/darwin-arm64,git/darwin-x64,tailscale/darwin-arm64,tailscale/darwin-x64,jcode/darwin-arm64,jcode/darwin-x64}/**"
 
 dmg:
   writeUpdateInfo: false
