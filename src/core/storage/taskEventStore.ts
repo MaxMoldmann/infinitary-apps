@@ -327,11 +327,12 @@ export class TaskEventStore {
   /**
    * The report sorter reads only the report it just kept and its predecessor. Posture
    * reads it for every live task on each crew event, so it reuses one compiled read (INF-683).
+   * The first mate's seat report rows share the kind and stay out of crewmate turn reports.
    */
   lastReports(taskId: string): TaskEvent[] {
     const rows = prepared(
       this.db,
-      "SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 2",
+      "SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate' ORDER BY at DESC, id DESC LIMIT 2",
     ).all(taskId) as Row[];
     return rows.reverse().map(fromRow);
   }
@@ -347,7 +348,8 @@ export class TaskEventStore {
       this.db,
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT at, CASE WHEN json_valid(data_json) THEN data_json -> '$.workWait' END AS workWait
-       FROM task_events WHERE task_id = ? AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 1`,
+       FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate'
+       ORDER BY at DESC, id DESC LIMIT 1`,
     ).get(taskId) as { at: number; workWait: string | null } | undefined;
   }
 
@@ -663,6 +665,18 @@ export class TaskEventStore {
          ORDER BY at DESC, id DESC LIMIT 1`,
       )
       .get(taskId, kind, key) as Row | undefined;
+    return row ? fromRow(row) : undefined;
+  }
+
+  /** Like latestWithObject for a report, skipping the first mate's seat report rows. */
+  latestReportWithObject(taskId: string, key: string): TaskEvent | undefined {
+    const row = this.db
+      .prepare(
+        `SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate'
+         AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'object'
+         ORDER BY at DESC, id DESC LIMIT 1`,
+      )
+      .get(taskId, key) as Row | undefined;
     return row ? fromRow(row) : undefined;
   }
 

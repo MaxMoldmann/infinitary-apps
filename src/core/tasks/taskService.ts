@@ -772,11 +772,11 @@ export class TaskService {
     return this.writer.events.get(eventId);
   }
 
-  /** Every report on the task as its typed entry, oldest first (docs/task-record.md). */
+  /** Every crewmate report on the task as its typed entry, oldest first (docs/task-record.md). */
   reportEntries(id: string): ReportEntry[] {
     return this.writer.events
       .listFor(id)
-      .filter((event) => event.kind === "report")
+      .filter((event) => event.kind === "report" && event.actor !== "firstmate")
       .map(reportEntryOf);
   }
 
@@ -793,7 +793,7 @@ export class TaskService {
   latestResult(id: string): TaskResult | undefined {
     const record = this.writer.store.get(id);
     if (!record) return undefined;
-    const newest = this.writer.events.latestWithObject(id, "report", "result");
+    const newest = this.writer.events.latestReportWithObject(id, "result");
     return latestResultOf(newest ? reportEntryOf(newest) : undefined, record.delivery?.result);
   }
 
@@ -801,14 +801,14 @@ export class TaskService {
   lastReportAt(id: string): number | undefined {
     const known = this.writer.projection?.lastReports;
     if (known?.has(id)) return known.get(id);
-    const at = this.writer.events.latestAt(id, "report");
+    const at = this.writer.events.lastReports(id).at(-1)?.at;
     known?.set(id, at);
     return at;
   }
 
   /** The newer of the task's last check-back report and its last steer carrying none of these cards. */
   ownMovedAt(id: string, cardIds: readonly string[]): number | undefined {
-    const checkBack = this.writer.events.latestWithObject(id, "report", "checkBack")?.at ?? -1;
+    const checkBack = this.writer.events.latestReportWithObject(id, "checkBack")?.at ?? -1;
     const steer = this.writer.events.latestSteerAtNotFromCards(id, cardIds) ?? -1;
     return Math.max(checkBack, steer) < 0 ? undefined : Math.max(checkBack, steer);
   }
@@ -891,7 +891,9 @@ export class TaskService {
       // task's report whose text hashes the same.
       let own = reports.get(ref.task);
       if (!own) {
-        own = this.writer.events.listFor(ref.task).filter((event) => event.kind === "report");
+        own = this.writer.events
+          .listFor(ref.task)
+          .filter((event) => event.kind === "report" && event.actor !== "firstmate");
         reports.set(ref.task, own);
       }
       return own.find((event) => reportHash(event.text) === ref.sha256)?.text;

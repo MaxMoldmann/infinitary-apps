@@ -423,7 +423,10 @@ function waitingSteers(events: readonly TaskEventView[]): Set<number> {
     const data = event.data ?? {};
     if ((event.kind === "note" || event.kind === "compacted") && Array.isArray(data.delivered))
       for (const id of data.delivered) if (typeof id === "number") delivered.add(id);
-    if (event.kind === "report" || (event.kind === "status" && isClosing(data.status)))
+    if (
+      (event.kind === "report" && event.actor !== "firstmate") ||
+      (event.kind === "status" && isClosing(data.status))
+    )
       settled = Math.max(settled, event.id);
   }
   const waiting = new Set<number>();

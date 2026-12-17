@@ -89,5 +89,43 @@ describe("the host's stall card", () => {
     expect(card?.body).toContain(
       "<p>Its last try ended in a problem: the provider had a problem on its side - the app tries again on its own.</p>",
     );
+
+  it("quotes the crewmate's last report, not the first mate's later seat row", () => {
+    const db = freshDatabase();
+    const tasks = new TaskService({ db, strict: true, now: () => T0 });
+    const inbox = new InboxStore(db, { now: () => T0 });
+    const record = seedTask(tasks, {
+      id: "exchange-stall",
+      title: "Record the exchange",
+      status: "idle",
+      createdAt: T0,
+    });
+    tasks.turns.recordReport(record.id, {
+      text: "Crewmate wrote the exchange answer.",
+      declared: {
+        workWait: {
+          observation: "The review of the exchange answer waits.",
+          cheapestWay: "Read the answer.",
+        },
+      },
+    });
+    tasks.turns.noteReportRow(record.id, {
+      text: "First mate recorded the exchange on the seat.",
+      actor: "firstmate",
+    });
+    const raised: Card[] = [];
+    raiseStallCard(
+      {
+        tasks,
+        inbox,
+        recordSort: (_task, _title, _wake, _verdict, _reason, _rule, effect) => effect(),
+        raiseCard: (card) => raised.push(card),
+      },
+      tasks.get(record.id) ?? record,
+      false,
+      T0,
+    );
+    expect(raised[0]?.body).toContain("What it last said: Crewmate wrote the exchange answer.");
+    expect(raised[0]?.body).not.toContain("First mate recorded the exchange on the seat.");
   });
 });

@@ -236,6 +236,23 @@ describe("the tasks query by key (Task B)", () => {
         .filter((span) => span.label === "reader-data" && span.closed)
         .map((span) => span.words.trim()),
     ).toEqual(["Merge PR 50"]);
+
+  it("leaves a first-mate seat report row out of the by-key reports", () => {
+    const { tasks, query } = setup();
+    const source = tasks.create({
+      id: "exchange",
+      title: "Exchange",
+      prompt: "p",
+      repoId: null,
+    });
+    tasks.turns.recordReport(source.id, { text: "The crewmate's answer." });
+    tasks.turns.noteReportRow(source.id, {
+      text: "The first mate's exchange record.",
+      actor: "firstmate",
+    });
+    const row = query({ key: source.key }).rows[0];
+    expect(row?.reports?.map((entry) => entry.text)).toEqual(["The crewmate's answer."]);
+    expect(row?.outcome).toBe("The crewmate's answer.");
   });
 
   it("carries none of it in a list: the index stays compact", () => {
