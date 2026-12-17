@@ -6,7 +6,7 @@ Implementation boundaries are in §17.
 Product vision, interaction rules, and all visual/brand law live in the project skill `.claude/skills/infinitary-design/` (see its `readme.md`).
 
 The agent runtime and provider/auth layer is **Pi** (`@earendil-works/pi-coding-agent`).
-The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence and a dev switch (`docs/jcode-client.md`, §14 rev-18); it serves no role a shipped build routes to today.
+The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence (`docs/jcode-client.md`, §14 rev-18 and rev-19); since rev-19 every packaged build admits it for one OpenRouter account, crewmate sessions and the first mate seat, and every other provider stays on Pi.
 Releases are **properly signed and notarized**, never ad-hoc signed (captain-directed; §10).
 
 ## 1. Constraints (fixed by the captain)
@@ -673,20 +673,21 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   Spawn and resume are the only attachment points; resume re-checks the account and moves to a sibling with a feed line.
   A task has one crewmate at a time (`CrewSessions.resumeTask`): a resume joins the open already under way, or the crewmate already holding the conversation, and is refused while that crewmate is starting or stopping.
   A move waits for an open under way to end, and an open whose crewmate a move, stop or close let go meanwhile disposes the session it opened.
-- **The flagship**: the first mate agent pins one account - a Pi account, since rev-9 a Claude account, or on a dev checkout with `INFINITARY_JCODE=1` a Jcode OpenRouter account (`firstmate-account` setting, derived once like the fixed model; `docs/jcode-client.md`, rev-18).
+- **The flagship**: the first mate agent pins one account - a Pi account, since rev-9 a Claude account, or since rev-19 a Jcode OpenRouter account (`firstmate-account` setting, derived once like the fixed model; `docs/jcode-client.md`, rev-18 and rev-19).
   Rebind happens only at attachment points - app start, explicit pin change, or the exhaustion ladder at an idle boundary - never mid-turn.
   A quit or a home move stops an attachment under way (`FirstmateSeat.dispose`): one still waiting on its model or account makes no folder and opens no session, and one already opening is waited for, at most `QUIT_SETTLE_MS`, and the session it opened is closed.
   The ladder: sibling rebind (feed line) → cross-provider decision card (a model change always asks) → paused with its class's card while the durable inbox holds turns, for every cut-off class, not only a spent allowance (§16.8).
   The rebind is contract-tested against real Pi (`firstmateSession.rebind.contract.test.ts`).
 - **Backend admission** (`admits` in `src/core/session/session.ts`): every session factory declares a `ControlProfile`; the first mate seat needs native steer; followup-queue backends serve crewmates only; `steer: none` is not representable.
   Pi and Claude serve every role, and Antigravity serves crewmates only, neither the seat nor the one-shot roles (`startHomeSessionFactories` in `src/core/session/homeSessionFactories.ts`).
-  A dev checkout that sets `INFINITARY_JCODE=1` registers a fourth factory whose profile has native steer (`docs/jcode-client.md`); it serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
-  Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; every other provider stays on Pi, and no shipped build opens one.
+  Every packaged build registers a fourth factory whose profile has native steer; an unpackaged checkout registers it only with `INFINITARY_JCODE=1` (`docs/jcode-client.md`). It serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
+  Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; every other provider stays on Pi.
+  The runtime ships beside the app as its own extra resource, outside `app.asar`, signed with the app's own signing material (`docs/jcode-client.md`, "Shipping the runtime").
 - **Product surface**: the Subscriptions tab shows provider groups of labeled accounts with per-account meters - and never the word "harness" (e2e-asserted).
 
 ### 16.1 The Claude Max backend (phase 7)
 
-Claude and [Antigravity](antigravity-client.md) are the two non-Pi backends in a shipped build; [Jcode](jcode-client.md) is a dev-only fourth backend (`INFINITARY_JCODE=1`, rev-18).
+Claude, [Antigravity](antigravity-client.md) and [Jcode](jcode-client.md) are the non-Pi backends in a shipped build; Jcode serves its one OpenRouter account and the roles above (rev-19).
 A Claude subscription is reachable only through Claude's own client - its OAuth is refused for third-party clients - so Infinitary runs that client rather than reimplementing it, and hides the fact completely.
 
 - **Two seams, not one abstraction per vendor.**

@@ -52,7 +52,7 @@ import { directionYeses } from "./integrations/directionYeses";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { JcodeAccountBackend } from "./jcode/jcodeAccountBackend";
-import { jcodeEnabled } from "./jcode/jcodeInstance";
+import { type JcodeBinaryLocation, jcodeAdmitted } from "./jcode/jcodeInstance";
 import { type JobExit, JobManager } from "./jobs/jobManager";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
@@ -220,7 +220,17 @@ export async function createServices(
   const auth = await PiAuthService.create(paths);
   // Settled reads move the lists and the news; wired once the feed exists.
   let onCatalogSettled: () => void = () => {};
-  const jcodeBackend = jcodeEnabled() ? new JcodeAccountBackend() : undefined;
+  // The Jcode tree's location in this build (Contents/Resources/jcode in a
+  // packaged app, vendor/jcode in a checkout); the backend and the session
+  // factory resolve the binary through it.
+  const jcodeBinaryLocation: JcodeBinaryLocation = {
+    packaged: host.app.packaged,
+    resourcesDir: host.app.resourcesDir,
+    projectRoot: host.app.appDir,
+  };
+  const jcodeBackend = jcodeAdmitted(host.app.packaged)
+    ? new JcodeAccountBackend({ binaryLocation: jcodeBinaryLocation })
+    : undefined;
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -546,6 +556,7 @@ export async function createServices(
     noteCutOff,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
+    jcodeBinaryLocation,
   });
   const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").

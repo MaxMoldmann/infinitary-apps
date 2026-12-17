@@ -639,6 +639,8 @@ export async function startSignIns(options: {
   log: (line: string) => void;
   /** This Mac's saved passwords, read only without asking (`ComputerAccountsOptions.keychain`). */
   keychain?: HostKeychain;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  binaryLocation?: ComputerAccountsOptions["binaryLocation"];
   /** The version of Infinitary it runs, as it greets the Codex CLI. */
   appVersion?: string;
   /** The Codex CLI it finds and starts (`savedResetReach`); a test hands in a stand-in. */
@@ -667,6 +669,7 @@ export async function startSignIns(options: {
     onModels: () => void host?.report(),
     log: options.log,
     ...(options.keychain ? { keychain: options.keychain } : {}),
+    ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
     signOutCodex: (home) => signOutCodexHome(home, version, options.codex),
   });
   const forges = (options.forges ?? startComputerForges)({

@@ -55,14 +55,14 @@
     "score:tags": "node scripts/score-task-tags.ts",
     "bench:attempt": "node scripts/bench/run-attempt.ts",
     "bench:board": "node scripts/board/run.ts",
-    "package:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac dir --universal --config electron-builder.dev.yml && node scripts/verify-local-codesign.mjs --packaged",
+    "package:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && node scripts/ensure-bundled-jcode.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac dir --universal --config electron-builder.dev.yml && node scripts/verify-local-codesign.mjs --packaged",
     "codesign:local": "node scripts/prepare-local-codesign.mjs --strict",
     "codesign:verify": "node scripts/verify-local-codesign.mjs",
-    "dist:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac --universal",
+    "dist:mac": "node scripts/generate-messages.ts --compiled && node scripts/build-tailscale.ts && node scripts/ensure-bundled-jcode.ts && electron-vite build && node scripts/generate-self-source.mjs && node scripts/release-notes.ts generate --dev --out packaging/generated/release-notes.json && electron-builder --mac --universal",
     "generate:personal-env": "node scripts/generate-personal-env.ts",
     "generate:messages": "node scripts/generate-messages.ts",
     "generate:contract": "node scripts/generate-contract.ts && node scripts/generate-phone-contract.ts",
-    "postinstall": "node scripts/check-installed-packages.ts && node scripts/apply-skipped-patches.ts && node scripts/generate-messages.ts --compiled && node scripts/copy-ort-assets.mjs && node scripts/ensure-electron-installed.mjs && node scripts/ensure-bundled-git.ts && node scripts/prepare-local-codesign.mjs"
+    "postinstall": "node scripts/check-installed-packages.ts && node scripts/apply-skipped-patches.ts && node scripts/generate-messages.ts --compiled && node scripts/copy-ort-assets.mjs && node scripts/ensure-electron-installed.mjs && node scripts/ensure-bundled-git.ts && node scripts/ensure-bundled-jcode.ts && node scripts/prepare-local-codesign.mjs"
   },
   "dependencies": {
     "@1jehuang/jcode-sdk": "1.2.0",

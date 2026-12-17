@@ -674,7 +674,7 @@ export type SessionFactories = {
   pi: SessionFactory;
   claude?: SessionFactory;
   antigravity?: SessionFactory;
-  /** A dev checkout's Jcode backend, absent unless its switch admits it (`src/core/jcode/`). */
+  /** The Jcode backend, absent only in an unpackaged checkout without its dev switch (`src/core/jcode/`). */
   jcode?: SessionFactory;
 };
 

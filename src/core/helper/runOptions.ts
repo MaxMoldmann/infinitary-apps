@@ -14,6 +14,7 @@ import type { HomeAtLogin } from "../homeMove/arriving";
 import type { ReachDial } from "../homeMove/reach";
 import type { FreeBytes } from "../homeMove/space";
 import type { HostCapabilities, HostChildSpawner, HostKeychain, HostNotifications } from "../host";
+import type { JcodeBinaryLocation } from "../jcode/jcodeInstance";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { DiskDiscovery } from "../placed/diskVolumes";
 import type { LoadLine } from "../placed/loadLine";
@@ -67,6 +68,8 @@ export type StartHelperOptions = {
   say: (lines: readonly string[]) => void;
   /** Whether it runs from a packaged app; the dev and test endpoint overrides are read only off one. */
   packaged?: boolean;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  jcodeBinaryLocation?: JcodeBinaryLocation;
   /**
    * The app's own git credential helper (`resources/git-credential-infinitary`),
    * which every child it starts names for this computer's git endpoint, so

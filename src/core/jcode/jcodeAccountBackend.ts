@@ -16,6 +16,7 @@ import type { CatalogReader, CatalogReadResult, ServedModel } from "../models/se
 import {
   acquireJcodeInstance,
   jcodeBinary,
+  type JcodeBinaryLocation,
   loadJcodeSdk,
   releaseJcodeInstance,
 } from "./jcodeInstance";
@@ -32,6 +33,8 @@ export type JcodeAccountBackendOptions = {
   env?: NodeJS.ProcessEnv;
   /** Resolves the Jcode binary for `jcode auth status --json`; tests point at a stand-in CLI. */
   binary?: () => string | undefined | Promise<string | undefined>;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  binaryLocation?: JcodeBinaryLocation;
   /** Harness key provisioning; tests stand in a daemon. */
   setApiKey?: (home: string, provider: string, key: string) => Promise<void>;
   /** The OpenRouter ids Jcode lists; tests stand in the daemon or listModels answer. */
@@ -100,9 +103,12 @@ export function jcodeHealthFromAuthStatus(
   return { state: "degraded", reason: "unknown" };
 }
 
-async function defaultBinary(env: NodeJS.ProcessEnv = process.env): Promise<string | undefined> {
+async function defaultBinary(
+  env: NodeJS.ProcessEnv = process.env,
+  location?: JcodeBinaryLocation,
+): Promise<string | undefined> {
   const sdk = await loadJcodeSdk();
-  return jcodeBinary(sdk, env);
+  return jcodeBinary(sdk, env, location);
 }
 
 /** Provision a key into the account's own Jcode home through the SDK harness. */
@@ -111,11 +117,13 @@ async function defaultSetApiKey(
   provider: string,
   key: string,
   env?: NodeJS.ProcessEnv,
+  binaryLocation?: JcodeBinaryLocation,
 ): Promise<void> {
   const instance = await acquireJcodeInstance({
     home,
     workingDir: home,
     ...(env ? { env } : {}),
+    ...(binaryLocation ? { binaryLocation } : {}),
   });
   try {
     // The bridge refuses stateful requests until the connection is attached to a workspace.
@@ -166,11 +174,13 @@ async function defaultListModels(
   home: string,
   provider: string,
   env?: NodeJS.ProcessEnv,
+  binaryLocation?: JcodeBinaryLocation,
 ): Promise<string[]> {
   const instance = await acquireJcodeInstance({
     home,
     workingDir: home,
     ...(env ? { env } : {}),
+    ...(binaryLocation ? { binaryLocation } : {}),
   });
   try {
     const created = await instance.client.createSession({ workingDir: home });
@@ -196,9 +206,12 @@ export class JcodeAccountBackend implements AccountBackend {
   constructor(private readonly options: JcodeAccountBackendOptions = {}) {
     this.setKey =
       options.setApiKey ??
-      ((home, provider, key) => defaultSetApiKey(home, provider, key, options.env));
+      ((home, provider, key) =>
+        defaultSetApiKey(home, provider, key, options.env, options.binaryLocation));
     this.list =
-      options.listModels ?? ((home, provider) => defaultListModels(home, provider, options.env));
+      options.listModels ??
+      ((home, provider) =>
+        defaultListModels(home, provider, options.env, options.binaryLocation));
   }
 
   private admitted(): boolean {
@@ -256,7 +269,7 @@ export class JcodeAccountBackend implements AccountBackend {
     if (!this.admitted()) return { state: "degraded", reason: "client_missing" };
     const binary = this.options.binary
       ? await this.options.binary()
-      : await defaultBinary(this.options.env);
+      : await defaultBinary(this.options.env, this.options.binaryLocation);
     const run = await runAuthStatus(account.dir, binary);
     if (!run.ok) {
       return {

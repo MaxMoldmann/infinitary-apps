@@ -30,6 +30,7 @@ import {
 import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import {
   acquireJcodeInstance,
+  type JcodeBinaryLocation,
   type JcodeInstance,
   jcodeDaemonHome,
   jcodeEnabled,
@@ -90,8 +91,10 @@ export type JcodeSessionDeps = {
   home: string;
   /** The isolated home of a bound Jcode account (`{ via: "jcode-home" }`). */
   accountHome?: (accountId: string) => string | undefined;
-  /** The dev switch, read at every open. */
+  /** Admission, read at every open: always true in a packaged build, the dev switch in a checkout. */
   enabled?: () => boolean;
+  /** Where this build keeps the Jcode binary; absent uses the SDK's platform package. */
+  binaryLocation?: JcodeBinaryLocation;
   /** The host platform; a test names win32 to read the Windows bash path. */
   platform?: string;
   /** Git Bash lookup on Windows; defaults to the app's own (`windowsBash`). */
@@ -447,6 +450,7 @@ export class JcodeSession implements ModelSession {
     const instance = await acquireJcodeInstance({
       home: this.deps.home,
       workingDir: this.spec.cwd,
+      ...(this.deps.binaryLocation ? { binaryLocation: this.deps.binaryLocation } : {}),
       env: {
         // Jcode has no per-session output bound in its API; this is the
         // daemon's own cap for the provider requests, applied from the seat
@@ -1066,7 +1070,7 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
     async open(spec: SessionSpec): Promise<ModelSession> {
       if (!enabled()) {
         throw new Error(
-          "The Jcode backend runs only in a dev checkout; set INFINITARY_JCODE=1 to admit it.",
+          "The Jcode backend runs in every packaged build, or in an unpackaged checkout with INFINITARY_JCODE=1.",
         );
       }
       if (spec.binding.backend !== "jcode") {

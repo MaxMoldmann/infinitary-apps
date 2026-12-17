@@ -19,3 +19,11 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+-------------------------------------------------------------------------------
+
+Third-party components bundled with Infinitary carry their own terms, which
+ship with the app and are listed in NOTICE. The bundled Jcode runtime and its
+SDK (https://github.com/1jehuang/jcode) are Copyright (c) 2025 Jeremy Huang and
+are licensed under the MIT License reproduced above; its full license text
+ships as licenses/jcode-LICENSE.md.

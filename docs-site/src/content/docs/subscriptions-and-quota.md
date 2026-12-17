@@ -14,6 +14,9 @@ You manage them in Settings, under **Intelligence**, in the **AI subscriptions**
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
 4. When the sign-in finishes, the new account appears in the list.
 
+OpenRouter asks for an API key instead of opening a browser: paste a key from your OpenRouter account.
+Accounts you connected to OpenRouter before this version stay on disk but are hidden while Infinitary manages OpenRouter this way.
+
 You can add more than one account of the same provider.
 Its button then reads **Add another Codex account**, for example.
 

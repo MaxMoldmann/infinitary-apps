@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ Vous les gérez dans les Réglages, sous **Intelligence**, dans la liste **Abonn
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
 4. Une fois la connexion terminée, le nouveau compte apparaît dans la liste.
+
+OpenRouter demande une clé API au lieu d’ouvrir un navigateur : collez une clé de votre compte OpenRouter.
+Les comptes connectés à OpenRouter avant cette version restent sur le disque, mais sont masqués tant qu’Infinitary gère OpenRouter de cette manière.
 
 Vous pouvez ajouter plusieurs comptes du même fournisseur.
 Son bouton indique alors par exemple **Ajouter un autre compte Codex**.

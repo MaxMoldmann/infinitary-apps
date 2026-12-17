@@ -497,6 +497,23 @@ describe("electron-builder configuration", () => {
     expect(matches("Contents/Resources/gitx/darwin-arm64/bin/git", pattern)).toBe(false);
   });
 
+  it("ships the Jcode runtime for both Mac chips outside the archive under its MIT license", () => {
+    const extra = parsed.extraResources as Array<{ from?: unknown; to?: unknown }>;
+    const entries = extra.map((entry) => ({ from: entry.from, to: entry.to }));
+    expect(entries).toContainEqual({ from: "vendor/jcode", to: "jcode" });
+    const from = "node_modules/@1jehuang/jcode-sdk/LICENSE";
+    expect(entries).toContainEqual({ from, to: "licenses/jcode-LICENSE.md" });
+    expect(readFileSync(join(root, from), "utf8")).toMatch(/MIT License/);
+    expect(parsed.files as string[]).toContain("!node_modules/@1jehuang/jcode-*/**");
+    const pattern = macX64ArchFiles(parsed);
+    const matches = universalMinimatch();
+    for (const arch of ARCHES) {
+      const path = `Contents/Resources/jcode/darwin-${arch}/jcode`;
+      expect(matches(path, pattern), `${path} must match x64ArchFiles`).toBe(true);
+    }
+    expect(matches("Contents/Resources/jcode/other/jcode", pattern)).toBe(false);
+  });
+
   it("ships the task commands' launcher outside the archive, executable, with each command an identical copy of it", () => {
     // A crewmate's shell runs infinitary-browser-axi by path; a file inside app.asar cannot be run.
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(
@@ -732,6 +749,31 @@ function plantAppGit(contents: string): void {
   chmodSync(join(shimDir, "git"), 0o755);
 }
 
+// Synthetic single-arch Mach-O stubs + license file for the bundled Jcode runtime.
+function plantAppJcode(contents: string): void {
+  const srcFile = join(scratchDir("infinitary-jcode-stub-"), "stub.c");
+  writeFileSync(
+    srcFile,
+    '#include <stdio.h>\nint main(void) { puts("jcode v0.94.0 (test stub)"); return 0; }\n',
+  );
+  for (const [arch, clangArch] of [
+    ["arm64", "arm64"],
+    ["x64", "x86_64"],
+  ] as const) {
+    const dir = join(contents, "Resources", "jcode", `darwin-${arch}`);
+    mkdirSync(dir, { recursive: true });
+    const out = join(dir, "jcode");
+    execFileSync("clang", ["-arch", clangArch, "-O2", "-o", out, srcFile]);
+    chmodSync(out, 0o755);
+  }
+  const licensesDir = join(contents, "Resources", "licenses");
+  mkdirSync(licensesDir, { recursive: true });
+  writeFileSync(
+    join(licensesDir, "jcode-LICENSE.md"),
+    readFileSync(join(root, "node_modules/@1jehuang/jcode-sdk/LICENSE")),
+  );
+}
+
 // Synthetic single-arch Mach-O stubs + license file for the bundled Tailscale helper.
 function plantAppTailscale(contents: string): void {
   const srcFile = join(scratchDir("infinitary-ts-stub-"), "stub.c");
@@ -780,6 +822,8 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       "Contents/Resources/git/darwin-arm64/bin/git",
       "Contents/Resources/tailscale/darwin-x64/infinitary-tailscale",
       "Contents/Resources/tailscale/darwin-arm64/infinitary-tailscale",
+      "Contents/Resources/jcode/darwin-x64/jcode",
+      "Contents/Resources/jcode/darwin-arm64/jcode",
     ];
     const mustBeUniversal = [
       "Contents/MacOS/Infinitary",
@@ -829,6 +873,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
     chmodSync(askpass, 0o755);
     plantAppGit(contents);
     plantAppTailscale(contents);
+    plantAppJcode(contents);
     buildFseventsdRestartHelper();
     mkdirSync(join(contents, "Resources", "load-bin"));
     const helper = join(contents, "Resources", "load-bin", "infinitary-fseventsd-restart");
@@ -866,8 +911,9 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       const result = verifyApp(fixtureApp());
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
-      expect(result.stdout).toContain("10 Mach-O files, 6 single-arch under mac.x64ArchFiles");
-      expect(result.stdout).toMatch(/, git version \d+\.\d+\.\d+\)$/m);
+      expect(result.stdout).toContain("12 Mach-O files, 8 single-arch under mac.x64ArchFiles");
+      expect(result.stdout).toContain(", git version ");
+      expect(result.stdout).toContain(", jcode v0.94.0 (test stub))");
     },
   );
 
@@ -883,6 +929,26 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       );
     },
   );
+
+  it.skipIf(!darwin)("fails a bundle without the Jcode runtime's license file, naming it", () => {
+    const app = fixtureApp();
+    rmSync(join(app, "Contents/Resources/licenses/jcode-LICENSE.md"));
+    const result = verifyApp(app);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "the Jcode runtime's license file (Contents/Resources/licenses/jcode-LICENSE.md) is missing or empty",
+    );
+  });
+
+  it.skipIf(!darwin)("fails a bundle missing one architecture's Jcode runtime, naming it", () => {
+    const app = fixtureApp();
+    rmSync(join(app, "Contents/Resources/jcode/darwin-x64"), { recursive: true });
+    const result = verifyApp(app);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain(
+      "the Jcode runtime for x64 (Contents/Resources/jcode/darwin-x64/jcode) is missing or not executable",
+    );
+  });
 
   it.skipIf(!darwin)("fails a bundle without the background file, naming it", () => {
     // docs/run.md, "Opened while it runs": without it a busy run catches

@@ -222,6 +222,14 @@ The first mate offers, once per account, to have a crewmate write an account's a
   Neither saves anything: only Run it and save in the sheet, or Save and command approval in Edit, sets the reader, as for a command the person typed.
   The first mate's `show-settings` opens the same sheet or Edit dialog with the item alone.
 
+## OpenRouter served by Jcode
+
+OpenRouter accounts run by Jcode (`docs/jcode-client.md`) have no allowance reader, as OpenRouter never had one: no quota snapshot row is read for them, and the row says so.
+Health is not an allowance: `jcode auth status --json` answers only whether the pasted key is available, needs signing in again, is not configured, or could not be read, and that answer is credential health (`AccountBackend.health`), never a meter.
+Burn comes from the turn's `token_usage` events added onto its `turn_end` usage, so a spending budget counts those replies exactly as it counts a Pi-run OpenRouter account's (`docs/budgetProviders.ts` in `src/shared/budgetProviders.ts`).
+A spent budget holds the account as it holds any OpenRouter account, and routing weighs the budget reading on those models while every enabled OpenRouter account on the home has one.
+An unpackaged checkout without the Jcode dev switch reads OpenRouter allowances through Pi as before.
+
 ## A spending budget
 
 An account Infinitary reads no allowance for and that bills by use can take a spending budget: OpenRouter, Amazon Bedrock and each custom connection without an allowance reader (`takesBudget` in `src/shared/budgetProviders.ts`; INF-9941's plan, part 2).

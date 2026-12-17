@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ Las gestionas en Configuración, en **Inteligencia**, en la lista **Suscripcione
 3. Inicia sesión como te lo pida el proveedor.
    Algunos abren tu navegador, algunos muestran un código para escribir en su sitio, y algunos reciben una clave que pegas.
 4. Cuando termina el inicio de sesión, la nueva cuenta aparece en la lista.
+
+OpenRouter pide una clave de API en lugar de abrir un navegador: pega una clave de tu cuenta de OpenRouter.
+Las cuentas que conectaste a OpenRouter antes de esta versión permanecen en el disco, pero quedan ocultas mientras Infinitary gestiona OpenRouter de esta forma.
 
 Puedes agregar más de una cuenta del mismo proveedor.
 Su botón dice entonces **Agregar otra cuenta de Codex**, por ejemplo.

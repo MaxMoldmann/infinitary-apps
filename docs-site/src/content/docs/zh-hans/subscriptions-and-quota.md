@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ description: 如何添加你的 AI 订阅、查看你的套餐额度还剩多少
 3. 按服务商要求的方式登录。
    有些会打开你的浏览器，有些会显示一个代码让你在它们的网站上输入，有些则需要你粘贴一个密钥。
 4. 登录完成后，新账户会出现在列表中。
+
+OpenRouter 会要求输入 API 密钥，而不是打开浏览器：粘贴你 OpenRouter 账户中的密钥。
+在此版本之前连接到 OpenRouter 的账户仍保留在磁盘上，但在 Infinitary 以此方式管理 OpenRouter 期间会隐藏。
 
 你可以添加同一服务商的多个账户。
 这时它的按钮会显示为 **再添加一个 Codex 账户**，诸如此类。

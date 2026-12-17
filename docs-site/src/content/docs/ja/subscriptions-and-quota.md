@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ description: AI サブスクリプションの追加方法、プランの利用�
 3. プロバイダーの求める方法でサインインします。
    ブラウザが開くもの、サイトで入力するコードが表示されるもの、キーを貼り付けるものがあります。
 4. サインインが終わると、新しいアカウントが一覧に表示されます。
+
+OpenRouter はブラウザーを開く代わりに API キーを求めます。OpenRouter アカウントのキーを貼り付けてください。
+このバージョンより前に OpenRouter に接続したアカウントはディスクに残りますが、Infinitary がこの方法で OpenRouter を管理している間は非表示になります。
 
 同じプロバイダーのアカウントを複数追加できます。
 そのときボタンは、たとえば **Codex アカウントをもう1つ追加** となります。

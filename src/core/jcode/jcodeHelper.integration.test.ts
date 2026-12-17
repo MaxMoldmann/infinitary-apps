@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { type PlacedEventRecord, type PlacedSpec, workRequests } from "@shared/work";
 import { WORK_SAVE_ORDER } from "@shared/workUpdate";
+import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { expect, it } from "vitest";
 import { startJcodeStub } from "../../../tests/helpers/jcodeStub";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -207,3 +208,21 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     await api.close();
   }
 }, 120_000);
+
+it("admits Jcode on a packaged computer without any development switch", async () => {
+  const root = scratchDir("infinitary-jcode-helper-packaged-");
+  const accounts = await startComputerAccounts({
+    dataDir: root,
+    packaged: true,
+    clock: false,
+    onAllowance: () => {},
+    claude: { available: () => false },
+  });
+  try {
+    expect(accounts.jcodeSessions?.backend).toBe("jcode");
+    expect(accounts.jcodeOwns?.(OPENROUTER_PROVIDER_ID)).toBe(true);
+  } finally {
+    accounts.close();
+    await catalogRefreshesSettled();
+  }
+}, 60_000);

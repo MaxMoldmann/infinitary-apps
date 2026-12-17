@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "10ee811d5cce16c0"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -64,6 +64,9 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 3. 依照供應商的要求登入。
    有些會打開你的瀏覽器，有些會顯示一組要在它們網站上輸入的代碼，有些則要你貼上一組金鑰。
 4. 登入完成後，新的帳號會出現在清單裡。
+
+OpenRouter 會要求輸入 API 金鑰，而不是開啟瀏覽器：貼上你 OpenRouter 帳號中的金鑰。
+在此版本之前連接到 OpenRouter 的帳號仍保留在磁碟上，但在 Infinitary 以此方式管理 OpenRouter 期間會隱藏。
 
 同一個供應商可以加入不只一個帳號。
 這時它的按鈕會顯示像是 **再加入一個 Codex 帳號** 這樣的字。

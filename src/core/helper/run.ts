@@ -496,6 +496,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         (options.signIns ?? (async (start) => (await import("./signIns")).startSignIns(start)))({
           dataDir,
           packaged,
+          ...(options.jcodeBinaryLocation ? { binaryLocation: options.jcodeBinaryLocation } : {}),
           // Asked once, while the home is in reach: a sign-in is the captain's
           // to answer now, and stops when nobody can.
           tell: (channel, args) => link.invoke(channel, args),
