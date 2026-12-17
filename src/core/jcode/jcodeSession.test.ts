@@ -27,6 +27,7 @@ import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession
 import {
   JCODE_CODING_TOOLS,
   JCODE_EXCHANGE_TOOLS,
+  JCODE_WINDOWS_CODING_TOOLS,
   type JcodeToolHooks,
   jcodeToolsOf,
 } from "./jcodeTools";
@@ -389,6 +390,51 @@ describe("a fenced crewmate on Jcode", () => {
       ]);
       open.dispose();
       await open.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});
+
+describe("a Windows coding session on Jcode", () => {
+  it("replaces Jcode's cmd.exe bash with the app's Git Bash custom tool and keeps read, edit, write and swarm", async () => {
+    const dir = scratchDir("jcode-unit-windows-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    const lookUp = boundTool({
+      name: "look_up",
+      label: "Look up",
+      description: "Read a named thing.",
+      parameters: Type.Object({}),
+      run: async () => ({ text: "read" }),
+    });
+    const windowsFactory = createJcodeSessionFactory({
+      home: dir,
+      enabled: () => true,
+      platform: "win32",
+      gitBash: () => "/bin/bash",
+    });
+    try {
+      const spec = {
+        ...crewmateSessionSpec(
+          appPathsFor(join(dir, "app")),
+          { taskId: "INA-9", machineId: LOCAL_MACHINE_ID, cwd: dir, model: MODEL },
+          { backend: "jcode" },
+        ),
+        tools: [lookUp],
+      };
+      const session = await windowsFactory.open(spec);
+      expect(client.created[0]?.tools?.enabled).toEqual([
+        ...JCODE_WINDOWS_CODING_TOOLS,
+        ...JCODE_EXCHANGE_TOOLS,
+      ]);
+      expect(client.created[0]?.tools?.enabled).not.toContain("bash");
+      expect(client.created[0]?.tools?.custom?.map((tool) => tool.name)).toEqual([
+        "look_up",
+        "bash",
+      ]);
+      session.dispose();
+      await session.closed();
     } finally {
       fakeInstance.current = undefined;
     }

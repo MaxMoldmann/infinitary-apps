@@ -69,6 +69,7 @@ import { type FirstmateTaskToolsHost, firstmateTaskTools } from "./firstmateTask
 import { readOpenWork } from "./openWork";
 import { servedTaskTitle } from "./readerData";
 import { startedReply } from "./replyLine";
+import { seatRecordTools } from "./seatRecordTools";
 import { writeStartedLine } from "./startedFromCard";
 import { creditedAsks, takenBackOf, takenBackRefusalText } from "./takeBack";
 import { intoChecker } from "./taskInto";
@@ -670,6 +671,8 @@ export function buildFirstmateTools(
     // The graph (task-system P2): file on request by default or start when ready,
     // edit or drop a record, link records, and query the record.
     ...createTaskTools(firstmateTaskTools(host)),
+    // The first mate's own progress and report rows on a task's timeline.
+    ...seatRecordTools(host),
     // Project discovery stays a host-owned typed operation; CI state rides crew_status.
     createLocateProjectTool(locate),
     ...(scheduler

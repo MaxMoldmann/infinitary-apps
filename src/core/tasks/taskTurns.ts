@@ -441,6 +441,32 @@ export class TaskTurns {
   }
 
   /**
+   * A report row written onto a task's timeline outside a crewmate turn, such
+   * as the first mate recording an exchange answer: the task's outcome, its
+   * declared waits and the feed stay as they were.
+   */
+  noteReportRow(
+    id: string,
+    input: { text: string; summary?: string; actor: TaskEventActor },
+  ): number {
+    const at = this.writer.now();
+    const summary = input.summary?.trim() || reportSummary(input.text) || null;
+    const run = this.writer.write(() => {
+      this.writer.mustGet(id);
+      return this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: input.actor,
+        kind: "report",
+        text: input.text,
+        data: { ...(summary ? { summary } : {}) },
+        feed: false,
+      });
+    });
+    return run();
+  }
+
+  /**
    * A new turn started on the task: whatever its last report declared about
    * whose turn followed it no longer stands (FI3-435). Returns whether there
    * was a declaration to clear, so the caller re-reads the captain gate.

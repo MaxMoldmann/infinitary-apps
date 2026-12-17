@@ -460,6 +460,7 @@ A report's `waits_on` records an existing open task whose close gives what its w
 `start_program` (title, `short_title`, goal, script, `args`, bound; or `program` with a larger `bound` or `stop`) files a program in the crewmate's project, when-ready - never a child - joined to the crewmate's task by a `discovered-from` edge and a `blocks` link from it, which holds the crewmate's merge like every wait and whose close steers the crewmate (`docs/programs.md`, "Starting a program").
 `note_progress` writes one `progress` event on the crewmate's own timeline with `feed = 0`.
 Both register through `CrewmateSpec.onFollowup` / `onProgress`.
+The first mate's own `note_progress` and `report` tools (`src/core/orchestrator/seatRecordTools.ts`) write on the task named by their required `task` parameter as the first mate, with `feed = 0`, leaving the task's outcome, waits and lane unchanged (`docs/jcode-client.md`).
 
 The quiet ledger (FI3-152, direction A) is how the captain hears about those filings without a card.
 Charted's header counts crew-filed rows not yet opened (`captain_opened_at`; opening the record clears it).

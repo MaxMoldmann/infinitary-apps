@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-agent-exchange",
-      "reason": "The Jcode seat and crewmate exchange is admitted only by the unpackaged development switch, so no packaged build exposes Jcode messaging or file-touch notices to a person."
+      "reason": "The Jcode seat and crewmate exchange is admitted only by the unpackaged development switch, so no packaged build exposes Jcode messaging, file-touch notices, the first mate's added note_progress and report task-record tools, or the Jcode coding session's Windows Git Bash tool to a person."
     }
   ]
 }
