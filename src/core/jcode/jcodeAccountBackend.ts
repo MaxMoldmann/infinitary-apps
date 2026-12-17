@@ -15,8 +15,8 @@ import { hostEnv } from "../hostEnv";
 import type { CatalogReader, CatalogReadResult, ServedModel } from "../models/servedModels";
 import {
   acquireJcodeInstance,
-  jcodeBinary,
   type JcodeBinaryLocation,
+  jcodeBinary,
   loadJcodeSdk,
   releaseJcodeInstance,
 } from "./jcodeInstance";
@@ -210,8 +210,7 @@ export class JcodeAccountBackend implements AccountBackend {
         defaultSetApiKey(home, provider, key, options.env, options.binaryLocation));
     this.list =
       options.listModels ??
-      ((home, provider) =>
-        defaultListModels(home, provider, options.env, options.binaryLocation));
+      ((home, provider) => defaultListModels(home, provider, options.env, options.binaryLocation));
   }
 
   private admitted(): boolean {

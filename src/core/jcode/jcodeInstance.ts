@@ -13,7 +13,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { delimiter, dirname, isAbsolute, join } from "node:path";
+import { delimiter, isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
 import { hostEnv } from "../hostEnv";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";

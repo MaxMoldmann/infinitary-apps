@@ -9,11 +9,7 @@ import {
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
-import {
-  type JcodeBinaryLocation,
-  jcodeAdmitted,
-  jcodeDevHome,
-} from "../jcode/jcodeInstance";
+import { type JcodeBinaryLocation, jcodeAdmitted, jcodeDevHome } from "../jcode/jcodeInstance";
 import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
