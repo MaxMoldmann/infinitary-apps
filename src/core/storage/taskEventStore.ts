@@ -859,7 +859,10 @@ export class TaskEventStore {
     return row?.at ?? undefined;
   }
 
-  /** The first event of either kind on the task at or after a moment. */
+  /**
+   * The first event of either kind on the task at or after a moment; a first
+   * mate's seat report row is not a crewmate turn end.
+   */
   firstAtSince(
     taskId: string,
     kinds: readonly [TaskEventKind, TaskEventKind],
@@ -868,7 +871,7 @@ export class TaskEventStore {
     const row = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      "SELECT MIN(at) AS at FROM task_events WHERE task_id = ? AND kind IN (?, ?) AND at >= ?",
+      "SELECT MIN(at) AS at FROM task_events WHERE task_id = ? AND kind IN (?, ?) AND at >= ? AND NOT (kind = 'report' AND actor = 'firstmate')",
     ).get(taskId, ...kinds, since) as { at: number | null } | undefined;
     return row?.at ?? undefined;
   }

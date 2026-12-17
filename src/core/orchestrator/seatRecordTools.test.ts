@@ -107,5 +107,7 @@ describe("the first mate's task-record tools", () => {
       workWait: { observation: "The captain has not read the answer yet." },
     });
     expect(tasks.latestResult(task.id)).toEqual({ at: crewReport.at, value: { answer: 42 } });
+    expect(tasks.turns.firstTurnEndAtSince(task.id, 1_150)).toBeUndefined();
+    expect(tasks.turns.firstTurnEndAtSince(task.id, 1_050)).toBe(crewReport.at);
   });
 });
