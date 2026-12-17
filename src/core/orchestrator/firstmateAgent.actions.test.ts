@@ -64,6 +64,7 @@ describe("FirstmateAgent", () => {
       "link_tasks",
       "locate_project",
       "move_task",
+      "note_progress",
       "open_work",
       "personalize",
       // Every client is served it, since it reads only an answer a tool
@@ -72,6 +73,7 @@ describe("FirstmateAgent", () => {
       "record_knowledge",
       // INF-14711: it says an answer on a live call and reads nothing.
       "say_on_call",
+      "report",
       "settle_task",
       "spawn_crewmate",
       "steer_crewmate",
