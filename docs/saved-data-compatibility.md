@@ -772,7 +772,8 @@ An export this build writes carries the cause on the task's gate, which an older
 
 ## Jcode OpenRouter accounts
 
-An OpenRouter account can be served by Jcode (`docs/jcode-client.md`): its registry row records `backend: "jcode"`, and its own 0700 home is `accounts/openrouter/<id>/` under the app's data, where Jcode's harness stores the pasted API key. The app never reads or parses that credential file; `{ via: "jcode-home", home }` is the binding it hands a session.
+An OpenRouter account can be served by Jcode (`docs/jcode-client.md`): its registry row records `backend: "jcode"`, and its own 0700 home is `accounts/openrouter/<id>/` under the app's data, where Jcode's harness stores the pasted API key.
+The app never reads or parses that credential file; `{ via: "jcode-home", home }` is the binding it hands a session.
 No database migration or saved-data format revision is needed: `AccountRecord.backend` already carries an optional backend id, and the row and folder keep their usual shapes.
 Every packaged build's Jcode backend claims OpenRouter, so older Pi OpenRouter rows (`backend` absent or `"pi"`) stay on disk and are skipped by live reads while it claims the provider; they reappear in an unpackaged checkout without `INFINITARY_JCODE=1`, where the backend is absent.
 An older build that does not know the Jcode backend opens the same registry: it skips a row whose recorded backend is not the provider's current owner, leaving the row, its home and its pasted key untouched, and its own Pi OpenRouter rows work as before.

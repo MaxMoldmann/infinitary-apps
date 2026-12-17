@@ -2,7 +2,8 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Five steps are built and shipped: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates. The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
+Five steps are built and shipped: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates.
+The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
 The question's one-shot session remains out of scope.
 
 ## Admission
@@ -23,14 +24,17 @@ A Mac checkout vendors both chips, because the app ships universal; Linux and Wi
 
 `electron-builder.yml` keeps the platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`) and ships `vendor/jcode` through `extraResources` to `Contents/Resources/jcode`; on Windows and Linux the same inherited rule puts it in the app's `resources/jcode`.
 The universal Mac merge takes each chip's binary as-is (`mac.x64ArchFiles` names `jcode/darwin-arm64` and `jcode/darwin-x64`).
-The runtime is signed by the same code that signs the app: the release signing hook (`scripts/sign-release-mac.mjs`) and the local packaging hook (`scripts/local-codesign.mjs`) walk the bundle deepest-first, so the copied binaries are signed with the app's own identity. No release builder signs them in place of the app's signing material.
+The runtime is signed by the same code that signs the app: the release signing hook (`scripts/sign-release-mac.mjs`) and the local packaging hook (`scripts/local-codesign.mjs`) walk the bundle deepest-first, so the copied binaries are signed with the app's own identity.
+No release builder signs them in place of the app's signing material.
 
-`NOTICE` carries Jcode's MIT license in prose, and `LICENSE` names the bundled runtime; the SDK's own license text ships beside the app's other licenses as `licenses/jcode-LICENSE.md` (`extraResources`, because `files` drops `.md` files from the archive). The shipped binary's upstream, package and commit are named in `NOTICE`.
+`NOTICE` carries Jcode's MIT license in prose, and `LICENSE` names the bundled runtime; the SDK's own license text ships beside the app's other licenses as `licenses/jcode-LICENSE.md` (`extraResources`, because `files` drops `.md` files from the archive).
+The shipped binary's upstream, package and commit are named in `NOTICE`.
 `scripts/check-bundled-jcode.sh` runs from `scripts/verify-app.sh` on every Mac build: it checks both chips' Mach-O slices under `Contents/Resources/jcode/darwin-<arch>/jcode`, runs the host binary under an empty environment and requires a `jcode v` answer, requires the license file, and refuses the platform packages under `app.asar.unpacked`.
 
 `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`) chooses the executable:
 
-- **Packaged**: `Contents/Resources/jcode/<platform>-<arch>/jcode[.exe]`, built from `host.app.packaged` and `host.app.resourcesDir`. A packaged build returns that path even when the file is missing, so a damaged bundle fails its spawn instead of falling back to a `jcode` on the search path; it ignores `INFINITARY_JCODE_BINARY`.
+- **Packaged**: `Contents/Resources/jcode/<platform>-<arch>/jcode[.exe]`, built from `host.app.packaged` and `host.app.resourcesDir`.
+  A packaged build returns that path even when the file is missing, so a damaged bundle fails its spawn instead of falling back to a `jcode` on the search path; it ignores `INFINITARY_JCODE_BINARY`.
 - **Unpackaged checkout**: `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable, else the SDK's `bundledJcodeBinary()` from the installed platform package.
 
 The same location travels to the helper process as `jcodeBinaryLocation`, so work run for a paired computer resolves that computer's bundled copy rather than the SDK's package.
