@@ -1,1 +1,1 @@
-{"entries":[],"exclusions":[{"id":"jcode-on-computers","reason":"The Jcode account path is admitted only by the unpackaged development switch, so no packaged build exposes multi-computer Jcode placement to a person."}]}
+{"entries":[],"exclusions":[{"id":"jcode-on-computers","reason":"Jcode is admitted in packaged builds by jcode-runtime-packaged, whose release note entry covers the packaged Jcode runtime; multi-computer Jcode placement now ships exposed in packaged builds."}]}

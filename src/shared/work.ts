@@ -414,6 +414,11 @@ export const placedEventSchema = z.union([
     }),
     z.object({ type: z.literal("request_started") }),
     inputReadEventSchema,
+    z.object({
+      type: z.literal("crewmate_announcement"),
+      reason: z.string(),
+      notification: z.string(),
+    }),
     z.object({ type: z.literal("continuation_started") }),
     z.object({
       type: z.literal("continuation_ended"),

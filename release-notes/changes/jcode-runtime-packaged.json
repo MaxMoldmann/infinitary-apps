@@ -4,7 +4,7 @@
       "id": "jcode-runtime-packaged",
       "kind": "improvement",
       "title": "OpenRouter connects with an API key",
-      "body": "On Mac and Linux, connecting OpenRouter in Settings now asks for your OpenRouter API key instead of opening a browser sign-in. OpenRouter accounts you connected earlier stay on this computer but are hidden while Infinitary uses the API-key sign-in.",
+      "body": "Connecting OpenRouter in Settings now asks for your OpenRouter API key instead of opening a browser sign-in. OpenRouter accounts you connected earlier stay on this computer but are hidden while Infinitary uses the API-key sign-in. Windows is untested for this change.",
       "area": "subscriptions",
       "picture": {
         "dark": "jcode-runtime-packaged-dark.webp",

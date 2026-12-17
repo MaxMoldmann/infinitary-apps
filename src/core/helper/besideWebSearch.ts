@@ -166,10 +166,7 @@ export function conversationWebSearch(input: {
   // before each of a Claude crewmate's own searches (`web-search-list.md`).
   const choice = async (): Promise<HomeSearchChoice> =>
     (await input.ask("inf:work:web-search-choice", {})) as HomeSearchChoice;
-  const own =
-    input.binding.backend === "jcode"
-      ? undefined
-      : ownSearchRow(input.model?.provider, input.binding.backend);
+  const own = ownSearchRow(input.model?.provider, input.binding.backend);
   const onWebSearch = input.here
     ? besideWebSearch(
         {
