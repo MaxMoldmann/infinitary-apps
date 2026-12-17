@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
-import { TaskService } from "../tasks/taskService";
 import { seedTask } from "../tasks/seedTask";
+import { TaskService } from "../tasks/taskService";
 import type { DeliveryNote } from "./answerDelivery";
 import type { FirstmateTaskToolsHost } from "./firstmateTaskTools";
 import { seatRecordTools } from "./seatRecordTools";
@@ -50,7 +50,9 @@ describe("the first mate's task-record tools", () => {
       data: { summary: "Answered the crewmate and checked both task records." },
     });
     expect(tasks.get(task.id)?.outcome).toBeNull();
-    expect(tasks.listFeedEvents(50).some((event) => event.taskId === task.id && event.kind === "report")).toBe(false);
+    expect(
+      tasks.listFeedEvents(50).some((event) => event.taskId === task.id && event.kind === "report"),
+    ).toBe(false);
     expect(deliveries).toEqual([
       { outcome: "action", kind: "record", tool: "note_progress", ref: task.id },
       { outcome: "action", kind: "record", tool: "report", ref: task.id },

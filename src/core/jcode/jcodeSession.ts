@@ -27,6 +27,7 @@ import {
   StoppedBeforeStartError,
   type ThinkingLevel,
 } from "../session/session";
+import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import {
   acquireJcodeInstance,
   type JcodeInstance,
@@ -36,7 +37,6 @@ import {
   removeJcodeSessionEnv,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
-import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
 import {
   JCODE_CODING_TOOLS,
