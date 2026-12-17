@@ -2,8 +2,8 @@ import { spawn } from "node:child_process";
 import { Type } from "typebox";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { killGroup, NO_GIT_BASH } from "../jobs/jobManager";
-import { hostPlatform } from "../platform";
 import { windowsBash } from "../pi/windowsBash";
+import { hostPlatform } from "../platform";
 import type { TaskShell } from "../session/session";
 import { type BoundTool, boundTool } from "../session/tools";
 import { JCODE_TOOL_DEADLINE_MS } from "./jcodeTools";
@@ -30,6 +30,7 @@ export function jcodeWindowsBashTool(input: {
   shell?: TaskShell;
   findBash?: () => string | undefined;
 }): BoundTool {
+  // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
   return boundTool({
     name: "bash",
     label: "Bash",
@@ -68,6 +69,7 @@ export function jcodeWindowsBashTool(input: {
           });
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
           resolve({ text: `exit 127\n${message}` });
           return;
         }
@@ -81,22 +83,23 @@ export function jcodeWindowsBashTool(input: {
         child.stdout?.on("data", append);
         child.stderr?.on("data", append);
         child.on("error", (error) => {
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
           finish(`exit 127\n${error.message}`);
         });
         child.on("close", (code, signal) => {
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
           const status =
-            code !== null
-              ? `exit ${code}`
-              : `exit by signal${signal ? ` ${signal}` : ""}`;
-          const body = output || "(no output)";
-          const tail = truncated ? "\n... (earlier output truncated)" : "";
+            code !== null ? `exit ${code}` : `exit by signal${signal ? ` ${signal}` : ""}`;
+          const body = output || "(no output)"; // i18n-exempt: tool answer text, served to the model
+          const tail = truncated ? "\n... (earlier output truncated)" : ""; // i18n-exempt: tool answer text, served to the model
           finish(`${status}\n${body}${tail}`);
         });
         timer = setTimeout(() => {
           killGroup({ child, windows }, "SIGKILL");
           child.stdout?.destroy();
           child.stderr?.destroy();
-          const body = output || "(no output)";
+          const body = output || "(no output)"; // i18n-exempt: tool answer text, served to the model
+          // i18n-exempt: a tool description and its answers are served to the model, never shown to a person
           finish(
             `exit 124 (stopped after ${JCODE_WINDOWS_BASH_TIMEOUT_MS / 1000} seconds)\n${body}${truncated ? "\n... (earlier output truncated)" : ""}`,
           );
