@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-openrouter-account",
-      "reason": "The Jcode account path is admitted only by the unpackaged development switch, so no packaged build exposes it to a person."
+      "reason": "Jcode is admitted in packaged builds by jcode-runtime-packaged, whose release note entry covers the packaged Jcode runtime; the Jcode OpenRouter account path now ships exposed in packaged builds."
     }
   ]
 }

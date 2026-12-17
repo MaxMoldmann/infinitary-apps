@@ -168500,6 +168500,26 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "crewmate_announcement"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "notification": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "reason",
+                                "notification"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "continuation_started"
                                 }
                               },

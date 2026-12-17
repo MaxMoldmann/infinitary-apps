@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
+import { placedEventSchema } from "@shared/work";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -961,6 +962,7 @@ describe("a Jcode message wake", () => {
           notification: "DM from calf: review the diff",
         }),
       );
+      expect(placedEventSchema.parse(events.at(-1))).toEqual(events.at(-1));
       expect(client.sent).toBe(0);
       session.dispose();
       await session.closed();

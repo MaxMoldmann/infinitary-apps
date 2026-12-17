@@ -592,9 +592,7 @@ function servedCrewmateSpec(
           ? spec.search
           : spec.noAppSearch && binding.backend === "pi"
             ? null
-            : binding.backend === "jcode"
-              ? null
-              : crewSearchFor(spec.model?.provider, binding.backend),
+            : crewSearchFor(spec.model?.provider, binding.backend),
       spec.ownBranch,
       spec.noRepositorySkills,
       spec.fenced ? undefined : spec.approvalMode,
