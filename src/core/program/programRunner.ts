@@ -426,7 +426,7 @@ class RunningProgram {
   private answered(part: TaskRecord): boolean {
     const last = this.host.tasks
       .timeline(part.id)
-      .filter((event) => event.kind === "report")
+      .filter((event) => event.kind === "report" && event.actor !== "firstmate")
       .at(-1)?.data;
     if (!last || last.checkBack !== undefined) return false;
     if (part.shape?.result_schema) return last.result !== undefined;
