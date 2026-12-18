@@ -287,11 +287,12 @@ export async function deleteJcodeSessions(
   homes: readonly string[],
   ids: readonly string[],
   options?: { waitForIdleMs?: number; requireIdle?: boolean },
-): Promise<{ files: number; rows: number }> {
+): Promise<{ files: number; rows: number; complete: boolean }> {
   const wanted = ids.filter((id) => SESSION_ID.test(id));
-  if (wanted.length === 0) return { files: 0, rows: 0 };
+  if (wanted.length === 0) return { files: 0, rows: 0, complete: true };
   let files = 0;
   let rows = 0;
+  let complete = true;
   for (const home of homes) {
     if (options?.waitForIdleMs && jcodeHomeInUse(home)) {
       const deadline = Date.now() + options.waitForIdleMs;
@@ -299,7 +300,10 @@ export async function deleteJcodeSessions(
         await new Promise((resolve) => setTimeout(resolve, 25));
       }
     }
-    if (options?.requireIdle && jcodeHomeInUse(home)) continue;
+    if (options?.requireIdle && jcodeHomeInUse(home)) {
+      complete = false;
+      continue;
+    }
     for (const id of wanted) {
       for (const name of [`${id}.json`, `${id}.bak`]) {
         const file = join(home, "sessions", name);
@@ -314,9 +318,10 @@ export async function deleteJcodeSessions(
     let db: Database.Database | undefined;
     try {
       db = openMetadata(metadata, true);
-      if (!db) continue;
-      const columns = titleColumns(db);
-      if (columns.length === 0) continue;
+      if (!db) {
+        complete = false;
+        continue;
+      }
       const placeholders = wanted.map(() => "?").join(", ");
       // i18n-exempt: SQLite metadata count
       const count = db
@@ -326,9 +331,13 @@ export async function deleteJcodeSessions(
         .get(...wanted) as { count: number };
       db.close();
       db = undefined;
-      if (count.count > 0 && applyMetadata(metadata, [], wanted)) rows += count.count;
+      if (count.count > 0) {
+        if (applyMetadata(metadata, [], wanted)) rows += count.count;
+        else complete = false;
+      }
     } catch {
-      // A locked or unreadable metadata database keeps its rows; the next purge retries this home.
+      // A locked or unreadable metadata database keeps its rows; a later pass or removal retries this home.
+      complete = false;
     } finally {
       try {
         db?.close();
@@ -337,5 +346,5 @@ export async function deleteJcodeSessions(
       }
     }
   }
-  return { files, rows };
+  return { files, rows, complete };
 }

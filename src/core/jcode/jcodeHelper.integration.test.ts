@@ -212,7 +212,7 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
   }
 }, 120_000);
 
-it("releases idle Jcode conversations for an outside-data scrub and waits for an idle home to remove a task", async () => {
+async function startJcodeRetentionHost() {
   const api = await startJcodeStub();
   const root = scratchDir("infinitary-jcode-helper-retention-");
   const accounts = await startComputerAccounts({
@@ -228,6 +228,11 @@ it("releases idle Jcode conversations for an outside-data scrub and waits for an
     },
   });
   let host: SessionHost | undefined;
+  const close = async () => {
+    await host?.close();
+    accounts.close();
+    await api.close();
+  };
   try {
     const account = await accounts.vault.add(OPENROUTER_PROVIDER_ID, "api_key", PROMPT);
     const binding = accounts.vault.binding(account.id);
@@ -235,7 +240,7 @@ it("releases idle Jcode conversations for an outside-data scrub and waits for an
     writeFileSync(join(binding.home, "config.toml"), stubConfig(api.url));
     const plantHome = join(root, "plant-home");
     const tasks = new PlacedTasks(root);
-    const copiedTasks = new Set(["task-a", "task-b"]);
+    const copiedTasks = new Set<string>();
     const copies = {
       has: (task: string) => copiedTasks.has(task),
       leftover: () => false,
@@ -272,8 +277,21 @@ it("releases idle Jcode conversations for an outside-data scrub and waits for an
       instructions: "Check the log.",
       tools: [],
     };
-    const open = (orderId: string, task: string) =>
-      sessionHost.answer("inf:session:open", [{ orderId, task, spec }]);
+    const open = async (orderId: string, task: string) => {
+      copiedTasks.add(task);
+      return sessionHost.answer("inf:session:open", [{ orderId, task, spec }]);
+    };
+    return { api, binding, plantHome, tasks, copiedTasks, events, sessionHost, spec, open, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+it("releases idle Jcode conversations for an outside-data scrub and waits for an idle home to remove a task", async () => {
+  const h = await startJcodeRetentionHost();
+  try {
+    const { api, binding, plantHome, tasks, copiedTasks, sessionHost, open } = h;
     const openedA = (await open("open-a", "task-a")) as {
       state?: { resume?: string };
     };
@@ -317,12 +335,20 @@ it("releases idle Jcode conversations for an outside-data scrub and waits for an
     expect(scrubbedFile).not.toContain("SECRET_WORDS");
     expect(scrubbedFile).toContain("[removed]");
 
+    // The home's next prompt for task-b reaches the conversation released above,
+    // without an open first: releasing it detached it and must keep it resumable.
+    api.answer({ text: "Continued after the scrub." });
+    await sessionHost.answer("inf:session:prompt", [
+      { orderId: "prompt-b", task: "task-b", text: "Continue after the scrub." },
+    ]);
+    await expect
+      .poll(() => tasks.outbox("task-b", 0).some(({ event }) => event.type === "turn_ended"))
+      .toBe(true);
+
     await sessionHost.answer("inf:session:close", [
       { orderId: "close-a", task: "task-a", startedAt: 1 },
     ]);
     copiedTasks.delete("task-a");
-    const other = await open("open-b-again", "task-b");
-    expect(other).toMatchObject({ state: { backend: "jcode" } });
     const removing = sessionHost.answer("inf:session:remove", [
       { orderId: "remove-a", task: "task-a" },
     ]);
@@ -334,9 +360,59 @@ it("releases idle Jcode conversations for an outside-data scrub and waits for an
     expect(await removing).toEqual({ ok: true });
     expect(existsSync(nativeA)).toBe(false);
   } finally {
-    await host?.close();
-    accounts.close();
-    await api.close();
+    await h.close();
+  }
+}, 120_000);
+
+it("keeps a closed task's folder when its Jcode home stays in use past the removal wait", async () => {
+  const h = await startJcodeRetentionHost();
+  try {
+    const { api, binding, tasks, copiedTasks, sessionHost, open } = h;
+    const openedA = (await open("open-a", "task-a")) as {
+      state?: { resume?: string };
+    };
+    const token = openedA.state?.resume;
+    if (!token?.startsWith("jcode:")) throw new Error("Task A holds no Jcode session.");
+    const nativeA = join(binding.home, "sessions", `${token.slice("jcode:".length)}.json`);
+    await open("open-b", "task-b");
+    api.answer({ text: "Ready." });
+    await sessionHost.answer("inf:session:prompt", [
+      { orderId: "prompt-a", task: "task-a", text: "Read the log." },
+    ]);
+    await expect
+      .poll(() => tasks.outbox("task-a", 0).some(({ event }) => event.type === "turn_ended"))
+      .toBe(true);
+    await expect.poll(() => existsSync(nativeA), { timeout: 20_000 }).toBe(true);
+    api.answer({ text: "Holding the home." });
+    await sessionHost.answer("inf:session:prompt", [
+      { orderId: "prompt-b", task: "task-b", text: "Hold the home." },
+    ]);
+    await expect
+      .poll(() => tasks.outbox("task-b", 0).some(({ event }) => event.type === "turn_ended"))
+      .toBe(true);
+    await sessionHost.answer("inf:session:close", [
+      { orderId: "close-a", task: "task-a", startedAt: 1 },
+    ]);
+    copiedTasks.delete("task-a");
+
+    await expect(
+      sessionHost.answer("inf:session:remove", [{ orderId: "remove-a", task: "task-a" }]),
+    ).rejects.toThrow("Jcode home is still in use");
+    expect(tasks.has("task-a")).toBe(true);
+    expect(existsSync(nativeA)).toBe(true);
+
+    await sessionHost.answer("inf:session:detach", [
+      { orderId: "detach-b", task: "task-b", idle: true },
+    ]);
+    expect(
+      await sessionHost.answer("inf:session:remove", [
+        { orderId: "remove-a-again", task: "task-a" },
+      ]),
+    ).toEqual({ ok: true });
+    expect(tasks.has("task-a")).toBe(false);
+    expect(existsSync(nativeA)).toBe(false);
+  } finally {
+    await h.close();
   }
 }, 120_000);
 

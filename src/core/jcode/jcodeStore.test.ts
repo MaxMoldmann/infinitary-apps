@@ -69,7 +69,14 @@ function nativeSession(home: string, id: string, words: string): void {
   writeFileSync(join(dir, `${id}.bak`), body);
 }
 
-async function world() {
+async function world(
+  hooks: {
+    releaseJcodeIdle?: (state: {
+      busy: { value: boolean };
+      held: { value: boolean };
+    }) => Promise<void>;
+  } = {},
+) {
   const root = scratchDir("jcode-store-");
   const home = join(root, "jcode-home");
   const paths = appPathsFor(join(root, "userData"));
@@ -90,6 +97,7 @@ async function world() {
   reads.note("t1", OLD);
   const busy = { value: false };
   const held = { value: false };
+  const releaseJcodeIdle = hooks.releaseJcodeIdle;
   const saved = new SavedOutsideData({
     paths,
     reads,
@@ -101,6 +109,7 @@ async function world() {
     firstmateClaudeSessions: () => [],
     jcodeHomes: () => [home],
     firstmateJcodeSessions: () => [`jcode:${SEAT}`],
+    releaseJcodeIdle: releaseJcodeIdle ? () => releaseJcodeIdle({ busy, held }) : undefined,
     conversations: {
       busy: () => busy.value,
       release: async () => true,
@@ -187,6 +196,30 @@ describe("Jcode's native session store in retention", () => {
       expect(readFileSync(file).toString("utf8")).not.toContain("SECRET_WORDS");
     }
   });
+
+  it.each(["busy", "held"] as const)(
+    "waits when a reader becomes %s while idle Jcode conversations are released",
+    async (kind) => {
+      let releaseOnce = true;
+      const w = await world({
+        releaseJcodeIdle: async (state) => {
+          if (!releaseOnce) return;
+          releaseOnce = false;
+          state[kind].value = true;
+        },
+      });
+      nativeSession(w.home, ALPHA, fencedAnswer("SECRET_WORDS", fenceAt(OLD)));
+      const file = join(w.home, "sessions", `${ALPHA}.json`);
+
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toContain("SECRET_WORDS");
+
+      w[kind].value = false;
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).not.toContain("SECRET_WORDS");
+      expect(readFileSync(file, "utf8")).toContain(NOTE);
+    },
+  );
 
   it("deletes the task's and seat's native sessions on purge, keeping other sessions", async () => {
     const w = await world();

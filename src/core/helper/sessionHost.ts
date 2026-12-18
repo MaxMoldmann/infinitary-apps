@@ -1217,12 +1217,12 @@ export class SessionHost {
     };
   }
 
-  /** Let go of every other idle Jcode conversation, so a shared home can be written. */
+  /** Detach every other idle Jcode conversation, so a shared home can be written. */
   private async releaseIdleJcode(): Promise<void> {
     for (const held of this.held.values()) {
       if (held.backend !== "jcode" || !held.session) continue;
       if (conversationWorking(this.facts(held))) continue;
-      await this.releaseConversation(held);
+      await held.session.detach();
     }
   }
 
@@ -1411,6 +1411,26 @@ export class SessionHost {
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      let deleted = false;
+      try {
+        deleted = (
+          await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+            waitForIdleMs: 10_000,
+            requireIdle: true,
+          })
+        ).complete;
+      } catch (error: unknown) {
+        // i18n-exempt: helper log
+        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`);
+      }
+      if (!deleted)
+        throw new Error(
+          "This task's Jcode home is still in use, so its native sessions were not removed here yet.",
+        );
+    }
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];
@@ -1420,17 +1440,6 @@ export class SessionHost {
     // none makes it again; the held stays until then, so an order meanwhile
     // finds it removed instead of loading the folder again.
     await tasks.forgetOutbox(held.task);
-    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
-    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
-    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
-      await deleteJcodeSessions(jcodeHomes, jcodeIds, {
-        waitForIdleMs: 10_000,
-        requireIdle: true,
-      }).catch((error: unknown) =>
-        // i18n-exempt: helper log
-        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`),
-      );
-    }
     tasks.remove(held.task);
     this.held.delete(held.task);
   }
