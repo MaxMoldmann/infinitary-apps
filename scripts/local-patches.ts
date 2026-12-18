@@ -292,21 +292,37 @@ async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: Apply
       continue;
     }
     deps.say(`Applying ${item.name}.`);
+    let remembered = false;
     try {
       await deps.git(["am", "-3", "--quiet", path.patch]);
-    } catch {
-      const files = await conflictFiles(deps, item.files);
-      deps.say(`${item.name} did not apply: ${files.join(", ") || "a file it touches"}.`);
-      deps.say(`It is there to ${item.intent}.`);
-      deps.say(
-        options.rollbackOnConflict
-          ? "This copy goes back to what it ran."
-          : `Resolve the conflict, stage it, then run pnpm local:patches continue; pnpm local:patches abort puts the copy back as it was.`,
-      );
-      return stop(
-        { ok: false, reason: "conflict", message: `${item.name} did not apply`, name: item.name, files, intent: item.intent },
-        options.rollbackOnConflict,
-      );
+    } catch (error) {
+      // A conflict git has resolved before is staged by rerere, and git am
+      // still stops. Carry it the way a person's continue would, so an
+      // update the app starts needs no hand for a conflict already settled.
+      const staged = /using previous resolution/i.test(String(error));
+      if (staged && (await quiet(deps, ["diff", "--name-only", "--diff-filter=U"])) === "") {
+        try {
+          await deps.git(["am", "--continue"], "");
+          remembered = true;
+          deps.say(`${item.name} came across on a resolution git remembered.`);
+        } catch {
+          // The stop below names the item and its files, as before.
+        }
+      }
+      if (!remembered) {
+        const files = await conflictFiles(deps, item.files);
+        deps.say(`${item.name} did not apply: ${files.join(", ") || "a file it touches"}.`);
+        deps.say(`It is there to ${item.intent}.`);
+        deps.say(
+          options.rollbackOnConflict
+            ? "This copy goes back to what it ran."
+            : `Resolve the conflict, stage it, then run pnpm local:patches continue; pnpm local:patches abort puts the copy back as it was.`,
+        );
+        return stop(
+          { ok: false, reason: "conflict", message: `${item.name} did not apply`, name: item.name, files, intent: item.intent },
+          options.rollbackOnConflict,
+        );
+      }
     }
     applied.push(item.name);
     if (item.packages) {
@@ -774,7 +790,9 @@ export function runShell(command: string, root: string): Promise<number> {
 
 /** Git in the copy, as the tool's command line runs it. */
 export function execGit(root: string): (args: string[], input?: string) => Promise<string> {
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_EDITOR: "true" };
+  // LC_ALL keeps git's words, above all rerere's "using previous resolution", the same
+  // whichever language the person reads.
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", GIT_EDITOR: "true", LC_ALL: "C" };
   return (args, input) =>
     input === undefined
       ? new Promise((done, fail) =>
