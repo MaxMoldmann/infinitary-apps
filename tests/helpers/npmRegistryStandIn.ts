@@ -1,6 +1,6 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { delimiter, dirname, join } from "node:path";
 import { expect } from "vitest";
@@ -138,7 +138,19 @@ export function pnpmInstall(
     JSON.stringify({ name: "project", version: "1.0.0", packageManager: ownPnpm, ...manifest }),
   );
   const outside = Object.entries(hostEnv()).filter(([name]) => !/^(npm|pnpm)_config_/i.test(name));
-  const child = spawn("pnpm", [...args, "--reporter=append-only"], {
+  // The pnpm running the tests is the pinned one: a standalone pnpm that
+  // manages versions resolves the pin from the stand-in registry instead.
+  const execPath = process.env.npm_execpath;
+  const pnpm =
+    process.env.npm_config_user_agent?.startsWith("pnpm/") === true &&
+    execPath !== undefined &&
+    existsSync(execPath)
+      ? execPath
+      : "pnpm";
+  const command = /\.[cm]?js$/.test(pnpm)
+    ? { file: process.execPath, args: [pnpm, ...args] }
+    : { file: pnpm, args: [...args] };
+  const child = spawn(command.file, [...command.args, "--reporter=append-only"], {
     cwd: project,
     env: {
       ...Object.fromEntries(outside),

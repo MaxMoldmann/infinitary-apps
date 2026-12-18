@@ -170,6 +170,35 @@ async function fetchGit(spec: string, workDir: string, dest: string): Promise<Fe
   };
 }
 
+export type NpmPackEntry = {
+  name?: unknown;
+  version?: unknown;
+  filename?: unknown;
+  integrity?: unknown;
+};
+
+/**
+ * The one package entry `npm pack --json` reported: npm 12 prints an object
+ * keyed by package name, where npm 11 and older printed a one-element array.
+ */
+export function npmPackEntry(stdout: string): NpmPackEntry | undefined {
+  const start = stdout.search(/[[{]/);
+  if (start < 0) return undefined;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stdout.slice(start));
+  } catch {
+    return undefined;
+  }
+  const entries: unknown[] = Array.isArray(parsed)
+    ? parsed
+    : parsed !== null && typeof parsed === "object"
+      ? Object.values(parsed)
+      : [];
+  const [entry] = entries;
+  return entry !== null && typeof entry === "object" ? (entry as NpmPackEntry) : undefined;
+}
+
 async function fetchNpm(
   spec: string,
   workDir: string,
@@ -204,15 +233,7 @@ async function fetchNpm(
   } catch (error) {
     throw new PluginSourceError(`Could not fetch ${spec}: ${firstLine(error)}`);
   }
-  const json = stdout.slice(stdout.indexOf("["));
-  let entry:
-    | { name?: unknown; version?: unknown; filename?: unknown; integrity?: unknown }
-    | undefined;
-  try {
-    [entry] = JSON.parse(json) as NonNullable<typeof entry>[];
-  } catch {
-    throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);
-  }
+  const entry = npmPackEntry(stdout);
   const { name, version, filename, integrity } = entry ?? {};
   if (typeof name !== "string" || typeof version !== "string" || typeof filename !== "string") {
     throw new PluginSourceError(`Could not read what npm fetched for ${spec}.`);

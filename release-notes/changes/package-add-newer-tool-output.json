@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "package-add-newer-tool-output",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Adding a panel or runbook from a package works with newer npm versions",
+      "body": "When npm reports what it packed for a panel or runbook in its newer output shape, the app now reads it, so adding from a package works and pins its name, version and contents as before. Before, the app said it could not read what was fetched and added nothing.",
+      "noPicture": "No screen changes: an add from a package that failed now succeeds.",
+      "noDocsSite": "The docs site's Panels and Runbooks pages do not cover adding from a package source, so no page changes.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
