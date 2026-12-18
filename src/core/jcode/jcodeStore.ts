@@ -322,6 +322,11 @@ export async function deleteJcodeSessions(
         complete = false;
         continue;
       }
+      // i18n-exempt: SQLite schema query
+      const table = db
+        .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")
+        .get(METADATA_TABLE);
+      if (!table) continue;
       const placeholders = wanted.map(() => "?").join(", ");
       // i18n-exempt: SQLite metadata count
       const count = db
