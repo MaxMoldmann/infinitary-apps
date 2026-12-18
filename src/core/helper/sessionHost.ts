@@ -1217,7 +1217,10 @@ export class SessionHost {
         : undefined;
     if (session) await this.releaseConversation(held);
     const jcodeDue = metadata.length > 0 || due.some((found) => jcodeFiles.includes(found.file));
-    if (jcodeDue && jcodeHomes.some(jcodeHomeInUse)) return { status: "waiting", files: [] };
+    if (jcodeDue) {
+      await this.releaseIdleJcode();
+      if (jcodeHomes.some(jcodeHomeInUse)) return { status: "waiting", files: [] };
+    }
     const { changed, replaced } = rewriteSessionRecords(folders.sessions, due, rule, asked.legacy);
     let total = replaced;
     for (const found of metadata) total += rewriteJcodeMetadata(found, rule);
@@ -1262,6 +1265,15 @@ export class SessionHost {
       streaming: held.session?.isStreaming() === true,
       clientTasks: this.jobEnds.clientTasks(held.task).size,
     };
+  }
+
+  /** Let go of every other idle Jcode conversation, so a shared home can be written. */
+  private async releaseIdleJcode(): Promise<void> {
+    for (const held of this.held.values()) {
+      if (held.backend !== "jcode" || !held.session) continue;
+      if (conversationWorking(this.facts(held))) continue;
+      await this.releaseConversation(held);
+    }
   }
 
   private async releaseConversation(held: Held): Promise<void> {
@@ -1511,7 +1523,10 @@ export class SessionHost {
     const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
     const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
     if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
-      await deleteJcodeSessions(jcodeHomes, jcodeIds).catch((error: unknown) =>
+      await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+        waitForIdleMs: 10_000,
+        requireIdle: true,
+      }).catch((error: unknown) =>
         // i18n-exempt: helper log
         this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`),
       );

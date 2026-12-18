@@ -1033,6 +1033,15 @@ export class FirstmateAgent {
   }
 
   /**
+   * Let go of the rolling seat when it holds an idle Jcode session, so
+   * retention can write the shared home.
+   */
+  async releaseJcodeIdle(): Promise<void> {
+    if (this.seat.session?.resume()?.backend !== "jcode") return;
+    await this.releaseConversation();
+  }
+
+  /**
    * Let go of the rolling session between turns, so a pass can write its
    * files again whole; the next turn re-opens them. False while busy.
    */

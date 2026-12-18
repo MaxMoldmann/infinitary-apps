@@ -44,8 +44,9 @@ import { FIRSTMATE_READER, type OutsideReads } from "./outsideReads";
  * (`@shared/outsideData`) and note which conversation received it, and when
  * (`OutsideReads`). This pass puts a short note where those words were, in
  * the files that conversation is saved in - the session the app keeps, its
- * copy of a Claude session, and the Claude client's own transcript with the
- * outputs it saved beside it - and in the rules' runs that carried them.
+ * copy of a Claude session, the Claude client's own transcript with the
+ * outputs it saved beside it, and Jcode's native session files and recent
+ * session metadata in its homes - and in the rules' runs that carried them.
  * Every file and every other line stays; the captain's D2 keeps sessions,
  * and their answer on INF-952 chose replacing a passage over removing one.
  * A crewmate's conversation on a computer that runs work is replaced there,
@@ -96,6 +97,8 @@ export type SavedOutsideDataOptions = {
   jcodeHomes?: () => readonly string[];
   /** The first mate's Jcode session ids, the current one before its record copy included. */
   firstmateJcodeSessions?: () => readonly string[];
+  /** Let go of idle Jcode conversations, so the homes their daemons hold can be written. */
+  releaseJcodeIdle?: () => Promise<void>;
   /** The live conversations' owners: the supervisor's crewmates and the first mate. */
   conversations: {
     /** In a turn, or opening: its files are left for a later sweep, unread. */
@@ -365,7 +368,10 @@ export class SavedOutsideData {
       if (this.options.conversations.held(reader)) return "waiting";
       const jcodeDue =
         metadata.length > 0 || dueFiles.some((found) => jcodeFiles.includes(found.file));
-      if (jcodeDue && jcodeHomes.some(jcodeHomeInUse)) return "waiting";
+      if (jcodeDue) {
+        await this.options.releaseJcodeIdle?.();
+        if (jcodeHomes.some(jcodeHomeInUse)) return "waiting";
+      }
       for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);
       for (const found of metadata) changed += rewriteJcodeMetadata(found, rule);
     }

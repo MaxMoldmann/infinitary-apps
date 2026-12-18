@@ -1,6 +1,7 @@
-import { chmodSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
+import { fencedAnswer } from "@shared/outsideData";
 import { type PlacedEventRecord, type PlacedSpec, workRequests } from "@shared/work";
 import { WORK_SAVE_ORDER } from "@shared/workUpdate";
 import { expect, it } from "vitest";
@@ -12,6 +13,7 @@ import type { HeldForges } from "../helper/forges";
 import { PlacedTasks } from "../helper/placedTasks";
 import { SessionHost } from "../helper/sessionHost";
 import { SignInHost } from "../helper/signIns";
+import type { WorkingCopies } from "../helper/workingCopies";
 import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { JCODE_PROVIDER_ID } from "./jcodeAccountBackend";
 import { JCODE_ON_COMPUTERS } from "./placedContract";
@@ -78,6 +80,7 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     const binding = accounts.vault.binding(account.id);
     if (binding.via !== "jcode-home") throw new Error("The account has no Jcode home.");
     writeFileSync(join(binding.home, "config.toml"), stubConfig(api.url));
+    const plantHome = join(root, "plant-home");
 
     expect(accounts.jcodeSessions?.backend).toBe("jcode");
     expect(accounts.jcodeOwns?.(OPENROUTER_PROVIDER_ID)).toBe(true);
@@ -202,6 +205,134 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
       .toHaveLength(1);
     expect(events.map(({ seq }) => seq)).toEqual(events.map((_, index) => index + 1));
     expect(incompatible).toEqual([]);
+  } finally {
+    await host?.close();
+    accounts.close();
+    await api.close();
+  }
+}, 120_000);
+
+it("releases idle Jcode conversations for an outside-data scrub and waits for an idle home to remove a task", async () => {
+  const api = await startJcodeStub();
+  const root = scratchDir("infinitary-jcode-helper-retention-");
+  const accounts = await startComputerAccounts({
+    dataDir: root,
+    clock: false,
+    onAllowance: () => {},
+    claude: { available: () => false },
+    jcode: {
+      enabled: () => true,
+      binary: () => authCli(root),
+      setApiKey: async () => {},
+      listModels: async () => ["stub-1"],
+    },
+  });
+  let host: SessionHost | undefined;
+  try {
+    const account = await accounts.vault.add(OPENROUTER_PROVIDER_ID, "api_key", PROMPT);
+    const binding = accounts.vault.binding(account.id);
+    if (binding.via !== "jcode-home") throw new Error("The account has no Jcode home.");
+    writeFileSync(join(binding.home, "config.toml"), stubConfig(api.url));
+    const plantHome = join(root, "plant-home");
+    const tasks = new PlacedTasks(root);
+    const copiedTasks = new Set(["task-a", "task-b"]);
+    const copies = {
+      has: (task: string) => copiedTasks.has(task),
+      leftover: () => false,
+      list: () => [...copiedTasks],
+      leftovers: () => [],
+      worktreesDir: join(root, "worktrees"),
+    } as unknown as WorkingCopies;
+    const events: PlacedEventRecord[] = [];
+    const sessionHost = new SessionHost({
+      tasks,
+      copies,
+      homeChanges: () => [JCODE_ON_COMPUTERS],
+      factories: { jcode: accounts.jcodeSessions },
+      bind: (placed) => bindHere(placed, accounts),
+      accounts: ownAccounts(
+        async () => accounts,
+        () => {},
+      ),
+      jcodeHomes: async () => [binding.home, plantHome],
+      ask: async (channel, args) => {
+        if (channel !== "inf:work:events") throw new Error(`Unexpected helper request: ${channel}`);
+        const [{ events: batch }] = workRequests["inf:work:events"].request.parse(args);
+        events.push(...batch);
+        const last = batch.at(-1)?.seq ?? 0;
+        return { kept: last, through: last };
+      },
+      log: () => {},
+    });
+    host = sessionHost;
+    const spec: PlacedSpec = {
+      binding: { backend: "jcode", accountId: account.id, provider: OPENROUTER_PROVIDER_ID },
+      model: MODEL,
+      thinking: { level: "medium" },
+      instructions: "Check the log.",
+      tools: [],
+    };
+    const open = (orderId: string, task: string) =>
+      sessionHost.answer("inf:session:open", [{ orderId, task, spec }]);
+    const openedA = (await open("open-a", "task-a")) as {
+      state?: { resume?: string };
+    };
+    const token = openedA.state?.resume;
+    if (!token?.startsWith("jcode:")) throw new Error("Task A holds no Jcode session.");
+    const idA = token.slice("jcode:".length);
+    await open("open-b", "task-b");
+    api.answer({ text: "Done." });
+    await sessionHost.answer("inf:session:prompt", [
+      { orderId: "prompt-a", task: "task-a", text: "Read the log." },
+    ]);
+    await expect
+      .poll(() => tasks.outbox("task-a", 0).some(({ event }) => event.type === "turn_ended"))
+      .toBe(true);
+    const nativeA = join(binding.home, "sessions", `${idA}.json`);
+    await expect.poll(() => existsSync(nativeA), { timeout: 20_000 }).toBe(true);
+    const fence = { label: "google-data", value: "0123456789abcdef", at: 1 };
+    mkdirSync(join(plantHome, "sessions"), { recursive: true });
+    const planted = join(plantHome, "sessions", `${idA}.json`);
+    writeFileSync(
+      planted,
+      JSON.stringify({
+        id: idA,
+        messages: [
+          { role: "user", content: [{ type: "text", text: fencedAnswer("SECRET_WORDS", fence) }] },
+        ],
+      }),
+    );
+
+    const scrubbed = await sessionHost.answer("inf:session:delete-outside", [
+      {
+        orderId: "outside-a",
+        task: "task-a",
+        kinds: [{ label: "google-data", until: 2, note: "[removed]" }],
+        legacy: [],
+        holdReopen: true,
+      },
+    ]);
+    expect(scrubbed).toMatchObject({ status: "changed", reopen: true });
+    const scrubbedFile = readFileSync(planted, "utf8");
+    expect(scrubbedFile).not.toContain("SECRET_WORDS");
+    expect(scrubbedFile).toContain("[removed]");
+
+    await sessionHost.answer("inf:session:close", [
+      { orderId: "close-a", task: "task-a", startedAt: 1 },
+    ]);
+    copiedTasks.delete("task-a");
+    const other = await open("open-b-again", "task-b");
+    expect(other).toMatchObject({ state: { backend: "jcode" } });
+    const removing = sessionHost.answer("inf:session:remove", [
+      { orderId: "remove-a", task: "task-a" },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(existsSync(nativeA)).toBe(true);
+    await sessionHost.answer("inf:session:detach", [
+      { orderId: "detach-b", task: "task-b", idle: true },
+    ]);
+    expect(await removing).toEqual({ ok: true });
+    expect(existsSync(nativeA)).toBe(false);
   } finally {
     await host?.close();
     accounts.close();
