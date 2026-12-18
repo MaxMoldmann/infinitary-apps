@@ -12,7 +12,7 @@ import { appPathsFor, crewmateSessionsDir } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { jcodeSessionFiles, jcodeSessionIdsFor } from "./jcodeStore";
+import { deleteJcodeSessions, jcodeSessionFiles, jcodeSessionIdsFor } from "./jcodeStore";
 
 const DAY = 24 * 60 * 60 * 1000;
 const OLD = Date.parse("2026-08-01T12:00:00.000Z");
@@ -250,5 +250,22 @@ describe("Jcode's native session store in retention", () => {
       .all() as { session_id: string }[];
     expect(idsLeft.map((row) => row.session_id)).toEqual([BETA]);
     metadata.close();
+  });
+
+  it("counts a metadata database without recent_sessions as cleared on delete", async () => {
+    const root = scratchDir("jcode-delete-schema-");
+    const home = join(root, "jcode-home");
+    nativeSession(home, ALPHA, "alpha words");
+    const db = new Database(join(home, "session-metadata-v1.sqlite3"));
+    db.exec("CREATE TABLE other (id TEXT PRIMARY KEY)");
+    db.close();
+
+    expect(await deleteJcodeSessions([home], [ALPHA])).toEqual({
+      files: 2,
+      rows: 0,
+      complete: true,
+    });
+    expect(existsSync(join(home, "sessions", `${ALPHA}.json`))).toBe(false);
+    expect(existsSync(join(home, "sessions", `${ALPHA}.bak`))).toBe(false);
   });
 });
