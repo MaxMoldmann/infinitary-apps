@@ -364,12 +364,15 @@ export class SavedOutsideData {
     let changed = records;
     if (dueFiles.length > 0 || metadata.length > 0) {
       if (!(await this.options.conversations.release(reader))) return "waiting";
-      // From here to the last rename nothing yields, so no turn opens these files between them.
+      // From here only the Jcode release below yields; it checks busy and held
+      // again before the rewrites, so no turn opens these files between them.
       if (this.options.conversations.held(reader)) return "waiting";
       const jcodeDue =
         metadata.length > 0 || dueFiles.some((found) => jcodeFiles.includes(found.file));
       if (jcodeDue) {
         await this.options.releaseJcodeIdle?.();
+        if (this.options.conversations.busy(reader) || this.options.conversations.held(reader))
+          return "waiting";
         if (jcodeHomes.some(jcodeHomeInUse)) return "waiting";
       }
       for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);

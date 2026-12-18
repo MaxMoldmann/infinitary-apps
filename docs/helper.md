@@ -1018,7 +1018,7 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   When the task closes, the home asks `inf:session:clean-temp` to remove only the provisioned temporary folder, after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
   A computer older than protocol 7.1 is not reported as cleaned.
   The conversation, card bodies and copies, and protocol state stay; an open conversation refuses cleanup.
-  Removing a task's folder also deletes its native Jcode sessions from this computer's Jcode homes when its `jcode:` resume token or record names them (`deleteJcodeSessions`), waiting up to ten seconds for their home's daemon to be idle and leaving them untouched when it stays in use.
+  Removing a task's folder also deletes its native Jcode sessions from this computer's Jcode homes when its `jcode:` resume token or record names them (`deleteJcodeSessions`), waiting up to ten seconds for their home's daemon to be idle and deferring the folder's removal while it stays in use.
 - **Words from outside.**
   The home asks `inf:session:delete-outside` when the Google content a conversation here read is past its days, or the captain deletes it (`docs/task-retention.md`, "Words from outside"); a home asks only a computer on the current contract major.
   The order names each kind's label, the moment its words read by then are due, and the note that takes their place, so this computer holds none of the home's rules.
