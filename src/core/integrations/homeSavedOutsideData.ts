@@ -36,7 +36,10 @@ export function startHomeSavedOutsideData({
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
   vault: JcodeHomeSource;
   settings: Pick<SettingsStore, "getFirstmateClaudeSession" | "getFirstmateJcodeSession">;
-  firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
+  firstmate: Pick<
+    FirstmateAgent,
+    "conversationBusy" | "releaseConversation" | "conversationHeld" | "releaseJcodeIdle"
+  >;
   supervisor: Pick<CrewSupervisor, "sessions">;
   placed: Pick<PlacedSessions, "deleteOutside">;
   scheduleStore: Pick<ScheduleStore, "rewriteRuns">;
@@ -62,6 +65,10 @@ export function startHomeSavedOutsideData({
     firstmateJcodeSessions: () => {
       const current = settings.getFirstmateJcodeSession();
       return current ? [current] : [];
+    },
+    releaseJcodeIdle: async () => {
+      await supervisor.sessions.releaseJcodeIdle();
+      await firstmate.releaseJcodeIdle();
     },
     conversations: {
       busy: (reader) =>

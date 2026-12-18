@@ -80,6 +80,41 @@ describe("a crewmate's session, as CrewSessions holds it", () => {
     expect(await h.supervisor.sessions.releaseConversation("t-none")).toBe(true);
   });
 
+  it("lets go of idle Jcode conversations so retention can write their shared home, keeping a busy one", async () => {
+    const idle = fakeCrewmate({
+      sessionId: "jcode-s1",
+      resume: { backend: "jcode", sessionId: "jcode-s1" },
+    });
+    const busy = fakeCrewmate({
+      sessionId: "jcode-s2",
+      resume: { backend: "jcode", sessionId: "jcode-s2" },
+    });
+    const h = setup(idle, {
+      crewmates: [busy],
+      alsoServes: ["jcode"],
+      bind: async () => ({ backend: "jcode", accountId: "acct-jcode" }),
+    });
+    const first = await h.supervisor.intake.commission({
+      title: "Read the log",
+      intent: intentOf("read the build log"),
+    });
+    await tick();
+    const second = await h.supervisor.intake.commission({
+      title: "Count the presses",
+      intent: intentOf("make the meter count every press"),
+    });
+    await tick();
+    idle.emit({ type: "turn_end", taskId: first.taskId });
+    idle.finishPrompt();
+    await tick();
+
+    await h.supervisor.sessions.releaseJcodeIdle();
+    expect(idle.dispose).toHaveBeenCalledTimes(1);
+    expect(h.supervisor.sessions.conversationHeld(first.taskId)).toBe(false);
+    expect(busy.dispose).not.toHaveBeenCalled();
+    expect(h.supervisor.sessions.conversationHeld(second.taskId)).toBe(true);
+  });
+
   it("knows which account's turns are running, and disconnecting one stops only that account's crewmates", async () => {
     const first = fakeCrewmate();
     const second = fakeCrewmate({ sessionId: "s2" });

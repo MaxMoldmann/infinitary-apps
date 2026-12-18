@@ -1540,6 +1540,19 @@ export class CrewSessions {
   }
 
   /**
+   * Let go of every idle Jcode crewmate's conversation, so retention can
+   * write the shared home its daemon holds. A busy crewmate keeps its
+   * conversation and the pass waits on a later sweep.
+   */
+  async releaseJcodeIdle(): Promise<void> {
+    for (const runtime of [...this.core.tasks.values()]) {
+      if (runtime.backend !== "jcode") continue;
+      if (this.core.options.tasks.get(runtime.id)?.deviceId) continue;
+      await this.releaseConversation(runtime.id);
+    }
+  }
+
+  /**
    * Let go of an idle crewmate's session, as a move does, so a pass can
    * write its files again whole: its next delivery resumes it from them.
    * False while it is busy.

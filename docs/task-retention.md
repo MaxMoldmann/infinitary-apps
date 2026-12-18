@@ -254,7 +254,7 @@ It reaches, on this computer:
 
 - a crewmate's saved conversation: `crewmates/<taskId>/sessions/`, and the Claude client's transcript with the outputs it saved beside it, under `~/.claude/projects/` and under `projects/` in each Claude account's own folder, every copy a move between accounts left included;
 - the first mate's: `firstmate/sessions/`, `firstmate/claude/`, a retired `supervision/sessions/`, and the Claude client's own files for its sessions;
-- Jcode's own native sessions in each of this computer's Jcode homes: `sessions/<session id>.json` and its `.bak` copy, and the `recent_sessions` title columns in `session-metadata-v1.sqlite3` (`src/core/jcode/jcodeStore.ts`), reached by the task's record files and `jcode:` resume tokens and by the first mate's `firstmate-jcode-session` row; a home whose daemon is running or stopping waits, and the pass tries it again (`jcodeHomeInUse`);
+- Jcode's own native sessions in each of this computer's Jcode homes: `sessions/<session id>.json` and its `.bak` copy, and the `recent_sessions` title columns in `session-metadata-v1.sqlite3` (`src/core/jcode/jcodeStore.ts`), reached by the task's record files and `jcode:` resume tokens and by the first mate's `firstmate-jcode-session` row; idle Jcode conversations are let go first, and a home whose daemon is still running or stopping after that waits, and the pass tries it again (`jcodeHomeInUse`);
 - a rule's runs, their prompts and event summaries (`ScheduleStore.rewriteRuns`), and the first mate's messages that no turn was handed yet (`InboxStore.rewritePending`).
 
 The app's copy of a Claude transcript is rewritten the same way as the client's, so it stays a byte prefix of the original and keeps being copied.
