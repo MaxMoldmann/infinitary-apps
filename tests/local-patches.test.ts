@@ -225,6 +225,31 @@ describe("the local patch queue", () => {
     expect(run(copy, "rev-parse", "HEAD")).toBe(after);
   });
 
+  it("carries a conflict git remembered without a second stop", async () => {
+    const { copy, advance } = copyWithOwnChange({
+      "package.json": '{\n  "name": "x",\n  "mine": true\n}\n',
+    });
+    await saved(copy);
+    const control = tool(copy);
+    const before = run(copy, "rev-parse", "HEAD");
+    advance({ "package.json": '{\n  "name": "x",\n  "theirs": true\n}\n' }, "upstream package");
+    expect(await updateQueue(control.deps)).toMatchObject({ ok: false, reason: "conflict" });
+    // The person resolves it once and continues; rerere records the resolution.
+    writeFileSync(
+      join(copy, "package.json"),
+      '{\n  "name": "x",\n  "mine": true,\n  "theirs": true\n}\n',
+    );
+    run(copy, "add", "package.json");
+    expect(await continueQueue(control.deps)).toMatchObject({ ok: true });
+    // The same update from the same start meets the same conflict, which rerere settles.
+    run(copy, "reset", "--hard", before);
+    expect(await updateQueue(control.deps)).toMatchObject({
+      ok: true,
+      applied: ["jcode-runtime"],
+    });
+    expect(readFileSync(join(copy, "package.json"), "utf8")).toContain("theirs");
+  });
+
   it("drops one item and applies the rest", async () => {
     const { copy, advance } = copyWithOwnChange({ "own.txt": "mine\n" });
     await saved(copy, { name: "own-runner" });
