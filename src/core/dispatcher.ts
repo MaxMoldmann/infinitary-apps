@@ -1029,11 +1029,13 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // to it has stopped; a stable build has none and leaves its folder
       // alone (docs/knowledge.md). Pending reply checks and their cases go
       // too, with the captain's words they hold (docs/decision-models.md).
+      const jcodeIds = services.savedOutsideData.jcodeConversationIds();
       // The Claude client's own copies stay. A task folder that refused
       // removal fails the purge only after every other part has gone.
       const { purged: purgedTasks, refusal } = await services.supervisor.purgeAllTasks();
       services.corrections?.cases.purge();
       await services.firstmate.reset();
+      await services.savedOutsideData.purgeJcode(jcodeIds);
       services.activity.clear();
       services.knowledge?.purge();
       await services.personal.purge();

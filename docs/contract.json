@@ -170137,7 +170137,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -170214,7 +170215,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -170311,7 +170313,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -170430,7 +170433,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -170536,7 +170540,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {

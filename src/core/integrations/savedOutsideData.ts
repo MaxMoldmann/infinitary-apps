@@ -5,6 +5,14 @@ import {
   type OutsideDataDeleted,
   outsideDataDeletedNote,
 } from "@shared/savedOutsideData";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  deleteJcodeSessions,
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
 import { type AppPaths, crewmateSessionsDir, crewmateTempDir } from "../paths";
 import {
   type LegacyCalls,
@@ -84,6 +92,10 @@ export type SavedOutsideDataOptions = {
   claudeConfigDirs: () => readonly string[];
   /** The first mate's Claude session ids, the current one before its first copy included. */
   firstmateClaudeSessions: () => readonly string[];
+  /** This computer's Jcode homes, whose native sessions are saved conversation copies too. */
+  jcodeHomes?: () => readonly string[];
+  /** The first mate's Jcode session ids, the current one before its record copy included. */
+  firstmateJcodeSessions?: () => readonly string[];
   /** The live conversations' owners: the supervisor's crewmates and the first mate. */
   conversations: {
     /** In a turn, or opening: its files are left for a later sweep, unread. */
@@ -162,6 +174,28 @@ export class SavedOutsideData {
         ...(later.size > 0 ? { elsewhere: [...later.values()] } : {}),
       };
     });
+  }
+
+  /** Every Jcode conversation id the tasks and seat name on this computer, before the purge removes them. */
+  jcodeConversationIds(): string[] {
+    if (!this.options.jcodeHomes || this.options.jcodeHomes().length === 0) return [];
+    const ids = new Set<string>();
+    const seatDirs = [this.options.paths.firstmateSessionsDir];
+    for (const id of jcodeSessionIdsFor(this.options.firstmateJcodeSessions?.() ?? [], seatDirs)) {
+      ids.add(id);
+    }
+    for (const record of this.options.tasks()) {
+      const dir = crewmateSessionsDir(this.options.paths, record.id);
+      for (const id of jcodeSessionIdsFor([record.sessionFile ?? undefined], [dir])) ids.add(id);
+    }
+    return [...ids];
+  }
+
+  /** Delete the native Jcode sessions the Settings purge named, once their daemons are idle. */
+  async purgeJcode(ids: readonly string[]): Promise<void> {
+    const homes = this.options.jcodeHomes?.() ?? [];
+    if (homes.length === 0 || ids.length === 0) return;
+    await deleteJcodeSessions(homes, ids, { waitForIdleMs: 10_000, requireIdle: true });
   }
 
   /** The conversations whose words are now past their days, or before the captain's delete. */
@@ -264,12 +298,19 @@ export class SavedOutsideData {
     const legacy = due.legacy;
     let records = 0;
     let filesOf: (claude: ClaudeFiles) => string[];
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
+    let jcodeIds: string[] = [];
     if (reader === FIRSTMATE_READER) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
       const at = this.options.now();
       records += this.options.runs.rewrite((text, firedAt) => scrubText(text, rule, firedAt));
       records += this.options.inbox.rewrite((payload) => scrubValue(payload, rule, at));
       filesOf = (listed) => this.firstmateFiles(listed);
+      if (jcodeHomes.length > 0) {
+        jcodeIds = jcodeSessionIdsFor(this.options.firstmateJcodeSessions?.() ?? [], [
+          this.options.paths.firstmateSessionsDir,
+        ]);
+      }
     } else {
       const record = this.options.task(reader);
       if (!record) return "gone";
@@ -291,18 +332,24 @@ export class SavedOutsideData {
         for (const file of dueSaved) await rm(join(dir, file), { force: true });
         this.options.reads.removed(reader, dueSaved);
       }
+      const sessionsDir = crewmateSessionsDir(this.options.paths, record.id);
       filesOf = (listed) =>
         conversationFiles(
           {
-            dir: crewmateSessionsDir(this.options.paths, record.id),
+            dir: sessionsDir,
             ...(record.sessionFile ? { token: record.sessionFile } : {}),
+            cwd: record.worktreeDir,
           },
           listed,
         );
+      if (jcodeHomes.length > 0) {
+        jcodeIds = jcodeSessionIdsFor([record.sessionFile ?? undefined], [sessionsDir]);
+      }
     }
     // Asked before listing: a conversation still working is visited again on the next minute's sweep.
     if (this.options.conversations.busy(reader)) return "waiting";
-    const files = filesOf(await claude());
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
+    const files = [...filesOf(await claude()), ...jcodeFiles];
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
     const dueFiles: DueFile[] = [];
     const kept = keptWrites();
@@ -310,12 +357,17 @@ export class SavedOutsideData {
       const found = await dueIn(file, rule, legacy, since, kept);
       if (found) dueFiles.push(found);
     }
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule, since);
     let changed = records;
-    if (dueFiles.length > 0) {
+    if (dueFiles.length > 0 || metadata.length > 0) {
       if (!(await this.options.conversations.release(reader))) return "waiting";
       // From here to the last rename nothing yields, so no turn opens these files between them.
       if (this.options.conversations.held(reader)) return "waiting";
+      const jcodeDue =
+        metadata.length > 0 || dueFiles.some((found) => jcodeFiles.includes(found.file));
+      if (jcodeDue && jcodeHomes.some(jcodeHomeInUse)) return "waiting";
       for (const found of dueFiles) changed += rewriteDue(found, rule, legacy);
+      for (const found of metadata) changed += rewriteJcodeMetadata(found, rule);
     }
     return changed ? "changed" : "unchanged";
   }

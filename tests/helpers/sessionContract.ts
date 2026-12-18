@@ -120,6 +120,8 @@ export type ContractWorld = {
   foreignBinding: SessionBinding;
   model: { provider: string; id: string };
   homeDir: string;
+  /** The native store home a backend that keeps one owns (Jcode's daemon home). */
+  jcodeHome?: string;
   /** Where a rolling role keeps its record, per backend (the seat preset's paths). */
   paths: SeatSessionInput["paths"];
   /** Scripts the model's answers from now on. */

@@ -26,6 +26,7 @@ import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
 import { JCODE_PROVIDER_ID } from "../jcode/jcodeAccountBackend";
 import { JCODE_CONTROL_PROFILE } from "../jcode/jcodeSession";
+import { jcodeHomeDirs } from "../jcode/jcodeStore";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
@@ -432,6 +433,7 @@ export async function startConversations(options: {
     personal: new PersonalCopy(join(options.dataDir, "personal")),
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
+    jcodeHomes: async () => jcodeHomeDirs(options.dataDir, (await options.accounts?.())?.vault),
     factories: (options.watchFactories ?? ((factories) => factories))({
       jcode: {
         backend: "jcode",

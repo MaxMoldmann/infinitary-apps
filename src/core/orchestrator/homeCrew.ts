@@ -25,6 +25,7 @@ import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
 import type { HomeIntegrations } from "../integrations/homeIntegrations";
 import type { IntegrationsService } from "../integrations/service";
+import { jcodeHomeDirs } from "../jcode/jcodeStore";
 import { type JobManager, withJobStop } from "../jobs/jobManager";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
@@ -465,6 +466,7 @@ export function startHomeCrew({
     latestUsage: (taskId) => usageStore.latestForTask(taskId),
     cacheReadings: (taskId, limit) => usageStore.cacheReadings(taskId, limit),
     paths,
+    jcodeHomes: () => jcodeHomeDirs(paths.userData, vault),
     now: ticker.now,
     onWatchdogTick: (now) => {
       void credentialHealth.tick(now);

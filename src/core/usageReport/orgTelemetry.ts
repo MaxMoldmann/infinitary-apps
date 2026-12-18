@@ -302,7 +302,7 @@ export class OrgTelemetry {
    */
   factories<F extends Partial<SessionFactories>>(factories: F): F {
     const watched = { ...factories };
-    for (const backend of ["pi", "claude", "antigravity"] as const) {
+    for (const backend of ["pi", "claude", "antigravity", "jcode"] as const) {
       const factory = factories[backend];
       if (factory) (watched as Partial<SessionFactories>)[backend] = this.watch(factory);
     }
@@ -348,9 +348,7 @@ export class OrgTelemetry {
       controlProfile: inner.controlProfile,
       open: async (spec) => {
         const session = await inner.open(spec);
-        // The audit's harness names Pi, Claude and Antigravity; a Jcode
-        // session records none.
-        if (inner.backend !== "jcode") this.harnesses.set(spec.owner, inner.backend);
+        this.harnesses.set(spec.owner, inner.backend);
         this.hear(session, spec.owner, spec.model, inner.backend);
         this.hearShell(session, spec.owner);
         return session;

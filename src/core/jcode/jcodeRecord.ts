@@ -10,10 +10,10 @@ import type { ContractStamp } from "../session/session";
  * reader of a rolling session's record reads a Jcode-served turn through the
  * one reader (`src/core/storage/sessionReader.ts`).
  *
- * Jcode's own store under the instance's home is never read by the app: the
- * record is built from what the daemon reports - its history, read at each
- * turn's end, and the stream's tool calls - as Antigravity's is built from
- * its program's stream.
+ * The record is built from what the daemon reports - its history, read at
+ * each turn's end, and the stream's tool calls - as Antigravity's is built
+ * from its program's stream. Jcode's own store is read only by the retention
+ * sweep and purge (`jcodeStore.ts`), never for credentials.
  *
  * History carries no call id or tool name (`HistoryMessage` is a role and
  * one string), so a tool result is written when the stream reports it, with

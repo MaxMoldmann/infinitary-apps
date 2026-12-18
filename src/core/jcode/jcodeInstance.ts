@@ -405,6 +405,11 @@ export async function acquireJcodeInstance(options: JcodeInstanceOptions): Promi
   }
 }
 
+/** Whether a running or stopping daemon still holds this home, so retention waits to write it. */
+export function jcodeHomeInUse(home: string): boolean {
+  return heldHomes.has(home);
+}
+
 /** Drop one hold: close this session's connection; the last hold stops the daemon. */
 export async function releaseJcodeInstance(instance: JcodeInstance): Promise<void> {
   await letGo(instance.home, instance.client);
