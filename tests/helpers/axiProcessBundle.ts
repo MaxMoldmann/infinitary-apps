@@ -3,6 +3,8 @@ import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { build } from "vite";
 import { buildLoadSupervisor } from "../../scripts/build-load-supervisor";
+import { contractChangeFiles } from "../../src/core/connection/contractChanges";
+import { contractRevisionFiles } from "../../src/core/prompts/contractVersion";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -25,6 +27,16 @@ export async function bundleAxiProcess(): Promise<string> {
     configFile: false,
     logLevel: "silent",
     root,
+    // The app build bakes these folder lists in (electron.vite.config.ts); a bundle
+    // importing either contract module has no source folder beside it to read.
+    define: {
+      __FM_CONTRACT_REVISIONS__: JSON.stringify(
+        contractRevisionFiles(resolve(root, "src/core/prompts/contract-revisions")),
+      ),
+      __INF_CONTRACT_CHANGES__: JSON.stringify(
+        contractChangeFiles(resolve(root, "src/shared/contract-changes")),
+      ),
+    },
     resolve: {
       alias: {
         "@core": resolve(root, "src/core"),
