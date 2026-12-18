@@ -71,7 +71,9 @@ for (const signal of ["SIGTERM", "SIGHUP"] as const)
  * which the local patch queue's `git patch-id` reads (docs/local-patches.md).
  */
 function gitIn(args: string[], input?: string): Promise<string> {
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
+  // LC_ALL keeps git's words, above all rerere's "using previous resolution", the same
+  // whichever language the person reads.
+  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" };
   if (input === undefined)
     return promisify(execFile)("git", ["-C", root, ...args], { env, maxBuffer: 16 * 1024 * 1024 }).then(
       (answer) => answer.stdout,
