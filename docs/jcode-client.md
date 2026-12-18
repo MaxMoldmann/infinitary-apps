@@ -82,6 +82,7 @@ A changed contract - prompt, tools, version or served instruction - starts a new
 
 The seat's conversation id is kept in the `firstmate-jcode-session` settings row, beside Pi's session file and Claude's session id; a context recovery or forgetting the seat clears it with the other backends' pointers.
 The account-fact pause ladder reads the same vault facts as every other backend, and a turn's failed provider text is read by the one prose auth classifier, as Pi's is.
+The seat's Jcode session and each crewmate's native session are reached by retention only (`docs/task-retention.md`): the words-from-outside sweep replaces due fenced passages in each home's `sessions/<session id>.json` and `.bak` copies and in `session-metadata-v1.sqlite3`'s `recent_sessions` titles while the daemon is idle (`src/core/jcode/jcodeStore.ts`), and the Settings purge deletes the task's and seat's native session files and metadata rows.
 
 ## The private instance
 
@@ -122,7 +123,7 @@ A token another backend wrote starts a fresh conversation rather than failing th
 A changed contract - prompt, tools, version or served instruction - starts a new conversation, as it does on Claude, because Jcode fixes a session's system prompt and tools at creation.
 
 The record is the app's own copy in the Pi session dialect, read by the one reader (`src/core/storage/sessionReader.ts`): its history at each turn's end, and the stream's tool calls, in a file named for the session under the task's sessions folder.
-Jcode's own store is never read by the app.
+Jcode's own store is never read for credentials or conversation content except by the retention pass (`src/core/jcode/jcodeStore.ts`, `docs/task-retention.md`).
 Each new conversation's record is stamped once with the contract it serves, in the snake_case shape every backend's record uses, with the served instructions' `instructions_sha` beside the prompt and tools shas; a resumed record keeps its stamp when it matches the full contract and renews when any field changes.
 
 A steer is a soft interrupt with a client id, so a delivered message is known from `soft_interrupt_injected`; the session keeps each steer it sent and hands back, at the turn's end, the ones no such event named, as `takeUndeliveredSteers`.

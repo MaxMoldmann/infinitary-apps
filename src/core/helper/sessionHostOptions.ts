@@ -156,6 +156,12 @@ export type SessionHostOptions = {
    */
   claudeConfigDirs?: () => string[];
   /**
+   * This computer's Jcode homes, whose native sessions are saved conversation
+   * copies too (`inf:session:delete-outside`, the task removal). Absent, only
+   * the records under the task's folder are reached.
+   */
+  jcodeHomes?: () => readonly string[] | Promise<readonly string[]>;
+  /**
    * The close's sweep of what the task left running here (docs/leftover-programs.md):
    * its stops run, or go to the task that carries its work on here, and the
    * programs holding its folders end. Absent, a close stops nothing.

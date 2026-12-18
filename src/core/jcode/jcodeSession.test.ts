@@ -24,7 +24,7 @@ import {
   prepareJcodeHome,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
-import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE } from "./jcodeSession";
+import { createJcodeSessionFactory, JCODE_CONTROL_PROFILE, jcodeShellExit } from "./jcodeSession";
 import {
   JCODE_CODING_TOOLS,
   JCODE_EXCHANGE_TOOLS,
@@ -934,6 +934,68 @@ describe("the shared Jcode daemon's per-session shell", () => {
     expect(statSync(join(dir, "bin", "bash")).mode & 0o777).toBe(0o755);
     expect(jcodeSwarmId(dir)).toBe(jcodeSwarmId(dir));
     expect(jcodeSwarmId(dir)).not.toBe(jcodeSwarmId(`${dir}-other`));
+  });
+});
+
+describe("Jcode bash calls on the audit stream", () => {
+  it("reads native and Windows tool exit statuses and treats an error with no status as failed", () => {
+    expect(jcodeShellExit("hi\n", undefined, false)).toBe(0);
+    expect(jcodeShellExit("hi\n\n\nExit code: 3", undefined, false)).toBe(3);
+    expect(jcodeShellExit("partial", "killed", false)).toBeUndefined();
+    expect(jcodeShellExit("exit 0\nfinished", undefined, true)).toBe(0);
+    expect(jcodeShellExit("exit 124 (stopped after 55 seconds)\noutput", undefined, true)).toBe(
+      124,
+    );
+    expect(jcodeShellExit("exit by signal SIGTERM\noutput", undefined, true)).toBeNull();
+    expect(jcodeShellExit("No Git for Windows found", undefined, true)).toBeUndefined();
+  });
+
+  it("reports a custom tool call's command once with the exit code its answer carries", async () => {
+    const dir = scratchDir("jcode-unit-win-bash-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    try {
+      const windows = createJcodeSessionFactory({
+        home: dir,
+        enabled: () => true,
+        platform: "win32",
+      });
+      const session = await windows.open(crewmateSpec());
+      const bodies: {
+        name: string;
+        command?: string;
+        exitCode?: number | null;
+        success?: boolean;
+      }[] = [];
+      session.shellCommands?.((body) => bodies.push(body));
+      client.push({
+        ev: "tool_call",
+        session_id: session.sessionId,
+        call_id: "call_custom_1",
+        name: "bash",
+        input: { command: "printf hi", description: "Say hi" },
+      } as ApiEvent);
+      client.push({
+        ev: "tool_done",
+        session_id: session.sessionId,
+        call_id: "call_custom_1",
+        name: "bash",
+        output: "exit 4\nfinished",
+      } as ApiEvent);
+      await vi.waitFor(() => expect(bodies).toHaveLength(1));
+      expect(bodies[0]).toMatchObject({
+        name: "shell.command",
+        command: "printf hi",
+        description: "Say hi",
+        folder: ".",
+        exitCode: 4,
+        success: false,
+      });
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
   });
 });
 

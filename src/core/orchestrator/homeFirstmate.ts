@@ -8,6 +8,7 @@ import type { HomeForges } from "../forge/homeForges";
 import type { StepRunner } from "../freeze/passSteps";
 import type { HostCapabilities } from "../host";
 import type { IntegrationsService } from "../integrations/service";
+import { jcodeHomeDirs } from "../jcode/jcodeStore";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { AppPaths } from "../paths";
 import { appPanelGates } from "../personal/appPanelsServed";
@@ -132,7 +133,7 @@ export function startHomeFirstmate({
   quota: Pick<QuotaService, "refresh" | "latestModels">;
   /** Its allowance, read only on the person's press (docs/quota.md). */
   antigravity: Pick<AntigravityHome, "press">;
-  vault: Pick<AccountVault, "get" | "codexSignedIn">;
+  vault: Pick<AccountVault, "get" | "codexSignedIn" | "list" | "backendIdOf" | "binding">;
   /** Late-bound: the credits cards are built after the first mate. */
   setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"];
   /** Late-bound like it: using a saved Codex reset (docs/codex-client.md). */
@@ -173,6 +174,7 @@ export function startHomeFirstmate({
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
     step,
+    jcodeHomes: () => jcodeHomeDirs(paths.userData, vault),
     captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),
     computerVersions: () =>

@@ -45,9 +45,7 @@ export function homeOrgTelemetry<Task extends { key: string; accountId: string |
     // computer that runs work, is named by the account its record holds.
     harnessOf: (owner) => {
       const account = tasks.get(owner)?.accountId;
-      const backend = account ? home.backendOf?.(account) : undefined;
-      // A Jcode session records no audit harness, as orgTelemetry says.
-      return backend === "jcode" ? undefined : backend;
+      return account ? home.backendOf?.(account) : undefined;
     },
     managedSettings: home.standIns.managedClaudeSettings,
   });

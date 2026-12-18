@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
+import type { ShellAuditBody } from "@shared/auditEvents";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
 import {
   FIRSTMATE_MAX_OUTPUT_TOKENS,
@@ -27,6 +28,7 @@ import {
   StoppedBeforeStartError,
   type ThinkingLevel,
 } from "../session/session";
+import { ShellCalls } from "../session/shellCalls";
 import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import {
   acquireJcodeInstance,
@@ -169,6 +171,8 @@ export class JcodeSession implements ModelSession {
   private onClientClose: ((error?: Error) => void) | undefined;
   private readonly toolArgs = new Map<string, { name: string; args: string }>();
   private readonly toolNames = new Map<string, string>();
+  private readonly shellInputs = new Map<string, { name: string; input?: unknown }>();
+  private readonly shellCalls: ShellCalls;
   private lettingGo: Promise<void> | undefined;
   private readonly closedPromise: Promise<void>;
 
@@ -179,6 +183,7 @@ export class JcodeSession implements ModelSession {
     this.thinking = spec.thinking.level;
     this.served = spec.instructions.served;
     this.conversation = this.resumeId();
+    this.shellCalls = new ShellCalls({ workingCopy: spec.cwd });
     this.closedPromise = new Promise<void>((resolve) => {
       this.onStopped = resolve;
     });
@@ -222,6 +227,10 @@ export class JcodeSession implements ModelSession {
   subscribe(listener: (event: SessionEvent) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  shellCommands(listener: (body: ShellAuditBody) => void): () => void {
+    return this.shellCalls.listen(listener);
   }
 
   async prompt(text: string, images?: SessionImage[], order?: string): Promise<void> {
@@ -409,6 +418,7 @@ export class JcodeSession implements ModelSession {
       try {
         await this.endTurn();
       } finally {
+        this.shellCalls.close();
         await this.letGo();
         this.onStopped();
       }
@@ -673,11 +683,26 @@ export class JcodeSession implements ModelSession {
         if (held) held.args += event.delta;
         return;
       }
+      case "tool_exec": {
+        const held = this.toolArgs.get(event.call_id);
+        const input = this.shellInputs.get(event.call_id)?.input;
+        this.noteShellStart(event.call_id, event.name, held?.args, input);
+        return;
+      }
+      case "tool_call": {
+        this.shellInputs.set(event.call_id, { name: event.name, input: event.input });
+        this.noteShellStart(event.call_id, event.name, undefined, event.input);
+        return;
+      }
       case "tool_done": {
         const name = this.toolNames.get(event.call_id) ?? event.name;
         const held = this.toolArgs.get(event.call_id);
+        const input = this.shellInputs.get(event.call_id)?.input;
         this.toolNames.delete(event.call_id);
         this.toolArgs.delete(event.call_id);
+        this.shellInputs.delete(event.call_id);
+        if (name === "bash")
+          this.noteShellEnd(event.call_id, name, held?.args, input, event.output, event.error);
         this.recordToolCall(event.call_id, name, held?.args ?? "", event.output, event.error);
         if (this.turn.kind === "running") {
           const stop = this.turn.stop;
@@ -939,6 +964,48 @@ export class JcodeSession implements ModelSession {
     return SAFE_STOP_BLOCKED_TEXT;
   }
 
+  /** Start one bash call's shell audit record as soon as its command is known. */
+  private noteShellStart(
+    callId: string,
+    name: string,
+    rawArgs: string | undefined,
+    input: unknown,
+  ): void {
+    if (name !== "bash") return;
+    let parsed: unknown = input;
+    if (parsed === undefined && rawArgs) {
+      try {
+        parsed = JSON.parse(rawArgs);
+      } catch {
+        parsed = undefined;
+      }
+    }
+    if (!parsed || typeof parsed !== "object") return;
+    const args = parsed as { command?: unknown; description?: unknown };
+    if (typeof args.command !== "string") return;
+    this.shellCalls.started(callId, {
+      command: args.command,
+      ...(typeof args.description === "string" ? { description: args.description } : {}),
+    });
+  }
+
+  /** Report one bash call's end, reading the exit status each tool's answer carries. */
+  private noteShellEnd(
+    callId: string,
+    name: string,
+    rawArgs: string | undefined,
+    input: unknown,
+    output: string,
+    error: string | undefined,
+  ): void {
+    this.noteShellStart(callId, name, rawArgs, input);
+    const exit = jcodeShellExit(output, error, this.usesWindowsBash());
+    if (exit !== undefined) this.shellCalls.answered(callId, { exitCode: exit });
+    const failed =
+      error !== undefined || exit === undefined || (typeof exit === "number" && exit !== 0);
+    this.shellCalls.ended(callId, failed);
+  }
+
   private recordToolCall(
     callId: string,
     name: string,
@@ -1051,6 +1118,27 @@ export class JcodeSession implements ModelSession {
       this.deps.log?.(`a Jcode instance did not stop cleanly: ${String(error)}`),
     );
   }
+}
+
+/**
+ * The exit status a Jcode bash result carries: Jcode's native bash appends
+ * `Exit code: <n>` only when it is non-zero (and no error with no suffix
+ * exited 0); the app's Windows tool starts its answer with `exit <n>` or
+ * `exit by signal`. Undefined when the answer names no exit status.
+ */
+export function jcodeShellExit(
+  output: string,
+  error: string | undefined,
+  windows: boolean,
+): number | null | undefined {
+  if (windows) {
+    if (/^exit by signal(?:\s|\n|$)/.test(output)) return null;
+    const code = /^exit (\d+)(?: \([^\n]*\))?(?:\n|$)/.exec(output);
+    return code ? Number(code[1]) : undefined;
+  }
+  const native = /(?:^|\n)Exit code:\s*(-?\d+)\s*$/.exec(output.trimEnd());
+  if (native) return Number(native[1]);
+  return error === undefined ? 0 : undefined;
 }
 
 function sha256(text: string): string {

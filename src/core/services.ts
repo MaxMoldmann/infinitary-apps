@@ -1307,6 +1307,7 @@ export async function createServices(
     tasks,
     integrations,
     claudeLoginFolders,
+    vault,
     settings,
     firstmate,
     supervisor,

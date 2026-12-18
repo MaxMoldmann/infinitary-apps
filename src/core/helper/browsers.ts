@@ -165,6 +165,8 @@ type HomeKey = { installedOnly: boolean; rules?: BrowserRuleValues | null };
 const AUDIT_EVENTS = contractChange("audit-events");
 /** A home that takes the shell commands' audit events too (`audit-shell-commands.md`). */
 const AUDIT_SHELL_COMMANDS = contractChange("audit-shell-commands");
+/** A home that takes the `jcode` audit harness value (`jcode-audit-harness.md`). */
+const JCODE_AUDIT_HARNESS = contractChange("jcode-audit-harness");
 
 export class ComputerBrowsers {
   /** The tasks whose browser has said anything here: the facts the home asks for. */
@@ -292,6 +294,12 @@ export class ComputerBrowsers {
   private crossAudit(task: string, event: AuditEvent): void {
     const sender = this.options.audit;
     if (!sender) return;
+    // An older home's closed harness set refuses the whole event batch.
+    if (
+      event.harness === "jcode" &&
+      !listsChange(this.options.homeChanges?.() ?? null, JCODE_AUDIT_HARNESS)
+    )
+      return;
     const sentTo = sender.auditAddress();
     this.event(task, {
       kind: "audit",

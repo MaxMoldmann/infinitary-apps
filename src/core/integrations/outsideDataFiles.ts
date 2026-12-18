@@ -181,7 +181,8 @@ function scrubFile(
   const kind = extname(file);
   if (kind === ".jsonl") return scrubJsonLines(bytes, rule, { at, legacy });
   const content = bytes.toString("utf8");
-  if (kind === ".json") {
+  // Jcode's native session copies sit beside their JSON as `.bak`.
+  if (kind === ".json" || kind === ".bak") {
     try {
       const done = scrubValue(JSON.parse(content), rule, at);
       return done.replaced

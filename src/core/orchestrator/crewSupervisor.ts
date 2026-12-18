@@ -18,6 +18,8 @@ import {
 } from "@shared/taskPolicies";
 import { RIGOR_WORDS } from "@shared/vocabulary";
 import type { AppToolWordsMode } from "../axi/appToolWords";
+import { deleteJcodeSessions, jcodeSessionIdsFor } from "../jcode/jcodeStore";
+import { crewmateSessionsDir } from "../paths";
 import { resolveFirstmateCardId } from "../pi/cardTool";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import type { PlacedHost } from "../placed/crewMachines";
@@ -1571,6 +1573,15 @@ export class CrewSupervisor {
    */
   async purgeAllTasks(): Promise<number> {
     const records = this.options.tasks.list();
+    const jcodeIds = new Set<string>();
+    for (const record of records) {
+      for (const id of jcodeSessionIdsFor(
+        [record.sessionFile ?? undefined],
+        [crewmateSessionsDir(this.options.paths, record.id)],
+      )) {
+        jcodeIds.add(id);
+      }
+    }
     for (const record of records) {
       this.options.killJobs?.(record.id);
       const runtime = this.tasks.get(record.id);
@@ -1607,6 +1618,13 @@ export class CrewSupervisor {
           : [],
       ),
     );
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
+    if (jcodeHomes.length > 0 && jcodeIds.size > 0) {
+      await deleteJcodeSessions(jcodeHomes, [...jcodeIds], {
+        waitForIdleMs: 10_000,
+        requireIdle: true,
+      }).catch(() => undefined);
+    }
     this.options.tasks.archive.purge();
     this.cards.scheduleBroadcast();
     this.facts.broadcastCrewCounts();

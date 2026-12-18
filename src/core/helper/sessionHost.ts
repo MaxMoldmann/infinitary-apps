@@ -47,6 +47,14 @@ import {
   dueRule,
   keptWrites,
 } from "../integrations";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  deleteJcodeSessions,
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
 import { checkJcodeSave, JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { JobExit } from "../jobs/jobManager";
 import {
@@ -1132,19 +1140,24 @@ export class SessionHost {
       await rm(join(folders.temp, HANDOVER_IN_DIR_NAME, file), { force: true });
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
-    const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
+    const token = held.session ? crewmateResumeToken(held.session.resume()) : held.spec?.resume;
     const claude = this.options.claudeConfigDirs?.();
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([token], [folders.sessions]);
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
     const files = conversationFiles(
       { dir: folders.sessions, ...(token ? { token } : {}), cwd: folders.work },
       claude ? new ClaudeFiles(claude, true) : undefined,
     );
+    files.push(...jcodeFiles);
     const due: DueFile[] = [];
     const kept = keptWrites();
     for (const file of files) {
       const found = await dueIn(file, rule, asked.legacy, undefined, kept);
       if (found) due.push(found);
     }
-    if (due.length === 0) return { status: "unchanged", files: [] };
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule);
+    if (due.length === 0 && metadata.length === 0) return { status: "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const session = held.session;
@@ -1153,12 +1166,16 @@ export class SessionHost {
         ? { spec: held.spec, resume: crewmateResumeToken(session.resume()), renewal: held.renewal }
         : undefined;
     if (session) await this.releaseConversation(held);
+    const jcodeDue = metadata.length > 0 || due.some((found) => jcodeFiles.includes(found.file));
+    if (jcodeDue && jcodeHomes.some(jcodeHomeInUse)) return { status: "waiting", files: [] };
     const { changed, replaced } = rewriteSessionRecords(folders.sessions, due, rule, asked.legacy);
+    let total = replaced;
+    for (const found of metadata) total += rewriteJcodeMetadata(found, rule);
     let state: PlacedState | undefined;
     // The home opens it again itself, after routing it (`reattach-only-open.md`).
     if (reopen && asked.holdReopen) {
       held.heldRenewal = reopen.renewal;
-      return { status: replaced > 0 ? "changed" : "unchanged", files: changed, reopen: true };
+      return { status: total > 0 ? "changed" : "unchanged", files: changed, reopen: true };
     }
     if (reopen) {
       try {
@@ -1173,7 +1190,7 @@ export class SessionHost {
       }
     }
     return {
-      status: replaced > 0 ? "changed" : "unchanged",
+      status: total > 0 ? "changed" : "unchanged",
       files: changed,
       ...(state ? { state } : {}),
     };
@@ -1391,6 +1408,14 @@ export class SessionHost {
     // none makes it again; the held stays until then, so an order meanwhile
     // finds it removed instead of loading the folder again.
     await tasks.forgetOutbox(held.task);
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      await deleteJcodeSessions(jcodeHomes, jcodeIds).catch((error: unknown) =>
+        // i18n-exempt: helper log
+        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`),
+      );
+    }
     tasks.remove(held.task);
     this.held.delete(held.task);
   }

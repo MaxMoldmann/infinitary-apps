@@ -120,6 +120,7 @@ auto_background_timeout_ms = 0
     foreignBinding: { backend: "claude", accountId: "acct_claude" },
     model: { provider: PROVIDER, id: MODEL },
     homeDir,
+    jcodeHome: instanceHome,
     paths: {
       firstmateHomeDir: homeDir,
       firstmateSessionsDir: sessionsDir,

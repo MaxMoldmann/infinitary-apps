@@ -575,6 +575,8 @@ export type CrewSupervisorOptions = {
     quietLook?: number;
   }) => void;
   paths: AppPaths;
+  /** This home's Jcode homes, whose native sessions the Settings purge removes too. */
+  jcodeHomes?: () => readonly string[];
   /**
    * Whether a quota-reset gate's scope has headroom again (R1), on the
    * computer the task runs on (null, this Mac). Refs are a quota provider

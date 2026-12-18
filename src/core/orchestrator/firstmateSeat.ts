@@ -7,6 +7,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
+import { deleteJcodeSessions, jcodeSessionIdsFor } from "../jcode/jcodeStore";
 import type { ServedSequences } from "../personal/sequencesSkill";
 import { firstmatePromptSha, toolsFingerprint } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
@@ -261,6 +262,9 @@ export class FirstmateSeat {
    */
   async forget(): Promise<void> {
     const session = this.session;
+    const jcodeId = this.options.settings.getFirstmateJcodeSession?.() ?? undefined;
+    const jcodeIds = jcodeSessionIdsFor([jcodeId], [this.options.paths.firstmateSessionsDir]);
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
     this.detach();
     this.creating = undefined;
     this.runawayStreak = 0;
@@ -277,6 +281,12 @@ export class FirstmateSeat {
     // supervision session retired with S7c; a leftover transcripts dir still goes.
     // The client's own copies under ~/.claude/projects stay.
     await session?.closed().catch(() => {});
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+        waitForIdleMs: 10_000,
+        requireIdle: true,
+      }).catch(() => undefined);
+    }
     await Promise.all([
       rm(this.options.paths.firstmateSessionsDir, { recursive: true, force: true }),
       rm(this.options.paths.firstmateClaudeDir, { recursive: true, force: true }),

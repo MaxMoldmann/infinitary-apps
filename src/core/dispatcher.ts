@@ -985,9 +985,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // alone (docs/knowledge.md). Pending reply checks and their cases go
       // too, with the captain's words they hold (docs/decision-models.md).
       // The Claude client's own copies stay.
+      const jcodeIds = services.savedOutsideData.jcodeConversationIds();
       const purgedTasks = await services.supervisor.purgeAllTasks();
       services.corrections?.cases.purge();
       await services.firstmate.reset();
+      await services.savedOutsideData.purgeJcode(jcodeIds);
       services.activity.clear();
       services.knowledge?.purge();
       await services.personal.purge();
