@@ -88,8 +88,8 @@ extraResources:
   # drops every .md file, its license with them; its terms ride here instead.
   - from: node_modules/@anthropic-ai/claude-agent-sdk/LICENSE.md
     to: licenses/claude-agent-sdk-LICENSE.md
-  # The Jcode runtime binary ships under its own MIT license, which
-  # NOTICE carries too (docs/jcode-client.md). The npm platform packages are
+  # The Jcode runtime ships under its own MIT license, which NOTICE carries
+  # too (docs/jcode-client.md). The npm platform packages are
   # excluded from the archive, so the license rides here.
   - from: node_modules/@1jehuang/jcode-sdk/LICENSE
     to: licenses/jcode-LICENSE.md

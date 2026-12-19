@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   ensureBundledJcode,
@@ -22,19 +22,38 @@ import { scratchDir } from "./helpers/scratchDirs";
  */
 
 describe("ensure-bundled-jcode.ts", () => {
-  it("verifies a release asset's checksum, unpacks it, and serves the next runner from its cache", async () => {
-    const tarSource = join(scratchDir("jcode-archive-"), "jcode-linux-x86_64");
-    mkdirSync(join(tarSource, ".."), { recursive: true });
-    writeFileSync(tarSource, randomBytes(2048));
-    const archive = `${tarSource}.tar.gz`;
-    const packed = spawnSync(
-      "tar",
-      ["-czf", archive, "-C", join(tarSource, ".."), basename(tarSource)],
-      { env: hostEnv() },
+  it("verifies release assets' checksums, unpacks launchers beside their payloads, and serves the next runner from its cache", async () => {
+    // Linux x86_64 ships a launcher script and its .bin payload in one archive;
+    // Linux arm64 ships one executable; Windows ships a bare executable.
+    const x64Dir = scratchDir("jcode-archive-");
+    const launcherName = "jcode-linux-x86_64";
+    const payloadName = `${launcherName}.bin`;
+    const launcherBody = Buffer.from(
+      `#!/usr/bin/env sh\nexec "$(dirname "$0")/${payloadName}" "$@"\n`,
     );
+    const payloadBody = randomBytes(2048);
+    writeFileSync(join(x64Dir, launcherName), launcherBody);
+    writeFileSync(join(x64Dir, payloadName), payloadBody);
+    const archive = join(x64Dir, `${launcherName}.tar.gz`);
+    const packed = spawnSync("tar", ["-czf", archive, "-C", x64Dir, launcherName, payloadName], {
+      env: hostEnv(),
+    });
     expect(packed.status, String(packed.stderr)).toBe(0);
     const archiveBody = readFileSync(archive);
     const archiveSha = createHash("sha256").update(archiveBody).digest("hex");
+
+    const armDir = scratchDir("jcode-archive-");
+    const armName = "jcode-linux-aarch64";
+    const armBody = randomBytes(1024);
+    writeFileSync(join(armDir, armName), armBody);
+    const armArchive = join(armDir, `${armName}.tar.gz`);
+    const armPacked = spawnSync("tar", ["-czf", armArchive, "-C", armDir, armName], {
+      env: hostEnv(),
+    });
+    expect(armPacked.status, String(armPacked.stderr)).toBe(0);
+    const armArchiveBody = readFileSync(armArchive);
+    const armSha = createHash("sha256").update(armArchiveBody).digest("hex");
+
     const exeBody = randomBytes(1024);
     const exeSha = createHash("sha256").update(exeBody).digest("hex");
 
@@ -42,7 +61,9 @@ describe("ensure-bundled-jcode.ts", () => {
     const server = createServer((request, response) => {
       asked.push(request.url ?? "");
       if (request.url === "/jcode-linux-x86_64.tar.gz") response.writeHead(200).end(archiveBody);
-      else if (request.url === "/jcode-windows-x86_64.exe") response.writeHead(200).end(exeBody);
+      else if (request.url === "/jcode-linux-aarch64.tar.gz") {
+        response.writeHead(200).end(armArchiveBody);
+      } else if (request.url === "/jcode-windows-x86_64.exe") response.writeHead(200).end(exeBody);
       else response.writeHead(404).end();
     });
     const port = await claimedPort();
@@ -59,6 +80,15 @@ describe("ensure-bundled-jcode.ts", () => {
         },
       ],
       [
+        "linux-arm64",
+        {
+          name: "jcode-linux-aarch64.tar.gz",
+          sha256: armSha,
+          archive: "tar.gz",
+          url: `${base}/jcode-linux-aarch64.tar.gz`,
+        },
+      ],
+      [
         "win32-x64",
         {
           name: "jcode-windows-x86_64.exe",
@@ -70,6 +100,7 @@ describe("ensure-bundled-jcode.ts", () => {
     ]);
     const targets = [
       { platform: "linux" as const, arch: "x64" as const },
+      { platform: "linux" as const, arch: "arm64" as const },
       { platform: "win32" as const, arch: "x64" as const },
     ];
     const assetFor = (platform: string, arch: string) => {
@@ -83,12 +114,21 @@ describe("ensure-bundled-jcode.ts", () => {
       await ensureBundledJcode({ vendorDir, cacheDir, targets, assetFor });
       expect(asked.sort()).toEqual([...assets.values()].map((a) => `/${a.name}`).sort());
       const linux = join(vendorDir, "linux-x64", "jcode");
+      const payload = join(vendorDir, "linux-x64", payloadName);
+      const arm = join(vendorDir, "linux-arm64", "jcode");
       const windows = join(vendorDir, "win32-x64", "jcode.exe");
-      expect(readFileSync(linux).equals(readFileSync(tarSource))).toBe(true);
+      expect(readFileSync(linux).equals(launcherBody)).toBe(true);
+      expect(readFileSync(payload).equals(payloadBody)).toBe(true);
+      expect(readFileSync(arm).equals(armBody)).toBe(true);
       expect(readFileSync(windows).equals(exeBody)).toBe(true);
       expect(statSync(linux).mode & 0o111).not.toBe(0);
+      expect(statSync(payload).mode & 0o111).not.toBe(0);
+      expect(statSync(arm).mode & 0o111).not.toBe(0);
       expect(readFileSync(join(vendorDir, "linux-x64", ".infinitary-source"), "utf8")).toBe(
         `${JCODE_RELEASE_TAG} ${assets.get("linux-x64")?.name} ${archiveSha}\n`,
+      );
+      expect(readFileSync(join(vendorDir, "linux-arm64", ".infinitary-source"), "utf8")).toBe(
+        `${JCODE_RELEASE_TAG} ${assets.get("linux-arm64")?.name} ${armSha}\n`,
       );
       expect(readFileSync(join(vendorDir, "win32-x64", ".infinitary-source"), "utf8")).toBe(
         `${JCODE_RELEASE_TAG} ${assets.get("win32-x64")?.name} ${exeSha}\n`,
@@ -100,6 +140,8 @@ describe("ensure-bundled-jcode.ts", () => {
       await ensureBundledJcode({ vendorDir: secondVendor, cacheDir, targets, assetFor });
       expect(asked).toEqual([]);
       expect(existsSync(join(secondVendor, "linux-x64", "jcode"))).toBe(true);
+      expect(existsSync(join(secondVendor, "linux-x64", payloadName))).toBe(true);
+      expect(existsSync(join(secondVendor, "linux-arm64", "jcode"))).toBe(true);
       expect(existsSync(join(secondVendor, "win32-x64", "jcode.exe"))).toBe(true);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
@@ -128,6 +170,7 @@ describe("ensure-bundled-jcode.ts", () => {
         }),
       ).rejects.toThrow(/checksum/);
       expect(existsSync(join(vendorDir, "linux-x64", "jcode"))).toBe(false);
+      expect(existsSync(join(vendorDir, "linux-x64", "jcode-linux-x86_64.bin"))).toBe(false);
       expect(existsSync(join(vendorDir, "linux-x64", ".infinitary-source"))).toBe(false);
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));

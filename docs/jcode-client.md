@@ -3,7 +3,7 @@
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
 Five steps are built and shipped: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates.
-The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
+The per-platform runtime files ship as an extra resource outside the app archive, and every packaged build admits it.
 The question's one-shot session remains out of scope.
 
 ## Admission
@@ -19,8 +19,9 @@ An unpackaged checkout admits the backend only with `INFINITARY_JCODE=1` in its 
 ## Shipping the runtime
 
 The Jcode runtime is a native executable per platform and chip, published as GitHub release assets at the version `package.json`'s `config.jcodeRelease` pins (`v1.11.2`, commit `6aa575fe978c8b5eba300002012ae11acdcb4c60`; read by `scripts/ensure-bundled-jcode.ts`): `jcode-macos-aarch64.tar.gz`, `jcode-macos-x86_64.tar.gz`, `jcode-linux-aarch64.tar.gz`, `jcode-linux-x86_64.tar.gz`, `jcode-windows-aarch64.exe` and `jcode-windows-x86_64.exe`; the binary reports `jcode v1.11.2 (6aa575fe9)`).
+The Linux x86_64 archive holds a shell launcher and its `jcode-linux-x86_64.bin` payload; the other archives hold one executable.
 The JavaScript client stays pinned to `@1jehuang/jcode-sdk@1.2.0`, whose optional platform packages stop at `jcode v0.94.0` and are not the shipped runtime.
-`scripts/ensure-bundled-jcode.ts` runs in `postinstall` and in the packaging scripts; it downloads each target's release asset, checks it against the SHA-256 published in the release's `SHA256SUMS`, keeps the archive in the user's cache folder (`~/Library/Caches/infinitary/bundled-jcode` on macOS; `INFINITARY_BUNDLED_JCODE_CACHE` overrides it), unpacks the binary into `vendor/jcode/<platform>-<arch>/jcode` (or `jcode.exe`), and writes a `.infinitary-source` stamp naming the release tag, asset and checksum beside it.
+`scripts/ensure-bundled-jcode.ts` runs in `postinstall` and in the packaging scripts; it downloads each target's release asset, checks it against the SHA-256 published in the release's `SHA256SUMS`, keeps the archive in the user's cache folder (`~/Library/Caches/infinitary/bundled-jcode` on macOS; `INFINITARY_BUNDLED_JCODE_CACHE` overrides it), unpacks the release archive into `vendor/jcode/<platform>-<arch>/` with the launcher named `jcode` (or `jcode.exe`) and any sibling payload beside it under its release file name, and writes a `.infinitary-source` stamp naming the release tag, asset and checksum in that folder.
 A Mac checkout vendors both chips, because the app ships universal; Linux and Windows vendor the host chip, which is the architecture their package jobs build.
 
 `electron-builder.yml` keeps the npm platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`) and ships `vendor/jcode` through `extraResources` to `Contents/Resources/jcode`; on Windows and Linux the same inherited rule puts it in the app's `resources/jcode`.
