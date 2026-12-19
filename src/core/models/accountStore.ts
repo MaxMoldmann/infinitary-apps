@@ -19,6 +19,7 @@ import { claudeListReader } from "./clientLists";
 import { codexListReader, grokListReader, railVerdict } from "./piAccountLists";
 import {
   type CatalogAccount,
+  type CatalogReader,
   type CatalogReadSettled,
   type ServedModel,
   ServedModels,
@@ -33,6 +34,12 @@ import {
  * the account's own list behind the safety rail, judged where the models
  * the captain kept are (`rail`). When each list is read stays the caller's.
  */
+/** A reader of another client's login skips an account that lives in a Jcode home. */
+function ownedByJcode(vault: AccountVault, reader: CatalogReader): CatalogReader {
+  return async (account) =>
+    vault.backendIdOf(account.accountId) === "jcode" ? { status: "skipped" } : reader(account);
+}
+
 export type AccountStoreOptions = Omit<
   AccountVaultOptions,
   "modelsForAccount" | "piModelFilter"
@@ -159,6 +166,10 @@ export function createAccountStore(
           id: model.id,
           ...(model.name ? { name: model.name } : {}),
         }));
+      // A Jcode Claude or Grok account's models are the serving part's to
+      // give; the shipped Claude or Pi list is another client's, never its.
+      if (providerId !== OPENROUTER_PROVIDER_ID && vault.backendIdOf(accountId) === "jcode")
+        return [];
       if (providerId === CLAUDE_PROVIDER_ID) return claudeAvailableModels();
       if (providerId === ANTIGRAVITY_PROVIDER_ID) return antigravityAvailableModels();
       if (providerId === OPENROUTER_PROVIDER_ID)
@@ -189,13 +200,16 @@ export function createAccountStore(
   const resolveAuth = (id: string) => vault.resolveForQuota(id);
   served = new ServedModels({
     readers: {
-      [CLAUDE_PROVIDER_ID]: claudeListReader({
-        configDir: ({ accountId }) => {
-          const binding = vault.binding(accountId);
-          return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
-        },
-        ...claudeList,
-      }),
+      [CLAUDE_PROVIDER_ID]: ownedByJcode(
+        vault,
+        claudeListReader({
+          configDir: ({ accountId }) => {
+            const binding = vault.binding(accountId);
+            return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
+          },
+          ...claudeList,
+        }),
+      ),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
       "openai-codex": codexListReader({
         resolveAuth,
@@ -203,7 +217,10 @@ export function createAccountStore(
         offline,
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
-      xai: grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+      xai: ownedByJcode(
+        vault,
+        grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+      ),
       ...(jcode
         ? {
             openrouter: jcodeCatalogReader(jcode, (accountId) => {

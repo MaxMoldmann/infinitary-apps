@@ -2,7 +2,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ProviderView } from "@shared/providers";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { AuthMethodChoice, asksFirst } from "./ConnectChips";
+import { AuthMethodChoice, asksFirst, ProviderChips } from "./ConnectChips";
 
 /**
  * Intent: the captain's ask to run Jcode with Claude agents - the Claude and Grok
@@ -47,5 +47,35 @@ describe("the connect step on a row Jcode also signs in", () => {
   it("shows no Jcode choice on a row nothing else signs in", () => {
     const html = choice({ ...row("openai-codex", "Codex"), authTypes: ["oauth", "api_key"] });
     expect(html).not.toContain("data-connect-jcode");
+  });
+
+  it("keeps Jcode's choices and drops today's sign-in when Claude Code is missing", () => {
+    const html = choice({ ...row("anthropic-claude", "Claude", ["jcode"]), authTypes: [] });
+    expect(html).not.toContain(m.accountsConnectBrowser());
+    expect(html).toContain('data-connect-jcode="oauth"');
+    expect(html).toContain('data-connect-jcode="api_key"');
+  });
+
+  it("leaves the Claude chip pressable when Claude Code is missing but Jcode signs in", () => {
+    const missing: ProviderView = {
+      ...row("anthropic-claude", "Claude", ["jcode"]),
+      authTypes: [],
+      unavailable: { note: "Install Claude Code", detail: "Claude Code is not installed" },
+    };
+    const render = (provider: ProviderView) =>
+      renderToStaticMarkup(
+        <ProviderChips
+          providers={[provider]}
+          accounts={[]}
+          busyProviderId={null}
+          onConnect={() => {}}
+          variant="stage"
+        />,
+      );
+    const button = (html: string) =>
+      html.match(/<button[^>]*data-connect-provider="anthropic-claude"[^>]*>/)?.[0];
+    expect(button(render(missing))).not.toContain('aria-disabled="true"');
+    const { alsoOn: _also, ...without } = missing;
+    expect(button(render(without))).toContain('aria-disabled="true"');
   });
 });

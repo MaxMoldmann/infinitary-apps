@@ -119,6 +119,10 @@ export function startHomeSessionFactories({
                 const binding = vault.binding(accountId);
                 return binding.via === "jcode-home" ? binding.home : undefined;
               },
+              accountKind: (accountId) => {
+                const kind = vault.get(accountId)?.kind;
+                return kind === "api_key" ? "api_key" : kind ? "oauth" : undefined;
+              },
             }),
           ),
         }

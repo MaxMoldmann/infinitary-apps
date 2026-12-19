@@ -200,6 +200,11 @@ export function prepareJcodeHome(home: string): void {
 // i18n-exempt: shell code written into a shared daemon's wrapper, never shown in the window.
 const JCODE_BASH_WRAPPER = `#!/bin/sh
 # Infinitary per-session shell environment for a shared Jcode daemon.
+# The daemon's HOME is the account home, so a session's shell gets the person's back.
+if [ -n "$INFINITARY_HOST_HOME" ]; then
+  HOME="$INFINITARY_HOST_HOME"
+  export HOME
+fi
 if [ -n "$JCODE_SESSION_ID" ] && [ -n "$JCODE_HOME" ]; then
   env_file="$JCODE_HOME/session-env/$JCODE_SESSION_ID.env"
   if [ -f "$env_file" ]; then
@@ -339,6 +344,13 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     // memory extraction stay off either way.
     env: {
       ...base,
+      // Jcode reads a provider's own login file (Grok's under $HOME/.grok)
+      // from HOME, so the daemon's HOME is the account home and never the
+      // person's, whose terminal logins would otherwise serve the session.
+      // The bash wrapper hands the person's HOME back to each session's shell.
+      ...(base.HOME ? { INFINITARY_HOST_HOME: base.HOME } : {}),
+      HOME: options.home,
+      ...(hostPlatform() === "win32" ? { USERPROFILE: options.home } : {}),
       PATH: path,
       JCODE_NO_TELEMETRY: "1",
       JCODE_MEMORY_ENABLED: "0",

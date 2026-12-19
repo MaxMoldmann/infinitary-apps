@@ -40,7 +40,7 @@ import {
   removeJcodeSessionEnv,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
-import { jcodeRowFor } from "./jcodeProviders";
+import { jcodePrefixFor, jcodeRowFor } from "./jcodeProviders";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
 import {
   JCODE_CODING_TOOLS,
@@ -94,6 +94,8 @@ export type JcodeSessionDeps = {
   home: string;
   /** The isolated home of a bound Jcode account (`{ via: "jcode-home" }`). */
   accountHome?: (accountId: string) => string | undefined;
+  /** How a bound Jcode account signed in; a key account's models carry its key provider's prefix. */
+  accountKind?: (accountId: string) => "oauth" | "api_key" | undefined;
   /** Admission, read at every open: always true in a packaged build, the dev switch in a checkout. */
   enabled?: () => boolean;
   /** Where this build keeps the Jcode binary; absent uses the SDK's platform package. */
@@ -529,9 +531,13 @@ export class JcodeSession implements ModelSession {
         // that provider explicitly (its row's prefix), even when the runtime
         // reports the same bare id on another provider.
         const row = jcodeRowFor(this.spec.model.provider);
+        const accountId = this.spec.binding.accountId;
+        const prefix = row
+          ? jcodePrefixFor(row, (accountId && this.deps.accountKind?.(accountId)) || "oauth")
+          : undefined;
         const named =
-          row && !this.spec.model.id.startsWith(`${row.prefix}:`)
-            ? `${row.prefix}:${this.spec.model.id}`
+          prefix && !this.spec.model.id.startsWith(`${prefix}:`)
+            ? `${prefix}:${this.spec.model.id}`
             : this.spec.model.id;
         if (row || before.model !== this.spec.model.id)
           await instance.client.setModel(this.id, named);

@@ -139,4 +139,24 @@ describe("signInRequestForHome", () => {
       "Update Infinitary",
     );
   });
+
+  it("refuses a Jcode sign-in aimed at another computer, and sends a plain one on", async () => {
+    await expect(
+      signInRequestForHome(
+        "inf:accounts:add",
+        ["anthropic-claude", "oauth", { deviceId: "mini", backend: "jcode" }],
+        [],
+      ),
+    ).rejects.toThrow(/Jcode on another computer/);
+    await expect(
+      signInRequestForHome(
+        "inf:accounts:add",
+        ["anthropic-claude", "oauth", { deviceId: "mini" }],
+        [],
+      ),
+    ).resolves.toEqual({
+      channel: "inf:devices:sign-in",
+      args: ["mini", "anthropic-claude", "oauth"],
+    });
+  });
 });
