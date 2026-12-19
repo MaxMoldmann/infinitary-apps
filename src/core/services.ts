@@ -141,7 +141,7 @@ import { leftoverProgramsAt } from "./tasks/leftoverPrograms";
 import { TaskService } from "./tasks/taskService";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
-import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
+import { startHomeUpdates } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { adoptBundledGit } from "./workspace/bundledGit";
 import { sshHostName } from "./workspace/sshHostName";
@@ -1624,12 +1624,7 @@ export async function createServices(
     // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
     notifier.start();
   }
-  const updateChecker = startHomeUpdateChecker({
-    host,
-    supervisor,
-    policy,
-    notify: (wake) => notifyFirstmate(wake, "scheduled"),
-  });
+  const updateChecker = startHomeUpdates(host, supervisor, policy, notifyFirstmate);
   startTimings.mark("firstmate-wiring");
   startTimings.finish();
   return {

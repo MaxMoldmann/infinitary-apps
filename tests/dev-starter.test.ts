@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
 import { type DevStarterDeps, runDevStarter } from "../scripts/dev-starter.ts";
-import { execGit, saveQueue } from "../scripts/local-patches.ts";
+import { continueQueue, execGit, saveQueue } from "../scripts/local-patches.ts";
 import {
   markStarted,
   readStarterSession,
@@ -60,7 +60,7 @@ function copyBehind(nextChangesPackages: boolean) {
   return { copy, from, to };
 }
 
-type App = (session: string, seen: StarterSession) => number;
+type App = (session: string, seen: StarterSession) => number | Promise<number>;
 
 /** The starter over a real copy, with stand-ins for the app, pnpm install and predev. */
 async function starter(
@@ -119,7 +119,7 @@ async function starter(
       ran.push("start");
       const app = apps.shift();
       if (!app) throw new Error("the starter started the app more often than the test expects");
-      return app(session, read);
+      return await app(session, read);
     },
     say: (line) => said.push(line),
     stopping: () => stopping,
@@ -180,6 +180,27 @@ const closes: App = (session) => {
 };
 /** A build that fails before the app's main process loads. */
 const failsToBuild: App = () => 1;
+
+/** The app on the saved copy resolves the main copy's conflict and continues its queue. */
+const resolvesConflict =
+  (copy: string): App =>
+  async (session) => {
+    markStarted(session);
+    writeFileSync(join(copy, "README.md"), "resolved\n");
+    run(copy, "add", "README.md");
+    const answer = await continueQueue(
+      {
+        root: copy,
+        git: execGit(copy),
+        install: async () => 0,
+        prove: async () => 0,
+        say: () => undefined,
+      },
+      { prove: false, install: false },
+    );
+    if (!answer.ok) throw new Error(answer.message);
+    return 0;
+  };
 
 describe("pnpm dev's starter", () => {
   it("ends with the app's own code when the app asks for no update", async () => {
@@ -311,5 +332,26 @@ describe("pnpm dev's starter", () => {
     };
     const ended = await starter(copy, [asksUpdate(to), crashesAfterStart]);
     expect(ended).toMatchObject({ code: 1, head: to });
+  });
+
+  it("starts the app again on the new commit once the saved copy resolves the conflict", async () => {
+    const { copy, from, to } = copyBehind(false);
+    writeFileSync(join(copy, "README.md"), "my own line\n");
+    run(copy, "commit", "--quiet", "-am", "my own change");
+    const own = run(copy, "rev-parse", "HEAD");
+    await saveOwnChange(copy, from);
+    const ended = await starter(copy, [asksPatchUpdate(to), resolvesConflict(copy), closes]);
+    expect(ended.ran).toEqual(["start", "prepare", "start", "install", "prepare", "start"]);
+    expect(ended.roots[0]).toBe(copy);
+    expect(ended.roots[1]).not.toBe(copy);
+    expect(ended.roots[2]).toBe(copy);
+    expect(readFileSync(join(copy, "README.md"), "utf8")).toBe("resolved\n");
+    expect(ended.head).not.toBe(to);
+    expect(ended.seen[2]?.last).toMatchObject({
+      outcome: "updated",
+      from: own,
+      to,
+      installed: true,
+    });
   });
 });

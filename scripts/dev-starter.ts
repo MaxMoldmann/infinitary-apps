@@ -26,7 +26,7 @@ import {
   takeStarted,
   writeStarterSession,
 } from "../src/core/update/devStarter.ts";
-import { queueDigest, queueSummary } from "../src/core/update/localPatches.ts";
+import { queueDigest, queueSummary, readQueueState } from "../src/core/update/localPatches.ts";
 import { type QueueDeps, runShell, updateQueue } from "./local-patches.ts";
 
 /** What changes which packages `pnpm install` puts in place. */
@@ -310,6 +310,25 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
         const dir = resolving;
         resolving = undefined;
         await forgetSavedCopy(deps, dir);
+        const conflict = last;
+        const state = readQueueState(deps.root);
+        if (
+          conflict?.outcome === "went-back" &&
+          state?.phase === "idle" &&
+          state.good?.upstream === conflict.to
+        ) {
+          deps.say("The copy is at the new commit; installing and starting Infinitary again.");
+          if ((await deps.install()) !== 0) {
+            deps.say("Installing packages failed. Run pnpm install, then pnpm dev.");
+            return 1;
+          }
+          if ((await deps.prepare()) !== 0) {
+            deps.say("Preparing the copy failed. Run pnpm dev again.");
+            return 1;
+          }
+          last = { outcome: "updated", from: conflict.from, to: conflict.to, installed: true };
+          continue;
+        }
         if (request) deps.say("The copy is stopped at a patch; finish it before updating.");
         return code;
       }

@@ -40,3 +40,23 @@ export function startHomeUpdateChecker({
     policy: channelPolicyOf(policy),
   });
 }
+
+type HomeUpdateWiring = Parameters<typeof startHomeUpdateChecker>[0];
+
+/**
+ * Starts the home's update checker with the first mate's wake: the update
+ * wiring `createServices` calls, so the services file only names it.
+ */
+export function startHomeUpdates(
+  host: HomeUpdateWiring["host"],
+  supervisor: HomeUpdateWiring["supervisor"],
+  policy: HomeUpdateWiring["policy"],
+  notifyFirstmate: (wake: TypedWake, origin: "scheduled") => number | null,
+) {
+  return startHomeUpdateChecker({
+    host,
+    supervisor,
+    policy,
+    notify: (wake) => notifyFirstmate(wake, "scheduled"),
+  });
+}
