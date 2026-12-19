@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   abortQueue,
   backQueue,
+  conflictQueue,
   continueQueue,
   dropQueue,
   execGit,
@@ -248,6 +249,20 @@ describe("the local patch queue", () => {
       applied: ["jcode-runtime"],
     });
     expect(readFileSync(join(copy, "package.json"), "utf8")).toContain("theirs");
+  });
+
+  it("names a stopped conflict and the continue step in one command", async () => {
+    const { copy, advance } = copyWithOwnChange({
+      "package.json": '{\n  "name": "x",\n  "mine": true\n}\n',
+    });
+    await saved(copy);
+    const control = tool(copy);
+    advance({ "package.json": '{\n  "name": "x",\n  "theirs": true\n}\n' }, "upstream package");
+    expect(await updateQueue(control.deps)).toMatchObject({ ok: false, reason: "conflict" });
+    const said = (await conflictQueue(control.deps)).lines.join("\n");
+    expect(said).toContain("jcode-runtime");
+    expect(said).toContain("package.json");
+    expect(said).toContain("pnpm local:patches continue");
   });
 
   it("drops one item and applies the rest", async () => {
