@@ -83,6 +83,7 @@ The copy is then mid-apply, with git's conflict markers in the file, and does no
 
 An update the app starts leaves the copy mid-apply the same way, but starts the app from a saved copy of the commit it ran (`scripts/dev-starter.ts`), so the first mate can resolve the main copy while the app keeps running.
 The saved copy is a git worktree with the main copy's packages linked in, and it is removed when the app ends.
+Once the queue is at the new commit, the starter installs, prepares and starts the app again; if that fails, it says to run `pnpm install`, then `pnpm dev`.
 
 ## Update and restart in the app
 
