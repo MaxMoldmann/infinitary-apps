@@ -41,7 +41,7 @@ The shipped binary's upstream, release, commit and the JavaScript SDK's package 
 
 The same location travels to the helper process as `jcodeBinaryLocation`, so work run for a paired computer resolves that computer's bundled copy rather than the SDK's package.
 
-The shipped payload adds about 169 MiB on the Apple silicon slice and 179 MiB on the Intel slice (177 MB and 188 MB); a universal Mac app carries both.
+The shipped payload adds about 173 MiB on the Apple silicon slice and 183 MiB on the Intel slice (181 MB and 192 MB); a universal Mac app carries both.
 **Windows ships the runtime untested**: `win32-x64` is vendored from the release's `jcode-windows-x86_64.exe` (which upstream publishes unsigned) and resolved as `jcode.exe`, and no Windows machine has run it in this change.
 The packaged app's measured size change is in this change's report.
 
