@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -115,6 +115,7 @@ describe("ensure-bundled-jcode.ts", () => {
       expect(asked.sort()).toEqual([...assets.values()].map((a) => `/${a.name}`).sort());
       const linux = join(vendorDir, "linux-x64", "jcode");
       const payload = join(vendorDir, "linux-x64", payloadName);
+      const linuxStamp = join(vendorDir, "linux-x64", ".infinitary-source");
       const arm = join(vendorDir, "linux-arm64", "jcode");
       const windows = join(vendorDir, "win32-x64", "jcode.exe");
       expect(readFileSync(linux).equals(launcherBody)).toBe(true);
@@ -124,14 +125,14 @@ describe("ensure-bundled-jcode.ts", () => {
       expect(statSync(linux).mode & 0o111).not.toBe(0);
       expect(statSync(payload).mode & 0o111).not.toBe(0);
       expect(statSync(arm).mode & 0o111).not.toBe(0);
-      expect(readFileSync(join(vendorDir, "linux-x64", ".infinitary-source"), "utf8")).toBe(
-        `${JCODE_RELEASE_TAG} ${assets.get("linux-x64")?.name} ${archiveSha}\n`,
+      expect(readFileSync(linuxStamp, "utf8")).toBe(
+        `${JCODE_RELEASE_TAG} ${assets.get("linux-x64")?.name} ${archiveSha}\njcode\n${payloadName}\n`,
       );
       expect(readFileSync(join(vendorDir, "linux-arm64", ".infinitary-source"), "utf8")).toBe(
-        `${JCODE_RELEASE_TAG} ${assets.get("linux-arm64")?.name} ${armSha}\n`,
+        `${JCODE_RELEASE_TAG} ${assets.get("linux-arm64")?.name} ${armSha}\njcode\n`,
       );
       expect(readFileSync(join(vendorDir, "win32-x64", ".infinitary-source"), "utf8")).toBe(
-        `${JCODE_RELEASE_TAG} ${assets.get("win32-x64")?.name} ${exeSha}\n`,
+        `${JCODE_RELEASE_TAG} ${assets.get("win32-x64")?.name} ${exeSha}\njcode.exe\n`,
       );
 
       // A second checkout with the cached archives downloads nothing.
@@ -143,6 +144,30 @@ describe("ensure-bundled-jcode.ts", () => {
       expect(existsSync(join(secondVendor, "linux-x64", payloadName))).toBe(true);
       expect(existsSync(join(secondVendor, "linux-arm64", "jcode"))).toBe(true);
       expect(existsSync(join(secondVendor, "win32-x64", "jcode.exe"))).toBe(true);
+
+      // A vendor tree whose payload was deleted is repaired from the cache,
+      // even when its stamp still names the release.
+      rmSync(payload, { force: true });
+      asked.length = 0;
+      await ensureBundledJcode({ vendorDir, cacheDir, targets, assetFor });
+      expect(asked).toEqual([]);
+      expect(readFileSync(payload).equals(payloadBody)).toBe(true);
+      expect(statSync(payload).mode & 0o111).not.toBe(0);
+
+      // A tree from the old single-file unpacker (a one-line stamp and no
+      // payload) is unpacked again rather than skipped.
+      writeFileSync(
+        linuxStamp,
+        `${JCODE_RELEASE_TAG} ${assets.get("linux-x64")?.name} ${archiveSha}\n`,
+      );
+      rmSync(payload, { force: true });
+      asked.length = 0;
+      await ensureBundledJcode({ vendorDir, cacheDir, targets, assetFor });
+      expect(asked).toEqual([]);
+      expect(readFileSync(payload).equals(payloadBody)).toBe(true);
+      expect(readFileSync(linuxStamp, "utf8")).toBe(
+        `${JCODE_RELEASE_TAG} ${assets.get("linux-x64")?.name} ${archiveSha}\njcode\n${payloadName}\n`,
+      );
     } finally {
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
