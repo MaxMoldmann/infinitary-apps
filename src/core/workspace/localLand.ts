@@ -120,7 +120,7 @@ export async function requireFolderTakesMerge(
   const named = inTheWay.slice(0, 5).join(", ");
   const more = Math.max(0, inTheWay.length - 5);
   throw new Error(
-    `The repository has uncommitted changes: the landing would overwrite untracked ${named}${more ? ` and ${more} more` : ""}; move or commit them first.`,
+    `The repository has uncommitted changes: the merge would overwrite untracked ${named}${more ? ` and ${more} more` : ""}; move or commit them first.`,
   );
 }
 
