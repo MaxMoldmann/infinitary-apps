@@ -143,7 +143,7 @@ import { TaskService } from "./tasks/taskService";
 import { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import { startTerminalSteps } from "./terminalStep/startTerminalSteps";
 import { DEV_STARTER_SETTING, readStarterSession } from "./update/devStarter";
-import { startHomeUpdateChecker } from "./update/homeUpdateChecker";
+import { startHomeUpdates } from "./update/homeUpdateChecker";
 import { homeOrgTelemetry } from "./usageReport/homeUsageReport";
 import { HomeVideos } from "./video/homeVideos";
 import { VideoRequests } from "./video/videoRequests";
@@ -1609,12 +1609,7 @@ async function buildServices(
   });
   // The daily read of each phone's box of letters (docs/phone-push.md, "Letters").
   if (!options.paused) notifier.start();
-  const updateChecker = startHomeUpdateChecker({
-    host,
-    supervisor,
-    policy,
-    notify: (wake) => notifyFirstmate(wake, "scheduled"),
-  });
+  const updateChecker = startHomeUpdates(host, supervisor, policy, notifyFirstmate);
   // Boot recovery's idle sweep runs on a turn of its own, after the rest of
   // the start above, and the quota's first reading on the turn after it: the
   // gate sweep and cards a reading moves made the first of those stretches
