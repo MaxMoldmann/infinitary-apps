@@ -27,11 +27,11 @@ runs:
     # test ran). Its archives are kept the same way, under a key naming the
     # dugite version that pins them; the script checks each restored archive
     # against dugite's checksum and downloads again only one that differs.
-    # Every install also fetches the Jcode runtime's release assets
-    # (scripts/ensure-bundled-jcode.ts; two archives on macOS, one binary on
-    # Linux and Windows). They are kept under a key naming the release tag
-    # package.json's config.jcodeRelease pins, and the script verifies each
-    # restored asset against the release's SHA256SUMS.
+    # Every install also fetches the Jcode runtime's release archives and
+    # executable (scripts/ensure-bundled-jcode.ts; two archives on macOS, one
+    # archive on Linux, one executable on Windows). They are kept under a key
+    # naming the release tag package.json's config.jcodeRelease pins, and the
+    # script verifies each restored asset against the release's SHA256SUMS.
     - id: electron
       shell: bash
       working-directory: ${{ inputs.working-directory }}

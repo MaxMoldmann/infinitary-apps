@@ -1,9 +1,10 @@
-// Vendors the Jcode runtime binary each build carries from Jcode's own
+// Vendors the Jcode runtime files each build carries from Jcode's own
 // GitHub release assets. A packaged app ships the trees outside app.asar
 // (`electron-builder.yml` `extraResources`: Contents/Resources/jcode/
-// <platform>-<arch>/jcode, or `jcode.exe` on Windows) and resolves them by
-// platform and chip (src/core/jcode/jcodeInstance.ts). An unpackaged
-// checkout resolves the same vendor tree first.
+// <platform>-<arch>/jcode, or `jcode.exe` on Windows, with any sibling
+// payload) and resolves them by platform and chip
+// (src/core/jcode/jcodeInstance.ts). An unpackaged checkout resolves the
+// same vendor tree first.
 //
 // The npm SDK stays pinned to @1jehuang/jcode-sdk 1.2.0 for the JavaScript
 // client; its platform packages stop at Jcode v0.94.0, so the runtime comes
@@ -60,7 +61,7 @@ export type JcodeReleaseAsset = {
   name: string;
   /** Its published SHA-256 from the release's SHA256SUMS. */
   sha256: string;
-  /** A tarball holding the executable, or the executable itself on Windows. */
+  /** A tarball holding a launcher and any sibling payload, or the executable itself on Windows. */
   archive: "tar.gz" | "binary";
   /** The address to download from; the pinned release asset unless a test names one. */
   url?: string;
@@ -183,19 +184,17 @@ async function cachedAsset(asset: JcodeReleaseAsset, cacheDir: string): Promise<
   return file;
 }
 
-function firstFile(dir: string): string | undefined {
+function archiveFiles(dir: string, prefix = ""): string[] {
+  const files: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const path = join(dir, entry.name);
-    if (entry.isFile()) return path;
-    if (entry.isDirectory()) {
-      const found = firstFile(path);
-      if (found) return found;
-    }
+    const relative = prefix ? join(prefix, entry.name) : entry.name;
+    if (entry.isFile()) files.push(relative);
+    else if (entry.isDirectory()) files.push(...archiveFiles(join(dir, entry.name), relative));
   }
-  return undefined;
+  return files;
 }
 
-function unpackBinary(archive: string, asset: JcodeReleaseAsset, scratch: string): string {
+function unpackArchive(archive: string, asset: JcodeReleaseAsset, scratch: string): string[] {
   rmSync(scratch, { recursive: true, force: true });
   mkdirSync(scratch, { recursive: true });
   const tar = process.platform === "darwin" ? "/usr/bin/tar" : "tar";
@@ -205,9 +204,9 @@ function unpackBinary(archive: string, asset: JcodeReleaseAsset, scratch: string
       `could not unpack ${asset.name}: ${untar.stderr?.trim() || untar.error?.message || "tar failed"}`,
     );
   }
-  const binary = firstFile(scratch);
-  if (!binary) throw new Error(`${asset.name} carries no binary`);
-  return binary;
+  const files = archiveFiles(scratch);
+  if (files.length === 0) throw new Error(`${asset.name} carries no files`);
+  return files;
 }
 
 export type BundledJcodeOptions = {
@@ -242,14 +241,32 @@ export async function ensureBundledJcode({
     const archive = await cachedAsset(asset, cacheDir);
     const scratch = join(cacheDir, "unpack", `${asset.name}.${process.pid}.partial`);
     try {
-      const source =
-        asset.archive === "binary" ? archive : unpackBinary(archive, asset, scratch);
+      const copies: { source: string; destination: string }[] = [];
+      if (asset.archive === "binary") {
+        copies.push({ source: archive, destination: target });
+      } else {
+        const files = unpackArchive(archive, asset, scratch);
+        const launcherName = asset.name.replace(/\.tar\.gz$/, "");
+        const launcher =
+          files.find((file) => file === launcherName) ??
+          (files.length === 1 ? files[0] : undefined);
+        if (!launcher) throw new Error(`${asset.name} carries no launcher ${launcherName}`);
+        for (const file of files) {
+          copies.push({
+            source: join(scratch, file),
+            destination: file === launcher ? target : join(dir, file),
+          });
+        }
+      }
       mkdirSync(dir, { recursive: true });
-      const partial = `${target}.${process.pid}.partial`;
-      rmSync(partial, { force: true });
-      copyFileSync(source, partial);
-      if (platform !== "win32") chmodSync(partial, 0o755);
-      renameSync(partial, target);
+      for (const { source, destination } of copies) {
+        mkdirSync(dirname(destination), { recursive: true });
+        const partial = `${destination}.${process.pid}.partial`;
+        rmSync(partial, { force: true });
+        copyFileSync(source, partial);
+        if (platform !== "win32") chmodSync(partial, 0o755);
+        renameSync(partial, destination);
+      }
       writeFileSync(stampFile, stamp);
       console.log(
         `[infinitary] the app's Jcode runtime for ${platform}-${arch} (${JCODE_RELEASE_TAG}) is in ${target}`,
