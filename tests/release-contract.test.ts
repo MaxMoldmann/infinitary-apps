@@ -705,7 +705,7 @@ function plantAppJcode(contents: string): void {
   const srcFile = join(scratchDir("infinitary-jcode-stub-"), "stub.c");
   writeFileSync(
     srcFile,
-    '#include <stdio.h>\nint main(void) { puts("jcode v0.94.0 (test stub)"); return 0; }\n',
+    '#include <stdio.h>\nint main(void) { puts("jcode v1.11.2 (test stub)"); return 0; }\n',
   );
   for (const [arch, clangArch] of [
     ["arm64", "arm64"],
@@ -864,7 +864,7 @@ describe("verify-app single-arch allowance is mac.x64ArchFiles", () => {
       expect(result.status).toBe(0);
       expect(result.stdout).toContain("12 Mach-O files, 8 single-arch under mac.x64ArchFiles");
       expect(result.stdout).toContain(", git version ");
-      expect(result.stdout).toContain(", jcode v0.94.0 (test stub))");
+      expect(result.stdout).toContain(", jcode v1.11.2 (test stub))");
     },
   );
 

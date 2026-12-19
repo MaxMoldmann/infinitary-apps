@@ -1,5 +1,5 @@
 name: Electron's download
-description: Keep what a dependency install downloads from GitHub's release server - Electron's binary and, on macOS, the app's own git - in the Actions cache, so the install reads it there instead.
+description: Keep what a dependency install downloads from GitHub's release server - Electron's binary, on macOS the app's own git, and the Jcode runtime release - in the Actions cache, so the install reads it there instead.
 inputs:
   working-directory:
     description: Checkout whose package.json names the Electron and dugite versions.
@@ -27,6 +27,11 @@ runs:
     # test ran). Its archives are kept the same way, under a key naming the
     # dugite version that pins them; the script checks each restored archive
     # against dugite's checksum and downloads again only one that differs.
+    # Every install also fetches the Jcode runtime's release assets
+    # (scripts/ensure-bundled-jcode.ts; two archives on macOS, one binary on
+    # Linux and Windows). They are kept under a key naming the release tag
+    # package.json's config.jcodeRelease pins, and the script verifies each
+    # restored asset against the release's SHA256SUMS.
     - id: electron
       shell: bash
       working-directory: ${{ inputs.working-directory }}
@@ -49,6 +54,11 @@ runs:
         printf 'INFINITARY_BUNDLED_GIT_CACHE=%s\n' "$git" >> "$GITHUB_ENV"
         printf 'git-dir=%s\n' "$git" >> "$GITHUB_OUTPUT"
         printf 'dugite=%s\n' "$(node -p 'require("./package.json").dependencies.dugite')" >> "$GITHUB_OUTPUT"
+        # The install's Jcode script (ensure-bundled-jcode.ts) reads its archive folder from INFINITARY_BUNDLED_JCODE_CACHE.
+        jcode="$RUNNER_TEMP/bundled-jcode"
+        printf 'INFINITARY_BUNDLED_JCODE_CACHE=%s\n' "$jcode" >> "$GITHUB_ENV"
+        printf 'jcode-dir=%s\n' "$jcode" >> "$GITHUB_OUTPUT"
+        printf 'jcode-version=%s\n' "$(node -p 'require("./package.json").config?.jcodeRelease ?? "none"')" >> "$GITHUB_OUTPUT"
     - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
         path: ${{ steps.electron.outputs.dir }}
@@ -61,3 +71,8 @@ runs:
       with:
         path: ${{ steps.electron.outputs.git-dir }}/*.tar.gz
         key: bundled-git-${{ runner.os }}-${{ steps.electron.outputs.dugite }}
+    - if: steps.electron.outputs.jcode-version != 'none'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ${{ steps.electron.outputs.jcode-dir }}
+        key: bundled-jcode-${{ runner.os }}-${{ runner.arch }}-${{ steps.electron.outputs.jcode-version }}

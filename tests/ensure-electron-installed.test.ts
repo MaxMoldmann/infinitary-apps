@@ -22,6 +22,7 @@ import {
   ensureBundledGit,
   type ManifestEntry,
 } from "../scripts/ensure-bundled-git.ts";
+import { JCODE_RELEASE_TAG } from "../scripts/ensure-bundled-jcode.ts";
 import { hostEnv } from "../src/core/hostEnv";
 import { claimedPort } from "./helpers/claimedPort";
 import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows";
@@ -133,9 +134,9 @@ describe(".github/actions/electron-download", () => {
     with?: Record<string, string>;
   };
   const { runs } = loadYamlFile(".github/actions/electron-download/action.yml") as {
-    runs: { steps: [record: Step, cache: Step, git: Step] };
+    runs: { steps: [record: Step, cache: Step, git: Step, jcode: Step] };
   };
-  const [record, cache, git] = runs.steps;
+  const [record, cache, git, jcode] = runs.steps;
   let folder: string;
 
   beforeEach(() => {
@@ -179,10 +180,11 @@ describe(".github/actions/electron-download", () => {
   // and electron's installer failed when its download from the release server
   // stalled for five minutes. A self-hosted runner restores it too.
   it("runs on a self-hosted runner as on a GitHub-hosted one", () => {
-    for (const step of [record, cache, git]) {
+    for (const step of [record, cache, git, jcode]) {
       for (const environment of ["github-hosted", "self-hosted"]) {
         const runner = { environment, os: "macOS" };
-        const runs = step.if === undefined || workflowValue(step.if, { runner });
+        const steps = { electron: { outputs: { "jcode-version": JCODE_RELEASE_TAG } } };
+        const runs = step.if === undefined || workflowValue(step.if, { runner, steps });
         expect(runs, `${step.id ?? "actions/cache"} on ${environment}`).toBe(true);
       }
     }
@@ -259,6 +261,21 @@ describe(".github/actions/electron-download", () => {
     const own = `electron-macOS-ARM64-${lockfile.importers["."].devDependencies.electron.version}`;
     expect(keys("mac")).toEqual([`${own}-darwin-arm64-darwin-x64`, own]);
     expect(keys("parallel")).toEqual([own, ""]);
+  });
+
+  it("keeps the Jcode release archives a fresh runner fetches, under a key naming the release tag", () => {
+    const { env, outputs } = runRecordStep();
+    const contexts = {
+      runner: { os: "macOS", arch: "ARM64" },
+      steps: { [record.id ?? ""]: { outputs } },
+    };
+    expect(workflowValue(jcode.if ?? "", contexts)).toBe(true);
+    expect(workflowString(jcode.with?.key ?? "", contexts)).toBe(
+      `bundled-jcode-macOS-ARM64-${JCODE_RELEASE_TAG}`,
+    );
+    expect(workflowString(jcode.with?.path ?? "", contexts)).toBe(
+      env.INFINITARY_BUNDLED_JCODE_CACHE,
+    );
   });
 
   // INF-1109's phone run 42469734595 failed on an iPad before any test ran:

@@ -1,5 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createJcodeSessionFactory } from "../../src/core/jcode/jcodeSession";
 import { BoundsWatcher } from "../../src/core/session/bounds";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
@@ -24,6 +25,7 @@ import type { ContractWorld } from "./sessionContract";
 
 const PROVIDER = "infinitary-stub";
 const MODEL = "stub-1";
+const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 /** The model the stub serves, as the daemon's runtime reports it. */
 export const JCODE_CONTRACT_MODEL = { provider: PROVIDER, id: MODEL } as const;
@@ -91,7 +93,12 @@ auto_background_timeout_ms = 0
     holdsNothing.set(session, true);
   };
   const base: SessionFactory = new BoundsWatcher(clock).factory(
-    createJcodeSessionFactory({ home: instanceHome, enabled: () => true }),
+    createJcodeSessionFactory({
+      home: instanceHome,
+      enabled: () => true,
+      // Test the runtime the packaged app ships, not the SDK's older bundled fallback.
+      binaryLocation: { packaged: false, resourcesDir: "", projectRoot },
+    }),
   );
   const factory: SessionFactory = {
     ...base,

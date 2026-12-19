@@ -45,12 +45,10 @@ files:
   # node_modules for dev and CI and never enter the package;
   # tests/release-contract.test.ts pins this line.
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**"
-  # The Jcode runtime's platform packages (one ~130-135 MB binary per
-  # platform, the SDK's optionalDependencies) are vendored by
-  # scripts/ensure-bundled-jcode.ts and ship outside the archive with
-  # `extraResources`, where a spawn can execute them and the universal merge
-  # takes each chip's copy as-is. Leave them in node_modules for dev and CI;
-  # tests/release-contract.test.ts pins these lines.
+  # The Jcode runtime's npm platform packages (the SDK's optionalDependencies)
+  # are not the shipped runtime - scripts/ensure-bundled-jcode.ts vendors
+  # Jcode's release binaries - and stay out of the archive so they are never
+  # bundled twice; tests/release-contract.test.ts pins these lines.
   - "!node_modules/@1jehuang/jcode-*/**"
   # Chord depends on esbuild only for `@earendil-works/chord/bundler`. The
   # app and the Pi sessions it runs import chord, chord/context, and
@@ -91,8 +89,8 @@ extraResources:
   - from: node_modules/@anthropic-ai/claude-agent-sdk/LICENSE.md
     to: licenses/claude-agent-sdk-LICENSE.md
   # The Jcode runtime binary ships under its own MIT license, which
-  # NOTICE carries too (docs/jcode-client.md). The packaged platform packages
-  # are excluded from the archive, so the license rides here.
+  # NOTICE carries too (docs/jcode-client.md). The npm platform packages are
+  # excluded from the archive, so the license rides here.
   - from: node_modules/@1jehuang/jcode-sdk/LICENSE
     to: licenses/jcode-LICENSE.md
   # PDF.js is bundled into the file viewer's scripts, which keep no license
@@ -143,8 +141,8 @@ extraResources:
   - from: vendor/tailscale
     to: tailscale
   # The Jcode agent runtime's binary (Jcode plan step 5, docs/jcode-client.md):
-  # per-platform copies vendored by scripts/ensure-bundled-jcode.ts from the
-  # SDK's pinned platform packages and picked at run time by platform and chip
+  # per-platform copies vendored by scripts/ensure-bundled-jcode.ts from
+  # Jcode's pinned GitHub release and picked at run time by platform and chip
   # (src/core/jcode/jcodeInstance.ts). Spawned by path, so it ships outside
   # app.asar beside bundled git and signed with the app.
   - from: vendor/jcode

@@ -6,6 +6,9 @@
   "author": "Infinitary Labs, Inc.",
   "type": "module",
   "private": true,
+  "config": {
+    "jcodeRelease": "v1.11.2"
+  },
   "packageManager": "pnpm@11.1.2",
   "engines": {
     "node": ">=24"

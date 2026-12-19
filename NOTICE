@@ -54,8 +54,9 @@ ship with the app as licenses/claude-agent-sdk-LICENSE.md.
 This product bundles Jcode, an agent runtime (https://github.com/1jehuang/jcode),
 Copyright (c) 2025 Jeremy Huang, licensed under the MIT License. The runtime
 binary ships per platform as Contents/Resources/jcode/<platform>-<arch>/jcode
-(Windows: jcode.exe), from the @1jehuang/jcode-sdk 1.2.0 npm package's platform
-packages (jcode v0.94.0, commit b6c63ff04); its JavaScript SDK ships inside the
+(Windows: jcode.exe), from the Jcode GitHub release v1.11.2 (tag commit
+6aa575fe978c8b5eba300002012ae11acdcb4c60; the binary reports jcode v1.11.2
+(6aa575fe9)); its JavaScript SDK (@1jehuang/jcode-sdk 1.2.0) ships inside the
 app archive. Jcode's license text ships with the app as
 licenses/jcode-LICENSE.md. The MIT License terms are the same as those
 reproduced below.
