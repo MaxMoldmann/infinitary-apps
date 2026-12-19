@@ -1520,6 +1520,7 @@ async function buildServices(
     host,
     supervisor,
     policy,
+    notify: (wake) => notifyFirstmate(wake, "scheduled"),
   });
   // Boot recovery's idle sweep runs on a turn of its own, after the rest of
   // the start above, and the quota's first reading on the turn after it: the
