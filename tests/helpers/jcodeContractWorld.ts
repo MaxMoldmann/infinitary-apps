@@ -1,6 +1,7 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ensureBundledJcode } from "../../scripts/ensure-bundled-jcode";
 import { createJcodeSessionFactory } from "../../src/core/jcode/jcodeSession";
 import { BoundsWatcher } from "../../src/core/session/bounds";
 import type { ModelSession, SessionFactory } from "../../src/core/session/session";
@@ -48,7 +49,26 @@ function contractEntries(dir: string): Record<string, unknown>[] {
     .map((entry) => entry.data as Record<string, unknown>);
 }
 
+let vendoredRuntime: Promise<void> | undefined;
+
+/**
+ * The contract world runs the runtime the packaged app ships, never the SDK's
+ * older bundled fallback: a fresh worktree has no gitignored vendor/jcode tree
+ * until postinstall runs, and jcodeBinary would otherwise fall back silently.
+ */
+function ensureVendoredRuntime(): Promise<void> {
+  vendoredRuntime ??= ensureBundledJcode().catch((error: unknown) => {
+    vendoredRuntime = undefined;
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new Error(`The Jcode contract world could not prepare the vendored runtime: ${reason}`, {
+      cause: error,
+    });
+  });
+  return vendoredRuntime;
+}
+
 export async function jcodeContractWorld(api: StubApi): Promise<ContractWorld> {
+  await ensureVendoredRuntime();
   const root = socketScratchDir("jcode-contract-");
   const homeDir = join(root, "home");
   const instanceHome = join(root, "instance");

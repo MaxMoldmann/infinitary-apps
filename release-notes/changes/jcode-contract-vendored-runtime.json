@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-contract-vendored-runtime",
+      "reason": "Internal test setup: the Jcode contract world prepares the vendored Jcode release from its local cache before opening its daemon, so tests in a fresh worktree run the packaged runtime instead of the SDK's older bundled fallback; no person-visible behavior changes."
+    }
+  ]
+}
