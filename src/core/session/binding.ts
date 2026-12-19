@@ -12,6 +12,12 @@ export type SessionBinderOptions = {
   accountBackend?: (accountId: string) => BackendId | undefined;
   /** The backend that owns a provider's accounts now (Jcode on OpenRouter); absent reads the catalog's. */
   providerBackend?: (providerId: string) => BackendId | undefined;
+  /**
+   * Every backend whose accounts may serve a provider: its owner and a
+   * backend that offers it beside the owner (Jcode on Claude and Grok). Absent
+   * means the owner alone.
+   */
+  providerBackends?: (providerId: string) => readonly BackendId[] | undefined;
 };
 
 /** An account the provider's owning backend does not hold; callers must not fall back to Pi. */
@@ -43,7 +49,9 @@ export class SessionBinder {
     const owner = providerId
       ? (this.options.providerBackend?.(providerId) ?? backendForProvider(providerId))
       : undefined;
-    if (this.options.providerBackend && owner && actual !== owner) {
+    const allowed = providerId ? this.options.providerBackends?.(providerId) : undefined;
+    const mayServe = allowed && actual ? allowed.includes(actual) : actual === owner;
+    if (this.options.providerBackend && owner && !mayServe) {
       throw new AccountBackendMismatchError(
         `Account "${accountId}" belongs to ${actual ?? "no live account"} and cannot serve ${providerId ?? "this provider"}.`,
       );

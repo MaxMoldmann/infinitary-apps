@@ -16,6 +16,52 @@ Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
 
 An unpackaged checkout admits the backend only with `INFINITARY_JCODE=1` in its environment (the dev switch); without it the session factory refuses every open and the account build hides the Jcode rows as the Pi OpenRouter path did before.
 
+## Providers
+
+`src/core/jcode/jcodeProviders.ts` is the one table of providers Jcode serves: for each, the app's provider id, Jcode's own id, the auth kind, the prefix a model name carries, the model route and the usage source.
+Every place that connects, health-reads, binds or routes a Jcode account reads a row, so a provider is a row and never a branch of its own.
+
+| App id | Jcode id | Auth kind | Prefix | Key answer |
+| --- | --- | --- | --- | --- |
+| `openrouter` | `openrouter` | API key | `openrouter` | the same |
+| `anthropic-claude` | `claude` | OAuth | `claude` | `anthropic-api` |
+| `xai` | `grok-build` | device code | `grok-build` | `xai` |
+
+OpenRouter is claimed outright: while the backend is admitted, its provider row shows the key path alone (`claimsProvider`).
+Claude and Grok are offered beside today's sign-in (`offersProvider`): their rows keep the Claude client's sign-in and Pi's, and add a Jcode choice (`ProviderView.alsoOn`).
+One provider then has two backends at once, and `AccountVault` keeps every account whose recorded backend the provider offers (`backendIdsForProvider`), `SessionBinder` accepts an account of either, and the seat follows the account's own backend (`SEAT_BINDINGS`), so an account recorded before this change keeps the backend and seat it had.
+
+## Signing in with Jcode
+
+The connect step of a Claude or Grok row asks how to connect when Jcode is offered: today's sign-in, **Sign in with Jcode**, or **Use an API key with Jcode**.
+The choice reaches `AccountVault.add` as the backend, and a new account records `backend: "jcode"` and binds `{ via: "jcode-home", home }`; an account recorded before it is not moved or re-signed in.
+The choice is offered on this computer only: a computer that runs work keeps today's sign-in, and a request that names one with a Jcode choice is refused.
+
+`JcodeAccountBackend` drives both flows as Jcode's own CLI in the account's 0700 home, through the existing prompts and notices of `AuthInteractionBridge` and no new prompt kind:
+
+- **Claude (OAuth).**
+  `jcode login -p claude --print-auth-url` prints an address, shown as an `auth_url` notice and opened in the browser; the person pastes the code into a `manual_code` prompt, and `jcode login -p claude --auth-code <code>` finishes it.
+- **Grok (device code).**
+  `jcode login -p grok-build` prints an address and a one-time code, shown as a `device_code` notice; the same process waits for the person to approve and exits when they have.
+- **An API key.**
+  The key is asked for in the secret prompt and handed to the harness's `set_api_key` under `anthropic-api` or `xai`.
+
+The child runs with a cleared environment: the search path, a private `HOME` (and `USERPROFILE`) set to the account's home, `JCODE_HOME` and `JCODE_NO_TELEMETRY=1`, and nothing else of the host's (`jcodeChildEnv`).
+Because `HOME` is the account's home, a login another client keeps for the person is out of reach.
+The app never runs `jcode auth import`, never brings another client's login in and never reads a Jcode credential file.
+Aborting the sign-in stops the child (SIGTERM, then SIGKILL after two seconds); any failure or cancel lets the vault sweep the new account's home, once now and again when the child has exited (`settled`).
+A sign-in counts only when `jcode auth status --json` then reads the provider as available.
+Jcode's CLI output formats are those measured on v0.94.0 and are untested against a live sign-in; the live check belongs to the plan's probing part.
+
+Health and status come only from `jcode auth status --json`: for a provider with a key answer, the account's Jcode ids are read together and the available one wins, so `claude` reads as OAuth and `anthropic-api` or `xai` as an API key.
+Logout deletes only the account's own home, which holds the only copy of its Jcode login.
+The identity is whatever that CLI's status names (`email`, `plan`, `organization`), never read from a file.
+`AccountVault` uses it to refuse connecting one Claude subscription twice across backends: a new account whose identity matches an account on another backend is signed out of its home and refused, unless both name different organizations; a CLI that names nobody leaves nothing to compare, so nothing is refused.
+
+The seat answer is first mate and crewmates: a Jcode Claude or Grok account seats the first mate on its Jcode home like an OpenRouter one, and every older account keeps its own seat.
+A Jcode session names its model with its provider's prefix (`claude:<id>`, `grok-build:<id>`), because Jcode otherwise resolves a bare id through every provider it knows.
+Models, usage windows and routing for these accounts are the serving part of the plan and are not built here.
+
 ## Shipping the runtime
 
 The Jcode runtime is a native executable per platform and chip, published as GitHub release assets at the version `package.json`'s `config.jcodeRelease` pins (`v1.11.4`, commit `6ea8aeb723647a85784b708c9cda1089d63a9f4a`; read by `scripts/ensure-bundled-jcode.ts`): `jcode-macos-aarch64.tar.gz`, `jcode-macos-x86_64.tar.gz`, `jcode-linux-aarch64.tar.gz`, `jcode-linux-x86_64.tar.gz`, `jcode-windows-aarch64.exe` and `jcode-windows-x86_64.exe`; the binary reports `jcode v1.11.4 (6ea8aeb72)`).
@@ -146,5 +192,5 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 ## What is not built
 
-No quota reader for OpenRouter, no question one-shot session, and no exchange across two accounts or computers.
+No quota reader for OpenRouter, Claude or Grok through Jcode, no served model list or routing for a Jcode Claude or Grok account, no Jcode choice on a computer that runs work, no question one-shot session, and no exchange across two accounts or computers.
 Every other provider's accounts, catalogue, quota reads and routing stay on Pi.

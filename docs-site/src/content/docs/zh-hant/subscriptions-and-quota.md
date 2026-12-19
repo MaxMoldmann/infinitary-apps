@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 
 OpenRouter 會要求輸入 API 金鑰，而不是開啟瀏覽器：貼上你 OpenRouter 帳號中的金鑰。
 在此版本之前連接到 OpenRouter 的帳號仍保留在磁碟上，但在 Infinitary 以此方式管理 OpenRouter 期間會隱藏。
+
+Claude 和 Grok 也提供 Jcode：按下其中任何一個，會詢問如何連線，在上面的登入旁邊顯示 **使用 Jcode 登入** 和 **透過 Jcode 使用 API 金鑰**。
+Jcode 帳號把登入保存在自己的資料夾裡，Infinitary 絕不會帶入其他程式保存的登入。
+你之前的 Claude 和 Grok 帳號維持原樣，Jcode 選項只在這台電腦上提供。
 
 同一個供應商可以加入不只一個帳號。
 這時它的按鈕會顯示像是 **再加入一個 Codex 帳號** 這樣的字。

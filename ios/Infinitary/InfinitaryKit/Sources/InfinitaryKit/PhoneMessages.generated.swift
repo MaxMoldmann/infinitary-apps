@@ -82,6 +82,8 @@ public enum PhoneMessages {
     public static func `accountsConnectCustomApi`() -> String { PhoneWords.format("accountsConnectCustomApi", []) }
     public static func `accountsConnectHow`(`provider`: String) -> String { PhoneWords.format("accountsConnectHow", [`provider`]) }
     public static func `accountsConnectInstallClaudeThere`() -> String { PhoneWords.format("accountsConnectInstallClaudeThere", []) }
+    public static func `accountsConnectJcodeKey`() -> String { PhoneWords.format("accountsConnectJcodeKey", []) }
+    public static func `accountsConnectJcodeSignIn`() -> String { PhoneWords.format("accountsConnectJcodeSignIn", []) }
     public static func `accountsConnectKeyWhere`(`provider`: String, `site`: String) -> String { PhoneWords.format("accountsConnectKeyWhere", [`provider`, `site`]) }
     public static func `accountsConnectNoBrowser`() -> String { PhoneWords.format("accountsConnectNoBrowser", []) }
     public static func `accountsConnectNoBrowserCodex`() -> String { PhoneWords.format("accountsConnectNoBrowserCodex", []) }
@@ -376,10 +378,21 @@ public enum PhoneMessages {
     public static func `accountsCustomApiUseProfileSizes`() -> String { PhoneWords.format("accountsCustomApiUseProfileSizes", []) }
     public static func `accountsCustomApiUseProfileSizesFor`(`name`: String) -> String { PhoneWords.format("accountsCustomApiUseProfileSizesFor", [`name`]) }
     public static func `accountsCustomApiUseTitle`(`name`: String, `on`: String) -> String { PhoneWords.format("accountsCustomApiUseTitle", [`name`, `on`]) }
+    public static func `accountsJcodeCodePlaceholder`() -> String { PhoneWords.format("accountsJcodeCodePlaceholder", []) }
+    public static func `accountsJcodeCodePrompt`() -> String { PhoneWords.format("accountsJcodeCodePrompt", []) }
+    public static func `accountsJcodeCodeRequired`() -> String { PhoneWords.format("accountsJcodeCodeRequired", []) }
+    public static func `accountsJcodeDeviceCode`(`url`: String) -> String { PhoneWords.format("accountsJcodeDeviceCode", [`url`]) }
     public static func `accountsJcodeKeyPlaceholder`() -> String { PhoneWords.format("accountsJcodeKeyPlaceholder", []) }
     public static func `accountsJcodeKeyPrompt`() -> String { PhoneWords.format("accountsJcodeKeyPrompt", []) }
+    public static func `accountsJcodeKeyPromptFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeKeyPromptFor", [`provider`]) }
     public static func `accountsJcodeKeyRequired`() -> String { PhoneWords.format("accountsJcodeKeyRequired", []) }
+    public static func `accountsJcodeKeyRequiredFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeKeyRequiredFor", [`provider`]) }
+    public static func `accountsJcodeNoAddress`(`provider`: String) -> String { PhoneWords.format("accountsJcodeNoAddress", [`provider`]) }
+    public static func `accountsJcodeNoClient`() -> String { PhoneWords.format("accountsJcodeNoClient", []) }
+    public static func `accountsJcodeOpenPage`(`provider`: String) -> String { PhoneWords.format("accountsJcodeOpenPage", [`provider`]) }
     public static func `accountsJcodeSignInCancelled`() -> String { PhoneWords.format("accountsJcodeSignInCancelled", []) }
+    public static func `accountsJcodeSignInCancelledFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeSignInCancelledFor", [`provider`]) }
+    public static func `accountsJcodeSignInFailed`(`provider`: String) -> String { PhoneWords.format("accountsJcodeSignInFailed", [`provider`]) }
     public static func `accountsNoSignInHere`(`provider`: String) -> String { PhoneWords.format("accountsNoSignInHere", [`provider`]) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsQuotaOpenCodeGoNoPlan`() -> String { PhoneWords.format("accountsQuotaOpenCodeGoNoPlan", []) }
@@ -8602,6 +8615,8 @@ extension PhoneWords {
         "accountsConnectCustomApi": [],
         "accountsConnectHow": ["provider"],
         "accountsConnectInstallClaudeThere": [],
+        "accountsConnectJcodeKey": [],
+        "accountsConnectJcodeSignIn": [],
         "accountsConnectKeyWhere": ["provider", "site"],
         "accountsConnectNoBrowser": [],
         "accountsConnectNoBrowserCodex": [],
@@ -8896,10 +8911,21 @@ extension PhoneWords {
         "accountsCustomApiUseProfileSizes": [],
         "accountsCustomApiUseProfileSizesFor": ["name"],
         "accountsCustomApiUseTitle": ["name", "on"],
+        "accountsJcodeCodePlaceholder": [],
+        "accountsJcodeCodePrompt": [],
+        "accountsJcodeCodeRequired": [],
+        "accountsJcodeDeviceCode": ["url"],
         "accountsJcodeKeyPlaceholder": [],
         "accountsJcodeKeyPrompt": [],
+        "accountsJcodeKeyPromptFor": ["provider"],
         "accountsJcodeKeyRequired": [],
+        "accountsJcodeKeyRequiredFor": ["provider"],
+        "accountsJcodeNoAddress": ["provider"],
+        "accountsJcodeNoClient": [],
+        "accountsJcodeOpenPage": ["provider"],
         "accountsJcodeSignInCancelled": [],
+        "accountsJcodeSignInCancelledFor": ["provider"],
+        "accountsJcodeSignInFailed": ["provider"],
         "accountsNoSignInHere": ["provider"],
         "accountsPanelPlace": ["number"],
         "accountsQuotaOpenCodeGoNoPlan": [],

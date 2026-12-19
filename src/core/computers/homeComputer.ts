@@ -189,16 +189,14 @@ async function addHere(
   options: HomeComputerOptions,
   providerId: string,
   type: "oauth" | "api_key",
-  addOptions: { enterpriseHost?: string },
+  addOptions: { enterpriseHost?: string; backend?: "jcode" },
   bridge: SignInBridge,
 ) {
   const record = await bridge.stoppable((authBridge) =>
-    options.vault.add(
-      providerId,
-      type,
-      authBridge,
-      addOptions.enterpriseHost ? { enterpriseHost: addOptions.enterpriseHost } : {},
-    ),
+    options.vault.add(providerId, type, authBridge, {
+      ...(addOptions.enterpriseHost ? { enterpriseHost: addOptions.enterpriseHost } : {}),
+      ...(addOptions.backend ? { backend: addOptions.backend } : {}),
+    }),
   );
   const views = await options.vault.views();
   const added = views.find((view) => view.id === record.id);

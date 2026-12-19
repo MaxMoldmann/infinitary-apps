@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ description: AI 구독을 추가하는 방법, 요금제의 사용 한도가 얼
 
 OpenRouter는 브라우저를 여는 대신 API 키를 요청해요: OpenRouter 계정의 키를 붙여넣으세요.
 이 버전 이전에 OpenRouter에 연결한 계정은 디스크에 남아 있지만, Infinitary가 이 방식으로 OpenRouter를 관리하는 동안 숨겨져요.
+
+Claude와 Grok은 Jcode도 제공해요. 둘 중 하나를 누르면 연결 방법을 묻고, 위의 로그인 옆에 **Jcode로 로그인**과 **Jcode로 API 키 사용**이 나와요.
+Jcode 계정은 로그인을 자신만의 폴더에 보관하며, Infinitary는 다른 프로그램이 가진 로그인을 가져오지 않아요.
+이전 Claude 및 Grok 계정은 그대로 두며, Jcode 선택지는 이 컴퓨터에서만 제공돼요.
 
 같은 제공자의 계정을 여러 개 추가할 수 있어요.
 그러면 버튼이 예를 들어 **다른 Codex 계정 추가**로 바뀌어요.

@@ -28053,6 +28053,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -51059,6 +51066,13 @@
             "oneAccount": {
               "type": "boolean",
               "const": true
+            },
+            "alsoOn": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "const": "jcode"
+              }
             }
           },
           "required": [
@@ -57307,6 +57321,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "backend": {
+                "type": "string",
+                "const": "jcode"
               }
             },
             "additionalProperties": false
@@ -170954,6 +170972,13 @@
                     "oneAccount": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "alsoOn": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "const": "jcode"
+                      }
                     }
                   },
                   "required": [
@@ -192771,6 +192796,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -195557,6 +195589,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -201585,6 +201624,13 @@
                   "oneAccount": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "alsoOn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "const": "jcode"
+                    }
                   }
                 },
                 "required": [

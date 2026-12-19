@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ Du verwaltest sie in den Einstellungen unter **Intelligenz** in der Liste **KI-A
 
 OpenRouter fragt nach einem API-Schlüssel, statt einen Browser zu öffnen: Füge einen Schlüssel aus deinem OpenRouter-Konto ein.
 Konten, die du vor dieser Version mit OpenRouter verbunden hast, bleiben auf der Festplatte, werden aber ausgeblendet, solange Infinitary OpenRouter auf diese Weise verwaltet.
+
+Claude und Grok bieten auch Jcode an: Ein Klick auf eines von beiden fragt, wie du verbinden willst, mit **Mit Jcode anmelden** und **Mit einem API-Schlüssel über Jcode verbinden** neben der Anmeldung oben.
+Ein Jcode-Konto behält seine Anmeldung in einem eigenen Ordner, und Infinitary übernimmt nie eine Anmeldung, die ein anderes Programm hält.
+Deine früheren Claude- und Grok-Konten bleiben, wie sie sind, und die Jcode-Auswahl gibt es nur auf diesem Computer.
 
 Du kannst mehr als ein Konto desselben Anbieters hinzufügen.
 Die Schaltfläche heißt dann zum Beispiel **Weiteres Codex-Konto hinzufügen**.

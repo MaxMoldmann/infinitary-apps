@@ -52,7 +52,7 @@ import { SettingError } from "./settingRows";
  */
 export type AccountActions = {
   signIn: (account: AccountView, options?: { another: true }) => Promise<unknown>;
-  add: (provider: ProviderView, type: "oauth" | "api_key") => Promise<unknown>;
+  add: (provider: ProviderView, type: "oauth" | "api_key", backend?: "jcode") => Promise<unknown>;
   answer: (flow: SignInView, value: string) => void;
   cancel: (flow: SignInView) => void;
   /** Leaves an ended step. */
@@ -223,10 +223,12 @@ export function AccountGroup({
     setRefusal(null);
     void actions.signIn(account, options).catch((caught: unknown) => refused(account.id, caught));
   };
-  const add = (provider: ProviderView, type: "oauth" | "api_key") => {
+  const add = (provider: ProviderView, type: "oauth" | "api_key", backend?: "jcode") => {
     setChoice(null);
     setRefusal(null);
-    void actions.add(provider, type).catch((caught: unknown) => refused(provider.id, caught));
+    void actions
+      .add(provider, type, backend)
+      .catch((caught: unknown) => refused(provider.id, caught));
   };
   // A provider that signs in either way asks which first (the same choice
   // the first-launch gate offers); one way goes at once.
@@ -463,7 +465,7 @@ export function AccountGroup({
           <AuthMethodChoice
             provider={choice}
             {...(place ? { placeName: place.who } : {})}
-            onPick={(type) => add(choice, type)}
+            onPick={(type, backend) => add(choice, type, backend)}
             onCancel={() => setChoice(null)}
           />
         )}

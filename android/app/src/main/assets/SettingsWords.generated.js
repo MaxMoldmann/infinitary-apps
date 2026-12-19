@@ -22958,7 +22958,15 @@ ${events}` : prompt;
      * no sign-in with another account. A computer built before it
      * (`provider-one-account.md`) sends none.
      */
-    oneAccount: literal(true).optional()
+    oneAccount: literal(true).optional(),
+    /**
+     * Another backend that signs this provider's accounts in beside its own
+     * sign-in: `jcode` on Claude and Grok, where the person picks Jcode's own
+     * sign-in or key in the connect step (`jcode-subscription-sign-in.md`).
+     * A computer built before it sends none, so its chip offers today's
+     * sign-in alone.
+     */
+    alsoOn: array(literal("jcode")).optional()
   });
   const authPromptSchema = object({
     promptId: string(),

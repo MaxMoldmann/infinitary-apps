@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ description: AI サブスクリプションの追加方法、プランの利用�
 
 OpenRouter はブラウザーを開く代わりに API キーを求めます。OpenRouter アカウントのキーを貼り付けてください。
 このバージョンより前に OpenRouter に接続したアカウントはディスクに残りますが、Infinitary がこの方法で OpenRouter を管理している間は非表示になります。
+
+Claude と Grok では Jcode も選べます。どちらかを押すと接続方法を尋ねられ、上のサインインの隣に **Jcodeでサインイン** と **JcodeでAPIキーを使う** が表示されます。
+Jcode のアカウントはサインインを専用のフォルダーに保管し、Infinitary が別のプログラムのサインインを取り込むことはありません。
+以前の Claude と Grok のアカウントはそのままで、Jcode の選択肢はこのコンピュータでのみ表示されます。
 
 同じプロバイダーのアカウントを複数追加できます。
 そのときボタンは、たとえば **Codex アカウントをもう1つ追加** となります。

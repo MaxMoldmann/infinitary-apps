@@ -17,6 +17,10 @@ You manage them in Settings, under **Intelligence**, in the **AI subscriptions**
 OpenRouter asks for an API key instead of opening a browser: paste a key from your OpenRouter account.
 Accounts you connected to OpenRouter before this version stay on disk but are hidden while Infinitary manages OpenRouter this way.
 
+Claude and Grok also offer Jcode: pressing either one asks how to connect, with **Sign in with Jcode** and **Use an API key with Jcode** beside the sign-in above.
+A Jcode account keeps its sign-in in a folder of its own, and Infinitary never brings in a login another program holds.
+Your earlier Claude and Grok accounts stay as they are, and the Jcode choice is offered on this computer only.
+
 You can add more than one account of the same provider.
 Its button then reads **Add another Codex account**, for example.
 
