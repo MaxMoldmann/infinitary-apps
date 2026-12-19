@@ -70,32 +70,32 @@ export type JcodeReleaseAsset = {
 const RELEASE_ASSETS: Record<string, JcodeReleaseAsset> = {
   "darwin-arm64": {
     name: "jcode-macos-aarch64.tar.gz",
-    sha256: "ccd1989411952423f0e69190c02caa2456d5ce24c56cf5fa650b773834e43387",
+    sha256: "ed2627e927b6d62faacacdf1d86f3832b6b20c127c378f004e6512486c5989ef",
     archive: "tar.gz",
   },
   "darwin-x64": {
     name: "jcode-macos-x86_64.tar.gz",
-    sha256: "0bddc3b4771ba9924f13e0696ac6fd2644afa2264ee143477ce884bfc66a4310",
+    sha256: "256ce9eb0ac12b8cdd16a692f287a62d3085016fd407ed36d65e58fa64aeca80",
     archive: "tar.gz",
   },
   "linux-arm64": {
     name: "jcode-linux-aarch64.tar.gz",
-    sha256: "e2a90ddfa1136bcaf4d81c05dea31907e50c457f29f9a4b2dbde45e4ecb452d2",
+    sha256: "e70e2790e924d82b57ff6ccecaf31da8241aa4a6e1b08d9a1f8522cfad36a960",
     archive: "tar.gz",
   },
   "linux-x64": {
     name: "jcode-linux-x86_64.tar.gz",
-    sha256: "f0bc5309c43a7c62f8c238de6f7ca1ebfe786062ee76c04a7f1b52fdabdd7b00",
+    sha256: "d5c3fc48989f4537925c0d6446ce8cd483ecd63755391d3e739712eb7d89b3f6",
     archive: "tar.gz",
   },
   "win32-arm64": {
     name: "jcode-windows-aarch64.exe",
-    sha256: "3b080262b2a0a8d7335819836777be1a4ae8b361f74a774afe7802b4ae8e2e3f",
+    sha256: "aafa21b2fe1a60db4be86c4e0d8406f6e8032c67ed2dc508c7ff7e20ebcb705b",
     archive: "binary",
   },
   "win32-x64": {
     name: "jcode-windows-x86_64.exe",
-    sha256: "141718a79b8229841828d700e94dc0549a6914e537f9d39b60ce8c0506423ccc",
+    sha256: "a90335f3df044e35dea365ecee7d82f600a716a7fa471cfc684659d41029778b",
     archive: "binary",
   },
 };

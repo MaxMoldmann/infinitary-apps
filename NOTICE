@@ -61,9 +61,9 @@ This product bundles Jcode, an agent runtime (https://github.com/1jehuang/jcode)
 Copyright (c) 2025 Jeremy Huang, licensed under the MIT License. The runtime
 ships per platform under Contents/Resources/jcode/<platform>-<arch>/ (Windows:
 jcode.exe; Linux x86_64 keeps its jcode-linux-x86_64.bin payload beside the
-launcher), from the Jcode GitHub release v1.11.2 (tag commit
-6aa575fe978c8b5eba300002012ae11acdcb4c60; the binary reports jcode v1.11.2
-(6aa575fe9)); its JavaScript SDK (@1jehuang/jcode-sdk 1.2.0) ships inside the
+launcher), from the Jcode GitHub release v1.11.4 (tag commit
+6ea8aeb723647a85784b708c9cda1089d63a9f4a; the binary reports jcode v1.11.4
+(6ea8aeb72)); its JavaScript SDK (@1jehuang/jcode-sdk 1.2.0) ships inside the
 app archive. Jcode's license text ships with the app as
 licenses/jcode-LICENSE.md. The MIT License terms are the same as those
 reproduced below.
