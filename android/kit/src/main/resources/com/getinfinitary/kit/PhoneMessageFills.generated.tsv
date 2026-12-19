@@ -76,6 +76,8 @@ accountsConnectCrewOnly
 accountsConnectCustomApi		
 accountsConnectHow	provider	
 accountsConnectInstallClaudeThere		
+accountsConnectJcodeKey		
+accountsConnectJcodeSignIn		
 accountsConnectKeyWhere	provider,site	
 accountsConnectNoBrowser		
 accountsConnectNoBrowserCodex		
@@ -370,10 +372,21 @@ accountsCustomApiUseOn	on
 accountsCustomApiUseProfileSizes		
 accountsCustomApiUseProfileSizesFor	name	
 accountsCustomApiUseTitle	name,on	
+accountsJcodeCodePlaceholder		
+accountsJcodeCodePrompt		
+accountsJcodeCodeRequired		
+accountsJcodeDeviceCode	url	
 accountsJcodeKeyPlaceholder		
 accountsJcodeKeyPrompt		
+accountsJcodeKeyPromptFor	provider	
 accountsJcodeKeyRequired		
+accountsJcodeKeyRequiredFor	provider	
+accountsJcodeNoAddress	provider	
+accountsJcodeNoClient		
+accountsJcodeOpenPage	provider	
 accountsJcodeSignInCancelled		
+accountsJcodeSignInCancelledFor	provider	
+accountsJcodeSignInFailed	provider	
 accountsNoSignInHere	provider	
 accountsPanelPlace	number	
 accountsQuotaOpenCodeGoNoPlan		

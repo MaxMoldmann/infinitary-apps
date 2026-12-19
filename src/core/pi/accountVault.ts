@@ -23,6 +23,7 @@ import {
   isCustomApiProvider,
 } from "@shared/customApi";
 import type { CustomFileConnection, CustomHomeDefinition } from "@shared/customApiFile";
+import * as m from "@shared/i18n/messages.generated";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -255,6 +256,15 @@ export class AccountVault {
     return this.owningBackend(providerId)?.id ?? backendForProvider(providerId);
   }
 
+  /**
+   * Every backend whose accounts may serve this provider: its owner, plus a
+   * backend that offers it beside the owner's sign-in (Jcode on Claude and Grok).
+   * Existing accounts stay on the backend their row records.
+   */
+  backendIdsForProvider(providerId: string): BackendId[] {
+    return this.offeredBackends(providerId).map((backend) => backend.id);
+  }
+
   /** Account views for the renderer: metadata plus live connected status. */
   async views(): Promise<AccountView[]> {
     const accounts = this.liveAccounts();
@@ -318,7 +328,7 @@ export class AccountVault {
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
-    options: { enterpriseHost?: string } = {},
+    options: { enterpriseHost?: string; backend?: BackendId } = {},
   ): Promise<AccountRecord> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
@@ -329,15 +339,21 @@ export class AccountVault {
         : githubEnterpriseHost(options.enterpriseHost);
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
-    this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    const chosen = options.backend
+      ? this.requireOfferedBackend(providerId, options.backend)
+      : this.requireBackend(providerId);
+    // Jcode's sign-in runs in the account's own home, never the machine-wide
+    // login a provider's own program keeps, so neither rule below applies to it.
+    const ownsMachineLogin = chosen.id !== "jcode";
+    if (ownsMachineLogin) this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
     // Set before any await, so a second click cannot start another login
     // while this one still holds the client. The button's own busy flag
     // lives in the mounted tab and does not survive leaving it.
-    const releaseLogin = this.machineLogins.claim(providerId);
+    const releaseLogin = ownsMachineLogin ? this.machineLogins.claim(providerId) : undefined;
     let backend: AccountBackend | undefined;
     let id: string | undefined;
     try {
-      backend = this.requireBackend(providerId);
+      backend = chosen;
       id = `acct_${randomBytes(4).toString("hex")}`;
       const dir = this.storeDir(providerId, id);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -349,6 +365,7 @@ export class AccountVault {
         ...(enterpriseHost ? { enterpriseHost } : {}),
         ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
+      await this.refuseSameSubscription(backend, ref);
       const record: AccountRecord = {
         id,
         providerId,
@@ -481,7 +498,8 @@ export class AccountVault {
     const backend = this.requireBackendFor(account);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
     // A second press while this login is open would start a second login.
-    const releaseLogin = this.machineLogins.claim(account.providerId);
+    const releaseLogin =
+      backend.id === "jcode" ? undefined : this.machineLogins.claim(account.providerId);
     let release: (() => void) | undefined;
     try {
       // The seat is released once the fresh read is in, so its next turn
@@ -1556,8 +1574,7 @@ export class AccountVault {
   private liveAccounts(): AccountRecord[] {
     return this.registry.accounts.filter((account) => {
       if (isProviderOff(account.providerId)) return false;
-      const owner = this.owningBackend(account.providerId);
-      return this.backendIdFor(account) === (owner?.id ?? backendForProvider(account.providerId));
+      return this.backendIdsForProvider(account.providerId).includes(this.backendIdFor(account));
     });
   }
 
@@ -1579,6 +1596,51 @@ export class AccountVault {
       if (backend.claimsProvider?.(providerId)) return backend;
     }
     return direct;
+  }
+
+  /**
+   * The owner, then any backend that offers the provider beside it. A
+   * backend that claims the provider outright is its owner, so it is not
+   * listed twice.
+   */
+  private offeredBackends(providerId: string): AccountBackend[] {
+    const owner = this.owningBackend(providerId);
+    const offered = [...this.backends.values()].filter(
+      (backend) => backend !== owner && backend.offersProvider?.(providerId) === true,
+    );
+    return [...(owner ? [owner] : []), ...offered];
+  }
+
+  private requireOfferedBackend(providerId: string, id: BackendId): AccountBackend {
+    const backend = this.offeredBackends(providerId).find((candidate) => candidate.id === id);
+    if (!backend) throw new Error("This provider is not available to connect that way.");
+    return backend;
+  }
+
+  /**
+   * One subscription cannot back two accounts: a new Claude account whose
+   * sign-in names the same person and organization as an account on another
+   * backend is refused before it is recorded, and its store is swept by the
+   * caller. The name comes only from each backend's own status read; a backend
+   * that names none cannot be compared, so nothing is refused for it.
+   */
+  private async refuseSameSubscription(backend: AccountBackend, ref: AccountRef): Promise<void> {
+    if (ref.providerId !== CLAUDE_PROVIDER_ID) return;
+    const fresh = await backend
+      .health(ref)
+      .then((health) => health.identity)
+      .catch(() => undefined);
+    const label = fresh?.label?.trim().toLowerCase();
+    if (!label) return;
+    for (const other of this.liveAccounts()) {
+      if (other.providerId !== ref.providerId || this.backendIdFor(other) === backend.id) continue;
+      const theirs = (await this.status(other.id).catch(() => undefined))?.identity;
+      if (theirs?.label?.trim().toLowerCase() !== label) continue;
+      // A work seat and a personal plan under one address are two subscriptions.
+      if (theirs.organization && fresh?.organization && theirs.organization !== fresh.organization)
+        continue;
+      throw new Error(m.accountsClaudeAlreadyConnected());
+    }
   }
 
   private requireBackend(providerId: string): AccountBackend {

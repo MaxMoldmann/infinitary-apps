@@ -770,6 +770,11 @@ Only the hold that routed the task writes it, and every other gate write clears 
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 An export this build writes carries the cause on the task's gate, which an older importer drops, so the task imports there waiting for allowance until its next start sets it again.
 
+## Jcode Claude and Grok accounts
+
+A Claude or Grok account signed in through Jcode records `backend: "jcode"` on its registry row and keeps its login in its own 0700 home at `accounts/<provider>/<id>/`; accounts recorded before it have no `backend` field (or `claude` or `pi`) and are untouched.
+An older build that does not know the field reads a Jcode Claude row as a Claude client account with no folder, so the row reads as signed out and nothing of it is read or removed; the Jcode home stays on disk.
+
 ## Jcode OpenRouter accounts
 
 An OpenRouter account can be served by Jcode (`docs/jcode-client.md`): its registry row records `backend: "jcode"`, and its own 0700 home is `accounts/openrouter/<id>/` under the app's data, where Jcode's harness stores the pasted API key.

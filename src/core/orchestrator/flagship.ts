@@ -70,6 +70,8 @@ export type FlagshipVaultView = {
   backendIdOf?(accountId: string): BackendId | undefined;
   /** The backend that owns new accounts of this provider now (Jcode on OpenRouter); absent reads the catalog. */
   backendIdForProvider?(providerId: string): BackendId;
+  /** Every backend whose accounts may serve the provider (the owner and a backend that offers it beside). */
+  backendIdsForProvider?(providerId: string): BackendId[];
   list(providerId?: string): {
     id: string;
     providerId: string;
@@ -157,6 +159,7 @@ export class Flagship {
         ? {
             accountBackend: (accountId: string) => vault.backendIdOf?.(accountId),
             providerBackend: (providerId: string) => vault.backendIdForProvider?.(providerId),
+            providerBackends: (providerId: string) => vault.backendIdsForProvider?.(providerId),
           }
         : {};
     this.binder = new SessionBinder({
@@ -299,7 +302,13 @@ export class Flagship {
     if (!isOfferedProvider(account.providerId) && !isCustomApiProvider(account.providerId))
       return false;
     if (!providerServesRole(account.providerId, "firstmate")) return false;
-    const seat = SEAT_BINDINGS[this.ownerOf(account.providerId)];
+    // The seat follows the account's own backend: a Claude or Grok account
+    // Jcode holds stands on Jcode's seat, and every other account on its
+    // provider's, so no account an older build recorded changes seat.
+    const seat =
+      SEAT_BINDINGS[
+        this.options.vault.backendIdOf?.(accountId) ?? this.ownerOf(account.providerId)
+      ];
     if (!seat) return false;
     try {
       return seat.includes(this.options.vault.binding(accountId).via);

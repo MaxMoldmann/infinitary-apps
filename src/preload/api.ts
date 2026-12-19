@@ -873,7 +873,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       add: ((
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string; deviceId?: string },
+        options?: { enterpriseHost?: string; deviceId?: string; backend?: "jcode" },
       ) =>
         readableRequest("inf:accounts:add", () =>
           options

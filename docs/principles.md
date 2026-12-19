@@ -22,7 +22,10 @@ Settings writes the same `repos` row `app_change project-settings` writes (`inf:
 
 ## Standing product principle (captain, 2026-09-24)
 
-Supported subscriptions are only those that run through Pi; Claude, Antigravity and Cursor are the three exceptions.
+Supported subscriptions are only those that run through Pi; Claude and Grok may also run through Jcode's own login, and Claude through its own client, Antigravity through its program and Cursor through Grok Build (crew only) stay as the other exceptions.
+The captain approved Jcode for Claude and Grok on the plan card for running Jcode with Claude accounts (2026-12-18), for the first mate and crewmates, which changes the Jcode plan's choice of 2026-12-07 to keep quota-sensed providers on Pi.
+A Jcode account is a new account row with its own 0700 Jcode home, signed in by Jcode's own CLI; Claude and Grok accounts recorded before it stay on their own paths and conversations.
+Anthropic's published policy bars a third-party app from offering Claude.ai login or routing subscription credentials, so the risk of a Jcode Claude sign-in sits on each person's Claude account; the Grok path has no recorded vendor reading (`docs/jcode-client.md`).
 The captain granted the Antigravity exception on 2026-11-11 (INF-3776): it runs on the person's installed Antigravity program, on the sign-in that program holds (`docs/antigravity-client.md`).
 The exception covers crewmates only: each runs Antigravity's own agent as Google ships it on a whole delegated task, and the first mate never runs on Antigravity, the use Google's reply on its issue tracker allows (https://github.com/google-antigravity/antigravity-cli/issues/2065).
 The captain granted the Cursor exception on 2026-12-11 for pull request #1091: crewmates only, through Grok Build, the program a Cursor plan uses, on the sign-in that program holds.

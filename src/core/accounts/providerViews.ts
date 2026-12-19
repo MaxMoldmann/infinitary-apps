@@ -33,6 +33,15 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
   const piViews = new Map(sources.piProviders().map((view) => [view.id, view]));
   const accounts = sources.accounts();
   const views: ProviderView[] = [];
+  // A backend that signs the provider in beside its own backend's sign-in
+  // (Jcode on Claude and Grok) is named on the row, so the connect step can
+  // offer it; a backend that claims the provider outright replaces the row.
+  const alsoOn = (providerId: string): Pick<ProviderView, "alsoOn"> => {
+    const also = [...sources.backends.values()].filter(
+      (backend) => backend.id === "jcode" && backend.offersProvider?.(providerId) === true,
+    );
+    return also.length > 0 ? { alsoOn: ["jcode"] } : {};
+  };
   for (const entry of PROVIDER_CATALOG) {
     // A provider off for now keeps its chip, greyed out as coming soon, and
     // its backend is not asked: nothing runs for it. `connected` says a
@@ -59,7 +68,7 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
     if (!backend) {
       if (entry.backend === "pi") {
         const view = piViews.get(entry.id);
-        if (view) views.push(view);
+        if (view) views.push({ ...view, ...alsoOn(entry.id) });
       }
       continue;
     }
@@ -90,6 +99,7 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       // Subscriptions bill by plan window, not per token (D-18).
       billedPerToken: false,
       ...(keepsOneAccount(entry.id) ? { oneAccount: true as const } : {}),
+      ...alsoOn(entry.id),
     });
   }
   return views;

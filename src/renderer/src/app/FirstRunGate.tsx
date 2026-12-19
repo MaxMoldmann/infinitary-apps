@@ -174,7 +174,12 @@ export function FirstRunGate() {
   const restart = useRef<{ provider: ProviderView; host: string | undefined } | null>(null);
   const [expired, setExpired] = useState<ProviderView | null>(null);
   const [enterpriseHost, setEnterpriseHost] = useState<string | undefined>(undefined);
-  const start = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
+  const start = (
+    provider: ProviderView,
+    type: "oauth" | "api_key",
+    host?: string,
+    backend?: "jcode",
+  ) => {
     setMethodChoice(null);
     setExpired(null);
     setUnanswered(null);
@@ -187,7 +192,9 @@ export function FirstRunGate() {
       window.infinitary.accounts.add(
         provider.id,
         type,
-        host ? { enterpriseHost: host } : undefined,
+        host || backend
+          ? { ...(host ? { enterpriseHost: host } : {}), ...(backend ? { backend } : {}) }
+          : undefined,
       ),
     )
       .then(() => {
@@ -468,7 +475,7 @@ export function FirstRunGate() {
           <AuthMethodChoice
             framed
             provider={methodChoice}
-            onPick={(type) => start(methodChoice, type)}
+            onPick={(type, backend) => start(methodChoice, type, undefined, backend)}
             onCancel={() => setMethodChoice(null)}
           />
         )}

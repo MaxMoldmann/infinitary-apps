@@ -40,6 +40,7 @@ import {
   removeJcodeSessionEnv,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
+import { jcodeRowFor } from "./jcodeProviders";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
 import {
   JCODE_CODING_TOOLS,
@@ -524,15 +525,15 @@ export class JcodeSession implements ModelSession {
       if (this.spec.model) {
         // Jcode resolves a bare model id through every provider it knows, so a
         // name two providers share can pick one the account has no credential
-        // for. A Jcode OpenRouter account's models all come from OpenRouter, so
-        // name that provider explicitly, even when the runtime reports the same
-        // bare id on another provider.
-        const openrouter = this.spec.model.provider === "openrouter";
+        // for. A Jcode account's models all come from its own provider, so name
+        // that provider explicitly (its row's prefix), even when the runtime
+        // reports the same bare id on another provider.
+        const row = jcodeRowFor(this.spec.model.provider);
         const named =
-          openrouter && !this.spec.model.id.startsWith("openrouter:")
-            ? `openrouter:${this.spec.model.id}`
+          row && !this.spec.model.id.startsWith(`${row.prefix}:`)
+            ? `${row.prefix}:${this.spec.model.id}`
             : this.spec.model.id;
-        if (openrouter || before.model !== this.spec.model.id)
+        if (row || before.model !== this.spec.model.id)
           await instance.client.setModel(this.id, named);
       }
       if (this.thinking !== "off") await this.applyThinking();

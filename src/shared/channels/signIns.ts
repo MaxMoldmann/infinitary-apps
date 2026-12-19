@@ -213,6 +213,9 @@ export const signInChannels = {
         .strictObject({
           enterpriseHost: z.string().min(1).max(253).optional(),
           deviceId: DEVICE,
+          // `jcode` signs the account in through Jcode instead of the provider's
+          // own sign-in (`jcode-subscription-sign-in`); this computer only.
+          backend: z.literal("jcode").optional(),
         })
         .optional(),
     ]),

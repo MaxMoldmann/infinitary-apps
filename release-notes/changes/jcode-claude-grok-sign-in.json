@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "jcode-claude-grok-sign-in",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Run Claude and Grok through Jcode",
+      "body": "When you connect Claude or Grok on the Subscriptions tab, you can now choose to sign in with Jcode or to give it an API key through Jcode, beside the sign-in you had before. Accounts you already connected stay as they are, and connecting the same Claude subscription twice is refused.",
+      "noPicture": "The choice appears in the connect step on a computer with the Jcode runtime; no picture could be taken without a real sign-in.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ Bạn quản lý chúng trong Cài đặt, ở mục **Trí tuệ**, trong danh 
 
 OpenRouter yêu cầu khóa API thay vì mở trình duyệt: hãy dán khóa từ tài khoản OpenRouter của bạn.
 Các tài khoản bạn đã kết nối với OpenRouter trước phiên bản này vẫn nằm trên đĩa nhưng bị ẩn khi Infinitary quản lý OpenRouter theo cách này.
+
+Claude và Grok cũng có Jcode: khi nhấn một trong hai, ứng dụng hỏi cách kết nối, với **Đăng nhập bằng Jcode** và **Dùng khóa API với Jcode** bên cạnh cách đăng nhập ở trên.
+Một tài khoản Jcode giữ đăng nhập trong thư mục riêng, và Infinitary không bao giờ lấy đăng nhập mà chương trình khác đang giữ.
+Các tài khoản Claude và Grok trước đây vẫn như cũ, và lựa chọn Jcode chỉ có trên máy tính này.
 
 Bạn có thể thêm nhiều tài khoản của cùng một nhà cung cấp.
 Khi đó nút của nhà cung cấp sẽ ghi, chẳng hạn, **Thêm một tài khoản Codex khác**.

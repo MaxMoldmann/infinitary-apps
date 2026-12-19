@@ -3,7 +3,7 @@ source:
   start:
     "d12644a3b9a4eb38"
   "#add-a-subscription":
-    "10ee811d5cce16c0"
+    "6e6014dc18c592b7"
   "#name-your-accounts":
     "3efac4dd913976b8"
   "#more-than-one-claude-subscription":
@@ -67,6 +67,10 @@ Vous les gérez dans les Réglages, sous **Intelligence**, dans la liste **Abonn
 
 OpenRouter demande une clé API au lieu d’ouvrir un navigateur : collez une clé de votre compte OpenRouter.
 Les comptes connectés à OpenRouter avant cette version restent sur le disque, mais sont masqués tant qu’Infinitary gère OpenRouter de cette manière.
+
+Claude et Grok proposent aussi Jcode : appuyer sur l’un des deux demande comment se connecter, avec **Se connecter avec Jcode** et **Utiliser une clé d’API avec Jcode** à côté de la connexion ci-dessus.
+Un compte Jcode garde sa connexion dans un dossier à lui, et Infinitary n’importe jamais une connexion qu’un autre programme détient.
+Vos comptes Claude et Grok précédents restent tels quels, et le choix Jcode n’est proposé que sur cet ordinateur.
 
 Vous pouvez ajouter plusieurs comptes du même fournisseur.
 Son bouton indique alors par exemple **Ajouter un autre compte Codex**.

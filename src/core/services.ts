@@ -653,6 +653,7 @@ export async function createServices(
     baseRuntime: auth.modelRuntime,
     accountBackend: (accountId) => vault.backendIdOf(accountId),
     providerBackend: (providerId) => vault.backendIdForProvider(providerId),
+    providerBackends: (providerId) => vault.backendIdsForProvider(providerId),
   });
   const { usageRoutes, usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } =
     org.usage(db, crewmateTranscript, eventSeam, {

@@ -23,7 +23,8 @@ import type { CredentialHealth, RenewalOutcome, RenewReason } from "./credential
  * Grok Build, crew only) are the three subscription exceptions the captain
  * approved (2026-09-24, 2026-11-11 and 2026-12-11). Jcode's OpenRouter
  * account is an API-key path outside that subscription rule, approved for
- * Jcode on 2026-12-07 (docs/jcode-client.md).
+ * Jcode on 2026-12-07, and Jcode's own Claude and Grok sign-ins are the
+ * fourth, approved 2026-12-18 (docs/jcode-client.md).
  */
 
 /**
@@ -147,6 +148,13 @@ export interface AccountBackend {
    * (`docs/jcode-client.md`). Absent means no claim beyond the catalog.
    */
   claimsProvider?(providerId: string): boolean;
+  /**
+   * Whether this backend signs new accounts in beside the provider's own
+   * backend, which keeps its accounts and its sign-in (Jcode on Claude and
+   * Grok, `docs/jcode-client.md`). The person picks it in the connect step;
+   * absent means no second way in.
+   */
+  offersProvider?(providerId: string): boolean;
   /**
    * Why `authTypes` is empty right now, when the backend can say and the
    * provider should still be listed (disabled, with the words): the client

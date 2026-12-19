@@ -9191,6 +9191,68 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `install Claude Code there first`;
   }
+  function accountsConnectJcodeKey() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استخدام مفتاح API عبر Jcode`;
+      case "de":
+        return `Mit einem API-Schlüssel über Jcode verbinden`;
+      case "es":
+        return `Usar una clave de API con Jcode`;
+      case "fr":
+        return `Utiliser une clé d’API avec Jcode`;
+      case "ja":
+        return `JcodeでAPIキーを使う`;
+      case "ko":
+        return `Jcode로 API 키 사용`;
+      case "pt-BR":
+        return `Usar uma chave de API com o Jcode`;
+      case "ru":
+        return `Использовать ключ API через Jcode`;
+      case "vi":
+        return `Dùng khóa API với Jcode`;
+      case "zh-Hans":
+        return `通过 Jcode 使用 API 密钥`;
+      case "zh-Hant":
+        return `透過 Jcode 使用 API 金鑰`;
+      case "en-XA":
+        return `[Ûšé áñ ÅÞÎ ķéý ŵîţĥ Ĵçöðé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use an API key with Jcode‬`;
+    }
+    return `Use an API key with Jcode`;
+  }
+  function accountsConnectJcodeSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول عبر Jcode`;
+      case "de":
+        return `Mit Jcode anmelden`;
+      case "es":
+        return `Iniciar sesión con Jcode`;
+      case "fr":
+        return `Se connecter avec Jcode`;
+      case "ja":
+        return `Jcodeでサインイン`;
+      case "ko":
+        return `Jcode로 로그인`;
+      case "pt-BR":
+        return `Fazer login com o Jcode`;
+      case "ru":
+        return `Войти через Jcode`;
+      case "vi":
+        return `Đăng nhập bằng Jcode`;
+      case "zh-Hans":
+        return `使用 Jcode 登录`;
+      case "zh-Hant":
+        return `使用 Jcode 登入`;
+      case "en-XA":
+        return `[Šîĝñ îñ ŵîţĥ Ĵçöðé ~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in with Jcode‬`;
+    }
+    return `Sign in with Jcode`;
+  }
   function accountsConnectKeyWhere(input2) {
     const provider = input2.provider;
     const site = input2.site;
@@ -18879,6 +18941,131 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Use ${name} ${on}`;
   }
+  function accountsJcodeCodePlaceholder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق الرمز`;
+      case "de":
+        return `Code einfügen`;
+      case "es":
+        return `pega el código`;
+      case "fr":
+        return `collez le code`;
+      case "ja":
+        return `コードを貼り付け`;
+      case "ko":
+        return `코드 붙여넣기`;
+      case "pt-BR":
+        return `cole o código`;
+      case "ru":
+        return `вставьте код`;
+      case "vi":
+        return `dán mã`;
+      case "zh-Hans":
+        return `粘贴代码`;
+      case "zh-Hant":
+        return `貼上代碼`;
+      case "en-XA":
+        return `[þášţé ţĥé çöðé ~~~~~]`;
+      case "ar-XB":
+        return `‮paste the code‬`;
+    }
+    return `paste the code`;
+  }
+  function accountsJcodeCodePrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق الرمز الذي أعطتك إياه صفحة تسجيل الدخول.`;
+      case "de":
+        return `Füge den Code ein, den dir die Anmeldeseite gegeben hat.`;
+      case "es":
+        return `Pega el código que te dio la página de inicio de sesión.`;
+      case "fr":
+        return `Collez le code que la page de connexion vous a donné.`;
+      case "ja":
+        return `サインインページで表示されたコードを貼り付けてください。`;
+      case "ko":
+        return `로그인 페이지에서 받은 코드를 붙여넣으세요.`;
+      case "pt-BR":
+        return `Cole o código que a página de login deu a você.`;
+      case "ru":
+        return `Вставьте код, который показала страница входа.`;
+      case "vi":
+        return `Dán mã mà trang đăng nhập đã cho bạn.`;
+      case "zh-Hans":
+        return `请粘贴登录页面给你的代码。`;
+      case "zh-Hant":
+        return `請貼上登入頁面給你的代碼。`;
+      case "en-XA":
+        return `[Þášţé ţĥé çöðé ţĥé šîĝñ-îñ þáĝé ĝáṽé ýöû. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste the code the sign-in page gave you.‬`;
+    }
+    return `Paste the code the sign-in page gave you.`;
+  }
+  function accountsJcodeCodeRequired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلزم رمز لإتمام تسجيل الدخول.`;
+      case "de":
+        return `Zum Abschließen der Anmeldung wird ein Code benötigt.`;
+      case "es":
+        return `Se necesita un código para terminar el inicio de sesión.`;
+      case "fr":
+        return `Un code est nécessaire pour terminer la connexion.`;
+      case "ja":
+        return `サインインを完了するにはコードが必要です。`;
+      case "ko":
+        return `로그인을 마치려면 코드가 필요합니다.`;
+      case "pt-BR":
+        return `É preciso um código para concluir o login.`;
+      case "ru":
+        return `Чтобы завершить вход, нужен код.`;
+      case "vi":
+        return `Cần có mã để hoàn tất đăng nhập.`;
+      case "zh-Hans":
+        return `完成登录需要一个代码。`;
+      case "zh-Hant":
+        return `完成登入需要一個代碼。`;
+      case "en-XA":
+        return `[Å çöðé îš ñééðéð ţö ƒîñîšĥ ţĥé šîĝñ-îñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A code is needed to finish the sign-in.‬`;
+    }
+    return `A code is needed to finish the sign-in.`;
+  }
+  function accountsJcodeDeviceCode(input2) {
+    const url = input2.url;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أدخل الرمز في ${url} للموافقة على تسجيل الدخول.`;
+      case "de":
+        return `Gib den Code unter ${url} ein, um die Anmeldung zu bestätigen.`;
+      case "es":
+        return `Introduce el código en ${url} para aprobar el inicio de sesión.`;
+      case "fr":
+        return `Saisissez le code sur ${url} pour approuver la connexion.`;
+      case "ja":
+        return `${url} でコードを入力して、サインインを承認してください。`;
+      case "ko":
+        return `${url}에서 코드를 입력해 로그인을 승인하세요.`;
+      case "pt-BR":
+        return `Digite o código em ${url} para aprovar o login.`;
+      case "ru":
+        return `Введите код на ${url}, чтобы подтвердить вход.`;
+      case "vi":
+        return `Nhập mã tại ${url} để chấp thuận đăng nhập.`;
+      case "zh-Hans":
+        return `请在 ${url} 输入代码以批准登录。`;
+      case "zh-Hant":
+        return `請在 ${url} 輸入代碼以核准登入。`;
+      case "en-XA":
+        return `[Éñţéŕ ţĥé çöðé áţ ${url} ţö áþþŕöṽé ţĥé šîĝñ-îñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Enter the code at ‬${url}‮ to approve the sign-in.‬`;
+    }
+    return `Enter the code at ${url} to approve the sign-in.`;
+  }
   function accountsJcodeKeyPlaceholder() {
     switch (currentLanguage()) {
       case "ar":
@@ -18941,6 +19128,38 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Paste your OpenRouter API key.`;
   }
+  function accountsJcodeKeyPromptFor(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الصق مفتاح API الخاص بـ ${provider}.`;
+      case "de":
+        return `Füge deinen ${provider}-API-Schlüssel ein.`;
+      case "es":
+        return `Pega tu clave de API de ${provider}.`;
+      case "fr":
+        return `Collez votre clé d’API ${provider}.`;
+      case "ja":
+        return `${provider} のAPIキーを貼り付けてください。`;
+      case "ko":
+        return `${provider} API 키를 붙여넣으세요.`;
+      case "pt-BR":
+        return `Cole sua chave de API do ${provider}.`;
+      case "ru":
+        return `Вставьте ключ API ${provider}.`;
+      case "vi":
+        return `Dán khóa API ${provider} của bạn.`;
+      case "zh-Hans":
+        return `请粘贴你的 ${provider} API 密钥。`;
+      case "zh-Hant":
+        return `請貼上你的 ${provider} API 金鑰。`;
+      case "en-XA":
+        return `[Þášţé ýöûŕ ${provider} ÅÞÎ ķéý. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Paste your ‬${provider}‮ API key.‬`;
+    }
+    return `Paste your ${provider} API key.`;
+  }
   function accountsJcodeKeyRequired() {
     switch (currentLanguage()) {
       case "ar":
@@ -18972,6 +19191,133 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `An OpenRouter API key is needed to connect.`;
   }
+  function accountsJcodeKeyRequiredFor(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يلزم مفتاح API الخاص بـ ${provider} للاتصال.`;
+      case "de":
+        return `Zum Verbinden wird ein ${provider}-API-Schlüssel benötigt.`;
+      case "es":
+        return `Se necesita una clave de API de ${provider} para conectar.`;
+      case "fr":
+        return `Une clé d’API ${provider} est nécessaire pour se connecter.`;
+      case "ja":
+        return `接続するには ${provider} のAPIキーが必要です。`;
+      case "ko":
+        return `연결하려면 ${provider} API 키가 필요합니다.`;
+      case "pt-BR":
+        return `É preciso uma chave de API do ${provider} para conectar.`;
+      case "ru":
+        return `Для подключения нужен ключ API ${provider}.`;
+      case "vi":
+        return `Cần có khóa API ${provider} để kết nối.`;
+      case "zh-Hans":
+        return `连接需要 ${provider} API 密钥。`;
+      case "zh-Hant":
+        return `連線需要 ${provider} API 金鑰。`;
+      case "en-XA":
+        return `[Å ${provider} ÅÞÎ ķéý îš ñééðéð ţö çöññéçţ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A ‬${provider}‮ API key is needed to connect.‬`;
+    }
+    return `A ${provider} API key is needed to connect.`;
+  }
+  function accountsJcodeNoAddress(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعطِ تسجيل الدخول إلى ${provider} صفحة لفتحها.`;
+      case "de":
+        return `Die ${provider}-Anmeldung hat keine Seite zum Öffnen genannt.`;
+      case "es":
+        return `El inicio de sesión de ${provider} no dio ninguna página que abrir.`;
+      case "fr":
+        return `La connexion à ${provider} n’a donné aucune page à ouvrir.`;
+      case "ja":
+        return `${provider} のサインインで開くページが示されませんでした。`;
+      case "ko":
+        return `${provider} 로그인에서 열 페이지를 알려 주지 않았습니다.`;
+      case "pt-BR":
+        return `O login do ${provider} não indicou nenhuma página para abrir.`;
+      case "ru":
+        return `Вход в ${provider} не указал страницу для открытия.`;
+      case "vi":
+        return `Đăng nhập ${provider} không đưa ra trang nào để mở.`;
+      case "zh-Hans":
+        return `${provider} 登录没有给出要打开的页面。`;
+      case "zh-Hant":
+        return `${provider} 登入沒有給出要開啟的頁面。`;
+      case "en-XA":
+        return `[Ţĥé ${provider} šîĝñ-îñ ðîð ñöţ ĝîṽé á þáĝé ţö öþéñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The ‬${provider}‮ sign-in did not give a page to open.‬`;
+    }
+    return `The ${provider} sign-in did not give a page to open.`;
+  }
+  function accountsJcodeNoClient() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البرنامج الذي يسجّل الدخول غير متاح على هذا الكمبيوتر.`;
+      case "de":
+        return `Das Programm für die Anmeldung ist auf diesem Computer nicht verfügbar.`;
+      case "es":
+        return `El programa que inicia sesión no está disponible en este ordenador.`;
+      case "fr":
+        return `Le programme de connexion n’est pas disponible sur cet ordinateur.`;
+      case "ja":
+        return `サインインを行うプログラムはこのコンピュータで利用できません。`;
+      case "ko":
+        return `로그인하는 프로그램을 이 컴퓨터에서 사용할 수 없습니다.`;
+      case "pt-BR":
+        return `O programa que faz o login não está disponível neste computador.`;
+      case "ru":
+        return `Программа входа недоступна на этом компьютере.`;
+      case "vi":
+        return `Chương trình đăng nhập không có sẵn trên máy tính này.`;
+      case "zh-Hans":
+        return `负责登录的程序在这台电脑上不可用。`;
+      case "zh-Hant":
+        return `負責登入的程式在這台電腦上無法使用。`;
+      case "en-XA":
+        return `[Ţĥé þŕöĝŕáɱ ţĥáţ šîĝñš îñ îš ñöţ áṽáîļáƀļé öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The program that signs in is not available on this computer.‬`;
+    }
+    return `The program that signs in is not available on this computer.`;
+  }
+  function accountsJcodeOpenPage(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `افتح هذه الصفحة وسجّل الدخول إلى ${provider}.`;
+      case "de":
+        return `Öffne diese Seite und melde dich bei ${provider} an.`;
+      case "es":
+        return `Abre esta página e inicia sesión en ${provider}.`;
+      case "fr":
+        return `Ouvrez cette page et connectez-vous à ${provider}.`;
+      case "ja":
+        return `このページを開いて ${provider} にサインインしてください。`;
+      case "ko":
+        return `이 페이지를 열고 ${provider}에 로그인하세요.`;
+      case "pt-BR":
+        return `Abra esta página e faça login no ${provider}.`;
+      case "ru":
+        return `Откройте эту страницу и войдите в ${provider}.`;
+      case "vi":
+        return `Mở trang này và đăng nhập vào ${provider}.`;
+      case "zh-Hans":
+        return `打开此页面并登录 ${provider}。`;
+      case "zh-Hant":
+        return `開啟此頁面並登入 ${provider}。`;
+      case "en-XA":
+        return `[Öþéñ ţĥîš þáĝé áñð šîĝñ îñ ţö ${provider}. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open this page and sign in to ‬${provider}‮.‬`;
+    }
+    return `Open this page and sign in to ${provider}.`;
+  }
   function accountsJcodeSignInCancelled() {
     switch (currentLanguage()) {
       case "ar":
@@ -19002,6 +19348,70 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮The OpenRouter sign-in was cancelled.‬`;
     }
     return `The OpenRouter sign-in was cancelled.`;
+  }
+  function accountsJcodeSignInCancelledFor(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُلغي تسجيل الدخول إلى ${provider}.`;
+      case "de":
+        return `Die ${provider}-Anmeldung wurde abgebrochen.`;
+      case "es":
+        return `Se canceló el inicio de sesión de ${provider}.`;
+      case "fr":
+        return `La connexion à ${provider} a été annulée.`;
+      case "ja":
+        return `${provider} のサインインはキャンセルされました。`;
+      case "ko":
+        return `${provider} 로그인이 취소되었습니다.`;
+      case "pt-BR":
+        return `O login do ${provider} foi cancelado.`;
+      case "ru":
+        return `Вход в ${provider} отменён.`;
+      case "vi":
+        return `Đăng nhập ${provider} đã bị hủy.`;
+      case "zh-Hans":
+        return `${provider} 登录已取消。`;
+      case "zh-Hant":
+        return `${provider} 登入已取消。`;
+      case "en-XA":
+        return `[Ţĥé ${provider} šîĝñ-îñ ŵáš çáñçéļļéð. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The ‬${provider}‮ sign-in was cancelled.‬`;
+    }
+    return `The ${provider} sign-in was cancelled.`;
+  }
+  function accountsJcodeSignInFailed(input2) {
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكتمل تسجيل الدخول إلى ${provider}. حاول مرة أخرى.`;
+      case "de":
+        return `Die ${provider}-Anmeldung wurde nicht abgeschlossen. Versuche es noch einmal.`;
+      case "es":
+        return `El inicio de sesión de ${provider} no se completó. Inténtalo de nuevo.`;
+      case "fr":
+        return `La connexion à ${provider} ne s’est pas terminée. Réessayez.`;
+      case "ja":
+        return `${provider} のサインインが完了しませんでした。もう一度お試しください。`;
+      case "ko":
+        return `${provider} 로그인이 끝나지 않았습니다. 다시 시도하세요.`;
+      case "pt-BR":
+        return `O login do ${provider} não foi concluído. Tente de novo.`;
+      case "ru":
+        return `Вход в ${provider} не завершён. Попробуйте ещё раз.`;
+      case "vi":
+        return `Đăng nhập ${provider} chưa hoàn tất. Hãy thử lại.`;
+      case "zh-Hans":
+        return `${provider} 登录未完成。请重试。`;
+      case "zh-Hant":
+        return `${provider} 登入未完成。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé ${provider} šîĝñ-îñ ðîð ñöţ ƒîñîšĥ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The ‬${provider}‮ sign-in did not finish. Try again.‬`;
+    }
+    return `The ${provider} sign-in did not finish. Try again.`;
   }
   function accountsNoSignInHere(input2) {
     const provider = input2.provider;
@@ -219566,6 +219976,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsConnectCustomApi,
     accountsConnectHow,
     accountsConnectInstallClaudeThere,
+    accountsConnectJcodeKey,
+    accountsConnectJcodeSignIn,
     accountsConnectKeyWhere,
     accountsConnectNoBrowser,
     accountsConnectNoBrowserCodex,
@@ -219860,10 +220272,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsCustomApiUseProfileSizes,
     accountsCustomApiUseProfileSizesFor,
     accountsCustomApiUseTitle,
+    accountsJcodeCodePlaceholder,
+    accountsJcodeCodePrompt,
+    accountsJcodeCodeRequired,
+    accountsJcodeDeviceCode,
     accountsJcodeKeyPlaceholder,
     accountsJcodeKeyPrompt,
+    accountsJcodeKeyPromptFor,
     accountsJcodeKeyRequired,
+    accountsJcodeKeyRequiredFor,
+    accountsJcodeNoAddress,
+    accountsJcodeNoClient,
+    accountsJcodeOpenPage,
     accountsJcodeSignInCancelled,
+    accountsJcodeSignInCancelledFor,
+    accountsJcodeSignInFailed,
     accountsNoSignInHere,
     accountsPanelPlace,
     accountsQuotaOpenCodeGoNoPlan,
@@ -225875,6 +226298,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsConnectCustomApi": [],
     "accountsConnectHow": ["provider"],
     "accountsConnectInstallClaudeThere": [],
+    "accountsConnectJcodeKey": [],
+    "accountsConnectJcodeSignIn": [],
     "accountsConnectKeyWhere": ["provider", "site"],
     "accountsConnectNoBrowser": [],
     "accountsConnectNoBrowserCodex": [],
@@ -226169,10 +226594,21 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsCustomApiUseProfileSizes": [],
     "accountsCustomApiUseProfileSizesFor": ["name"],
     "accountsCustomApiUseTitle": ["name", "on"],
+    "accountsJcodeCodePlaceholder": [],
+    "accountsJcodeCodePrompt": [],
+    "accountsJcodeCodeRequired": [],
+    "accountsJcodeDeviceCode": ["url"],
     "accountsJcodeKeyPlaceholder": [],
     "accountsJcodeKeyPrompt": [],
+    "accountsJcodeKeyPromptFor": ["provider"],
     "accountsJcodeKeyRequired": [],
+    "accountsJcodeKeyRequiredFor": ["provider"],
+    "accountsJcodeNoAddress": ["provider"],
+    "accountsJcodeNoClient": [],
+    "accountsJcodeOpenPage": ["provider"],
     "accountsJcodeSignInCancelled": [],
+    "accountsJcodeSignInCancelledFor": ["provider"],
+    "accountsJcodeSignInFailed": ["provider"],
     "accountsNoSignInHere": ["provider"],
     "accountsPanelPlace": ["number"],
     "accountsQuotaOpenCodeGoNoPlan": [],
@@ -241484,7 +241920,15 @@ ${FRAME_KEYBOARD_SCRIPT}
      * no sign-in with another account. A computer built before it
      * (`provider-one-account.md`) sends none.
      */
-    oneAccount: literal(true).optional()
+    oneAccount: literal(true).optional(),
+    /**
+     * Another backend that signs this provider's accounts in beside its own
+     * sign-in: `jcode` on Claude and Grok, where the person picks Jcode's own
+     * sign-in or key in the connect step (`jcode-subscription-sign-in.md`).
+     * A computer built before it sends none, so its chip offers today's
+     * sign-in alone.
+     */
+    alsoOn: array(literal("jcode")).optional()
   });
   const authPromptSchema = object({
     promptId: string(),

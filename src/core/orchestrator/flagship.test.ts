@@ -878,3 +878,70 @@ describe("an OpenRouter account on Jcode seats the Firstmate through its Jcode h
     ).toBe(false);
   });
 });
+
+describe("a Claude or Grok account on Jcode seats the Firstmate beside the provider's own accounts", () => {
+  // INA-64: the seat answer is first mate and crewmates, and today's accounts keep their seat.
+  const claudeVia = (via: string, backend: "claude" | "jcode", id: string): FakeAccount => ({
+    id,
+    providerId: "anthropic-claude",
+    label: id,
+    enabled: true,
+    connected: true,
+    via,
+    backend,
+  });
+  const grokJcode: FakeAccount = {
+    id: "acct_grok_jcode",
+    providerId: "xai",
+    label: "Grok",
+    enabled: true,
+    connected: true,
+    via: "jcode-home",
+    backend: "jcode",
+  };
+  const grokPi: FakeAccount = {
+    id: "acct_grok_pi",
+    providerId: "xai",
+    label: "Grok",
+    enabled: true,
+    connected: true,
+  };
+
+  function flagshipOver(pool: FakeAccount[]) {
+    const base = vaultOf(pool);
+    const vault = {
+      ...base,
+      backendIdOf: (accountId: string) =>
+        pool.find((account) => account.id === accountId)?.backend ?? "pi",
+      backendIdForProvider: (providerId: string) =>
+        providerId === "anthropic-claude" ? ("claude" as const) : ("pi" as const),
+      backendIdsForProvider: (providerId: string) =>
+        providerId === "anthropic-claude"
+          ? (["claude", "jcode"] as const).slice()
+          : (["pi", "jcode"] as const).slice(),
+    };
+    return new Flagship({
+      vault,
+      settings: settingsOf(null),
+      quota: { latest: () => snapshot([]) },
+      baseRuntime,
+    });
+  }
+
+  it("seats a Jcode Claude account on its Jcode home and keeps the Claude client's own seat", async () => {
+    const own = claudeVia("own-folder", "claude", "acct_claude_own");
+    const jcode = claudeVia("jcode-home", "jcode", "acct_claude_jcode");
+    const flagship = flagshipOver([own, jcode]);
+    expect(flagship.seatable("acct_claude_own")).toBe(true);
+    expect(flagship.seatable("acct_claude_jcode")).toBe(true);
+    // The Claude client's seat does not stand on a Jcode home, nor Jcode's on a Claude folder.
+    expect(flagshipOver([claudeVia("jcode-home", "claude", "x")]).seatable("x")).toBe(false);
+    expect(flagshipOver([claudeVia("own-folder", "jcode", "y")]).seatable("y")).toBe(false);
+  });
+
+  it("seats a Jcode Grok account without demoting the Pi one", () => {
+    const flagship = flagshipOver([grokPi, grokJcode]);
+    expect(flagship.seatable("acct_grok_pi")).toBe(true);
+    expect(flagship.seatable("acct_grok_jcode")).toBe(true);
+  });
+});
