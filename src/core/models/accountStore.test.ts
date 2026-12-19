@@ -188,6 +188,42 @@ async function countedClaudeStore() {
   };
 }
 
+describe("a Claude account signed in through Jcode", () => {
+  it("is never read in the terminal login's folder and serves no shipped Claude list", async () => {
+    const dir = scratchDir("infinitary-account-store-jcode-");
+    const readIn: string[] = [];
+    const jcodeBackend: AccountBackend = {
+      ...claudeCredential,
+      id: "jcode",
+      offersProvider: (providerId) => providerId === CLAUDE_PROVIDER_ID,
+      binding: () => ({ via: "jcode-home", home: join(dir, "jcode-home") }),
+    };
+    const store = createAccountStore(
+      { accountsDir: join(dir, "accounts") },
+      {
+        backends: [claudeCredential, jcodeBackend],
+        packaged: false,
+        claudeConfigDir: () => join(dir, ".claude"),
+        claudeList: {
+          read: async (configDir) => {
+            readIn.push(configDir);
+            return CLIENT_ROWS;
+          },
+          clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
+        },
+        rail: { protectedIds: () => [] },
+      },
+    );
+    const account = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, {
+      backend: "jcode",
+    });
+    await store.served.refresh(account.id);
+    expect(readIn).toEqual([]);
+    const row = store.vault.availableModelsByAccount().find((r) => r.accountId === account.id);
+    expect(row?.models ?? []).toEqual([]);
+  });
+});
+
 describe("when a Claude account's list is read again", () => {
   it("this Mac's catalog pass reads the client's list; a work computer's pass leaves it to its own schedule", async () => {
     const store = await countedClaudeStore();

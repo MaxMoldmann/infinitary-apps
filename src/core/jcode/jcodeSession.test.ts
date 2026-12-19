@@ -667,6 +667,45 @@ describe("the first mate seat on Jcode", () => {
     }
   });
 
+  it.each([
+    ["oauth", "anthropic-claude", "claude:claude-haiku-4-5"],
+    ["api_key", "anthropic-claude", "anthropic-api:claude-haiku-4-5"],
+    ["api_key", "xai", "xai:grok-4"],
+    ["oauth", "xai", "grok-build:grok-4"],
+  ] as const)(
+    "names a %s %s account's model under the provider it signed in with",
+    async (kind, provider, named) => {
+      const dir = scratchDir("jcode-unit-seat-account-kind-");
+      const client = new FakeJcodeClient();
+      fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+      try {
+        const accountHome = join(dir, "account-home");
+        mkdirSync(accountHome, { recursive: true, mode: 0o700 });
+        const accountFactory = createJcodeSessionFactory({
+          home: HOME,
+          enabled: () => true,
+          accountHome: () => accountHome,
+          accountKind: () => kind,
+        });
+        const session = await accountFactory.open(
+          seatSpec({
+            cwd: dir,
+            sessionsDir: join(dir, "firstmate"),
+            binding: { backend: "jcode", accountId: "acct_x" },
+            model: { provider, id: named.split(":")[1] ?? "" },
+            tools: [lookUp],
+            instructions: SERVED,
+          }),
+        );
+        expect(client.modelsSet).toEqual([named]);
+        session.dispose();
+        await session.closed();
+      } finally {
+        fakeInstance.current = undefined;
+      }
+    },
+  );
+
   it("names OpenRouter even when the runtime reports the same bare model id on another provider", async () => {
     const dir = scratchDir("jcode-unit-seat-openrouter-same-id-");
     const client = new FakeJcodeClient();

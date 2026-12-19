@@ -89,6 +89,12 @@ export function jcodeIdFor(row: JcodeProviderRow, type: "oauth" | "api_key"): st
   return row.jcodeId;
 }
 
+/** The prefix a model name carries for a sign-in of this kind: the subscription's, or the key's own provider's. */
+export function jcodePrefixFor(row: JcodeProviderRow, type: "oauth" | "api_key"): string {
+  if (type === "api_key" && row.apiKey) return row.apiKey.prefix;
+  return row.prefix;
+}
+
 /** Every Jcode id a provider's account may hold a credential under, subscription first. */
 export function jcodeIdsOf(row: JcodeProviderRow): string[] {
   return row.apiKey ? [row.jcodeId, row.apiKey.jcodeId] : [row.jcodeId];

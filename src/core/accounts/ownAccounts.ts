@@ -684,6 +684,7 @@ export function claudeFolderOf(
   const account = vault.list().find((row) => row.id === accountId);
   if (!account || quotaEntryForPiProvider(account.providerId)?.quotaId !== "claude")
     return undefined;
+  if (vault.backendIdOf(accountId) === "jcode") return undefined;
   const binding = vault.binding(accountId);
   return binding.via === "own-folder" ? binding.configDir : terminal();
 }

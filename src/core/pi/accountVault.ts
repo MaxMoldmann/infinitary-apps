@@ -558,6 +558,7 @@ export class AccountVault {
       // app cannot read now has none to compare. The captain's Sign in is
       // itself the way back. A refusal is not.
       if (this.cutOff(accountId)?.class === "signed_out") this.clearCutOff(accountId);
+      await this.refuseSameSubscription(backend, this.refFor(account), true);
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
@@ -1611,7 +1612,11 @@ export class AccountVault {
   private liveAccounts(): AccountRecord[] {
     return this.registry.accounts.filter((account) => {
       if (isProviderOff(account.providerId)) return false;
-      return this.backendIdsForProvider(account.providerId).includes(this.backendIdFor(account));
+      const mine = this.backendIdFor(account);
+      return (
+        this.backendIdsForProvider(account.providerId).includes(mine) ||
+        (!this.owningBackend(account.providerId) && mine === backendForProvider(account.providerId))
+      );
     });
   }
 
@@ -1661,7 +1666,11 @@ export class AccountVault {
    * caller. The name comes only from each backend's own status read; a backend
    * that names none cannot be compared, so nothing is refused for it.
    */
-  private async refuseSameSubscription(backend: AccountBackend, ref: AccountRef): Promise<void> {
+  private async refuseSameSubscription(
+    backend: AccountBackend,
+    ref: AccountRef,
+    existing = false,
+  ): Promise<void> {
     if (ref.providerId !== CLAUDE_PROVIDER_ID) return;
     const fresh = await backend
       .health(ref)
@@ -1670,12 +1679,17 @@ export class AccountVault {
     const label = fresh?.label?.trim().toLowerCase();
     if (!label) return;
     for (const other of this.liveAccounts()) {
-      if (other.providerId !== ref.providerId || this.backendIdFor(other) === backend.id) continue;
+      // A native Claude backend compares its own folders already; Jcode has no such check.
+      if (other.id === ref.accountId || other.providerId !== ref.providerId) continue;
+      if (this.backendIdFor(other) === backend.id && backend.id !== "jcode") continue;
       const theirs = (await this.status(other.id).catch(() => undefined))?.identity;
       if (theirs?.label?.trim().toLowerCase() !== label) continue;
       // A work seat and a personal plan under one address are two subscriptions.
       if (theirs.organization && fresh?.organization && theirs.organization !== fresh.organization)
         continue;
+      // The refused login already changed its store: a native sign-in made
+      // a folder and a Keychain item beside the vault's bookkeeping directory.
+      if (!existing) await backend.logout(ref).catch(() => undefined);
       throw new Error(m.accountsClaudeAlreadyConnected());
     }
   }

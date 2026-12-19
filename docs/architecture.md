@@ -6,7 +6,7 @@ Implementation boundaries are in §17.
 Product vision, interaction rules, and all visual/brand law live in the project skill `.claude/skills/infinitary-design/` (see its `readme.md`).
 
 The agent runtime and provider/auth layer is **Pi** (`@earendil-works/pi-coding-agent`).
-The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence (`docs/jcode-client.md`, §14 rev-18 and rev-19); since rev-19 every packaged build admits it for one OpenRouter account, crewmate sessions and the first mate seat, and every other provider stays on Pi.
+The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence (`docs/jcode-client.md`, §14 rev-18 and rev-19); since rev-19 every packaged build admits it for one OpenRouter account, crewmate sessions and the first mate seat, and a Claude or Grok account the person signs in through Jcode; every other provider stays on Pi.
 Releases are **properly signed and notarized**, never ad-hoc signed (captain-directed; §10).
 
 ## 1. Constraints (fixed by the captain)

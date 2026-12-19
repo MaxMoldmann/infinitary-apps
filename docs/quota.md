@@ -224,6 +224,8 @@ The first mate offers, once per account, to have a crewmate write an account's a
 
 ## OpenRouter served by Jcode
 
+A Claude or Grok account signed in through Jcode is read by no quota or model reader of the Claude client or Pi: both skip an account that lives in a Jcode home, and its usage windows are the serving part of the Jcode plan.
+
 OpenRouter accounts run by Jcode (`docs/jcode-client.md`) have no allowance reader, as OpenRouter never had one: no quota snapshot row is read for them, and the row says so.
 Health is not an allowance: `jcode auth status --json` answers only whether the pasted key is available, needs signing in again, is not configured, or could not be read, and that answer is credential health (`AccountBackend.health`), never a meter.
 Burn comes from the turn's `token_usage` events added onto its `turn_end` usage, so a spending budget counts those replies exactly as it counts a Pi-run OpenRouter account's (`docs/budgetProviders.ts` in `src/shared/budgetProviders.ts`).

@@ -279,8 +279,10 @@ export function ProviderChips({
         : undefined;
     // A provider off for now keeps the computer's own words: there is
     // nothing to install.
+    // Jcode's own sign-in needs no Claude Code, so a row it also signs in
+    // stays pressable when the other client is missing.
     const reason =
-      provider.authTypes.length === 0
+      provider.authTypes.length === 0 && !offersJcode(provider)
         ? unavailable &&
           !unavailable.comingSoon &&
           provider.id === ANTIGRAVITY_PROVIDER_ID &&

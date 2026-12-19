@@ -59,8 +59,10 @@ The identity is whatever that CLI's status names (`email`, `plan`, `organization
 `AccountVault` uses it to refuse connecting one Claude subscription twice across backends: a new account whose identity matches an account on another backend is signed out of its home and refused, unless both name different organizations; a CLI that names nobody leaves nothing to compare, so nothing is refused.
 
 The seat answer is first mate and crewmates: a Jcode Claude or Grok account seats the first mate on its Jcode home like an OpenRouter one, and every older account keeps its own seat.
-A Jcode session names its model with its provider's prefix (`claude:<id>`, `grok-build:<id>`), because Jcode otherwise resolves a bare id through every provider it knows.
-Models, usage windows and routing for these accounts are the serving part of the plan and are not built here.
+A Jcode session names its model with the prefix of the provider the account signed in under (`claude:<id>` or `grok-build:<id>` for a subscription, `anthropic-api:<id>` or `xai:<id>` for a key), because Jcode otherwise resolves a bare id through every provider it knows.
+The Claude client's and Pi's model and quota readers skip these accounts and serve no shipped list for them, so models, usage windows and routing for them are the serving part of the plan and are not built here.
+The daemon of an account home starts with `HOME` set to that home, so a provider login file Jcode reads from `$HOME` (Grok's) is the account's own; each session's bash gets the person's `HOME` back from the wrapper.
+A row whose own client is missing still offers the Jcode choices, since they need no other client.
 
 ## Shipping the runtime
 

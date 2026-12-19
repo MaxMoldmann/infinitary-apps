@@ -230,3 +230,16 @@ describe("where the packaged runtime comes from", () => {
     expect(jcodeAdmitted(false, { INFINITARY_JCODE: "1" })).toBe(true);
   });
 });
+
+describe("the daemon's HOME", () => {
+  it("is the account home, so a provider login file read from HOME is the account's own", async () => {
+    const home = socketScratchDir("jcdh-");
+    const hostHome = process.env.HOME;
+    const before = sdk.launches.length;
+    const instance = await acquireJcodeInstance({ home, workingDir: home });
+    const env = sdk.launches[before]?.env;
+    expect(env?.HOME).toBe(home);
+    expect(env?.INFINITARY_HOST_HOME).toBe(hostHome);
+    await releaseJcodeInstance(instance);
+  });
+});

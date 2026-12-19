@@ -78,7 +78,7 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
     // with the words. Otherwise a row whose only button cannot work would
     // be worse than none.
     const unavailable = authTypes.length === 0 ? backend.unavailable?.(entry.id) : undefined;
-    if (authTypes.length === 0 && !unavailable) continue;
+    if (authTypes.length === 0 && !unavailable && !alsoOn(entry.id).alsoOn) continue;
     const owned = accounts.filter((account) => account.providerId === entry.id);
     const connected = owned.some((account) => account.connected === true);
     views.push({
