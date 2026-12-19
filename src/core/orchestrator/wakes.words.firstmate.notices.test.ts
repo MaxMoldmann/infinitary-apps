@@ -212,6 +212,26 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         '[fm-op] Memory warning memory-warning:mac-mini:1794574800000 on Mac mini, begun 2026-11-13T13:00:00.000Z, ended at 2026-11-13T14:10:00.000Z: the computer read normal after 30 minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: {"kind":"memory-warning-ended","computerId":"mac-mini","label":"Mac mini","warning":{"id":"memory-warning:mac-mini:1794574800000","since":"2026-11-13T13:00:00.000Z"},"clearMinutes":30,"endedAt":"2026-11-13T14:10:00.000Z"}.',
     },
   ],
+  "update-conflict": [
+    {
+      name: "an update that went back on a patch conflict",
+      wake: {
+        facts: {
+          kind: "update-conflict",
+          root: "/Users/max/Repo/infinitary-apps",
+          from: "0123456789abcdef0123456789abcdef01234567",
+          to: "89abcdef0123456789abcdef0123456789abcdef",
+          patch: {
+            name: "one-agent-during-warning",
+            files: ["docs/heavy-runs.md"],
+            intent: "start one heavy run while macOS reports a warning",
+          },
+        },
+      },
+      words:
+        '[fm-op] An update from source went back on a local patch conflict. one-agent-during-warning did not apply at docs/heavy-runs.md; it is there to start one heavy run while macOS reports a warning. The copy is at 0123456789abcdef0123456789abcdef01234567. The app cannot move the copy while it runs. File in-folder work on the project at /Users/max/Repo/infinitary-apps to run pnpm local:patches conflict, then pnpm local:patches update, resolve the named files, git add them, and run pnpm local:patches continue; the app restarts when the copy moves, so if the run is cut off, tell the captain to run pnpm dev, then pnpm local:patches continue. Facts: {"kind":"update-conflict","root":"/Users/max/Repo/infinitary-apps","from":"0123456789abcdef0123456789abcdef01234567","to":"89abcdef0123456789abcdef0123456789abcdef","patch":{"name":"one-agent-during-warning","files":["docs/heavy-runs.md"],"intent":"start one heavy run while macOS reports a warning"}}.',
+    },
+  ],
   "line-blocked": [
     {
       name: "a finished task's run ahead of a waiting one",

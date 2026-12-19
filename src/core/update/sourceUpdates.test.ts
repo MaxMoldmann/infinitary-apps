@@ -6,6 +6,7 @@ import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
 import { describe, expect, it, vi } from "vitest";
 import { execGit, saveQueue } from "../../../scripts/local-patches.ts";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { TypedWake } from "../orchestrator/wakes";
 import type { StarterSession } from "./devStarter";
 import { queueDigest } from "./localPatches";
 import { compareUrlOf, createSourceUpdateChecker } from "./sourceUpdates";
@@ -58,7 +59,11 @@ function project() {
 
 function checker(
   copy: string,
-  options: { work?: CrewWorkForUpdate; last?: StarterSession["last"] } = {},
+  options: {
+    work?: CrewWorkForUpdate;
+    last?: StarterSession["last"];
+    notify?: (wake: TypedWake) => unknown;
+  } = {},
 ) {
   const starterDir = scratchDir("infinitary-starter-");
   const session: StarterSession = {
@@ -72,6 +77,7 @@ function checker(
   const updates = createSourceUpdateChecker({
     starterDir,
     session,
+    ...(options.notify ? { notify: options.notify } : {}),
     channel: () => "alpha",
     saving: createUpdateSaving(options.work),
     end,
@@ -85,6 +91,52 @@ function checker(
 }
 
 describe("a copy run from source", () => {
+  it("wakes the first mate when the last update went back on a patch conflict", () => {
+    const { copy, advance } = project();
+    const from = run(copy, "rev-parse", "HEAD");
+    const to = advance("two\n");
+    const notify = vi.fn();
+    checker(copy, {
+      last: {
+        outcome: "went-back",
+        from,
+        to,
+        step: "patches",
+        patch: {
+          name: "one-agent-during-warning",
+          files: ["docs/heavy-runs.md"],
+          intent: "start one heavy run while macOS reports a warning",
+          reason: "conflict",
+        },
+      },
+      notify,
+    });
+    expect(notify).toHaveBeenCalledTimes(1);
+    expect(notify).toHaveBeenCalledWith({
+      facts: {
+        kind: "update-conflict",
+        root: copy,
+        from,
+        to,
+        patch: {
+          name: "one-agent-during-warning",
+          files: ["docs/heavy-runs.md"],
+          intent: "start one heavy run while macOS reports a warning",
+        },
+      },
+      once: `update-conflict:${from}:${to}:one-agent-during-warning`,
+    });
+  });
+
+  it("does not wake for an update that went back before the patches", () => {
+    const { copy, advance } = project();
+    const from = run(copy, "rev-parse", "HEAD");
+    const to = advance("two\n");
+    const notify = vi.fn();
+    checker(copy, { last: { outcome: "went-back", from, to, step: "build" }, notify });
+    expect(notify).not.toHaveBeenCalled();
+  });
+
   it("is up to date when main has nothing newer", async () => {
     const { copy } = project();
     const status = await checker(copy).updates.checkNow();
