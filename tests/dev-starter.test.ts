@@ -1,5 +1,5 @@
 import { execFile, execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
@@ -72,6 +72,7 @@ async function starter(
   const seen: StarterSession[] = [];
   const ran: string[] = [];
   const said: string[] = [];
+  const roots: string[] = [];
   let stopping = false;
   const install = [...(steps.install ?? [])];
   const prepare = [...(steps.prepare ?? [])];
@@ -100,7 +101,12 @@ async function starter(
       ran.push("prepare");
       return prepare.shift() ?? 0;
     },
-    start: async (updates) => {
+    prepareAt: async () => {
+      ran.push("prepare");
+      return prepare.shift() ?? 0;
+    },
+    start: async (updates, at = copy) => {
+      roots.push(at);
       if (!updates) {
         ran.push("start without updates");
         return (
@@ -119,7 +125,7 @@ async function starter(
     stopping: () => stopping,
   };
   const code = await runDevStarter(deps);
-  return { code, seen, ran, said, head: git(copy, ["rev-parse", "HEAD"]) };
+  return { code, seen, ran, said, roots, head: git(copy, ["rev-parse", "HEAD"]) };
 }
 
 /** An app that reaches its main process and asks for an update to `to`. */
@@ -274,7 +280,7 @@ describe("pnpm dev's starter", () => {
     expect(readFileSync(join(copy, "own.txt"), "utf8")).toBe("mine\n");
   });
 
-  it("goes back naming the patch when one does not come across the update", async () => {
+  it("stops at the patch and starts the app from a saved copy when one does not come across", async () => {
     const { copy, from, to } = copyBehind(false);
     writeFileSync(join(copy, "README.md"), "my own line\n");
     run(copy, "commit", "--quiet", "-am", "my own change");
@@ -284,11 +290,17 @@ describe("pnpm dev's starter", () => {
     const ended = await starter(copy, [asksPatchUpdate(to), closes]);
     expect(ended.seen[1]?.last).toMatchObject({
       outcome: "went-back",
+      from: own,
+      to,
       step: "patches",
       patch: { name: "jcode-runtime", files: ["README.md"], reason: "conflict" },
     });
-    // The copy runs again exactly as it did, its own commit included.
-    expect(ended.head).toBe(own);
+    // The main copy keeps git's markers for the first mate, and the app runs from a saved copy of `own`.
+    expect(ended.head).toBe(to);
+    expect(readFileSync(join(copy, "README.md"), "utf8")).toContain("<<<<<<<");
+    expect(ended.roots[1]).not.toBe(copy);
+    expect(existsSync(ended.roots[1] ?? "")).toBe(false);
+    expect(ended.ran).toEqual(["start", "prepare", "start"]);
   });
 
   it("starts an app that crashes after it started again on the new commit, without going back", async () => {
