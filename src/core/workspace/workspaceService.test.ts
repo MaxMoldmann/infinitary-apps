@@ -1300,8 +1300,13 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
     writeFileSync(join(task.repoDir, "elsewhere.txt"), "moved\n");
     await git(task.repoDir, ["add", "-A"]);
     await git(task.repoDir, ["commit", "-m", "chore: mainline moved"]);
+    const moved = await git(task.repoDir, ["rev-parse", "main"]);
 
-    expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+    expect(await workspace.landTaskWork(task)).toEqual({
+      mode: "fast-forward",
+      into: "main",
+      landed: { sha: await git(task.repoDir, ["rev-parse", "main"]), from: moved },
+    });
     expect(await git(task.repoDir, ["log", "--format=%s", "-2"])).toBe(
       "feat: branch work\nchore: mainline moved",
     );
@@ -1534,7 +1539,11 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       await workspace.landTaskWork(other);
       const moved = await git(task.repoDir, ["rev-parse", "main"]);
 
-      expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+      expect(await workspace.landTaskWork(task)).toEqual({
+        mode: "fast-forward",
+        into: "main",
+        landed: { sha: await git(task.repoDir, ["rev-parse", "main"]), from: moved },
+      });
       expect(await git(task.repoDir, ["log", "-1", "--format=%s", "main"])).toBe(
         "feat: branch work",
       );

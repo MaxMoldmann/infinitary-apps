@@ -51,7 +51,6 @@ import {
   rebaseOnto,
   requireFolderTakesMerge,
 } from "./localLand";
-import { composedName, requireNamedRange } from "./naming";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
@@ -1215,7 +1214,6 @@ export class WorkspaceService {
     if (!into) throw new Error("The repository is on a detached HEAD; check out a branch first.");
     const target = await git(repoDir, ["rev-parse", `refs/heads/${into}^{commit}`]);
     const base = await git(repoDir, ["merge-base", target, head]);
-    await requireNamedRange(repoDir, base, head, this.naming());
 
     const check = () => {
       const refusal = beforeDispatch?.(head);
