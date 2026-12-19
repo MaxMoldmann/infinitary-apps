@@ -701,7 +701,7 @@ export async function conflictQueue(
     midApply
       ? "The copy is mid-apply with git's markers. Resolve each named file, git add it, then run pnpm local:patches continue."
       : "Run pnpm local:patches update. It stops at the same patch with git's markers; resolve each named file, git add it, then run pnpm local:patches continue.",
-    "Quit Infinitary first if it is running, and press Update and restart when the copy is at the new commit.",
+    "Quit Infinitary first if it is running. When the copy is at the new commit, run pnpm install if the update changed packages, then run pnpm dev in this copy.",
   ];
   return { lines };
 }
