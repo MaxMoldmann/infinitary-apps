@@ -81,12 +81,15 @@ The copy is then mid-apply, with git's conflict markers in the file, and does no
 - run `pnpm local:patches abort`, which puts the copy back exactly as the update found it: git's apply abandoned and the head reset to the commit it ran, the queue untouched.
 - run `pnpm local:patches back` when an update has finished before and the copy should return to that state.
 
+An update the app starts leaves the copy mid-apply the same way, but starts the app from a saved copy of the commit it ran (`scripts/dev-starter.ts`), so the first mate can resolve the main copy while the app keeps running.
+The saved copy is a git worktree with the main copy's packages linked in, and it is removed when the app ends.
+
 ## Update and restart in the app
 
 The app offers Update and restart on a copy that carries a queue, and drives it (`src/core/update/sourceUpdates.ts`, `scripts/dev-starter.ts`).
 The starter writes the queue's digest and how many items it holds into its session, so the app knows the copy's own commit is that queue applied; an item added since the last start, or a commit made by hand, is not, and the row says the copy cannot move forward until it is saved or set aside.
 An offered update hands the starter its request with the same digest, and the starter applies the queue itself before installing and starting again.
-A patch that does not come across puts the copy back where it ran and starts it again, and the update row says which patch it was and what that patch is for.
+A patch that does not come across leaves the copy mid-apply and starts the app from a saved copy of the commit it ran, and the update row says which patch it was and what that patch is for.
 The row also says how many local patches the copy carries, so the person knows what the update re-applies.
 
 Nothing about this reaches an installed copy.

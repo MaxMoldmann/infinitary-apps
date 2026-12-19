@@ -1275,8 +1275,7 @@ export async function createServices(
   });
   const localSeat = await localOrchestrator.boot();
   startTimings.mark("local-orchestrator");
-  // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built
-  // below; the scheduler follows each delivery's row, and runbooks bring the heartbeat's rule.
+  // Persistent cron prompts (R3) wake the first mate through the inbox, late-bound as it is built below.
   let notifyFirstmate: (wake: TypedWake, origin: "scheduled") => number | null = () => null;
   // One home record of declined app-raised offers, written only by SettingsStore (INF-9313 part 2).
   const offerAnswers = new OfferAnswers(settings, ticker.now);
