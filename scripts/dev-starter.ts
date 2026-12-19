@@ -11,9 +11,13 @@
  * generated files, and starts again. A new commit that does not install,
  * prepare or reach the app's main process goes back to the commit before
  * it, which starts again and says why.
+ * A local patch that conflicts leaves the copy mid-apply and starts the app
+ * from a saved copy of the commit it ran, so the first mate can resolve it.
  */
-import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync } from "node:fs";
+import { readFile, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   type SourceUpdateRequest,
@@ -41,11 +45,13 @@ export type DevStarterDeps = {
   lockfile: () => Promise<number>;
   /** The generated files a start needs (`predev`); its exit code. */
   prepare: () => Promise<number>;
+  /** The generated files a copy at `root` needs (`predev`); its exit code. */
+  prepareAt: (root: string) => Promise<number>;
   /**
    * Runs the app until it ends; its exit code. `updates` false starts it
    * without naming the starter's folder, so it has no update mode.
    */
-  start: (updates: boolean) => Promise<number>;
+  start: (updates: boolean, root?: string) => Promise<number>;
   /** A line for the person at the terminal. */
   say: (line: string) => void;
   /** True once the person stopped the starter, so nothing starts again. */
@@ -95,8 +101,43 @@ async function goBack(deps: DevStarterDeps, from: string, reinstall: boolean): P
   return true;
 }
 
+/**
+ * A copy of `from` to run the app from while the main copy stays mid-apply
+ * with a conflict: `git worktree add` in a temporary folder, with the main
+ * copy's packages linked in. The app's project is still the main copy; only
+ * its code comes from here, so the first mate can resolve the conflict in
+ * the main copy while the app keeps running.
+ */
+async function savedCopy(deps: DevStarterDeps, from: string): Promise<string> {
+  const dir = join(tmpdir(), `infinitary-resolve-${short(from)}-${randomUUID().slice(0, 8)}`);
+  await deps.git(["worktree", "add", "--detach", "--quiet", dir, from]);
+  const modules = join(deps.root, "node_modules");
+  if (existsSync(modules)) {
+    try {
+      await symlink(modules, join(dir, "node_modules"), process.platform === "win32" ? "junction" : "dir");
+    } catch (error) {
+      deps.say(`The saved copy has no packages: ${String(error)}.`);
+    }
+  }
+  return dir;
+}
+
+/** Removes the saved copy and its worktree record; a stop can leave it behind. */
+async function forgetSavedCopy(deps: DevStarterDeps, dir: string): Promise<void> {
+  try {
+    await deps.git(["worktree", "remove", "--force", dir]);
+  } catch {
+    // Already gone, or git could not remove it; the prune below still clears the record.
+  }
+  try {
+    await deps.git(["worktree", "prune"]);
+  } catch {
+    // A copy git cannot read has no record to prune.
+  }
+}
+
 type Moved =
-  | { ok: true; outcome: StarterOutcome; reinstall: boolean }
+  | { ok: true; outcome: StarterOutcome; reinstall: boolean; resolve?: string }
   | { ok: false; outcome: StarterOutcome | null };
 
 /** Moves the copy forward to the asked commit, or back where it was when a step fails. */
@@ -163,9 +204,10 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
     return { ok: true, outcome: notMoved, reinstall: false };
   }
   deps.say(`Updating this copy from ${short(from)} to ${short(to)}, carrying its local patches.`);
-  const moved = await updateQueue(queueDeps(deps), { to, rollbackOnConflict: true });
+  // A conflict stays in the main copy, so the first mate can resolve it; the
+  // app then runs from a saved copy of the commit it ran before the update.
+  const moved = await updateQueue(queueDeps(deps), { to, rollbackOnConflict: false });
   if (!moved.ok) {
-    deps.say(`${moved.message}. This copy stays where it ran.`);
     const patch =
       moved.name !== undefined
         ? {
@@ -175,7 +217,25 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
             reason: moved.reason === "conflict" ? ("conflict" as const) : moved.reason === "prove" ? ("prove" as const) : ("install" as const),
           }
         : undefined;
-    return { ok: true, outcome: { outcome: "went-back", from, to, step: "patches", ...(patch ? { patch } : {}) }, reinstall: false };
+    const outcome: StarterOutcome = { outcome: "went-back", from, to, step: "patches", ...(patch ? { patch } : {}) };
+    if (moved.reason !== "conflict") {
+      deps.say(`${moved.message}. This copy stays where it ran.`);
+      return { ok: true, outcome, reinstall: false };
+    }
+    deps.say(`${moved.message}. The copy is stopped at the patch; the app starts from a saved copy of ${short(from)}.`);
+    let dir: string;
+    try {
+      dir = await savedCopy(deps, from);
+    } catch (error) {
+      deps.say(`No saved copy could start: ${String(error)}. Run pnpm local:patches conflict in this copy.`);
+      return { ok: false, outcome: null };
+    }
+    if ((await deps.prepareAt(dir)) !== 0) {
+      await forgetSavedCopy(deps, dir);
+      deps.say(`Preparing the saved copy at ${short(from)} failed. The copy is stopped at a patch; run pnpm local:patches conflict.`);
+      return { ok: false, outcome: null };
+    }
+    return { ok: true, outcome, reinstall: false, resolve: dir };
   }
   const reinstall = (await packagesChanged(deps, from, to)) || moved.packages;
   if (reinstall) {
@@ -208,50 +268,74 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
   let last: StarterOutcome | undefined;
   // An update that moved the copy, until its first start reaches the app's main process.
   let unproven: { from: string; to: string; reinstall: boolean } | undefined;
+  // A saved copy the app runs from while the main copy waits at a conflict.
+  let resolving: string | undefined;
   let code = 0;
-  for (let first = true; ; first = false) {
-    // A stop during an update starts nothing again.
-    if (!first && deps.stopping()) return code;
-    let commit: string;
-    try {
-      commit = (await deps.git(["rev-parse", "HEAD"])).trim();
-    } catch (error) {
-      // A copy git cannot read, such as a downloaded archive, runs as before, without updates.
-      if (!first) throw error;
-      deps.say(`Git cannot read this copy, so it starts without updates: ${String(error)}`);
-      return deps.start(false);
-    }
-    const queue = queueSummary(deps.root);
-    writeStarterSession(deps.session, {
-      root: deps.root,
-      commit,
-      edited: await edited(deps),
-      lockDigest: await lockDigest(deps.root),
-      ...(queue.count > 0 ? { patches: queue } : {}),
-      ...(last ? { last } : {}),
-    });
-    // Nothing left from an earlier start counts for this one.
-    takeStarted(deps.session);
-    takeSourceUpdate(deps.session);
-    code = await deps.start(true);
-    const started = takeStarted(deps.session);
-    const request = takeSourceUpdate(deps.session);
-    if (deps.stopping()) return code;
-    if (unproven && !started) {
-      const { from, to, reinstall } = unproven;
+  // A stop can leave a saved copy behind; its folder and record are not wanted then.
+  try {
+    await deps.git(["worktree", "prune"]);
+  } catch {
+    // A copy git cannot read has no worktrees to prune.
+  }
+  try {
+    for (let first = true; ; first = false) {
+      // A stop during an update starts nothing again.
+      if (!first && deps.stopping()) return code;
+      let commit: string;
+      try {
+        commit = (await deps.git(["rev-parse", "HEAD"])).trim();
+      } catch (error) {
+        // A copy git cannot read, such as a downloaded archive, runs as before, without updates.
+        if (!first) throw error;
+        deps.say(`Git cannot read this copy, so it starts without updates: ${String(error)}`);
+        return deps.start(false);
+      }
+      const queue = queueSummary(deps.root);
+      writeStarterSession(deps.session, {
+        root: deps.root,
+        commit,
+        edited: await edited(deps),
+        lockDigest: await lockDigest(deps.root),
+        ...(queue.count > 0 ? { patches: queue } : {}),
+        ...(last ? { last } : {}),
+      });
+      // Nothing left from an earlier start counts for this one.
+      takeStarted(deps.session);
+      takeSourceUpdate(deps.session);
+      code = await deps.start(true, resolving);
+      const started = takeStarted(deps.session);
+      const request = takeSourceUpdate(deps.session);
+      if (deps.stopping()) return code;
+      if (resolving) {
+        const dir = resolving;
+        resolving = undefined;
+        await forgetSavedCopy(deps, dir);
+        if (request) deps.say("The copy is stopped at a patch; finish it before updating.");
+        return code;
+      }
+      if (unproven && !started) {
+        const { from, to, reinstall } = unproven;
+        unproven = undefined;
+        deps.say(`${short(to)} did not start, so this copy goes back to ${short(from)}.`);
+        if (!(await goBack(deps, from, reinstall))) return 1;
+        last = { outcome: "went-back", from, to, step: "build" };
+        continue;
+      }
       unproven = undefined;
-      deps.say(`${short(to)} did not start, so this copy goes back to ${short(from)}.`);
-      if (!(await goBack(deps, from, reinstall))) return 1;
-      last = { outcome: "went-back", from, to, step: "build" };
-      continue;
+      if (!request) return code;
+      const moved = await update(deps, request);
+      if (!moved.ok) return 1;
+      last = moved.outcome;
+      if (moved.resolve) {
+        resolving = moved.resolve;
+        deps.say("Starting Infinitary from the saved copy so the conflict can be resolved.");
+        continue;
+      }
+      if (moved.outcome.outcome === "updated")
+        unproven = { from: request.from, to: request.to, reinstall: moved.reinstall };
+      deps.say("Starting Infinitary again.");
     }
-    unproven = undefined;
-    if (!request) return code;
-    const moved = await update(deps, request);
-    if (!moved.ok) return 1;
-    last = moved.outcome;
-    if (moved.outcome.outcome === "updated")
-      unproven = { from: request.from, to: request.to, reinstall: moved.reinstall };
-    deps.say("Starting Infinitary again.");
+  } finally {
+    if (resolving) await forgetSavedCopy(deps, resolving);
   }
 }

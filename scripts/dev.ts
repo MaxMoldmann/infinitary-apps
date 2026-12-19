@@ -39,9 +39,14 @@ const viaShell = !execPath && process.platform === "win32";
 let stopping = false;
 let child: ReturnType<typeof spawn> | undefined;
 
-function run(file: string, args: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
+function run(
+  file: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+  cwd: string = root,
+): Promise<number> {
   return new Promise((done) => {
-    const started = spawn(file, args, { cwd: root, env, stdio: "inherit", shell: viaShell && file === "pnpm" });
+    const started = spawn(file, args, { cwd, env, stdio: "inherit", shell: viaShell && file === "pnpm" });
     child = started;
     started.once("error", (error) => {
       console.error(String(error));
@@ -105,11 +110,13 @@ try {
     install: () => run(pnpm[0], [...pnpm[1], "install", "--frozen-lockfile"]),
     lockfile: () => run(pnpm[0], [...pnpm[1], "install", "--lockfile-only"]),
     prepare: () => run(pnpm[0], [...pnpm[1], "run", "predev"]),
-    start: (updates) =>
+    prepareAt: (at) => run(pnpm[0], [...pnpm[1], "run", "predev"], process.env, at),
+    start: (updates, at = root) =>
       run(
         process.execPath,
-        [join(root, "node_modules/electron-vite/bin/electron-vite.js"), "dev", ...extra],
+        [join(at, "node_modules/electron-vite/bin/electron-vite.js"), "dev", ...extra],
         updates ? { ...process.env, [DEV_STARTER_VARIABLE]: session } : process.env,
+        at,
       ),
     say: (line) => console.log(`[pnpm dev] ${line}`),
     stopping: () => stopping,
