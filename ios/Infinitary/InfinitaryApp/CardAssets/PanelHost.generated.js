@@ -261060,6 +261060,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります`;
       case "ko":
         return `최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요`;
+      case "pl":
+        return `nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania`;
       case "pt-BR":
         return `não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa`;
       case "ru":
@@ -261125,7 +261127,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요`;
       case "pl":
-        return `w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok`;
+        return `folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok`;
       case "pt-BR":
         return `a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro`;
       case "ru":

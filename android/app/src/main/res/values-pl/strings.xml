@@ -9407,8 +9407,9 @@
     <string name="settleMergingChange">Scalanie: %1$s</string>
     <string name="settleMergingChangeAfterTurn">Scalenie (%1$s) nastąpi, gdy członek załogi skończy to, co teraz robi</string>
     <string name="settleProjectAddressChanged">Adres projektu się zmienił. Pokaż nową kartę scalenia.</string>
+    <string name="settleRebaseRefused">nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania</string>
     <string name="settleTaskWorktreeOtherBranch">folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania</string>
-    <string name="settleTaskWorktreeUncommitted">w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok</string>
+    <string name="settleTaskWorktreeUncommitted">folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok</string>
     <string name="shareAddYourName">Dodaj swoje imię</string>
     <string name="shareAuthorNote">%1$s (udostępnia tę kartę)</string>
     <string name="shareCancel">Anuluj</string>
