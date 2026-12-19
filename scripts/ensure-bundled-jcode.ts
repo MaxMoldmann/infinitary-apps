@@ -12,7 +12,7 @@
 // the SHA-256 published in that release's SHA256SUMS before anything is
 // unpacked, cached under ~/Library/Caches so a reinstall costs no download
 // (or in the folder INFINITARY_BUNDLED_JCODE_CACHE names), and the vendor
-// tree carries a stamp naming the release asset and checksum.
+// tree carries a stamp naming the release asset, checksum and unpacked files.
 //
 // A Mac universal build carries both chips' binaries side by side, the same
 // shape as the app's own git; every other platform carries only the host
@@ -209,6 +209,35 @@ function unpackArchive(archive: string, asset: JcodeReleaseAsset, scratch: strin
   return files;
 }
 
+/**
+ * Whether the vendor folder holds every file the last unpack wrote, executable,
+ * under the current release's stamp. The stamp's first line names the release
+ * asset; each later line is one vendor-relative file name, so a tree left by
+ * an older unpacker (its stamp has no file list) or with a deleted payload is
+ * unpacked again instead of skipped.
+ */
+function completeVendorTree(
+  dir: string,
+  stampFile: string,
+  header: string,
+  launcher: string,
+  platform: JcodePlatform,
+): boolean {
+  if (!existsSync(stampFile)) return false;
+  const [recorded, ...entries] = readFileSync(stampFile, "utf8").split("\n");
+  if (recorded !== header) return false;
+  const files = entries.filter((line) => line.length > 0);
+  if (files.length === 0 || !files.includes(launcher)) return false;
+  return files.every((file) => {
+    if (file.startsWith("/") || file.split(/[\\/]/u).includes("..")) return false;
+    const filePath = join(dir, file);
+    if (!existsSync(filePath)) return false;
+    const stats = statSync(filePath);
+    if (!stats.isFile()) return false;
+    return platform === "win32" || (stats.mode & 0o111) === 0o111;
+  });
+}
+
 export type BundledJcodeOptions = {
   vendorDir?: string;
   cacheDir?: string;
@@ -229,21 +258,16 @@ export async function ensureBundledJcode({
     const dir = join(vendorDir, `${platform}-${arch}`);
     const target = join(dir, binaryName);
     const stampFile = join(dir, STAMP);
-    const stamp = `${JCODE_RELEASE_TAG} ${asset.name} ${asset.sha256}\n`;
-    if (
-      existsSync(target) &&
-      existsSync(stampFile) &&
-      readFileSync(stampFile, "utf8") === stamp &&
-      (platform === "win32" || (statSync(target).mode & 0o111) === 0o111)
-    ) {
-      continue;
-    }
+    const stampHeader = `${JCODE_RELEASE_TAG} ${asset.name} ${asset.sha256}`;
+    if (completeVendorTree(dir, stampFile, stampHeader, binaryName, platform)) continue;
     const archive = await cachedAsset(asset, cacheDir);
     const scratch = join(cacheDir, "unpack", `${asset.name}.${process.pid}.partial`);
     try {
       const copies: { source: string; destination: string }[] = [];
+      let vendorFiles: string[];
       if (asset.archive === "binary") {
         copies.push({ source: archive, destination: target });
+        vendorFiles = [binaryName];
       } else {
         const files = unpackArchive(archive, asset, scratch);
         const launcherName = asset.name.replace(/\.tar\.gz$/, "");
@@ -251,6 +275,7 @@ export async function ensureBundledJcode({
           files.find((file) => file === launcherName) ??
           (files.length === 1 ? files[0] : undefined);
         if (!launcher) throw new Error(`${asset.name} carries no launcher ${launcherName}`);
+        vendorFiles = files.map((file) => (file === launcher ? binaryName : file)).sort();
         for (const file of files) {
           copies.push({
             source: join(scratch, file),
@@ -267,7 +292,7 @@ export async function ensureBundledJcode({
         if (platform !== "win32") chmodSync(partial, 0o755);
         renameSync(partial, destination);
       }
-      writeFileSync(stampFile, stamp);
+      writeFileSync(stampFile, `${stampHeader}\n${vendorFiles.join("\n")}\n`);
       console.log(
         `[infinitary] the app's Jcode runtime for ${platform}-${arch} (${JCODE_RELEASE_TAG}) is in ${target}`,
       );
