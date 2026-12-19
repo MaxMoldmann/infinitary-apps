@@ -1,3 +1,4 @@
+import { JCODE_SIGN_IN_ELSEWHERE } from "@core/computers/deviceComputer";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { HOME } from "@shared/deviceNames";
 import type { CoreInvokeChannel } from "@shared/ipc";
@@ -86,10 +87,7 @@ export async function signInRequestForHome(
         | undefined;
       const target = asTarget(opts?.deviceId);
       if (!target) return { channel, args };
-      if (opts?.backend)
-        throw new Error(
-          `Signing in through Jcode on another computer is not offered yet. Use that computer's own sign-in.`,
-        );
+      if (opts?.backend) throw new Error(JCODE_SIGN_IN_ELSEWHERE);
       if (opts?.enterpriseHost)
         throw new Error(
           `Update Infinitary on ${HOME.the} before signing in with GitHub Enterprise there.`,

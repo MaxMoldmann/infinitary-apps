@@ -27,6 +27,10 @@ export type DeviceComputerOptions = {
  * spent allowance's cut-off stands until its reset, as the home's own
  * vault lets one go (`AccountVault.cutOff`).
  */
+/** Jcode's own sign-in is offered on this computer only; another computer keeps its own sign-in. */
+export const JCODE_SIGN_IN_ELSEWHERE =
+  "Signing in through Jcode on another computer is not offered yet. Use that computer's own sign-in.";
+
 export function signInsNowOf(said: ComputerSignIns, now: number): SignInsNow {
   return {
     accounts: said.accounts.map((row) => ({
@@ -78,15 +82,17 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
         await setThere(signIns, deviceId, change);
       },
       checkReader: (command) => signIns.checkAllowanceReader(deviceId, command),
-      add: (providerId, type, addOptions) =>
-        signIns.start(
+      add: async (providerId, type, addOptions) => {
+        if (addOptions.backend) throw new Error(JCODE_SIGN_IN_ELSEWHERE);
+        return signIns.start(
           deviceId,
           providerId,
           type,
           undefined,
           addOptions.enterpriseHost,
           addOptions.connectedAtHome,
-        ),
+        );
+      },
       signIn: (accountId, signInOptions) =>
         signIns.signInAccount(deviceId, accountId, signInOptions.another),
       answer: (promptId, value, _bridge, signInId) => {
