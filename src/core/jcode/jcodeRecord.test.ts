@@ -30,18 +30,18 @@ describe("the Jcode record", () => {
     const first = new JcodeRecord(path, "session_a", dir, () => 1_000);
     first.sync([
       { role: "user", content: "first question" },
-      { role: "file_activity", content: "File activity: peer changed a.ts" },
+      { role: "file_activity", content: "peer edited a.ts +1-1: change a" },
       { role: "assistant", content: "first answer" },
     ]);
     const reopened = new JcodeRecord(path, "session_a", dir, () => 2_000);
     reopened.sync([
       { role: "user", content: "first question" },
-      { role: "file_activity", content: "File activity: peer changed a.ts" },
+      { role: "file_activity", content: "peer edited a.ts +1-1: change a" },
       { role: "assistant", content: "first answer" },
       { role: "user", content: "second question" },
       { role: "assistant", content: "second answer" },
     ] as HistoryMessage[]);
-    expect(readFileSync(path, "utf8")).not.toContain("File activity:");
+    expect(readFileSync(path, "utf8")).not.toContain("peer edited a.ts");
     expect(messagesOf(path)).toEqual([
       { role: "user", text: "first question" },
       { role: "assistant", text: "first answer" },

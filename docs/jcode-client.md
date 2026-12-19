@@ -18,17 +18,18 @@ An unpackaged checkout admits the backend only with `INFINITARY_JCODE=1` in its 
 
 ## Shipping the runtime
 
-The Jcode runtime is a native executable per platform and chip, published in the SDK's pinned optional packages (`@1jehuang/jcode-sdk@1.2.0` depends on `@1jehuang/jcode-<platform>-<arch>` 1.2.0: `darwin`, `linux` and `win32` on `arm64` and `x64`; the binary reports `jcode v0.94.0 (b6c63ff04)`).
-`scripts/ensure-bundled-jcode.ts` runs in `postinstall` and in the packaging scripts; it copies each target's binary from its installed platform package into `vendor/jcode/<platform>-<arch>/jcode` (or `jcode.exe`), verifies the package version against the SDK's pin, and writes a `.infinitary-source` stamp beside it.
+The Jcode runtime is a native executable per platform and chip, published as GitHub release assets at the version `package.json`'s `config.jcodeRelease` pins (`v1.11.2`, commit `6aa575fe978c8b5eba300002012ae11acdcb4c60`; read by `scripts/ensure-bundled-jcode.ts`): `jcode-macos-aarch64.tar.gz`, `jcode-macos-x86_64.tar.gz`, `jcode-linux-aarch64.tar.gz`, `jcode-linux-x86_64.tar.gz`, `jcode-windows-aarch64.exe` and `jcode-windows-x86_64.exe`; the binary reports `jcode v1.11.2 (6aa575fe9)`).
+The JavaScript client stays pinned to `@1jehuang/jcode-sdk@1.2.0`, whose optional platform packages stop at `jcode v0.94.0` and are not the shipped runtime.
+`scripts/ensure-bundled-jcode.ts` runs in `postinstall` and in the packaging scripts; it downloads each target's release asset, checks it against the SHA-256 published in the release's `SHA256SUMS`, keeps the archive in the user's cache folder (`~/Library/Caches/infinitary/bundled-jcode` on macOS; `INFINITARY_BUNDLED_JCODE_CACHE` overrides it), unpacks the binary into `vendor/jcode/<platform>-<arch>/jcode` (or `jcode.exe`), and writes a `.infinitary-source` stamp naming the release tag, asset and checksum beside it.
 A Mac checkout vendors both chips, because the app ships universal; Linux and Windows vendor the host chip, which is the architecture their package jobs build.
 
-`electron-builder.yml` keeps the platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`) and ships `vendor/jcode` through `extraResources` to `Contents/Resources/jcode`; on Windows and Linux the same inherited rule puts it in the app's `resources/jcode`.
+`electron-builder.yml` keeps the npm platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`) and ships `vendor/jcode` through `extraResources` to `Contents/Resources/jcode`; on Windows and Linux the same inherited rule puts it in the app's `resources/jcode`.
 The universal Mac merge takes each chip's binary as-is (`mac.x64ArchFiles` names `jcode/darwin-arm64` and `jcode/darwin-x64`).
 The runtime is signed by the same code that signs the app: the release signing hook (`scripts/sign-release-mac.mjs`) and the local packaging hook (`scripts/local-codesign.mjs`) walk the bundle deepest-first, so the copied binaries are signed with the app's own identity.
 No release builder signs them in place of the app's signing material.
 
-`NOTICE` carries Jcode's MIT license in prose, and `LICENSE` names the bundled runtime; the SDK's own license text ships beside the app's other licenses as `licenses/jcode-LICENSE.md` (`extraResources`, because `files` drops `.md` files from the archive).
-The shipped binary's upstream, package and commit are named in `NOTICE`.
+`NOTICE` carries Jcode's MIT license in prose, and `LICENSE` names the bundled runtime; Jcode's license text ships beside the app's other licenses as `licenses/jcode-LICENSE.md` (`extraResources` copies the SDK package's byte-identical copy, because `files` drops `.md` files from the archive).
+The shipped binary's upstream, release, commit and the JavaScript SDK's package are named in `NOTICE`.
 `scripts/check-bundled-jcode.sh` runs from `scripts/verify-app.sh` on every Mac build: it checks both chips' Mach-O slices under `Contents/Resources/jcode/darwin-<arch>/jcode`, runs the host binary under an empty environment and requires a `jcode v` answer, requires the license file, and refuses the platform packages under `app.asar.unpacked`.
 
 `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`) chooses the executable:
@@ -39,8 +40,8 @@ The shipped binary's upstream, package and commit are named in `NOTICE`.
 
 The same location travels to the helper process as `jcodeBinaryLocation`, so work run for a paired computer resolves that computer's bundled copy rather than the SDK's package.
 
-The shipped payload adds about 124 MiB on the Apple silicon slice and 129 MiB on the Intel slice (130 MB and 135 MB); a universal Mac app carries both.
-**Windows ships the runtime untested**: `win32-x64` is vendored from the SDK's pinned package and resolved as `jcode.exe`, and no Windows machine has run it in this change.
+The shipped payload adds about 169 MiB on the Apple silicon slice and 179 MiB on the Intel slice (177 MB and 188 MB); a universal Mac app carries both.
+**Windows ships the runtime untested**: `win32-x64` is vendored from the release's `jcode-windows-x86_64.exe` (which upstream publishes unsigned) and resolved as `jcode.exe`, and no Windows machine has run it in this change.
 The packaged app's measured size change is in this change's report.
 
 ## The account

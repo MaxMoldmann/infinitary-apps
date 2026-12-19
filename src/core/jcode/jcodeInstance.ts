@@ -8,6 +8,7 @@ import {
   mkdirSync,
   readFileSync,
   readlinkSync,
+  realpathSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
@@ -320,6 +321,12 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   const sdk = await loadJcodeSdk();
   prepareJcodeHome(options.home);
   const binary = jcodeBinary(sdk, options.env, options.binaryLocation);
+  // Jcode loads a checkout's saved cloud environment before every bash call
+  // and refuses any symlink on the way to JCODE_HOME; the short socket home
+  // below can be a symlink and macOS `/tmp` and `/var` are too, so the daemon
+  // keeps its state under the canonical real path while its sockets stay on
+  // the short one passed to launchInstance.
+  const canonicalHome = realpathSync(options.home);
   const base = { ...hostEnv(), ...options.env };
   const path = [join(options.home, "bin"), base.PATH]
     .filter((entry): entry is string => Boolean(entry))
@@ -339,6 +346,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     // memory extraction stay off either way.
     env: {
       ...base,
+      JCODE_HOME: canonicalHome,
       PATH: path,
       JCODE_NO_TELEMETRY: "1",
       JCODE_MEMORY_ENABLED: "0",

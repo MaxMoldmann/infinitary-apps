@@ -235,13 +235,13 @@ describe("a Jcode exchange between the seat and its crewmate", () => {
       // the other agent's model context as a soft interrupt, never the host.
       const aRequests = api.requests.slice(beforeA);
       const notice = aRequests.find(
-        (request) => request.raw.includes("File activity:") && request.raw.includes("a.txt"),
+        (request) => request.raw.includes("edited a.txt") && request.raw.includes("change a again"),
       );
       expect(
         notice,
         `a's next turn should carry the peer notice in its model context (${aRequests.length} requests)`,
       ).toBeTruthy();
-      expect(notice?.raw).toContain("just edited this file");
+      expect(notice?.raw).toContain("edited a.txt");
       expect(notice?.raw).toContain("change a again");
       // The diff itself stays out of the notice.
       expect(notice?.raw).not.toContain("changed by b");
@@ -251,7 +251,8 @@ describe("a Jcode exchange between the seat and its crewmate", () => {
       expect(announcements).toEqual([]);
       const recordA = recordText(await a.recordPath({ refresh: true }));
       expect(recordA).toContain("a edited");
-      expect(recordA).not.toContain("File activity:");
+      expect(recordA).not.toContain("edited a.txt");
+      expect(recordA).not.toContain("change a again");
       expect(recordA).not.toContain("changed by b");
     } finally {
       a.dispose();
