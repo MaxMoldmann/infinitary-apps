@@ -363,10 +363,32 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   return { socketPath: launched.socketPath, shutdown: () => launched.shutdown() };
 }
 
+const DAEMON_CONNECT_GRACE_MS = 2_000;
+const DAEMON_CONNECT_RETRY_MS = 25;
+
+/** A refusal from a socket file that exists but whose bridge has not listened yet. */
+function isConnectRefused(error: unknown): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const candidate = error as { code?: unknown; cause?: unknown };
+  const cause = candidate.cause as { code?: unknown } | null | undefined;
+  return candidate.code === "connect_failed" && cause?.code === "ECONNREFUSED";
+}
+
 /** One session's own connection to the daemon's socket, dialled inside our home. */
 async function connectJcodeDaemon(daemon: JcodeDaemon): Promise<JcodeClient> {
   const sdk = await loadJcodeSdk();
-  return sdk.JcodeClient.connect({ socketPath: daemon.socketPath });
+  // The SDK returns once the bridge's socket file exists, a moment before the
+  // listener accepts; a dial that lands in that gap gets ECONNREFUSED. Retry
+  // only that refusal and only briefly, so a bridge that never listens fails.
+  const deadline = Date.now() + DAEMON_CONNECT_GRACE_MS;
+  for (;;) {
+    try {
+      return await sdk.JcodeClient.connect({ socketPath: daemon.socketPath });
+    } catch (error) {
+      if (!isConnectRefused(error) || Date.now() >= deadline) throw error;
+      await new Promise((resolve) => setTimeout(resolve, DAEMON_CONNECT_RETRY_MS));
+    }
+  }
 }
 
 type HeldHome =
