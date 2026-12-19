@@ -33,7 +33,7 @@ import { git } from "../workspace/git";
 import { type TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
 import { ComputerPort } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
-import { deviceComputer } from "./deviceComputer";
+import { deviceComputer, JCODE_SIGN_IN_ELSEWHERE } from "./deviceComputer";
 import { homeComputer } from "./homeComputer";
 import { homeCopies } from "./homeCopies";
 
@@ -498,6 +498,13 @@ describe("ComputerPort.forSignIn", () => {
         ).toEqual({ ok: true });
       });
       expect(await heldAnswer.answered).toBe("via-port");
+
+      // Jcode's sign-in is offered on this computer only; a current home refuses it too.
+      await expect(
+        port
+          .at(MINI.id)
+          .signIns.add(CLAUDE_PROVIDER_ID, "oauth", { backend: "jcode" }, unusedBridge),
+      ).rejects.toThrow(JCODE_SIGN_IN_ELSEWHERE);
 
       const heldCancel = remote.world.loginControl.holdNextPrompt();
       const startedCancel = await port
