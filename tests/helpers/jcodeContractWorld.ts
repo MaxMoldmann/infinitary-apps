@@ -14,7 +14,9 @@ import type { ContractWorld } from "./sessionContract";
  * Jcode's world for the session contract (`tests/helpers/sessionContract.ts`):
  * the real daemon in a private instance, on a stub OpenAI-compatible
  * provider (`jcodeStub.ts`), with no provider login inherited and telemetry
- * off. Nothing is mocked inside the runtime and nothing reaches the network.
+ * off. Nothing is mocked inside the runtime; the stub provider is local, and
+ * the only network access is ensureBundledJcode fetching a missing Jcode
+ * release archive before the world starts.
  *
  * The instance home is the world's own, one per case: the seat and its
  * crewmates share that one home and daemon (task 4), so each case's
