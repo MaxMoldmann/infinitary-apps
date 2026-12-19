@@ -407,6 +407,7 @@
   "accountsJcodeCodePrompt": "Pega el código que te dio la página de inicio de sesión.",
   "accountsJcodeCodeRequired": "Se necesita un código para terminar el inicio de sesión.",
   "accountsJcodeDeviceCode": "Introduce el código en {url} para aprobar el inicio de sesión.",
+  "accountsJcodeElsewhere": "Iniciar sesión con Jcode en otro ordenador aún no está disponible. Usa el inicio de sesión propio de ese ordenador.",
   "accountsJcodeKeyPlaceholder": "pega la clave de API",
   "accountsJcodeKeyPrompt": "Pega tu clave de API de OpenRouter.",
   "accountsJcodeKeyPromptFor": "Pega tu clave de API de {provider}.",

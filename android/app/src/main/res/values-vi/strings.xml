@@ -392,6 +392,7 @@
     <string name="accountsJcodeCodePrompt">Dán mã mà trang đăng nhập đã cho bạn.</string>
     <string name="accountsJcodeCodeRequired">Cần có mã để hoàn tất đăng nhập.</string>
     <string name="accountsJcodeDeviceCode">Nhập mã tại %1$s để chấp thuận đăng nhập.</string>
+    <string name="accountsJcodeElsewhere">Chưa hỗ trợ đăng nhập qua Jcode trên máy tính khác. Hãy dùng cách đăng nhập riêng của máy tính đó.</string>
     <string name="accountsJcodeKeyPlaceholder">dán khóa API</string>
     <string name="accountsJcodeKeyPrompt">Dán khóa API OpenRouter của bạn.</string>
     <string name="accountsJcodeKeyPromptFor">Dán khóa API %1$s của bạn.</string>

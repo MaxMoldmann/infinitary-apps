@@ -401,6 +401,7 @@
   "accountsJcodeCodePrompt": "Paste the code the sign-in page gave you.",
   "accountsJcodeCodeRequired": "A code is needed to finish the sign-in.",
   "accountsJcodeDeviceCode": "Enter the code at {url} to approve the sign-in.",
+  "accountsJcodeElsewhere": "Signing in through Jcode on another computer is not offered yet. Use that computer’s own sign-in.",
   "accountsJcodeKeyPlaceholder": "paste the API key",
   "accountsJcodeKeyPrompt": "Paste your OpenRouter API key.",
   "accountsJcodeKeyPromptFor": "Paste your {provider} API key.",

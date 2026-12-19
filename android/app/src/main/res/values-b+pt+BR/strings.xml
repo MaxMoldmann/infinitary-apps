@@ -404,6 +404,7 @@
     <string name="accountsJcodeCodePrompt">Cole o código que a página de login deu a você.</string>
     <string name="accountsJcodeCodeRequired">É preciso um código para concluir o login.</string>
     <string name="accountsJcodeDeviceCode">Digite o código em %1$s para aprovar o login.</string>
+    <string name="accountsJcodeElsewhere">Fazer login com o Jcode em outro computador ainda não é possível. Use o login próprio desse computador.</string>
     <string name="accountsJcodeKeyPlaceholder">cole a chave de API</string>
     <string name="accountsJcodeKeyPrompt">Cole sua chave de API do OpenRouter.</string>
     <string name="accountsJcodeKeyPromptFor">Cole sua chave de API do %1$s.</string>

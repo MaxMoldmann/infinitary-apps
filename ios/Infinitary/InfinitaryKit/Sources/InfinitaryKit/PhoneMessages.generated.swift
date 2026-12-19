@@ -382,6 +382,7 @@ public enum PhoneMessages {
     public static func `accountsJcodeCodePrompt`() -> String { PhoneWords.format("accountsJcodeCodePrompt", []) }
     public static func `accountsJcodeCodeRequired`() -> String { PhoneWords.format("accountsJcodeCodeRequired", []) }
     public static func `accountsJcodeDeviceCode`(`url`: String) -> String { PhoneWords.format("accountsJcodeDeviceCode", [`url`]) }
+    public static func `accountsJcodeElsewhere`() -> String { PhoneWords.format("accountsJcodeElsewhere", []) }
     public static func `accountsJcodeKeyPlaceholder`() -> String { PhoneWords.format("accountsJcodeKeyPlaceholder", []) }
     public static func `accountsJcodeKeyPrompt`() -> String { PhoneWords.format("accountsJcodeKeyPrompt", []) }
     public static func `accountsJcodeKeyPromptFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeKeyPromptFor", [`provider`]) }
@@ -8024,6 +8025,7 @@ extension PhoneWords {
         "accountsJcodeCodePrompt": [],
         "accountsJcodeCodeRequired": [],
         "accountsJcodeDeviceCode": ["url"],
+        "accountsJcodeElsewhere": [],
         "accountsJcodeKeyPlaceholder": [],
         "accountsJcodeKeyPrompt": [],
         "accountsJcodeKeyPromptFor": ["provider"],

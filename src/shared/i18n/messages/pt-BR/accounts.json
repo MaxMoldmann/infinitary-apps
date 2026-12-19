@@ -407,6 +407,7 @@
   "accountsJcodeCodePrompt": "Cole o código que a página de login deu a você.",
   "accountsJcodeCodeRequired": "É preciso um código para concluir o login.",
   "accountsJcodeDeviceCode": "Digite o código em {url} para aprovar o login.",
+  "accountsJcodeElsewhere": "Fazer login com o Jcode em outro computador ainda não é possível. Use o login próprio desse computador.",
   "accountsJcodeKeyPlaceholder": "cole a chave de API",
   "accountsJcodeKeyPrompt": "Cole sua chave de API do OpenRouter.",
   "accountsJcodeKeyPromptFor": "Cole sua chave de API do {provider}.",

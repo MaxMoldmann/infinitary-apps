@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "Вставьте код, который показала страница входа.";
 "accountsJcodeCodeRequired" = "Чтобы завершить вход, нужен код.";
 "accountsJcodeDeviceCode" = "Введите код на %1$@, чтобы подтвердить вход.";
+"accountsJcodeElsewhere" = "Вход через Jcode на другом компьютере пока недоступен. Используйте собственный вход на том компьютере.";
 "accountsJcodeKeyPlaceholder" = "вставьте ключ API";
 "accountsJcodeKeyPrompt" = "Вставьте ключ API OpenRouter.";
 "accountsJcodeKeyPromptFor" = "Вставьте ключ API %1$@.";

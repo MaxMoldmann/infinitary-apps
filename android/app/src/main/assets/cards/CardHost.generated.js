@@ -18830,6 +18830,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Enter the code at ${url} to approve the sign-in.`;
   }
+  function accountsJcodeElsewhere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تسجيل الدخول عبر Jcode على كمبيوتر آخر غير متاح بعد. استخدم تسجيل الدخول الخاص بذلك الكمبيوتر.`;
+      case "de":
+        return `Die Anmeldung über Jcode auf einem anderen Computer gibt es noch nicht. Nutze die eigene Anmeldung dieses Computers.`;
+      case "es":
+        return `Iniciar sesión con Jcode en otro ordenador aún no está disponible. Usa el inicio de sesión propio de ese ordenador.`;
+      case "fr":
+        return `La connexion via Jcode sur un autre ordinateur n’est pas encore proposée. Utilisez la connexion propre à cet ordinateur.`;
+      case "ja":
+        return `別のコンピュータでの Jcode によるサインインはまだ利用できません。そのコンピュータ自身のサインインを使ってください。`;
+      case "ko":
+        return `다른 컴퓨터에서 Jcode로 로그인하는 기능은 아직 제공되지 않습니다. 그 컴퓨터의 자체 로그인을 사용하세요.`;
+      case "pt-BR":
+        return `Fazer login com o Jcode em outro computador ainda não é possível. Use o login próprio desse computador.`;
+      case "ru":
+        return `Вход через Jcode на другом компьютере пока недоступен. Используйте собственный вход на том компьютере.`;
+      case "vi":
+        return `Chưa hỗ trợ đăng nhập qua Jcode trên máy tính khác. Hãy dùng cách đăng nhập riêng của máy tính đó.`;
+      case "zh-Hans":
+        return `暂不支持在另一台电脑上通过 Jcode 登录。请使用那台电脑自己的登录方式。`;
+      case "zh-Hant":
+        return `目前尚不支援在另一台電腦上透過 Jcode 登入。請使用那台電腦自己的登入方式。`;
+      case "en-XA":
+        return `[Šîĝñîñĝ îñ ţĥŕöûĝĥ Ĵçöðé öñ áñöţĥéŕ çöɱþûţéŕ îš ñöţ öƒƒéŕéð ýéţ. Ûšé ţĥáţ çöɱþûţéŕ’š öŵñ šîĝñ-îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signing in through Jcode on another computer is not offered yet. Use that computer’s own sign-in.‬`;
+    }
+    return `Signing in through Jcode on another computer is not offered yet. Use that computer’s own sign-in.`;
+  }
   function accountsJcodeKeyPlaceholder() {
     switch (currentLanguage()) {
       case "ar":
@@ -220040,6 +220071,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsJcodeCodePrompt,
     accountsJcodeCodeRequired,
     accountsJcodeDeviceCode,
+    accountsJcodeElsewhere,
     accountsJcodeKeyPlaceholder,
     accountsJcodeKeyPrompt,
     accountsJcodeKeyPromptFor,
@@ -226362,6 +226394,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsJcodeCodePrompt": [],
     "accountsJcodeCodeRequired": [],
     "accountsJcodeDeviceCode": ["url"],
+    "accountsJcodeElsewhere": [],
     "accountsJcodeKeyPlaceholder": [],
     "accountsJcodeKeyPrompt": [],
     "accountsJcodeKeyPromptFor": ["provider"],

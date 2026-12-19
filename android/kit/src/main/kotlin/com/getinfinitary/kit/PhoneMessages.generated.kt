@@ -382,6 +382,7 @@ object PhoneMessages {
     fun `accountsJcodeCodePrompt`(): String = PhoneWords.format("accountsJcodeCodePrompt", listOf())
     fun `accountsJcodeCodeRequired`(): String = PhoneWords.format("accountsJcodeCodeRequired", listOf())
     fun `accountsJcodeDeviceCode`(`url`: String): String = PhoneWords.format("accountsJcodeDeviceCode", listOf(`url`))
+    fun `accountsJcodeElsewhere`(): String = PhoneWords.format("accountsJcodeElsewhere", listOf())
     fun `accountsJcodeKeyPlaceholder`(): String = PhoneWords.format("accountsJcodeKeyPlaceholder", listOf())
     fun `accountsJcodeKeyPrompt`(): String = PhoneWords.format("accountsJcodeKeyPrompt", listOf())
     fun `accountsJcodeKeyPromptFor`(`provider`: String): String = PhoneWords.format("accountsJcodeKeyPromptFor", listOf(`provider`))

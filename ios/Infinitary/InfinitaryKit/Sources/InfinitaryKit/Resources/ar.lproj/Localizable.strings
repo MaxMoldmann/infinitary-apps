@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "الصق الرمز الذي أعطتك إياه صفحة تسجيل الدخول.";
 "accountsJcodeCodeRequired" = "يلزم رمز لإتمام تسجيل الدخول.";
 "accountsJcodeDeviceCode" = "أدخل الرمز في %1$@ للموافقة على تسجيل الدخول.";
+"accountsJcodeElsewhere" = "تسجيل الدخول عبر Jcode على كمبيوتر آخر غير متاح بعد. استخدم تسجيل الدخول الخاص بذلك الكمبيوتر.";
 "accountsJcodeKeyPlaceholder" = "الصق مفتاح API";
 "accountsJcodeKeyPrompt" = "الصق مفتاح API الخاص بـ OpenRouter.";
 "accountsJcodeKeyPromptFor" = "الصق مفتاح API الخاص بـ %1$@.";

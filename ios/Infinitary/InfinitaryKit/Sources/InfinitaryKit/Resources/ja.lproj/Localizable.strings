@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "サインインページで表示されたコードを貼り付けてください。";
 "accountsJcodeCodeRequired" = "サインインを完了するにはコードが必要です。";
 "accountsJcodeDeviceCode" = "%1$@ でコードを入力して、サインインを承認してください。";
+"accountsJcodeElsewhere" = "別のコンピュータでの Jcode によるサインインはまだ利用できません。そのコンピュータ自身のサインインを使ってください。";
 "accountsJcodeKeyPlaceholder" = "API キーを貼り付け";
 "accountsJcodeKeyPrompt" = "OpenRouter の API キーを貼り付けてください。";
 "accountsJcodeKeyPromptFor" = "%1$@ のAPIキーを貼り付けてください。";

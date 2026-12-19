@@ -422,6 +422,7 @@
     <string name="accountsJcodeCodePrompt">الصق الرمز الذي أعطتك إياه صفحة تسجيل الدخول.</string>
     <string name="accountsJcodeCodeRequired">يلزم رمز لإتمام تسجيل الدخول.</string>
     <string name="accountsJcodeDeviceCode">أدخل الرمز في %1$s للموافقة على تسجيل الدخول.</string>
+    <string name="accountsJcodeElsewhere">تسجيل الدخول عبر Jcode على كمبيوتر آخر غير متاح بعد. استخدم تسجيل الدخول الخاص بذلك الكمبيوتر.</string>
     <string name="accountsJcodeKeyPlaceholder">الصق مفتاح API</string>
     <string name="accountsJcodeKeyPrompt">الصق مفتاح API الخاص بـ OpenRouter.</string>
     <string name="accountsJcodeKeyPromptFor">الصق مفتاح API الخاص بـ %1$s.</string>

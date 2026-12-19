@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CustomApiInput } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { LimitRefusal } from "@shared/signIns";
@@ -33,7 +34,7 @@ import { git } from "../workspace/git";
 import { type TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
 import { ComputerPort } from "./computers";
 import type { ComputerCopiesSide } from "./copies";
-import { deviceComputer, JCODE_SIGN_IN_ELSEWHERE } from "./deviceComputer";
+import { deviceComputer } from "./deviceComputer";
 import { homeComputer } from "./homeComputer";
 import { homeCopies } from "./homeCopies";
 
@@ -504,7 +505,7 @@ describe("ComputerPort.forSignIn", () => {
         port
           .at(MINI.id)
           .signIns.add(CLAUDE_PROVIDER_ID, "oauth", { backend: "jcode" }, unusedBridge),
-      ).rejects.toThrow(JCODE_SIGN_IN_ELSEWHERE);
+      ).rejects.toThrow(m.accountsJcodeElsewhere());
 
       const heldCancel = remote.world.loginControl.holdNextPrompt();
       const startedCancel = await port

@@ -395,6 +395,7 @@
   "accountsJcodeCodePrompt": "請貼上登入頁面給你的代碼。",
   "accountsJcodeCodeRequired": "完成登入需要一個代碼。",
   "accountsJcodeDeviceCode": "請在 {url} 輸入代碼以核准登入。",
+  "accountsJcodeElsewhere": "目前尚不支援在另一台電腦上透過 Jcode 登入。請使用那台電腦自己的登入方式。",
   "accountsJcodeKeyPlaceholder": "貼上 API 金鑰",
   "accountsJcodeKeyPrompt": "貼上你的 OpenRouter API 金鑰。",
   "accountsJcodeKeyPromptFor": "請貼上你的 {provider} API 金鑰。",

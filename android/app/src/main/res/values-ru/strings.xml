@@ -410,6 +410,7 @@
     <string name="accountsJcodeCodePrompt">Вставьте код, который показала страница входа.</string>
     <string name="accountsJcodeCodeRequired">Чтобы завершить вход, нужен код.</string>
     <string name="accountsJcodeDeviceCode">Введите код на %1$s, чтобы подтвердить вход.</string>
+    <string name="accountsJcodeElsewhere">Вход через Jcode на другом компьютере пока недоступен. Используйте собственный вход на том компьютере.</string>
     <string name="accountsJcodeKeyPlaceholder">вставьте ключ API</string>
     <string name="accountsJcodeKeyPrompt">Вставьте ключ API OpenRouter.</string>
     <string name="accountsJcodeKeyPromptFor">Вставьте ключ API %1$s.</string>

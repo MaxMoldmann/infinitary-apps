@@ -1,6 +1,6 @@
-import { JCODE_SIGN_IN_ELSEWHERE } from "@core/computers/deviceComputer";
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { HOME } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { DeviceSignIns } from "@shared/signIns";
 
@@ -87,7 +87,7 @@ export async function signInRequestForHome(
         | undefined;
       const target = asTarget(opts?.deviceId);
       if (!target) return { channel, args };
-      if (opts?.backend) throw new Error(JCODE_SIGN_IN_ELSEWHERE);
+      if (opts?.backend) throw new Error(m.accountsJcodeElsewhere());
       if (opts?.enterpriseHost)
         throw new Error(
           `Update Infinitary on ${HOME.the} before signing in with GitHub Enterprise there.`,
