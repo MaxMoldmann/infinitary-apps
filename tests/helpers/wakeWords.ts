@@ -36,6 +36,7 @@ export type FirstmateWakeKind =
   | "fseventsd-high-footprint"
   | "resource-pressure"
   | "memory-warning-ended"
+  | "update-conflict"
   | "disk-filling"
   | "disk-writer-confirmed"
   | "disk-floor-paused"

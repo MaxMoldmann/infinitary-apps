@@ -2,6 +2,7 @@ import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { UpdateChannel, UpdateInstallResult, UpdateStatus } from "@shared/update";
 import { UPDATE_LATER, UPDATE_PROBLEMS } from "@shared/updateWords";
+import type { TypedWake } from "../orchestrator/wakes";
 import { REMOTE_TIMEOUT_MS, git as runGit } from "../workspace/git";
 import { requestSourceUpdate, type StarterSession } from "./devStarter";
 import { queueCarriesHead, queueSummary } from "./localPatches";
@@ -40,6 +41,8 @@ export type SourceUpdateOptions = {
   openExternal: (url: string) => void | Promise<void>;
   /** Git in the copy; the work substrate's runner by default. */
   git?: SourceGit;
+  /** Queues a first mate wake; absent, the app sends none. */
+  notify?: (wake: TypedWake) => unknown;
   intervalMs?: number;
   now?: () => number;
 };
@@ -107,8 +110,24 @@ export function createSourceUpdateChecker(options: SourceUpdateOptions): UpdateC
   const intervalMs = options.intervalMs ?? DEFAULT_INTERVAL_MS;
   const now = options.now ?? (() => Date.now());
   const saving = options.saving;
+  const wentBack = options.session.last;
   // Said until the person starts another update.
-  let lastProblem = wentBackWords(options.session.last);
+  let lastProblem = wentBackWords(wentBack);
+  if (wentBack?.outcome === "went-back" && wentBack.step === "patches" && wentBack.patch)
+    options.notify?.({
+      facts: {
+        kind: "update-conflict",
+        root,
+        from: wentBack.from,
+        to: wentBack.to,
+        patch: {
+          name: wentBack.patch.name,
+          files: wentBack.patch.files,
+          intent: wentBack.patch.intent,
+        },
+      },
+      once: `update-conflict:${wentBack.from}:${wentBack.to}:${wentBack.patch.name}`,
+    });
   let fetchedAt: number | undefined;
   let checkedAt: number | undefined;
   let installing = false;
