@@ -395,6 +395,7 @@
   "accountsJcodeCodePrompt": "로그인 페이지에서 받은 코드를 붙여넣으세요.",
   "accountsJcodeCodeRequired": "로그인을 마치려면 코드가 필요합니다.",
   "accountsJcodeDeviceCode": "{url}에서 코드를 입력해 로그인을 승인하세요.",
+  "accountsJcodeElsewhere": "다른 컴퓨터에서 Jcode로 로그인하는 기능은 아직 제공되지 않습니다. 그 컴퓨터의 자체 로그인을 사용하세요.",
   "accountsJcodeKeyPlaceholder": "API 키 붙여넣기",
   "accountsJcodeKeyPrompt": "OpenRouter API 키를 붙여넣으세요.",
   "accountsJcodeKeyPromptFor": "{provider} API 키를 붙여넣으세요.",

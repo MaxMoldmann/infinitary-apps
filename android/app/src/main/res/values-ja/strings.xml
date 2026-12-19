@@ -392,6 +392,7 @@
     <string name="accountsJcodeCodePrompt">サインインページで表示されたコードを貼り付けてください。</string>
     <string name="accountsJcodeCodeRequired">サインインを完了するにはコードが必要です。</string>
     <string name="accountsJcodeDeviceCode">%1$s でコードを入力して、サインインを承認してください。</string>
+    <string name="accountsJcodeElsewhere">別のコンピュータでの Jcode によるサインインはまだ利用できません。そのコンピュータ自身のサインインを使ってください。</string>
     <string name="accountsJcodeKeyPlaceholder">API キーを貼り付け</string>
     <string name="accountsJcodeKeyPrompt">OpenRouter の API キーを貼り付けてください。</string>
     <string name="accountsJcodeKeyPromptFor">%1$s のAPIキーを貼り付けてください。</string>

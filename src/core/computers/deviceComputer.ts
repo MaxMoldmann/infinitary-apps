@@ -1,5 +1,6 @@
 import { standingCutOff } from "@shared/accounts";
 import type { ComputerReach } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import type { ComputerSignIns } from "@shared/signIns";
 import { listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
@@ -21,10 +22,6 @@ export type DeviceComputerOptions = {
   policies: Pick<SaidPolicies, "of">;
   now: () => number;
 };
-
-/** Jcode's own sign-in is offered on this computer only; another computer keeps its own sign-in. */
-export const JCODE_SIGN_IN_ELSEWHERE =
-  "Signing in through Jcode on another computer is not offered yet. Use that computer's own sign-in.";
 
 /**
  * A computer's accounts as they stand now, from what it last said: a
@@ -83,7 +80,7 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
       },
       checkReader: (command) => signIns.checkAllowanceReader(deviceId, command),
       add: async (providerId, type, addOptions) => {
-        if (addOptions.backend) throw new Error(JCODE_SIGN_IN_ELSEWHERE);
+        if (addOptions.backend) throw new Error(m.accountsJcodeElsewhere());
         return signIns.start(
           deviceId,
           providerId,

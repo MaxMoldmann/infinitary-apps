@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "请粘贴登录页面给你的代码。";
 "accountsJcodeCodeRequired" = "完成登录需要一个代码。";
 "accountsJcodeDeviceCode" = "请在 %1$@ 输入代码以批准登录。";
+"accountsJcodeElsewhere" = "暂不支持在另一台电脑上通过 Jcode 登录。请使用那台电脑自己的登录方式。";
 "accountsJcodeKeyPlaceholder" = "粘贴 API 密钥";
 "accountsJcodeKeyPrompt" = "粘贴你的 OpenRouter API 密钥。";
 "accountsJcodeKeyPromptFor" = "请粘贴你的 %1$@ API 密钥。";

@@ -398,6 +398,7 @@
     <string name="accountsJcodeCodePrompt">Paste the code the sign-in page gave you.</string>
     <string name="accountsJcodeCodeRequired">A code is needed to finish the sign-in.</string>
     <string name="accountsJcodeDeviceCode">Enter the code at %1$s to approve the sign-in.</string>
+    <string name="accountsJcodeElsewhere">Signing in through Jcode on another computer is not offered yet. Use that computer’s own sign-in.</string>
     <string name="accountsJcodeKeyPlaceholder">paste the API key</string>
     <string name="accountsJcodeKeyPrompt">Paste your OpenRouter API key.</string>
     <string name="accountsJcodeKeyPromptFor">Paste your %1$s API key.</string>

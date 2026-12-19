@@ -376,6 +376,7 @@ accountsJcodeCodePlaceholder
 accountsJcodeCodePrompt		
 accountsJcodeCodeRequired		
 accountsJcodeDeviceCode	url	
+accountsJcodeElsewhere		
 accountsJcodeKeyPlaceholder		
 accountsJcodeKeyPrompt		
 accountsJcodeKeyPromptFor	provider	

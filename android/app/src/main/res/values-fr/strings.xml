@@ -404,6 +404,7 @@
     <string name="accountsJcodeCodePrompt">Collez le code que la page de connexion vous a donné.</string>
     <string name="accountsJcodeCodeRequired">Un code est nécessaire pour terminer la connexion.</string>
     <string name="accountsJcodeDeviceCode">Saisissez le code sur %1$s pour approuver la connexion.</string>
+    <string name="accountsJcodeElsewhere">La connexion via Jcode sur un autre ordinateur n’est pas encore proposée. Utilisez la connexion propre à cet ordinateur.</string>
     <string name="accountsJcodeKeyPlaceholder">collez la clé API</string>
     <string name="accountsJcodeKeyPrompt">Collez votre clé API OpenRouter.</string>
     <string name="accountsJcodeKeyPromptFor">Collez votre clé d’API %1$s.</string>

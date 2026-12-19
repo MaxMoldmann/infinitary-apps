@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "Collez le code que la page de connexion vous a donné.";
 "accountsJcodeCodeRequired" = "Un code est nécessaire pour terminer la connexion.";
 "accountsJcodeDeviceCode" = "Saisissez le code sur %1$@ pour approuver la connexion.";
+"accountsJcodeElsewhere" = "La connexion via Jcode sur un autre ordinateur n’est pas encore proposée. Utilisez la connexion propre à cet ordinateur.";
 "accountsJcodeKeyPlaceholder" = "collez la clé API";
 "accountsJcodeKeyPrompt" = "Collez votre clé API OpenRouter.";
 "accountsJcodeKeyPromptFor" = "Collez votre clé d’API %1$@.";

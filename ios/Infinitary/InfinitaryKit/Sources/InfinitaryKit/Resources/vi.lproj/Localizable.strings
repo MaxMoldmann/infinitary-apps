@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "Dán mã mà trang đăng nhập đã cho bạn.";
 "accountsJcodeCodeRequired" = "Cần có mã để hoàn tất đăng nhập.";
 "accountsJcodeDeviceCode" = "Nhập mã tại %1$@ để chấp thuận đăng nhập.";
+"accountsJcodeElsewhere" = "Chưa hỗ trợ đăng nhập qua Jcode trên máy tính khác. Hãy dùng cách đăng nhập riêng của máy tính đó.";
 "accountsJcodeKeyPlaceholder" = "dán khóa API";
 "accountsJcodeKeyPrompt" = "Dán khóa API OpenRouter của bạn.";
 "accountsJcodeKeyPromptFor" = "Dán khóa API %1$@ của bạn.";

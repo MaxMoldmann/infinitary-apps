@@ -404,6 +404,7 @@
     <string name="accountsJcodeCodePrompt">Pega el código que te dio la página de inicio de sesión.</string>
     <string name="accountsJcodeCodeRequired">Se necesita un código para terminar el inicio de sesión.</string>
     <string name="accountsJcodeDeviceCode">Introduce el código en %1$s para aprobar el inicio de sesión.</string>
+    <string name="accountsJcodeElsewhere">Iniciar sesión con Jcode en otro ordenador aún no está disponible. Usa el inicio de sesión propio de ese ordenador.</string>
     <string name="accountsJcodeKeyPlaceholder">pega la clave de API</string>
     <string name="accountsJcodeKeyPrompt">Pega tu clave de API de OpenRouter.</string>
     <string name="accountsJcodeKeyPromptFor">Pega tu clave de API de %1$s.</string>

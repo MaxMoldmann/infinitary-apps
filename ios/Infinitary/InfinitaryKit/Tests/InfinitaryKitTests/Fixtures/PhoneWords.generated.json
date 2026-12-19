@@ -395,6 +395,7 @@
   {"said":{"m":"accountsJcodeCodePrompt"},"words":"Paste the code the sign-in page gave you."},
   {"said":{"m":"accountsJcodeCodeRequired"},"words":"A code is needed to finish the sign-in."},
   {"said":{"m":"accountsJcodeDeviceCode","a":{"url":"‹url›"}},"words":"Enter the code at ‹url› to approve the sign-in."},
+  {"said":{"m":"accountsJcodeElsewhere"},"words":"Signing in through Jcode on another computer is not offered yet. Use that computer’s own sign-in."},
   {"said":{"m":"accountsJcodeKeyPlaceholder"},"words":"paste the API key"},
   {"said":{"m":"accountsJcodeKeyPrompt"},"words":"Paste your OpenRouter API key."},
   {"said":{"m":"accountsJcodeKeyPromptFor","a":{"provider":"‹provider›"}},"words":"Paste your ‹provider› API key."},

@@ -398,6 +398,7 @@
     <string name="accountsJcodeCodePrompt">Füge den Code ein, den dir die Anmeldeseite gegeben hat.</string>
     <string name="accountsJcodeCodeRequired">Zum Abschließen der Anmeldung wird ein Code benötigt.</string>
     <string name="accountsJcodeDeviceCode">Gib den Code unter %1$s ein, um die Anmeldung zu bestätigen.</string>
+    <string name="accountsJcodeElsewhere">Die Anmeldung über Jcode auf einem anderen Computer gibt es noch nicht. Nutze die eigene Anmeldung dieses Computers.</string>
     <string name="accountsJcodeKeyPlaceholder">API-Schlüssel einfügen</string>
     <string name="accountsJcodeKeyPrompt">Füge deinen OpenRouter-API-Schlüssel ein.</string>
     <string name="accountsJcodeKeyPromptFor">Füge deinen %1$s-API-Schlüssel ein.</string>

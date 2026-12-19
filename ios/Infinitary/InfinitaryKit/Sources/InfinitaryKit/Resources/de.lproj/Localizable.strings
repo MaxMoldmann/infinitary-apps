@@ -371,6 +371,7 @@
 "accountsJcodeCodePrompt" = "Füge den Code ein, den dir die Anmeldeseite gegeben hat.";
 "accountsJcodeCodeRequired" = "Zum Abschließen der Anmeldung wird ein Code benötigt.";
 "accountsJcodeDeviceCode" = "Gib den Code unter %1$@ ein, um die Anmeldung zu bestätigen.";
+"accountsJcodeElsewhere" = "Die Anmeldung über Jcode auf einem anderen Computer gibt es noch nicht. Nutze die eigene Anmeldung dieses Computers.";
 "accountsJcodeKeyPlaceholder" = "API-Schlüssel einfügen";
 "accountsJcodeKeyPrompt" = "Füge deinen OpenRouter-API-Schlüssel ein.";
 "accountsJcodeKeyPromptFor" = "Füge deinen %1$@-API-Schlüssel ein.";
