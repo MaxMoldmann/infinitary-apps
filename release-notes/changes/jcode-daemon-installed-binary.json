@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-daemon-installed-binary",
+      "reason": "Internal: an unpackaged checkout's Jcode daemon now honors INFINITARY_JCODE_BINARY from the process environment; packaged apps and what a person sees are unchanged."
+    }
+  ]
+}

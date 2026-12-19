@@ -15,7 +15,11 @@ import {
 } from "./jcodeInstance";
 
 const sdk = vi.hoisted(() => ({
-  launches: [] as { jcodeHome: string; env?: Record<string, string | undefined> }[],
+  launches: [] as {
+    jcodeHome: string;
+    binary?: string;
+    env?: Record<string, string | undefined>;
+  }[],
   connects: [] as { socketPath: string }[],
   nextErrors: [] as unknown[],
   closes: 0,
@@ -33,9 +37,10 @@ vi.mock("@1jehuang/jcode-sdk", () => ({
   bundledJcodeBinary: () => undefined,
   launchInstance: async (options: {
     jcodeHome: string;
+    binary?: string;
     env?: Record<string, string | undefined>;
   }) => {
-    sdk.launches.push({ jcodeHome: options.jcodeHome, env: options.env });
+    sdk.launches.push({ jcodeHome: options.jcodeHome, binary: options.binary, env: options.env });
     return {
       socketPath: join(options.jcodeHome, "run", "jcode-api.sock"),
       shutdown: async () => {
@@ -145,6 +150,22 @@ describe("one Jcode daemon per home", () => {
     expect(sdk.launches.at(-1)?.env?.JCODE_SWARM_ENABLED).toBe("1");
     expect(sdk.launches.at(-1)?.jcodeHome).toBe(home);
     await daemon.shutdown();
+  });
+
+  it("launches the installed Jcode the checkout's environment names, though the daemon's own variables do not", async () => {
+    const home = socketScratchDir("jcdu-binary-");
+    vi.stubEnv("INFINITARY_JCODE_BINARY", "/Users/someone/.local/bin/jcode");
+    try {
+      const daemon = await startJcodeInstance({
+        home,
+        workingDir: home,
+        env: { JCODE_MEMORY_ENABLED: "0" },
+      });
+      expect(sdk.launches.at(-1)?.binary).toBe("/Users/someone/.local/bin/jcode");
+      await daemon.shutdown();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
 

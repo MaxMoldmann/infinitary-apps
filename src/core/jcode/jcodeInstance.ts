@@ -320,14 +320,16 @@ export function jcodeSocketHome(home: string): string {
 export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeDaemon> {
   const sdk = await loadJcodeSdk();
   prepareJcodeHome(options.home);
-  const binary = jcodeBinary(sdk, options.env, options.binaryLocation);
+  // The daemon's own variables alone never name the override, so the lookup
+  // reads them merged over the process environment.
+  const base = { ...hostEnv(), ...options.env };
+  const binary = jcodeBinary(sdk, base, options.binaryLocation);
   // Jcode loads a checkout's saved cloud environment before every bash call
   // and refuses any symlink on the way to JCODE_HOME; the short socket home
   // below can be a symlink and macOS `/tmp` and `/var` are too, so the daemon
   // keeps its state under the canonical real path while its sockets stay on
   // the short one passed to launchInstance.
   const canonicalHome = realpathSync(options.home);
-  const base = { ...hostEnv(), ...options.env };
   const path = [join(options.home, "bin"), base.PATH]
     .filter((entry): entry is string => Boolean(entry))
     .join(delimiter);
