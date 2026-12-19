@@ -199,5 +199,7 @@
   "settleVerdictMissing": "Jeszcze nie zdiagnozowano",
   "settleVerdictOwnRegression": "Spowodowane tą zmianą",
   "settleVerdictSuspectedFlake": "Podejrzenie sporadycznego błędu",
-  "settleVerdictUnknown": "Przyczyna nieustalona"
+  "settleVerdictUnknown": "Przyczyna nieustalona",
+  "settleRebaseRefused": "nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania",
+  "settleTaskWorktreeUncommitted": "folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok"
 }
