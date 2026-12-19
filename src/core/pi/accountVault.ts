@@ -1672,16 +1672,22 @@ export class AccountVault {
     existing = false,
   ): Promise<void> {
     if (ref.providerId !== CLAUDE_PROVIDER_ID) return;
+    // A native Claude backend compares its own folders already; Jcode has no such check.
+    const others = this.liveAccounts().filter(
+      (other) =>
+        other.id !== ref.accountId &&
+        other.providerId === ref.providerId &&
+        (this.backendIdFor(other) !== backend.id || backend.id === "jcode"),
+    );
+    // With nothing to compare against, the new login is not read twice.
+    if (others.length === 0) return;
     const fresh = await backend
       .health(ref)
       .then((health) => health.identity)
       .catch(() => undefined);
     const label = fresh?.label?.trim().toLowerCase();
     if (!label) return;
-    for (const other of this.liveAccounts()) {
-      // A native Claude backend compares its own folders already; Jcode has no such check.
-      if (other.id === ref.accountId || other.providerId !== ref.providerId) continue;
-      if (this.backendIdFor(other) === backend.id && backend.id !== "jcode") continue;
+    for (const other of others) {
       const theirs = (await this.status(other.id).catch(() => undefined))?.identity;
       if (theirs?.label?.trim().toLowerCase() !== label) continue;
       // A work seat and a personal plan under one address are two subscriptions.

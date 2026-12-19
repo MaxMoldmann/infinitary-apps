@@ -2,8 +2,8 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Five steps are built and shipped: a crewmate's rolling session, one OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, and the recorded exchange between the seat and its crewmates.
-The per-platform runtime files ship as an extra resource outside the app archive, and every packaged build admits it.
+Six steps are built and shipped: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, and a Claude or Grok sign-in through Jcode beside today's, on this computer only.
+The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
 The question's one-shot session remains out of scope.
 
 ## Admission
@@ -12,7 +12,7 @@ Every packaged build admits Jcode (`jcodeAdmitted(packaged)` in `src/core/jcode/
 `startHomeSessionFactories` registers its factory (`src/core/session/homeSessionFactories.ts`), and the account build registers `JcodeAccountBackend`: Settings offers OpenRouter with a pasted API key, crewmate routing sends OpenRouter work only to an account that backend holds, and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
 A paired computer running a packaged app admits the same backend and factory for its own OpenRouter account homes.
 OpenRouter's older Pi sign-in is hidden while the Jcode backend claims OpenRouter: its provider row shows the API-key path, and an account row recorded on Pi stays on disk but out of the live rows.
-Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
+Claude and Grok rows also offer Jcode's own sign-in ("Signing in with Jcode" below); every other provider's accounts, catalogue, quota reads and routing stay on Pi.
 
 An unpackaged checkout admits the backend only with `INFINITARY_JCODE=1` in its environment (the dev switch); without it the session factory refuses every open and the account build hides the Jcode rows as the Pi OpenRouter path did before.
 
@@ -56,7 +56,7 @@ Jcode's CLI output formats are those measured on v0.94.0 and are untested agains
 Health and status come only from `jcode auth status --json`: for a provider with a key answer, the account's Jcode ids are read together and the available one wins, so `claude` reads as OAuth and `anthropic-api` or `xai` as an API key.
 Logout deletes only the account's own home, which holds the only copy of its Jcode login.
 The identity is whatever that CLI's status names (`email`, `plan`, `organization`), never read from a file.
-`AccountVault` uses it to refuse connecting one Claude subscription twice across backends: a new account whose identity matches an account on another backend is signed out of its home and refused, unless both name different organizations; a CLI that names nobody leaves nothing to compare, so nothing is refused.
+`AccountVault` uses it to refuse connecting one Claude subscription twice, across backends and between two Jcode accounts, on a new account and on a sign-in again: a new account whose identity matches another is signed out of its home and refused, unless both name different organizations; a CLI that names nobody leaves nothing to compare, so nothing is refused.
 
 The seat answer is first mate and crewmates: a Jcode Claude or Grok account seats the first mate on its Jcode home like an OpenRouter one, and every older account keeps its own seat.
 A Jcode session names its model with the prefix of the provider the account signed in under (`claude:<id>` or `grok-build:<id>` for a subscription, `anthropic-api:<id>` or `xai:<id>` for a key), because Jcode otherwise resolves a bare id through every provider it knows.
@@ -187,6 +187,7 @@ Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop st
 The daemon lists every model of every provider it knows, available or not, as bare ids - `claude-opus-5-5`, `openai/gpt-oss-120b`, `accounts/fireworks/models/kimi-k2p5` - and `runtime_info` reports the provider serving the session beside its routes.
 Some ids carry a bracket suffix for a variant, such as `claude-opus-4-6[1m]` and `gpt-5.6-pro[web]`, so the app reads an id as one opaque string and never trims it.
 For a Jcode-held OpenRouter account, the account's own `listModels` read feeds model identity, the listing rule, model slots and burn through its served models; a failed or empty read falls back to the shipped OpenRouter catalog; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
+A Claude or Grok account signed in through Jcode has no such read yet: the Claude client's and Pi's readers skip it and no shipped list stands in for it.
 
 ## Refusals that become a failed turn
 
