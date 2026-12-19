@@ -17,9 +17,17 @@ import {
 const sdk = vi.hoisted(() => ({
   launches: [] as { jcodeHome: string; env?: Record<string, string | undefined> }[],
   connects: [] as { socketPath: string }[],
+  nextErrors: [] as unknown[],
   closes: 0,
   shutdowns: 0,
 }));
+
+function connectFailure(causeCode: string): Error {
+  return Object.assign(new Error(`connect_failed: connect ${causeCode}`), {
+    code: "connect_failed",
+    cause: Object.assign(new Error(`connect ${causeCode}`), { code: causeCode }),
+  });
+}
 
 vi.mock("@1jehuang/jcode-sdk", () => ({
   bundledJcodeBinary: () => undefined,
@@ -38,6 +46,7 @@ vi.mock("@1jehuang/jcode-sdk", () => ({
   JcodeClient: {
     connect: async (options: { socketPath: string }) => {
       sdk.connects.push(options);
+      if (sdk.nextErrors.length > 0) throw sdk.nextErrors.shift();
       return {
         close: async () => {
           sdk.closes += 1;
@@ -96,6 +105,36 @@ describe("one Jcode daemon per home", () => {
     expect(jcodeSwarmId(home)).not.toBe(jcodeSwarmId(other));
     expect(jcodeDaemonHome(home, other)).toBe(other);
     expect(jcodeDaemonHome(home)).toBe(home);
+  });
+
+  it("retries a connection refused while the bridge finishes listening", async () => {
+    const home = socketScratchDir("jcdu-retry-");
+    const connects = sdk.connects.length;
+    sdk.nextErrors.push(connectFailure("ECONNREFUSED"));
+    try {
+      const held = await acquireJcodeInstance({ home, workingDir: home });
+      try {
+        expect(sdk.connects.length - connects).toBe(2);
+      } finally {
+        await releaseJcodeInstance(held);
+      }
+    } finally {
+      sdk.nextErrors.length = 0;
+    }
+  });
+
+  it("does not retry a connection failure other than a refused live socket", async () => {
+    const home = socketScratchDir("jcdu-missing-");
+    const connects = sdk.connects.length;
+    sdk.nextErrors.push(connectFailure("ENOENT"));
+    try {
+      await expect(acquireJcodeInstance({ home, workingDir: home })).rejects.toThrow(
+        "connect_failed",
+      );
+      expect(sdk.connects.length - connects).toBe(1);
+    } finally {
+      sdk.nextErrors.length = 0;
+    }
   });
 
   it("starts the daemon with its own home and the shared swarm enabled", async () => {
