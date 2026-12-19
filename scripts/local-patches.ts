@@ -8,6 +8,7 @@
  *   pnpm local:patches save <name> --intent <phrase> [--prove <command>] [--retires <how>]
  *   pnpm local:patches update [--to <commit>] [--no-prove] [--no-install] [--rollback]
  *   pnpm local:patches status
+ *   pnpm local:patches conflict [--session <dir>]
  *   pnpm local:patches continue
  *   pnpm local:patches abort
  *   pnpm local:patches back
@@ -658,6 +659,53 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
   return { lines, upstream };
 }
 
+/**
+ * What to do about a patch conflict, from the queue's own state or the
+ * starter's last update. One command, so a first mate asked to resolve it
+ * does not have to read the queue files or the app's session.
+ */
+export async function conflictQueue(
+  deps: QueueDeps,
+  sessionDir?: string,
+): Promise<{ lines: string[] }> {
+  const state = readQueueState(deps.root);
+  const stopped = state?.phase === "stopped" ? state.stopped : undefined;
+  let name = stopped?.name;
+  let files = stopped?.files;
+  let intent = stopped?.intent;
+  let midApply = stopped !== undefined;
+  if (!stopped && sessionDir) {
+    try {
+      const session = JSON.parse(readFileSync(join(sessionDir, "session.json"), "utf8")) as {
+        last?: { step?: string; patch?: { name?: string; files?: string[]; intent?: string } };
+      };
+      const patch = session.last?.step === "patches" ? session.last.patch : undefined;
+      if (patch?.name) {
+        name = patch.name;
+        files = patch.files;
+        intent = patch.intent;
+        midApply = false;
+      }
+    } catch {
+      // No session to read; the idle words below stand.
+    }
+  }
+  if (!name)
+    return {
+      lines: [
+        "No patch conflict is known in this copy. Run pnpm local:patches update; if it stops, resolve the named files and run pnpm local:patches continue.",
+      ],
+    };
+  const lines = [
+    `${name} needs a hand${files?.length ? ` at ${files.join(", ")}` : ""}${intent ? `: it is there to ${intent}` : ""}.`,
+    midApply
+      ? "The copy is mid-apply with git's markers. Resolve each named file, git add it, then run pnpm local:patches continue."
+      : "Run pnpm local:patches update. It stops at the same patch with git's markers; resolve each named file, git add it, then run pnpm local:patches continue.",
+    "Quit Infinitary first if it is running, and press Update and restart when the copy is at the new commit.",
+  ];
+  return { lines };
+}
+
 /** The command line, as `pnpm local:patches` runs it: a command, an optional name, then flags. */
 function parse(argv: string[]): { command: string; name: string; flags: Map<string, string | true> } {
   const [command = "status", ...rest] = argv;
@@ -755,9 +803,17 @@ export async function runLocalPatches(argv: string[], root: string = ROOT): Prom
       for (const line of lines) deps.say(line);
       return 0;
     }
+    case "conflict": {
+      const { lines } = await conflictQueue(
+        deps,
+        flagText(flags, "session") || process.env.INFINITARY_DEV_STARTER,
+      );
+      for (const line of lines) deps.say(line);
+      return 0;
+    }
     default: {
       console.error(
-        "pnpm local:patches save <name> --intent <phrase> | update | continue | abort | back | status | drop <name>",
+        "pnpm local:patches save <name> --intent <phrase> | update | continue | abort | back | status | conflict | drop <name>",
       );
       return 1;
     }
