@@ -49,6 +49,9 @@ function contractEntries(dir: string): Record<string, unknown>[] {
 }
 
 export async function jcodeContractWorld(api: StubApi): Promise<ContractWorld> {
+  // The daemon launch reads the process environment; a person's installed-Jcode
+  // override must not replace the vendored runtime these contracts measure.
+  delete process.env.INFINITARY_JCODE_BINARY;
   const root = socketScratchDir("jcode-contract-");
   const homeDir = join(root, "home");
   const instanceHome = join(root, "instance");
