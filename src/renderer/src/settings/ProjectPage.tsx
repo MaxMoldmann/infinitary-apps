@@ -395,7 +395,7 @@ function RepositoryPanel({
           display: "flex",
           alignItems: "flex-end",
           flexWrap: "wrap",
-          columnGap: "var(--space-1)",
+          columnGap: "var(--space-2)",
           padding: "var(--space-1) var(--space-3) 0",
           background: "var(--bg-1)",
           borderBottom: "1px solid var(--line-1)",
@@ -447,10 +447,14 @@ function RepositoryPanel({
             onClick={() => actions.onAdding(!adding)}
             style={{
               ...stripTabStyle(adding),
+              padding: "var(--space-2) var(--space-3)",
+              gap: "var(--space-2)",
+              flexShrink: 0,
+              whiteSpace: "nowrap",
+              overflowWrap: "normal",
               fontFamily: "inherit",
               display: "inline-flex",
               alignItems: "center",
-              gap: "var(--space-1)",
             }}
           >
             <svg
