@@ -207,8 +207,12 @@ describe("Jcode's own sign-in in the account's home", () => {
       "login -p claude --auth-code good-code",
     ]);
     expect(calls.some((call) => call.includes("import"))).toBe(false);
-    const names = readFileSync(stub.envs, "utf8").split("\n")[0]?.trim().split(" ");
-    expect(names).toEqual(["HOME", "JCODE_HOME", "JCODE_NO_TELEMETRY", "PATH"]);
+    // Every child, the login ones and each `auth status --json` read, gets the cleared set.
+    const reads = readFileSync(stub.envs, "utf8").trim().split("\n");
+    expect(reads.length).toBeGreaterThan(2);
+    for (const read of reads)
+      expect(read.trim().split(" ")).toEqual(["HOME", "JCODE_HOME", "JCODE_NO_TELEMETRY", "PATH"]);
+    expect(calls.some((call) => call.startsWith("auth status"))).toBe(true);
   });
 
   it("signs Grok in by device code with the address and code as a device_code notice", async () => {
