@@ -58,6 +58,19 @@ export type NoticeFacts =
   | LineWaitFacts
   | CorrectionReview
   | {
+      /**
+       * A source update went back on a local patch conflict
+       * (`sourceUpdates.ts`): the first mate offers the captain a quit and
+       * files in-folder work to resolve it.
+       */
+      kind: "update-conflict";
+      /** The copy `pnpm dev`'s starter runs from. */
+      root: string;
+      from: string;
+      to: string;
+      patch: { name: string; files: string[]; intent: string };
+    }
+  | {
       kind: "kept-project-direction";
       id: string;
       revision: number;
@@ -974,6 +987,9 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
     `[fm-op] ${facts.label} reports ${facts.pressure} memory pressure. Nothing was killed, paused or slowed. In response to this notice, do not kill, pause or slow running work; judge these facts and steer future work instead. Current resource facts: ${JSON.stringify(facts)}. Task use is attributed only to known process trees, programs working in a task's folders, and container or virtual machines, simulators and emulators one task's folder, registered stop or name ties, with the programs they started; everything else is unclaimed, resident bytes may count shared pages more than once, and missing facts are unknown.${facts.fseventsd ? FSEVENTSD_PRESSURE_WORDS : ""}${facts.warning ? ` This is memory warning ${facts.warning.id}: the computer has read warning or critical since ${facts.warning.since} without a normal reading. It is told once: while it lasts, only a first turn to critical is told again, and its end is told when the computer reads normal after a quiet stretch. Offer the captain at most one card for this warning ID; after their answer, offer again only for a new warning ID.${pressureIdleAskWords()}` : ""}`,
   "memory-warning-ended": (facts) =>
     `[fm-op] Memory warning ${facts.warning.id} on ${facts.label}, begun ${facts.warning.since}, ended at ${facts.endedAt}: the computer read normal after ${facts.clearMinutes} minutes without warning or critical. Show no card for this. Take down an offer about this warning that nobody answered. Facts: ${JSON.stringify(facts)}.`,
+  // i18n-exempt: operational wake served only to the first mate's model.
+  "update-conflict": (facts) =>
+    `[fm-op] An update from source went back on a local patch conflict. ${facts.patch.name} did not apply at ${facts.patch.files.join(", ") || "a file it touches"}; it is there to ${facts.patch.intent || "keep this copy's change"}. The copy is at ${facts.from}. The app cannot move the copy while it runs. File in-folder work on the project at ${facts.root} to run pnpm local:patches conflict, then pnpm local:patches update, resolve the named files, git add them, and run pnpm local:patches continue; the app restarts when the copy moves, so if the run is cut off, tell the captain to run pnpm dev, then pnpm local:patches continue. Facts: ${JSON.stringify(facts)}.`,
   "disk-filling": (facts) =>
     [
       `[fm-op] Disk warning ${facts.warningId}. Nothing was stopped or deleted. Space returns only when nothing holds the file open. Work starts and places as usual.`,

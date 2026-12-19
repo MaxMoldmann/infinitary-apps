@@ -18,6 +18,7 @@ import { PublishedBuilds } from "../devices/publishedBuilds";
 import { firstCopyOnTrial } from "../helper/firstCopyTrial";
 import type { HostAppInfo } from "../host";
 import { hostEnv } from "../hostEnv";
+import type { TypedWake } from "../orchestrator/wakes";
 import { thisDeviceSystem } from "../platform";
 import { ACTIVE_MARK_HEADER, type ActiveMarks, createActiveMarks } from "./activeMark";
 import { type ChannelPolicy, lockedChannel } from "./channelLock";
@@ -934,6 +935,8 @@ function keptAndSettled(follow: {
 }
 
 export type InstalledUpdateCheckerOptions = {
+  /** Queues a first mate wake for a source copy's patch conflict; absent, none is sent. */
+  notify?: (wake: TypedWake) => unknown;
   macDriver?: MacUpdateDriver;
   app: Pick<HostAppInfo, "version" | "packaged" | "userDataDir"> &
     Partial<Pick<HostAppInfo, "platform" | "resourcesDir">>;
@@ -1042,6 +1045,7 @@ export function createInstalledUpdateChecker(
     return createSourceUpdateChecker({
       starterDir,
       session: starter,
+      ...(options.notify ? { notify: options.notify } : {}),
       channel: () => policyChannel() ?? resolveUpdateChannel(app.userDataDir, currentVersion),
       saving: createUpdateSaving(options.work),
       // The app ends and its starter starts it again.

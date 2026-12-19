@@ -1629,6 +1629,7 @@ export async function createServices(
     host,
     supervisor,
     policy,
+    notify: (wake) => notifyFirstmate(wake, "scheduled"),
   });
   startTimings.mark("firstmate-wiring");
   startTimings.finish();

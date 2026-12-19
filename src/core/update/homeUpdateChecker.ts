@@ -1,5 +1,6 @@
 import type { HostCapabilities } from "../host";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import type { TypedWake } from "../orchestrator/wakes";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
 import { channelPolicyOf } from "./channelLock";
 import { createInstalledUpdateChecker } from "./updateChecker";
@@ -14,6 +15,7 @@ export function startHomeUpdateChecker({
   host,
   supervisor,
   policy,
+  notify,
 }: {
   host: Pick<
     HostCapabilities,
@@ -21,9 +23,12 @@ export function startHomeUpdateChecker({
   >;
   supervisor: Pick<CrewSupervisor, "updates">;
   policy: ManagedPolicyOwner;
+  /** Queues a first mate wake for a source copy's patch conflict. */
+  notify?: (wake: TypedWake) => unknown;
 }) {
   return createInstalledUpdateChecker({
     app: host.app,
+    ...(notify ? { notify } : {}),
     ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
     openExternal: (url) => host.openExternal(url),
     ...(host.relaunch ? { relaunch: host.relaunch } : {}),
