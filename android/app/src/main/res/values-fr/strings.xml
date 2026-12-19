@@ -10629,6 +10629,7 @@
     <string name="settleProblemUnknown">un problème est survenu – réessayez</string>
     <string name="settleProjectAddressChanged">L’adresse du projet a changé. Affichez une nouvelle carte de fusion.</string>
     <string name="settleQueuedFor">en attente depuis %1$s</string>
+    <string name="settleRebaseRefused">impossible de le mettre à jour – git ne l\'a pas commencé, la raison figure dans la chronologie de la tâche</string>
     <string name="settleReviewAuthorEarlierRest">Le relevé Infinitary de @%1$s nomme %3$s, pas %2$s, la version proposée. L\'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.</string>
     <string name="settleReviewAuthorRecordRest">Le relevé Infinitary de @%1$s à %5$s indique revue réussie et validation en direct %4$s, %2$s sur %3$s en direct. L\'application montre des mots de la description de la demande ; elle ne peut pas les confirmer.</string>
     <string name="settleReviewBlocked">bloquée</string>

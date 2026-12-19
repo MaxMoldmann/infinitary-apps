@@ -10629,6 +10629,7 @@
     <string name="settleProblemUnknown">algo salió mal: inténtalo de nuevo</string>
     <string name="settleProjectAddressChanged">La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.</string>
     <string name="settleQueuedFor">en cola durante %1$s</string>
+    <string name="settleRebaseRefused">no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea</string>
     <string name="settleReviewAuthorEarlierRest">El registro de Infinitary de @%1$s nombra %3$s, no %2$s, la versión ofrecida. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.</string>
     <string name="settleReviewAuthorRecordRest">El registro de Infinitary de @%1$s en %5$s dice que la revisión se superó y la validación en vivo dio %4$s, %2$s de %3$s en vivo. La aplicación muestra palabras de la descripción de la solicitud; no puede confirmarlas.</string>
     <string name="settleReviewBlocked">bloqueada</string>

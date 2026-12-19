@@ -9339,6 +9339,7 @@ object PhoneMessages {
     fun `settleProblemUnknown`(): String = PhoneWords.format("settleProblemUnknown", listOf())
     fun `settleProjectAddressChanged`(): String = PhoneWords.format("settleProjectAddressChanged", listOf())
     fun `settleQueuedFor`(`duration`: String): String = PhoneWords.format("settleQueuedFor", listOf(`duration`))
+    fun `settleRebaseRefused`(): String = PhoneWords.format("settleRebaseRefused", listOf())
     fun `settleReviewAuthorEarlierRest`(`handle`: String, `offered`: String, `version`: String): String = PhoneWords.format("settleReviewAuthorEarlierRest", listOf(`handle`, `offered`, `version`))
     fun `settleReviewAuthorRecordRest`(`handle`: String, `live`: String, `total`: String, `verdict`: String, `version`: String): String = PhoneWords.format("settleReviewAuthorRecordRest", listOf(`handle`, `live`, `total`, `verdict`, `version`))
     fun `settleReviewBlocked`(): String = PhoneWords.format("settleReviewBlocked", listOf())

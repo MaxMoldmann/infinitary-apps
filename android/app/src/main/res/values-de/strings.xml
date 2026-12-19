@@ -10306,6 +10306,7 @@
     <string name="settleProblemUnknown">etwas ist schiefgelaufen – versuche es erneut</string>
     <string name="settleProjectAddressChanged">Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.</string>
     <string name="settleQueuedFor">seit %1$s eingereiht</string>
+    <string name="settleRebaseRefused">konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe</string>
     <string name="settleReviewAuthorEarlierRest">Der Infinitary-Nachweis von @%1$s nennt %3$s, nicht %2$s, die angebotene Version. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.</string>
     <string name="settleReviewAuthorRecordRest">Der Infinitary-Nachweis von @%1$s bei %5$s sagt: Review bestanden, Live-Prüfung %4$s, %2$s von %3$s live. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.</string>
     <string name="settleReviewBlocked">blockiert</string>

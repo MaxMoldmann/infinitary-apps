@@ -10952,6 +10952,7 @@
     <string name="settleProblemUnknown">coś poszło nie tak – spróbuj ponownie</string>
     <string name="settleProjectAddressChanged">Adres projektu się zmienił. Pokaż nową kartę scalenia.</string>
     <string name="settleQueuedFor">w kolejce od %1$s</string>
+    <string name="settleRebaseRefused">nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania</string>
     <string name="settleReviewAuthorEarlierRest">Zapis Infinitary od @%1$s wskazuje %3$s, a nie %2$s, oferowaną wersję. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.</string>
     <string name="settleReviewAuthorRecordRest">Zapis Infinitary od @%1$s przy %5$s mówi: recenzja zaliczona, sprawdzenie na żywo %4$s, %2$s z %3$s na żywo. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.</string>
     <string name="settleReviewBlocked">zablokowana</string>
@@ -10972,7 +10973,7 @@
     <string name="settleRunRest">Zlecony przebieg %3$s na %2$s, który aplikacja obserwuje; odczyt %1$s</string>
     <string name="settleRunningFor">w toku od %1$s</string>
     <string name="settleTaskWorktreeOtherBranch">folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania</string>
-    <string name="settleTaskWorktreeUncommitted">w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok</string>
+    <string name="settleTaskWorktreeUncommitted">folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok</string>
     <string name="settleVerdictBaselineBlocked">Zepsute także na gałęzi głównej</string>
     <string name="settleVerdictFailsOnMain">Nie przechodzi także na gałęzi głównej</string>
     <string name="settleVerdictMainLine">Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$s, odczyt %1$s, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.</string>

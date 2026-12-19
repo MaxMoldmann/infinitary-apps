@@ -311148,6 +311148,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `queued for ${duration2}`;
   }
+  function settleRebaseRefused() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة`;
+      case "cs":
+        return `nepodařilo se ji aktualizovat – git odmítl rebase z jiného důvodu než kvůli konfliktu`;
+      case "de":
+        return `konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe`;
+      case "es":
+        return `no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea`;
+      case "fr":
+        return `impossible de le mettre à jour – git ne l'a pas commencé, la raison figure dans la chronologie de la tâche`;
+      case "ja":
+        return `最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります`;
+      case "ko":
+        return `최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요`;
+      case "pl":
+        return `nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania`;
+      case "pt-BR":
+        return `não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa`;
+      case "ru":
+        return `не удалось обновить до последней версии — git не начал, причина в ленте задачи`;
+      case "vi":
+        return `không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ`;
+      case "zh-Hans":
+        return `无法更新到最新——git 没有开始，原因在任务的动态里`;
+      case "zh-Hant":
+        return `無法更新到最新，git 沒有開始，原因在任務的動態裡`;
+      case "en-XA":
+        return `[çöûļð ñöţ ƀŕîñĝ îţ ûþ ţö ðáţé - ĝîţ ŵöûļð ñöţ šţáŕţ îţ, áñð ţĥé ŕéášöñ îš öñ ţĥé ţášķ'š ţîɱéļîñé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮could not bring it up to date - git would not start it, and the reason is on the task's timeline‬`;
+    }
+    return `could not bring it up to date - git would not start it, and the reason is on the task's timeline`;
+  }
   function settleReviewAuthorEarlierRest(input2) {
     const handle = input2.handle;
     const offered = input2.offered;
@@ -311893,7 +311928,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         return `이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요`;
       case "pl":
-        return `w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok`;
+        return `folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok`;
       case "pt-BR":
         return `a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro`;
       case "ru":
@@ -359689,6 +359724,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settleProblemUnknown,
     settleProjectAddressChanged,
     settleQueuedFor,
+    settleRebaseRefused,
     settleReviewAuthorEarlierRest,
     settleReviewAuthorRecordRest,
     settleReviewBlocked,
@@ -368642,6 +368678,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settleProblemUnknown": [],
     "settleProjectAddressChanged": [],
     "settleQueuedFor": ["duration"],
+    "settleRebaseRefused": [],
     "settleReviewAuthorEarlierRest": ["handle", "offered", "version"],
     "settleReviewAuthorRecordRest": ["handle", "live", "total", "verdict", "version"],
     "settleReviewBlocked": [],
@@ -392973,6 +393010,12 @@ ${startersHtml()}`;
     {
       test: (error2) => /^The repository is on a detached HEAD/m.test(error2),
       line: /* @__PURE__ */ saidPart("settleProblemDetachedHead")
+    },
+    {
+      // A rebase git never started, such as a hook or a lock refusing: the raw
+      // line names no file to resolve, so the feed says what happened instead.
+      test: (error2) => /^Rebasing .+ onto .+ failed: /m.test(error2),
+      line: /* @__PURE__ */ saidPart("settleRebaseRefused")
     },
     {
       test: (error2) => /hit a conflict; resolve it manually/.test(error2),

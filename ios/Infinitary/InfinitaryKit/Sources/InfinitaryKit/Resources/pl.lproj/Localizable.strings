@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "coś poszło nie tak – spróbuj ponownie";
 "settleProjectAddressChanged" = "Adres projektu się zmienił. Pokaż nową kartę scalenia.";
 "settleQueuedFor" = "w kolejce od %1$@";
+"settleRebaseRefused" = "nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania";
 "settleReviewAuthorEarlierRest" = "Zapis Infinitary od @%1$@ wskazuje %3$@, a nie %2$@, oferowaną wersję. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.";
 "settleReviewAuthorRecordRest" = "Zapis Infinitary od @%1$@ przy %5$@ mówi: recenzja zaliczona, sprawdzenie na żywo %4$@, %2$@ z %3$@ na żywo. Aplikacja pokazuje słowa z opisu pull requesta; nie może ich potwierdzić.";
 "settleReviewBlocked" = "zablokowana";
@@ -9031,7 +9032,7 @@
 "settleRunRest" = "Zlecony przebieg %3$@ na %2$@, który aplikacja obserwuje; odczyt %1$@";
 "settleRunningFor" = "w toku od %1$@";
 "settleTaskWorktreeOtherBranch" = "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania";
-"settleTaskWorktreeUncommitted" = "w folderze tego zadania są zmiany, które nie zostały jeszcze zatwierdzone – zatwierdź je lub odłóż na bok";
+"settleTaskWorktreeUncommitted" = "folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok";
 "settleVerdictBaselineBlocked" = "Zepsute także na gałęzi głównej";
 "settleVerdictFailsOnMain" = "Nie przechodzi także na gałęzi głównej";
 "settleVerdictMainLine" = "Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$@, odczyt %1$@, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.";

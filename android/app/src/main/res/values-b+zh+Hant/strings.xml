@@ -9983,6 +9983,7 @@
     <string name="settleProblemUnknown">出了點問題，請再試一次</string>
     <string name="settleProjectAddressChanged">專案位址已變更。請顯示一張新的合併卡片。</string>
     <string name="settleQueuedFor">已排入佇列 %1$s</string>
+    <string name="settleRebaseRefused">無法更新到最新，git 沒有開始，原因在任務的動態裡</string>
     <string name="settleReviewAuthorEarlierRest">\@%1$s 的 Infinitary 紀錄指的是 %3$s，不是待合併的版本 %2$s。應用程式顯示的是 pull request 描述裡的文字，無法確認。</string>
     <string name="settleReviewAuthorRecordRest">\@%1$s 在 %5$s 的 Infinitary 紀錄說：審查通過，實際驗證 %4$s，%3$s 項中 %2$s 項實測。應用程式顯示的是 pull request 描述裡的文字，無法確認。</string>
     <string name="settleReviewBlocked">受阻</string>

@@ -9983,6 +9983,7 @@
     <string name="settleProblemUnknown">問題が発生しました - もう一度お試しください</string>
     <string name="settleProjectAddressChanged">プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。</string>
     <string name="settleQueuedFor">%1$s待機中</string>
+    <string name="settleRebaseRefused">最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります</string>
     <string name="settleReviewAuthorEarlierRest">\@%1$s の Infinitary の記録が示すのは %3$s で、提示中のバージョン %2$s ではありません。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。</string>
     <string name="settleReviewAuthorRecordRest">%5$s 時点の @%1$s の Infinitary の記録では、レビューは合格、実地検証は %4$s、%3$s 件中 %2$s 件が実地です。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。</string>
     <string name="settleReviewBlocked">ブロック</string>

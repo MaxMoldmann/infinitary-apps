@@ -9983,6 +9983,7 @@
     <string name="settleProblemUnknown">đã có lỗi xảy ra - hãy thử lại</string>
     <string name="settleProjectAddressChanged">Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.</string>
     <string name="settleQueuedFor">đã xếp hàng %1$s</string>
+    <string name="settleRebaseRefused">không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ</string>
     <string name="settleReviewAuthorEarlierRest">Bản ghi Infinitary của @%1$s ghi %3$s, không phải %2$s, phiên bản đang đề xuất. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.</string>
     <string name="settleReviewAuthorRecordRest">Bản ghi Infinitary của @%1$s tại %5$s cho biết đánh giá đã qua và kiểm chứng trực tiếp %4$s, %2$s trên %3$s trực tiếp. Ứng dụng hiển thị chữ từ phần mô tả của pull request; nó không thể xác nhận chúng.</string>
     <string name="settleReviewBlocked">bị chặn</string>

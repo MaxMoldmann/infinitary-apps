@@ -10952,6 +10952,7 @@
     <string name="settleProblemUnknown">что-то пошло не так — попробуйте снова</string>
     <string name="settleProjectAddressChanged">Адрес проекта изменился. Покажите новую карточку слияния.</string>
     <string name="settleQueuedFor">в очереди %1$s</string>
+    <string name="settleRebaseRefused">не удалось обновить до последней версии — git не начал, причина в ленте задачи</string>
     <string name="settleReviewAuthorEarlierRest">Запись Infinitary от @%1$s называет %3$s, а не %2$s, предложенную версию. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.</string>
     <string name="settleReviewAuthorRecordRest">Запись Infinitary от @%1$s на %5$s: ревью пройдено, проверка вживую %4$s, %2$s из %3$s вживую. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.</string>
     <string name="settleReviewBlocked">заблокировано</string>

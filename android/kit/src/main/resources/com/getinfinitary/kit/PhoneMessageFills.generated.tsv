@@ -9333,6 +9333,7 @@ settleProblemUncommittedEdits
 settleProblemUnknown		
 settleProjectAddressChanged		
 settleQueuedFor	duration	
+settleRebaseRefused		
 settleReviewAuthorEarlierRest	handle,offered,version	
 settleReviewAuthorRecordRest	handle,live,total,verdict,version	
 settleReviewBlocked		

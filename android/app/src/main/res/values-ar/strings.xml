@@ -11598,6 +11598,7 @@
     <string name="settleProblemUnknown">حدث خطأ - حاول مرة أخرى</string>
     <string name="settleProjectAddressChanged">تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.</string>
     <string name="settleQueuedFor">في قائمة الانتظار منذ %1$s</string>
+    <string name="settleRebaseRefused">تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة</string>
     <string name="settleReviewAuthorEarlierRest">يذكر سجل Infinitary الخاص بـ @%1$s النسخة %3$s، لا %2$s، النسخة المعروضة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.</string>
     <string name="settleReviewAuthorRecordRest">يقول سجل Infinitary الخاص بـ @%1$s عند %5$s إن المراجعة اجتازت والتحقق المباشر %4$s، %2$s من %3$s مباشرة. يعرض التطبيق كلمات من وصف طلب السحب؛ ولا يستطيع تأكيدها.</string>
     <string name="settleReviewBlocked">تعذّرت</string>
