@@ -1658,7 +1658,17 @@ export class AccountVault {
         continue;
       // The refused login already changed its store: a native sign-in made
       // a folder and a Keychain item beside the vault's bookkeeping directory.
-      if (!existing) await backend.logout(ref).catch(() => undefined);
+      await backend.logout(ref).catch(() => undefined);
+      if (existing) {
+        // The re-signed login replaced the account's own, so the row ends
+        // signed out and signs in afresh; a Jcode home holds nothing else
+        // that is worth keeping beside a login the app never reads.
+        if (backend.id === "jcode") {
+          this.removeStoreDir(ref.providerId, ref.accountId);
+          mkdirSync(ref.dir, { recursive: true, mode: 0o700 });
+        }
+        await this.status(ref.accountId, { refresh: true }).catch(() => undefined);
+      }
       throw new Error(m.accountsClaudeAlreadyConnected());
     }
   }
