@@ -49,12 +49,10 @@ import { systemClipboard } from "./pageClipboard";
 import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
-  cookieUrl,
   endAsks,
   layOut,
   type ProtocolPage,
   pageSend,
-  pageStorage,
   prepareProtocolPage,
   protocolCommands,
   protocolMessage,
@@ -62,6 +60,7 @@ import {
   restream,
   screencast,
 } from "./pageProtocol";
+import { cookieUrl, pageStorage } from "./pageStorage";
 
 /**
  * The task browser's pages (docs/task-browser.md; docs/architecture.md

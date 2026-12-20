@@ -16,7 +16,6 @@ import {
   type ProtocolPage,
   pageDrawn,
   pageSend,
-  pageStorage,
   prepareProtocolPage,
   protocolCommands,
   protocolMessage,
@@ -25,6 +24,7 @@ import {
   screencast,
   streamCapture,
 } from "../pageProtocol";
+import { pageStorage } from "../pageStorage";
 import type { CdpPipe } from "./cdpPipe";
 import { routeMouseToFrame } from "./mouseToFrame";
 import { PageFrameIds } from "./pageFrameIds";

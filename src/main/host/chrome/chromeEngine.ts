@@ -15,7 +15,8 @@ import type {
   HostPageEvents,
   InstalledBrowser,
 } from "@core/host";
-import { AskGrants, cookieUrl, type PageClipboard } from "../pageProtocol";
+import { AskGrants, type PageClipboard } from "../pageProtocol";
+import { cookieUrl } from "../pageStorage";
 import { CdpPipe } from "./cdpPipe";
 import { type ChromePage, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";

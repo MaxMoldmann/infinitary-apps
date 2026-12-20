@@ -4,10 +4,9 @@ import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
 import type { CrewApproval } from "@shared/approvalMode";
 import { crewSpeedSchema } from "@shared/crewSpeed";
-import { HOME } from "@shared/deviceNames";
 import type { HookRun } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
-import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
+import type { WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
 import {
   isWorkOrderChannel,
@@ -91,8 +90,8 @@ import {
   StoppedBeforeStartError,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import { bindTools, OutcomeUnknownError } from "../session/tools";
-import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
+import { bindTools } from "../session/tools";
+import { sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
@@ -100,6 +99,7 @@ import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
+import { withRequestDeadline } from "./requestDeadline";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
@@ -112,7 +112,6 @@ import {
   type TaskAsks,
   toolCallbacks,
 } from "./toolCallbacks";
-import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
 import { UpdateSaves } from "./updateSaves";
 import { type WorkingCopyHost, workingCopyOrder } from "./workingCopyOrders";
 
@@ -1636,49 +1635,6 @@ export class SessionHost {
    * One deadline spans all requests in a callback, including its asset transfers.
    * The tool's own cancellation, when it passed one, ends them too.
    */
-  private async withDeadline<T>(
-    channel: WorkInvokeChannel,
-    run: (signal: AbortSignal) => Promise<T>,
-    toolSignal?: AbortSignal,
-  ): Promise<T> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), PLACED_REQUEST_WAIT_MS);
-    const signal = toolSignal
-      ? AbortSignal.any([controller.signal, toolSignal])
-      : controller.signal;
-    try {
-      return await run(signal);
-    } catch (error) {
-      const stopped = error instanceof HomeLinkStoppedError;
-      if (!signal.aborted && !stopped) throw error;
-      const days = PLACED_REQUEST_WAIT_MS / (24 * 60 * 60 * 1000);
-      const ended = stopped
-        ? // i18n-exempt: the crewmate's tool answer, served only to a model
-          `This computer stopped before ${HOME.the} answered`
-        : controller.signal.aborted
-          ? `The request waited ${days} days for ${HOME.the}`
-          : `The conversation stopped waiting for ${HOME.the}`;
-      const sent =
-        (error instanceof WorkRequestAbortedError || error instanceof HomeLinkStoppedError) &&
-        error.everSent;
-      if (invokeContract[channel].effect === "read")
-        throw new Error(
-          sent
-            ? `${ended}; the request was sent, but its answer did not arrive. You can ask for the read again.`
-            : `${ended}; the request was not sent. It will not be sent when ${HOME.the} returns. You can ask again.`,
-        );
-      throw sent
-        ? new OutcomeUnknownError(
-            `${ended}; the change may already be done. ${changeRecoveryCheck(channel)}`,
-          )
-        : new Error(
-            `${ended}; the change was not sent. It will not be sent when ${HOME.the} returns. You can ask again.`,
-          );
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   /** This task's requests of its home, which its tools and commands here ask through (`toolCallbacks`). */
   private asks(held: Held): TaskAsks {
     return {
@@ -1688,7 +1644,7 @@ export class SessionHost {
       // the files, integrations and secrets-list commands. A request no stop
       // may end, such as a refusal record, is asked through `call` alone.
       withDeadline: (channel, run, toolSignal) =>
-        this.withDeadline(
+        withRequestDeadline(
           channel,
           run,
           toolSignal ? AbortSignal.any([toolSignal, held.waits.signal]) : held.waits.signal,
@@ -1705,7 +1661,7 @@ export class SessionHost {
     signal?: AbortSignal,
   ): Promise<unknown> {
     if (!signal)
-      return this.withDeadline(channel, (deadline) => this.call(held, channel, fields, deadline));
+      return withRequestDeadline(channel, (deadline) => this.call(held, channel, fields, deadline));
     signal.throwIfAborted();
     await this.outbox.flushed(held, signal);
     signal.throwIfAborted();

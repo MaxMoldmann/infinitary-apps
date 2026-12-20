@@ -23,7 +23,6 @@ import {
   isCustomApiProvider,
 } from "@shared/customApi";
 import type { CustomFileConnection, CustomHomeDefinition } from "@shared/customApiFile";
-import * as m from "@shared/i18n/messages.generated";
 import type { ReasoningCapabilities } from "@shared/modelSlots";
 import type { BackendId } from "@shared/providers";
 import {
@@ -61,6 +60,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
+import { offeredBackendsOf, owningBackendOf, rowIsServed } from "./backendOwnership";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
@@ -75,6 +75,7 @@ import type { OpenAiVoice } from "./openAiVoiceSocket";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
+import { refuseSameSubscriptionLogin } from "./sameSubscription";
 
 /**
  * The AccountVault: the one owner of the multi-account store matrix
@@ -1610,14 +1611,9 @@ export class AccountVault {
 
   /** Registry rows for providers this build runs. Retired and coming-soon rows stay on disk. */
   private liveAccounts(): AccountRecord[] {
-    return this.registry.accounts.filter((account) => {
-      if (isProviderOff(account.providerId)) return false;
-      const mine = this.backendIdFor(account);
-      return (
-        this.backendIdsForProvider(account.providerId).includes(mine) ||
-        (!this.owningBackend(account.providerId) && mine === backendForProvider(account.providerId))
-      );
-    });
+    return this.registry.accounts.filter(
+      (account) => !isProviderOff(account.providerId) && rowIsServed(this.backends, account),
+    );
   }
 
   /** The backend an account row belongs to; rows without one follow the provider catalog. */
@@ -1625,32 +1621,12 @@ export class AccountVault {
     return account.backend ?? backendForProvider(account.providerId);
   }
 
-  /**
-   * The backend that owns a provider right now: a provider entry with its own
-   * backend, or an added backend that claims a Pi-catalog provider (Jcode on
-   * OpenRouter). A Pi row is the fallback when nothing else claims it.
-   */
   private owningBackend(providerId: string): AccountBackend | undefined {
-    const direct = this.backends.get(backendForProvider(providerId));
-    if (direct && direct.id !== "pi") return direct;
-    for (const backend of this.backends.values()) {
-      if (backend.id === "pi") continue;
-      if (backend.claimsProvider?.(providerId)) return backend;
-    }
-    return direct;
+    return owningBackendOf(this.backends, providerId);
   }
 
-  /**
-   * The owner, then any backend that offers the provider beside it. A
-   * backend that claims the provider outright is its owner, so it is not
-   * listed twice.
-   */
   private offeredBackends(providerId: string): AccountBackend[] {
-    const owner = this.owningBackend(providerId);
-    const offered = [...this.backends.values()].filter(
-      (backend) => backend !== owner && backend.offersProvider?.(providerId) === true,
-    );
-    return [...(owner ? [owner] : []), ...offered];
+    return offeredBackendsOf(this.backends, providerId);
   }
 
   private requireOfferedBackend(providerId: string, id: BackendId): AccountBackend {
@@ -1659,55 +1635,27 @@ export class AccountVault {
     return backend;
   }
 
-  /**
-   * One subscription cannot back two accounts: a new Claude account whose
-   * sign-in names the same person and organization as an account on another
-   * backend is refused before it is recorded, and its store is swept by the
-   * caller. The name comes only from each backend's own status read; a backend
-   * that names none cannot be compared, so nothing is refused for it.
-   */
+  /** One subscription cannot back two accounts; see `refuseSameSubscriptionLogin`. */
   private async refuseSameSubscription(
     backend: AccountBackend,
     ref: AccountRef,
     existing = false,
   ): Promise<void> {
     if (ref.providerId !== CLAUDE_PROVIDER_ID) return;
-    // A native Claude backend compares its own folders already; Jcode has no such check.
     const others = this.liveAccounts().filter(
       (other) =>
         other.id !== ref.accountId &&
         other.providerId === ref.providerId &&
         (this.backendIdFor(other) !== backend.id || backend.id === "jcode"),
     );
-    // With nothing to compare against, the new login is not read twice.
-    if (others.length === 0) return;
-    const fresh = await backend
-      .health(ref)
-      .then((health) => health.identity)
-      .catch(() => undefined);
-    const label = fresh?.label?.trim().toLowerCase();
-    if (!label) return;
-    for (const other of others) {
-      const theirs = (await this.status(other.id).catch(() => undefined))?.identity;
-      if (theirs?.label?.trim().toLowerCase() !== label) continue;
-      // A work seat and a personal plan under one address are two subscriptions.
-      if (theirs.organization && fresh?.organization && theirs.organization !== fresh.organization)
-        continue;
-      // The refused login already changed its store: a native sign-in made
-      // a folder and a Keychain item beside the vault's bookkeeping directory.
-      await backend.logout(ref).catch(() => undefined);
-      if (existing) {
-        // The re-signed login replaced the account's own, so the row ends
-        // signed out and signs in afresh. Clearing a Jcode home also drops
-        // Jcode's own saved conversations there; the app's session records stay.
-        if (backend.id === "jcode") {
-          this.removeStoreDir(ref.providerId, ref.accountId);
-          mkdirSync(ref.dir, { recursive: true, mode: 0o700 });
-        }
-        await this.status(ref.accountId, { refresh: true }).catch(() => undefined);
-      }
-      throw new Error(m.accountsClaudeAlreadyConnected());
-    }
+    await refuseSameSubscriptionLogin({
+      backend,
+      ref,
+      existing,
+      others,
+      statusOf: (accountId, options) => this.status(accountId, options),
+      removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
+    });
   }
 
   private requireBackend(providerId: string): AccountBackend {
