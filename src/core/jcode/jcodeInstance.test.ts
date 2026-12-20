@@ -152,6 +152,7 @@ describe("one Jcode daemon per home", () => {
     vi.stubEnv("JCODE_RUNTIME_DIR", "/host/run");
     vi.stubEnv("OPENAI_API_KEY", "host-openai");
     vi.stubEnv("ANTHROPIC_API_KEY", "host-anthropic");
+    vi.stubEnv("Openrouter_Api_Key", "host-mixed-case");
     try {
       const home = socketScratchDir("jcdu-env-");
       const daemon = await startJcodeInstance({ home, workingDir: home });
@@ -160,6 +161,7 @@ describe("one Jcode daemon per home", () => {
       expect(env.JCODE_RUNTIME_DIR).toBeUndefined();
       expect(env.OPENAI_API_KEY).toBeUndefined();
       expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+      expect(env.Openrouter_Api_Key).toBeUndefined();
       expect(env.HOME).toBe(home);
       await daemon.shutdown();
     } finally {

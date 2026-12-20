@@ -193,11 +193,11 @@ export function prepareJcodeHome(home: string): void {
 
 /**
  * Variables of the person's own shell that would point the private daemon at
- * their Jcode home or serve a session from their provider keys. The SDK merges
+ * their Jcode home or serve a session from their provider keys, in any letter case since Windows names are case-insensitive. The SDK merges
  * `options.env` after its own `JCODE_HOME`, so a host value would win.
  */
 const HOST_LOGIN_VARIABLE =
-  /^(JCODE_(HOME|RUNTIME_DIR)|(OPENAI|ANTHROPIC|OPENROUTER|XAI|GROK|GEMINI|GOOGLE)_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_OAUTH_TOKEN)$/;
+  /^(JCODE_(HOME|RUNTIME_DIR)|(OPENAI|ANTHROPIC|OPENROUTER|XAI|GROK|GEMINI|GOOGLE)_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_OAUTH_TOKEN)$/i;
 
 export function withoutHostLogins(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(
