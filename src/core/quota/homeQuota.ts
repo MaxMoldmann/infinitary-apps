@@ -296,7 +296,8 @@ export function startHomeQuota(options: {
     if (!budget) return view;
     return {
       ...view,
-      status: "ok",
+      // A failed or unmeasured Jcode read keeps its status and reason; the budget
+      // window rides beside it, and the budget is not a reading of Jcode's.
       windows: [...view.windows, ...budget.windows],
       measuredAt: budget.measuredAt ?? view.measuredAt ?? now,
       ...(budget.budget ? { budget: budget.budget } : {}),

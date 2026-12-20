@@ -279,7 +279,7 @@ export function jcodeCliModelIds(stdout: string): string[] {
 
 async function cliListModels(
   home: string,
-  row: JcodeProviderRow,
+  providerId: string,
   env?: NodeJS.ProcessEnv,
   binaryLocation?: JcodeBinaryLocation,
 ): Promise<string[]> {
@@ -288,7 +288,7 @@ async function cliListModels(
   return await new Promise<string[]>((resolve) => {
     execFile(
       binary,
-      ["model", "list", "--provider", row.jcodeId, "--json"],
+      ["model", "list", "--provider", providerId, "--json"],
       {
         env: jcodeChildEnv(home),
         timeout: AUTH_STATUS_TIMEOUT_MS,
@@ -308,6 +308,14 @@ async function defaultListModels(
 ): Promise<string[]> {
   const row = jcodeRowFor(provider);
   if (!row) return [];
+  if (row.listsByCli) {
+    // Jcode's own listing carries none of these ids, so the daemon is skipped. A pasted
+    // key signs in under another Jcode id than the subscription, so each id is asked.
+    const lists = await Promise.all(
+      jcodeIdsOf(row).map((id) => cliListModels(home, id, env, binaryLocation)),
+    );
+    return [...new Set(lists.flat())];
+  }
   const instance = await acquireJcodeInstance({
     home,
     workingDir: home,
@@ -319,11 +327,10 @@ async function defaultListModels(
     const { models } = await instance.client.listModels(created.session_id);
     const info = await instance.client.getRuntimeInfo(created.session_id);
     const routed = jcodeModelIds(models, info.routes ?? [], row);
-    if (routed.length > 0 || !row.listsByCli) return routed;
+    return routed;
   } finally {
     await releaseJcodeInstance(instance);
   }
-  return await cliListModels(home, row, env, binaryLocation);
 }
 
 /** The words a provider is named by in a prompt: the catalog's name. */
