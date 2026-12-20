@@ -1,4 +1,4 @@
-import { chmodSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { AuthNotice, ProviderView } from "@shared/providers";
@@ -470,8 +470,13 @@ describe("one subscription never backs two accounts, across or within a backend"
     const dir = scratchDir("jcode-resign-");
     const stub = stubCli(dir, { email: "work@example.com" });
     let identity = { label: "personal@example.com" };
+    let loggedOut = 0;
     const native: AccountBackend = {
       ...nativeClaude(identity),
+      logout: async () => {
+        loggedOut += 1;
+        return undefined;
+      },
       health: async () => ({ state: "healthy", authType: "oauth", identity }),
       status: async () => ({ connected: true, authType: "oauth", identity }),
     };
@@ -483,6 +488,29 @@ describe("one subscription never backs two accounts, across or within a backend"
     await expect(vault.signIn(account.id, bridgeOf(""))).rejects.toThrow(
       m.accountsClaudeAlreadyConnected(),
     );
+    // The refused row's re-signed login is signed out (the captain's choice: it signs in afresh).
+    expect(loggedOut).toBe(1);
+  });
+
+  it("clears a Jcode home whose re-sign-in landed on a subscription another account holds", async () => {
+    const dir = scratchDir("jcode-resign-clear-");
+    const first = stubCli(dir, { email: "other@example.com" });
+    const second = stubCli(dir, { email: "work@example.com" });
+    let current = first.binary;
+    const native = nativeClaude({ label: "work@example.com" });
+    const vault = newVault(dir, native, new JcodeAccountBackend({ binary: () => current }));
+    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
+    const account = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), {
+      backend: "jcode",
+    });
+    const home = (vault.binding(account.id) as { home: string }).home;
+    expect(existsSync(join(home, "stub-status.json"))).toBe(true);
+    current = second.binary;
+    await expect(vault.signIn(account.id, bridgeOf("good-code"))).rejects.toThrow(
+      m.accountsClaudeAlreadyConnected(),
+    );
+    expect(existsSync(join(home, "stub-status.json"))).toBe(false);
+    expect(statSync(home).mode & 0o777).toBe(0o700);
   });
 });
 
