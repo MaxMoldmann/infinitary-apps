@@ -1,7 +1,7 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
-import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { ServedWakeOrigin } from "@shared/servedFrame";
+import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
 import type { AskCapture } from "./askCapture";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";

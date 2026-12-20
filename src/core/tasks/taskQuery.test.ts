@@ -617,5 +617,4 @@ describe("the tasks query's time field", () => {
     expect(row?.reports?.map((entry) => entry.text)).toEqual(["The crewmate's answer."]);
     expect(row?.outcome).toBe("The crewmate's answer.");
   });
-
 });

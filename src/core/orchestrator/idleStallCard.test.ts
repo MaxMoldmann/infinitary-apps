@@ -91,7 +91,6 @@ describe("the host's stall card", () => {
     );
   });
 
-
   it("quotes the crewmate's last report, not the first mate's later seat row", () => {
     const db = freshDatabase();
     const tasks = new TaskService({ db, strict: true, now: () => T0 });
