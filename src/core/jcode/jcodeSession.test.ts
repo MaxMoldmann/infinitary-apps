@@ -611,21 +611,26 @@ describe("the first mate seat on Jcode", () => {
   it.each([
     ["anthropic-claude", "claude-opus-5-5", "8192"],
     ["xai", "grok-4.6", undefined],
-  ])("dials the output cap of the %s dial alone, naming %s explicitly", async (provider, id, dial) => {
-    const { client, spec } = seatSetup(`jcode-unit-seat-cap-${provider}-`, [lookUp], {
-      provider,
-      id,
-    });
-    try {
-      await factory(true).open(spec);
-      const env = fakeInstance.lastEnv ?? {};
-      expect(env.JCODE_OPENROUTER_MAX_TOKENS).toBeUndefined();
-      expect(env.JCODE_ANTHROPIC_MAX_TOKENS).toBe(dial);
-      expect(client.modelsSet.at(-1)).toBe(provider === "xai" ? `grok-build:${id}` : `claude:${id}`);
-    } finally {
-      fakeInstance.current = undefined;
-    }
-  });
+  ])(
+    "dials the output cap of the %s dial alone, naming %s explicitly",
+    async (provider, id, dial) => {
+      const { client, spec } = seatSetup(`jcode-unit-seat-cap-${provider}-`, [lookUp], {
+        provider,
+        id,
+      });
+      try {
+        await factory(true).open(spec);
+        const env = fakeInstance.lastEnv ?? {};
+        expect(env.JCODE_OPENROUTER_MAX_TOKENS).toBeUndefined();
+        expect(env.JCODE_ANTHROPIC_MAX_TOKENS).toBe(dial);
+        expect(client.modelsSet.at(-1)).toBe(
+          provider === "xai" ? `grok-build:${id}` : `claude:${id}`,
+        );
+      } finally {
+        fakeInstance.current = undefined;
+      }
+    },
+  );
 
   it("opens with Jcode's own tools off, the app's tools alone, the seat's output cap and a stamped record", async () => {
     const { client, spec } = seatSetup("jcode-unit-seat-open-");

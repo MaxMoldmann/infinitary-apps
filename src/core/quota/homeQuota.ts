@@ -36,8 +36,7 @@ import type { StandIns } from "../standIns";
 import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
 import { type AllowanceAt, allowanceOfComputers } from "./allowanceAt";
-import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
-import { JCODE_OPENROUTER_QUOTA_ID } from "./auth";
+import { JCODE_OPENROUTER_QUOTA_ID, type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import {
   buildModelsCatalog,

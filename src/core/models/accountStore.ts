@@ -9,13 +9,13 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
-import type { ProviderOutcome } from "../quota/outcome";
 import { type JcodeAccountBackend, jcodeCatalogReader } from "../jcode/jcodeAccountBackend";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
+import type { ProviderOutcome } from "../quota/outcome";
 import { claudeListReader } from "./clientLists";
 import {
   CODEX_CHATGPT_UNSUPPORTED,
@@ -304,7 +304,8 @@ export function createAccountStore(
       ? enabled
           .filter(
             (account) =>
-              account.providerId === CLAUDE_PROVIDER_ID && vault.backendIdOf(account.id) !== "jcode",
+              account.providerId === CLAUDE_PROVIDER_ID &&
+              vault.backendIdOf(account.id) !== "jcode",
           )
           .map((account) => ownLists.refresh(account.id))
       : [];

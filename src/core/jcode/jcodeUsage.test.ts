@@ -91,12 +91,20 @@ describe("the Jcode allowance reader (INA-62: read Claude, Grok and OpenRouter t
 
   it("does not read another provider's report as this account's", () => {
     const outcome = jcodeUsageOutcome(OPENROUTER_REPORT, row("anthropic-claude"), NOW);
-    expect(outcome).toMatchObject({ status: "not_measured", windows: [], reason: "jcode_no_windows" });
+    expect(outcome).toMatchObject({
+      status: "not_measured",
+      windows: [],
+      reason: "jcode_no_windows",
+    });
   });
 
   it("is not measured, with the reason, when Jcode reports no windows (a Grok sign-in's empty report)", () => {
     const outcome = jcodeUsageOutcome(JSON.stringify({ providers: [] }), row("xai"), NOW);
-    expect(outcome).toMatchObject({ status: "not_measured", windows: [], reason: "jcode_no_windows" });
+    expect(outcome).toMatchObject({
+      status: "not_measured",
+      windows: [],
+      reason: "jcode_no_windows",
+    });
     expect(outcome.detail).toContain("Jcode reported no usage windows");
   });
 

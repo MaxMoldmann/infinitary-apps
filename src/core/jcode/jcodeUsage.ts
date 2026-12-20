@@ -38,7 +38,8 @@ export async function runJcodeUsage(
         maxBuffer: 2 * 1024 * 1024,
         windowsHide: true,
       },
-      (error, stdout) => resolve(error ? { ok: false, reason: "unknown" } : { ok: true, stdout: String(stdout) }),
+      (error, stdout) =>
+        resolve(error ? { ok: false, reason: "unknown" } : { ok: true, stdout: String(stdout) }),
     );
   });
 }

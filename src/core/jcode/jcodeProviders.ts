@@ -101,7 +101,10 @@ export const JCODE_PROVIDER_ROWS: readonly JcodeProviderRow[] = [
 export const JCODE_CLAIMED_PROVIDER_ID = "openrouter";
 
 /** The env entries that cap a provider's output for its daemon: none for a provider with no dial. */
-export function jcodeOutputCapEnv(row: JcodeProviderRow | undefined, tokens: number): Record<string, string> {
+export function jcodeOutputCapEnv(
+  row: JcodeProviderRow | undefined,
+  tokens: number,
+): Record<string, string> {
   return row?.outputCapEnv ? { [row.outputCapEnv]: String(tokens) } : {};
 }
 
