@@ -148,6 +148,7 @@ Every other provider's work reaches the same collector, and a managed setup's, i
   A file that cannot be read, or a pair that does not fit, is left out with a log line, as the client leaves it out with a warning.
   The usage report's posts to the same collector go the same way (`docs/usage-report.md`, "Sending"), so every other provider's work reaches it too.
   A gRPC address with no scheme (`collector.example.com:4317`) is secure unless the setup's `OTEL_EXPORTER_OTLP_INSECURE` is `true`, as in Claude's gRPC exporter.
+  Over gRPC, an IP-literal collector origin sends no TLS servername, as Node's own `tls.connect` does, and its certificate is still checked against the address (`docs/usage-report.md`, "Sending").
 - **A managed setup.**
   An administrator's managed setup reaches Claude's client directly and cannot be overridden; there the receiver stays off as before and Infinitary passes nothing on, so nothing is counted twice.
 - **What a person sees.**

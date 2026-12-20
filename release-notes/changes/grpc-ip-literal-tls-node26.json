@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "grpc-ip-literal-tls-node26",
+      "reason": "Internal: the project patches @grpc/grpc-js to omit the TLS servername for an IP-literal collector origin, which Node 26 refuses and Node 24 only warns about; the shipped app runs Node 24 and nothing a person sees changes."
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+diff --git a/build/src/channel-credentials.js b/build/src/channel-credentials.js
+index 7739952..519d1ea 100644
+--- a/build/src/channel-credentials.js
++++ b/build/src/channel-credentials.js
+@@ -19,6 +19,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.ChannelCredentials = void 0;
+ exports.createCertificateProviderChannelCredentials = createCertificateProviderChannelCredentials;
+ const tls_1 = require("tls");
++const net_1 = require("node:net");
+ const call_credentials_1 = require("./call-credentials");
+ const tls_helpers_1 = require("./tls-helpers");
+ const uri_parser_1 = require("./uri-parser");
+@@ -142,6 +143,9 @@ function getConnectionOptions(secureContext, verifyOptions, channelTarget, optio
+     const targetPath = (0, resolver_1.getDefaultAuthority)(realTarget);
+     const hostPort = (0, uri_parser_1.splitHostPort)(targetPath);
+     const remoteHost = (_a = hostPort === null || hostPort === void 0 ? void 0 : hostPort.host) !== null && _a !== void 0 ? _a : targetPath;
++    // Infinitary: Node 26 refuses an IP address as the TLS servername (Node 24
++    // only warns), so an IP host sends no SNI, as tls.connect itself does.
++    const bareRemoteHost = remoteHost.startsWith('[') && remoteHost.endsWith(']') ? remoteHost.slice(1, -1) : remoteHost;
+     connectionOptions.host = remoteHost;
+     if (verifyOptions.checkServerIdentity) {
+         connectionOptions.checkServerIdentity = verifyOptions.checkServerIdentity;
+@@ -156,9 +160,11 @@ function getConnectionOptions(secureContext, verifyOptions, channelTarget, optio
+         connectionOptions.checkServerIdentity = (host, cert) => {
+             return originalCheckServerIdentity(sslTargetNameOverride, cert);
+         };
+-        connectionOptions.servername = sslTargetNameOverride;
++        if (net_1.isIP(sslTargetNameOverride) === 0) {
++            connectionOptions.servername = sslTargetNameOverride;
++        }
+     }
+-    else {
++    else if (net_1.isIP(bareRemoteHost) === 0) {
+         connectionOptions.servername = remoteHost;
+     }
+     if (options['grpc-node.tls_enable_trace']) {
