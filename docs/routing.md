@@ -45,7 +45,8 @@ Making pictures is not a routing need.
 
 ## Jcode accounts
 
-In every packaged build OpenRouter is served by Jcode (`docs/jcode-client.md`), so its model list and account ownership come from that path. A Claude or Grok account signed in through Jcode (`docs/jcode-client.md`, "Signing in with Jcode") is routed like any account of its provider, with its models from Jcode ("Serving Claude and Grok") and its windows from `jcode usage --json` (`docs/quota.md`, "Read through Jcode"); every other provider stays on Pi.
+In every packaged build OpenRouter is served by Jcode (`docs/jcode-client.md`), so its model list and account ownership come from that path.
+A Claude or Grok account signed in through Jcode (`docs/jcode-client.md`, "Signing in with Jcode") is routed like any account of its provider, with its models from Jcode ("Serving Claude and Grok") and its windows from `jcode usage --json` (`docs/quota.md`, "Read through Jcode"); every other provider stays on Pi.
 Crewmate routing sends OpenRouter work only to an account the Jcode backend holds and that is enabled, connected and not signed out; an older Pi OpenRouter row stays saved but is not a live candidate while the Jcode backend claims the provider.
 The account's served models are the ids Jcode lists for it: opaque ids, bracket suffixes included, placed by the listing rule and model slots; an id the app cannot place stays reachable by name.
 A session that names one of those ids sends `openrouter:<id>` (`claude:<id>` or `grok-build:<id>` for a Claude or Grok subscription) to Jcode so the provider is unambiguous.

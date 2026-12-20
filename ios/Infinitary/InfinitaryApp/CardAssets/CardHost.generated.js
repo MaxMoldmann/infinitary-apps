@@ -151808,6 +151808,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `could not reach it`;
   }
+  function settingsJcodeNoWindows() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبلغ Jcode عن أي نافذة استخدام لهذا الحساب، لذلك لا يقيسه Infinitary.`;
+      case "de":
+        return `Jcode hat für dieses Konto keine Nutzungsfenster gemeldet, daher misst Infinitary es nicht.`;
+      case "es":
+        return `Jcode no informó de ninguna ventana de uso para esta cuenta, así que Infinitary no la mide.`;
+      case "fr":
+        return `Jcode n’a signalé aucune fenêtre d’utilisation pour ce compte, donc Infinitary ne le mesure pas.`;
+      case "ja":
+        return `Jcode がこのアカウントの利用枠を報告しなかったため、Infinitary は計測しません。`;
+      case "ko":
+        return `Jcode가 이 계정의 사용량 구간을 알려 주지 않아 Infinitary는 이 계정을 측정하지 않습니다.`;
+      case "pt-BR":
+        return `O Jcode não informou nenhuma janela de uso para esta conta, então o Infinitary não a mede.`;
+      case "ru":
+        return `Jcode не сообщил окон использования для этого аккаунта, поэтому Infinitary его не измеряет.`;
+      case "vi":
+        return `Jcode không báo cửa sổ sử dụng nào cho tài khoản này nên Infinitary không đo tài khoản này.`;
+      case "zh-Hans":
+        return `Jcode 没有报告此账户的用量窗口，因此 Infinitary 不会测量它。`;
+      case "zh-Hant":
+        return `Jcode 沒有回報此帳戶的用量視窗，因此 Infinitary 不會測量它。`;
+      case "en-XA":
+        return `[Ĵçöðé ŕéþöŕţéð ñö ûšáĝé ŵîñðöŵš ƒöŕ ţĥîš áççöûñţ, šö Îñƒîñîţáŕý ðöéšñ'ţ ɱéášûŕé îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Jcode reported no usage windows for this account, so Infinitary doesn't measure it.‬`;
+    }
+    return `Jcode reported no usage windows for this account, so Infinitary doesn't measure it.`;
+  }
   function settingsKeepHomeFailed() {
     switch (currentLanguage()) {
       case "ar":
@@ -223969,6 +224000,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsIntegrationsThroughCli,
     settingsIntegrationsTitle,
     settingsIntegrationsUnreachable,
+    settingsJcodeNoWindows,
     settingsKeepHomeFailed,
     settingsKeepHomeHere,
     settingsKeepHomeLabel,
@@ -230292,6 +230324,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsIntegrationsThroughCli": [],
     "settingsIntegrationsTitle": [],
     "settingsIntegrationsUnreachable": [],
+    "settingsJcodeNoWindows": [],
     "settingsKeepHomeFailed": [],
     "settingsKeepHomeHere": [],
     "settingsKeepHomeLabel": [],
