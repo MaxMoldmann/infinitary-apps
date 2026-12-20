@@ -7,8 +7,8 @@ import { ownAllowance } from "../accounts/ownAccounts";
 import { absentKeychain } from "../host";
 import { createAccountStore } from "../models/accountStore";
 import type { AuthInteractionBridge } from "../pi/piAuth";
-import type { QuotaHttp } from "../quota/http";
 import { startHomeQuota } from "../quota/homeQuota";
+import type { QuotaHttp } from "../quota/http";
 import { JcodeAccountBackend } from "./jcodeAccountBackend";
 import type { JcodeUsageRun } from "./jcodeUsage";
 

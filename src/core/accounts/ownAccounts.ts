@@ -7,6 +7,7 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { catalogEntry } from "@shared/providers";
 import {
   KEYCHAIN_VALUE_FAILURE_THERE,
   type QuotaSnapshotView,
@@ -27,7 +28,6 @@ import { PlanWatch } from "../models/planWatch";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { type AllowanceReaderRun, runAllowanceReader } from "../quota/allowanceReader";
-import { catalogEntry } from "@shared/providers";
 import {
   JCODE_OPENROUTER_QUOTA_ID,
   type ManagedAuth,
@@ -362,7 +362,8 @@ export function ownAllowance(
     if (jcodeRead) {
       const outcome = await jcodeRead;
       unread.set(accountId, outcome);
-      if (outcome.status === "ok") sensed(accountId, outcome.windows, roomOf(outcome.windows).planLeft);
+      if (outcome.status === "ok")
+        sensed(accountId, outcome.windows, roomOf(outcome.windows).planLeft);
       return undefined;
     }
     const dir = claudeFolderOf(vault, accountId, claude.configDir);

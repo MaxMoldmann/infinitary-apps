@@ -12,8 +12,8 @@ import type {
 } from "../accounts/accountBackend";
 import { type AccountRef, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
-import type { ProviderOutcome } from "../quota/outcome";
 import type { CatalogReader, CatalogReadResult, ServedModel } from "../models/servedModels";
+import type { ProviderOutcome } from "../quota/outcome";
 import {
   acquireJcodeInstance,
   type JcodeBinaryLocation,
@@ -32,7 +32,6 @@ import {
   startJcode,
   waitForOutput,
 } from "./jcodeLogin";
-import { type JcodeUsageRun, jcodeUsageOutcome, runJcodeUsage } from "./jcodeUsage";
 import {
   JCODE_CLAIMED_PROVIDER_ID,
   type JcodeProviderRow,
@@ -41,6 +40,7 @@ import {
   jcodeIdsOf,
   jcodeRowFor,
 } from "./jcodeProviders";
+import { type JcodeUsageRun, jcodeUsageOutcome, runJcodeUsage } from "./jcodeUsage";
 
 /** The provider Jcode replaces Pi's sign-in for outright (`docs/jcode-client.md`). */
 export const JCODE_PROVIDER_ID = JCODE_CLAIMED_PROVIDER_ID;

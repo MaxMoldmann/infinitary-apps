@@ -552,10 +552,9 @@ describe("Jcode provider row and account-only routing", () => {
       { model: "gpt-5.6-pro[web]", provider: "OpenAI", api_method: "chatgpt-web" },
       { model: "anthropic/claude-sonnet-4", provider: "Anthropic", api_method: "openrouter" },
     ];
-    expect(jcodeModelIds(models, routes, jcodeRowFor("anthropic-claude") as JcodeProviderRow)).toEqual([
-      "claude-opus-5-5",
-      "claude-opus-4-6[1m]",
-    ]);
+    expect(
+      jcodeModelIds(models, routes, jcodeRowFor("anthropic-claude") as JcodeProviderRow),
+    ).toEqual(["claude-opus-5-5", "claude-opus-4-6[1m]"]);
     expect(jcodeModelIds(models, routes, jcodeRowFor("xai") as JcodeProviderRow)).toEqual([]);
   });
 
