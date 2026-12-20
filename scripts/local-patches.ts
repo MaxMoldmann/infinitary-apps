@@ -781,7 +781,9 @@ export function execGit(root: string): (args: string[], input?: string) => Promi
           execFile(
             "git",
             ["-C", root, ...args],
-            { env, maxBuffer: 64 * 1024 * 1024 },
+            // A commit's generated bundles can make format-patch output past 150 MB (PR 1060's
+            // save), and execFile fails with maxBuffer above its limit, so the limit is 1 GiB.
+            { env, maxBuffer: 1024 * 1024 * 1024 },
             (error, stdout) => (error ? fail(error) : done(stdout)),
           ),
         )

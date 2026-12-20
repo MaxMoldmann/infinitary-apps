@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -121,6 +121,19 @@ describe("the local patch queue", () => {
     expect(readFileSync(join(copy, ".git/info/exclude"), "utf8")).toContain("local-patches/");
     expect(run(copy, "status", "--porcelain", "--untracked-files=all")).toBe("");
     expect(readQueueState(copy)?.good).toMatchObject({ head: run(copy, "rev-parse", "HEAD") });
+  });
+
+  it("saves a commit whose patch is larger than 64 MB", async () => {
+    // Generated bundles in a commit's history make a patch this large: PR 1060's is about 150 MB,
+    // and the save's git output is read whole, so its buffer must hold the patch.
+    const bundle = "x".repeat(70 * 1024 * 1024);
+    const { copy } = copyWithOwnChange({ "bundle.generated.js": bundle });
+    const answer = await saved(copy, { name: "large-bundle" });
+    expect(answer).toMatchObject({ ok: true, name: "large-bundle", file: "01-large-bundle" });
+    expect(readQueue(copy)[0].files).toEqual(["bundle.generated.js"]);
+    expect(statSync(join(copy, "local-patches/items/01-large-bundle.patch")).size).toBeGreaterThan(
+      64 * 1024 * 1024,
+    );
   });
 
   it("applies the item on the newer upstream commit and runs its proving command", async () => {
