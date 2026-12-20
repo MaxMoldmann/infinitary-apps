@@ -172,6 +172,7 @@ Jcode's custom-tool callback deadline is 60 seconds, so that tool stops a comman
 A computer without Git for Windows gets the app's refusal telling the crewmate to install Git for Windows.
 A fenced reader and the seat still get no shell tool.
 The daemon's environment turns swarm on (`JCODE_SWARM_ENABLED=1`) with a stable id derived from the home (`JCODE_SWARM_ID`), so messaging and Jcode's file-touch notices act between the seat and its crewmates.
+The daemon inherits none of the person's own `JCODE_HOME`, `JCODE_RUNTIME_DIR` or provider API keys (`withoutHostLogins`), so only the account home's sign-ins serve a session.
 The instance inherits no provider login, so it cannot spend an account the app does not account for.
 Telemetry is off twice: `JCODE_NO_TELEMETRY=1` in the instance's environment and the home's `no_telemetry` marker.
 Memory extraction is off (`JCODE_MEMORY_ENABLED=0`): left on, Jcode calls the model again when a conversation closes, outside the app's turn, bounds and tool surface.
