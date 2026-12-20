@@ -71,6 +71,7 @@ OpenRouter는 브라우저를 여는 대신 API 키를 요청해요: OpenRouter 
 Claude와 Grok은 Jcode도 제공해요. 둘 중 하나를 누르면 연결 방법을 묻고, 위의 로그인 옆에 **Jcode로 로그인**과 **Jcode로 API 키 사용**이 나와요.
 Jcode 계정은 로그인을 자신만의 폴더에 보관하며, Infinitary는 다른 프로그램이 가진 로그인을 가져오지 않아요.
 이전 Claude 및 Grok 계정은 그대로 두며, Jcode 선택지는 이 컴퓨터에서만 제공돼요.
+Jcode로 로그인한 Claude 또는 Grok 계정에는 Jcode가 제공하는 모델이 나열됩니다. Infinitary는 Claude 계정의 사용량 구간과 OpenRouter 키의 크레딧 및 키 한도도 Jcode를 통해 읽으며, Grok 계정은 Jcode가 구간을 알려 주지 않아 측정 안 됨으로 표시됩니다.
 
 같은 제공자의 계정을 여러 개 추가할 수 있어요.
 그러면 버튼이 예를 들어 **다른 Codex 계정 추가**로 바뀌어요.

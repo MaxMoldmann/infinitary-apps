@@ -1328,6 +1328,7 @@
   "settingsIntegrationsTitle": "Integraciones",
   "settingsIntegrationsUnreachable": "no se pudo contactar",
   "settingsIntegrationsUseOnUnread": "No se pudo leer. Elige de nuevo",
+  "settingsJcodeNoWindows": "Jcode no informó de ninguna ventana de uso para esta cuenta, así que Infinitary no la mide.",
   "settingsKeepHomeFailed": "Tu primer oficial no pudo conservar ninguno. Inténtalo de nuevo.",
   "settingsKeepHomeHere": "Conservar este",
   "settingsKeepHomeLabel": "Dos primeros oficiales",

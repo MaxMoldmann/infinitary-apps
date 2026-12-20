@@ -2,7 +2,7 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Six steps are built and shipped: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, and a Claude or Grok sign-in through Jcode beside today's, on this computer only.
+Seven steps are built and shipped: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, a Claude or Grok sign-in through Jcode beside today's, on this computer only, and the models and allowance those accounts serve.
 The per-platform runtime binary ships as an extra resource outside the app archive, and every packaged build admits it.
 The question's one-shot session remains out of scope.
 
@@ -60,9 +60,37 @@ The identity is whatever that CLI's status names (`email`, `plan`, `organization
 
 The seat answer is first mate and crewmates: a Jcode Claude or Grok account seats the first mate on its Jcode home like an OpenRouter one, and every older account keeps its own seat.
 A Jcode session names its model with the prefix of the provider the account signed in under (`claude:<id>` or `grok-build:<id>` for a subscription, `anthropic-api:<id>` or `xai:<id>` for a key), because Jcode otherwise resolves a bare id through every provider it knows.
-The Claude client's and Pi's model and quota readers skip these accounts and serve no shipped list for them, so models, usage windows and routing for them are the serving part of the plan and are not built here.
+The Claude client's and Pi's model and quota readers skip these accounts; "Serving Claude and Grok" says what reads them.
 The daemon of an account home starts with `HOME` set to that home, so a provider login file Jcode reads from `$HOME` (Grok's) is the account's own; each session's bash gets the person's `HOME` back from the wrapper.
 A row whose own client is missing still offers the Jcode choices, since they need no other client.
+
+## Serving Claude and Grok
+
+A Jcode account's models and allowance come from Jcode itself, per provider row, and never fall through to the Claude client's folder, the Keychain or Pi.
+
+**Models.**
+`jcodeCatalogReader` serves each Jcode account the ids Jcode lists for its provider (`ServedModels` readers for `anthropic-claude`, `xai` and `openrouter` ask the account's backend first, `byBackend` in `src/core/models/accountStore.ts`).
+`jcodeModelIds` is the per-provider route filter over `listModels` and `getRuntimeInfo`: a row's `routes` (`jcodeProviders.ts`) names the `api_method` values and provider names that place an id with that provider, so a Claude account takes the ids on `claude-oauth` and `claude-api` routes and an OpenRouter account those on `openrouter` routes.
+A route's `@<login>` suffix (`claude-oauth@claude-1`) is dropped before the match, and every id stays opaque, bracket suffixes included (`claude-opus-4-6[1m]`).
+Grok Build's ids are on no route and not in `listModels` (measured on the pinned runtime), so a row marked `listsByCli` reads them from `jcode model list --provider grok-build --json` in the account's home, keeping the routes that report `available`.
+The runtime's route names for a signed-in Grok login were not seen; the filter also matches its provider names, so a read that finds nothing is a failed read, and a Jcode Claude or Grok account has no shipped list to fall back on.
+A session names `claude:<id>` or `grok-build:<id>` in `setModel` (an API key's `anthropic-api:` or `xai:`), as "Signing in with Jcode" says.
+
+**Output cap.**
+A Jcode session has no per-request output bound in its API, so the daemon takes one at launch, from the dial of the provider the session's model names: `JCODE_OPENROUTER_MAX_TOKENS` for OpenRouter and `JCODE_ANTHROPIC_MAX_TOKENS` for Claude (`outputCapEnv` on the row).
+Jcode has no such dial for Grok Build, so its requests keep Jcode's own cap.
+A daemon an account operation starts first sets every dial to the seat's default; the shared daemon fixes them at launch.
+
+**Allowance.**
+`JcodeAccountBackend.usageOf` runs `jcode usage --json` in the account's home on the existing sensor schedule and `jcodeUsageOutcome` (`src/core/jcode/jcodeUsage.ts`) maps the provider's report to the sensor's row (`docs/quota.md`, "Read through Jcode").
+The command runs in Jcode's own home, so the app keeps no copy of an OpenRouter key.
+
+**Not advertised.**
+A Jcode session serves no faster tier and no native web search: the runtime refuses a service tier on Grok Build (probed on the pinned runtime), and the app's own routed `web_search` serves every Jcode crewmate.
+
+**Seat and resume.**
+The seat follows the account's backend (`SEAT_BINDINGS.jcode` on `jcode-home`), so a Jcode Claude or Grok account seats the first mate as OpenRouter does.
+A crewmate or a pinned-model conversation resumes on its recorded account's home, and a model the account no longer lists stays reachable by name.
 
 ## Shipping the runtime
 
@@ -195,5 +223,5 @@ The daemon reports a turn's failure in `turn_stopped`'s own words, and the app's
 
 ## What is not built
 
-No quota reader for OpenRouter, Claude or Grok through Jcode, no served model list or routing for a Jcode Claude or Grok account, no Jcode choice on a computer that runs work, no question one-shot session, and no exchange across two accounts or computers.
+No Grok usage windows (Jcode reports none), no live check yet of Grok's route names or of a Claude or Grok account's served list against a signed-in Grok login, no Jcode choice on a computer that runs work, no question one-shot session, and no exchange across two accounts or computers.
 Every other provider's accounts, catalogue, quota reads and routing stay on Pi.

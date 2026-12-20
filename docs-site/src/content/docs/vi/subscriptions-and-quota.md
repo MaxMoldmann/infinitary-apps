@@ -71,6 +71,7 @@ Các tài khoản bạn đã kết nối với OpenRouter trước phiên bản 
 Claude và Grok cũng có Jcode: khi nhấn một trong hai, ứng dụng hỏi cách kết nối, với **Đăng nhập bằng Jcode** và **Dùng khóa API với Jcode** bên cạnh cách đăng nhập ở trên.
 Một tài khoản Jcode giữ đăng nhập trong thư mục riêng, và Infinitary không bao giờ lấy đăng nhập mà chương trình khác đang giữ.
 Các tài khoản Claude và Grok trước đây vẫn như cũ, và lựa chọn Jcode chỉ có trên máy tính này.
+Tài khoản Claude hoặc Grok đăng nhập bằng Jcode liệt kê các mô hình mà Jcode cung cấp cho nó. Infinitary cũng đọc qua Jcode các cửa sổ sử dụng của tài khoản Claude cùng tín dụng và giới hạn khóa của khóa OpenRouter, còn tài khoản Grok hiện là chưa đo vì Jcode không báo cửa sổ nào cho nó.
 
 Bạn có thể thêm nhiều tài khoản của cùng một nhà cung cấp.
 Khi đó nút của nhà cung cấp sẽ ghi, chẳng hạn, **Thêm một tài khoản Codex khác**.

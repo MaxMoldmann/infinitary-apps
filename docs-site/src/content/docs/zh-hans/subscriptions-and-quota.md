@@ -71,6 +71,7 @@ OpenRouter 会要求输入 API 密钥，而不是打开浏览器：粘贴你 Ope
 Claude 和 Grok 也提供 Jcode：按下其中任何一个，会询问如何连接，在上面的登录旁边显示 **使用 Jcode 登录** 和 **通过 Jcode 使用 API 密钥**。
 Jcode 账户把登录保存在自己的文件夹里，Infinitary 绝不会带入其他程序保存的登录。
 你之前的 Claude 和 Grok 账户保持原样，Jcode 选项只在这台电脑上提供。
+用 Jcode 登录的 Claude 或 Grok 账户会列出 Jcode 提供给它的模型。Infinitary 也通过 Jcode 读取 Claude 账户的用量窗口以及 OpenRouter 密钥的额度和密钥上限；Grok 账户显示为未测量，因为 Jcode 没有为它报告窗口。
 
 你可以添加同一服务商的多个账户。
 这时它的按钮会显示为 **再添加一个 Codex 账户**，诸如此类。

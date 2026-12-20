@@ -1358,6 +1358,7 @@
   "settingsIntegrationsTitle": "Интеграции",
   "settingsIntegrationsUnreachable": "не удалось связаться",
   "settingsIntegrationsUseOnUnread": "Не удалось прочитать. Выберите снова",
+  "settingsJcodeNoWindows": "Jcode не сообщил окон использования для этого аккаунта, поэтому Infinitary его не измеряет.",
   "settingsKeepHomeFailed": "Ваш старпом не смог выполнить выбор. Попробуйте снова.",
   "settingsKeepHomeHere": "Оставить этот",
   "settingsKeepHomeLabel": "Два старпома",

@@ -6,7 +6,7 @@ Implementation boundaries are in §17.
 Product vision, interaction rules, and all visual/brand law live in the project skill `.claude/skills/infinitary-design/` (see its `readme.md`).
 
 The agent runtime and provider/auth layer is **Pi** (`@earendil-works/pi-coding-agent`).
-The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence (`docs/jcode-client.md`, §14 rev-18 and rev-19); since rev-19 every packaged build admits it for one OpenRouter account, crewmate sessions and the first mate seat, and a Claude or Grok account the person signs in through Jcode; every other provider stays on Pi.
+The Jcode plan the captain approved on 2026-12-07 adds a second agent runtime behind its own fence (`docs/jcode-client.md`, §14 rev-18 and rev-19); since rev-19 every packaged build admits it for one OpenRouter account, crewmate sessions and the first mate seat, and a Claude or Grok account the person signs in through Jcode, whose models and allowance Jcode itself serves; every other provider stays on Pi.
 Releases are **properly signed and notarized**, never ad-hoc signed (captain-directed; §10).
 
 ## 1. Constraints (fixed by the captain)
@@ -683,7 +683,7 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   Pi and Claude serve every role, and Antigravity serves crewmates only, neither the seat nor the one-shot roles (`startHomeSessionFactories` in `src/core/session/homeSessionFactories.ts`).
   Every packaged build registers a fourth factory whose profile has native steer; an unpackaged checkout registers it only with `INFINITARY_JCODE=1` (`docs/jcode-client.md`).
   It serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
-  Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; Claude and Grok accounts the person signs in through Jcode run there too, with no served model list or routing yet; every other provider stays on Pi.
+  Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; Claude and Grok accounts the person signs in through Jcode run there too, with their models and allowance read through Jcode (`docs/jcode-client.md`, "Serving Claude and Grok"); every other provider stays on Pi.
   The runtime ships beside the app as its own extra resource, outside `app.asar`, signed with the app's own signing material (`docs/jcode-client.md`, "Shipping the runtime").
 - **Product surface**: the Subscriptions tab shows provider groups of labeled accounts with per-account meters - and never the word "harness" (e2e-asserted).
 

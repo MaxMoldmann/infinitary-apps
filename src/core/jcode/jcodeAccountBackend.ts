@@ -12,6 +12,7 @@ import type {
 } from "../accounts/accountBackend";
 import { type AccountRef, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
+import type { ProviderOutcome } from "../quota/outcome";
 import type { CatalogReader, CatalogReadResult, ServedModel } from "../models/servedModels";
 import {
   acquireJcodeInstance,
@@ -31,6 +32,7 @@ import {
   startJcode,
   waitForOutput,
 } from "./jcodeLogin";
+import { type JcodeUsageRun, jcodeUsageOutcome, runJcodeUsage } from "./jcodeUsage";
 import {
   JCODE_CLAIMED_PROVIDER_ID,
   type JcodeProviderRow,
@@ -56,8 +58,10 @@ export type JcodeAccountBackendOptions = {
   binaryLocation?: JcodeBinaryLocation;
   /** Harness key provisioning; tests stand in a daemon. */
   setApiKey?: (home: string, provider: string, key: string) => Promise<void>;
-  /** The OpenRouter ids Jcode lists; tests stand in the daemon or listModels answer. */
+  /** The ids Jcode lists for a provider's account; tests stand in the daemon or listModels answer. */
   listModels?: (home: string, provider: string) => Promise<string[]>;
+  /** Runs `jcode usage --json` in a home; tests point at a stand-in answer. */
+  usage?: (home: string) => Promise<JcodeUsageRun>;
 };
 
 type AuthStatusRun =
@@ -198,39 +202,102 @@ async function defaultSetApiKey(
 }
 
 /**
- * Read the OpenRouter ids from Jcode's own `listModels`, keeping each id
- * opaque (bracket suffixes included). The daemon lists every provider's ids
- * as bare strings, so the runtime's route catalog places each id with its
- * provider before OpenRouter's entries are handed to the served-models read.
+ * One route of Jcode's catalog (`getRuntimeInfo` routes). The daemon lists
+ * every provider's ids as bare strings, so the route catalog places each id
+ * with its provider before one provider's ids are handed to the served-models
+ * read; each id stays opaque, bracket suffixes included.
  */
-export type JcodeModelRoute = { model: string; provider?: string; api_method?: string };
+export type JcodeModelRoute = {
+  model: string;
+  provider?: string;
+  api_method?: string;
+  method?: string;
+  available?: boolean;
+};
 
-/** Keep listModels ids that Jcode placed on a route for this provider. */
-export function jcodeOpenRouterModelIds(
+/** A route's method without the `@<account>` suffix Jcode appends to a named login. */
+function routeMethod(route: JcodeModelRoute): string {
+  const method = String(route.api_method ?? route.method ?? "")
+    .trim()
+    .toLowerCase();
+  return method.split("@")[0] ?? "";
+}
+
+/**
+ * The per-provider route filter: keep the `listModels` ids Jcode placed on a
+ * route of this provider's row. A route's method decides when it names one (an
+ * OpenRouter route is labelled by its upstream provider, Google or Amazon
+ * Bedrock, and names OpenRouter only in the method); a route without a method
+ * matches by provider name.
+ */
+export function jcodeModelIds(
   models: readonly string[],
   routes: readonly JcodeModelRoute[],
-  provider: string = JCODE_PROVIDER_ID,
+  row: JcodeProviderRow,
 ): string[] {
-  const wanted = provider.trim().toLowerCase();
+  const methods = new Set(row.routes.methods);
+  const providers = new Set(row.routes.providers);
   const routed = new Set(
     routes
       .filter((route) => {
-        // Jcode labels OpenRouter routes by their upstream provider (Google,
-        // Amazon Bedrock, auto...) and names the OpenRouter method in
-        // api_method; a route without that field still matches by provider.
-        const method = String(route.api_method ?? "")
-          .trim()
-          .toLowerCase();
-        if (method) return method === wanted;
-        return (
+        const method = routeMethod(route);
+        if (method) return methods.has(method);
+        return providers.has(
           String(route.provider ?? "")
             .trim()
-            .toLowerCase() === wanted
+            .toLowerCase(),
         );
       })
       .map((route) => route.model),
   );
   return models.filter((id) => routed.has(id));
+}
+
+/** `jcode model list --provider <id> --json`: the ids a provider lists that its own route reports available. */
+export function jcodeCliModelIds(stdout: string): string[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stdout);
+  } catch {
+    return [];
+  }
+  const report = (parsed ?? {}) as { models?: unknown; routes?: unknown };
+  const available = new Set<string>();
+  let unavailable = 0;
+  if (Array.isArray(report.routes))
+    for (const route of report.routes as JcodeModelRoute[]) {
+      if (typeof route?.model !== "string") continue;
+      if (route.available === false) unavailable += 1;
+      else available.add(route.model);
+    }
+  const models = Array.isArray(report.models)
+    ? report.models.filter((id): id is string => typeof id === "string")
+    : [];
+  if (available.size > 0) return models.filter((id) => available.has(id));
+  return unavailable > 0 ? [] : models;
+}
+
+async function cliListModels(
+  home: string,
+  row: JcodeProviderRow,
+  env?: NodeJS.ProcessEnv,
+  binaryLocation?: JcodeBinaryLocation,
+): Promise<string[]> {
+  const binary = await defaultBinary(env, binaryLocation);
+  if (!binary) return [];
+  return await new Promise<string[]>((resolve) => {
+    execFile(
+      binary,
+      ["model", "list", "--provider", row.jcodeId, "--json"],
+      {
+        env: jcodeChildEnv(home),
+        timeout: AUTH_STATUS_TIMEOUT_MS,
+        maxBuffer: 2 * 1024 * 1024,
+        windowsHide: true,
+      },
+      (error, stdout) => resolve(error ? [] : jcodeCliModelIds(String(stdout))),
+    );
+  });
 }
 
 async function defaultListModels(
@@ -239,6 +306,8 @@ async function defaultListModels(
   env?: NodeJS.ProcessEnv,
   binaryLocation?: JcodeBinaryLocation,
 ): Promise<string[]> {
+  const row = jcodeRowFor(provider);
+  if (!row) return [];
   const instance = await acquireJcodeInstance({
     home,
     workingDir: home,
@@ -249,10 +318,12 @@ async function defaultListModels(
     const created = await instance.client.createSession({ workingDir: home });
     const { models } = await instance.client.listModels(created.session_id);
     const info = await instance.client.getRuntimeInfo(created.session_id);
-    return jcodeOpenRouterModelIds(models, info.routes ?? [], provider);
+    const routed = jcodeModelIds(models, info.routes ?? [], row);
+    if (routed.length > 0 || !row.listsByCli) return routed;
   } finally {
     await releaseJcodeInstance(instance);
   }
+  return await cliListModels(home, row, env, binaryLocation);
 }
 
 /** The words a provider is named by in a prompt: the catalog's name. */
@@ -573,16 +644,40 @@ export class JcodeAccountBackend implements AccountBackend {
     return { outcome: "unsupported" };
   }
 
-  /** The OpenRouter model ids Jcode lists in this account's home. */
-  async openRouterModels(home: string): Promise<string[]> {
-    return await this.list(home, JCODE_PROVIDER_ID);
+  /**
+   * The account's allowance, read by its own Jcode (`jcode usage --json` in
+   * its home). Never falls through to another client's folder, Keychain or Pi.
+   */
+  async usageOf(home: string, providerId: string, now: number): Promise<ProviderOutcome> {
+    const row = jcodeRowFor(providerId);
+    if (!row || row.usageSource !== "jcode-usage")
+      return { status: "not_measured", windows: [], reason: "jcode_no_windows" };
+    const run = this.options.usage
+      ? await this.options.usage(home)
+      : await runJcodeUsage(
+          home,
+          await defaultBinary(this.options.env, this.options.binaryLocation),
+        );
+    if (!run.ok)
+      return {
+        status: "unavailable",
+        windows: [],
+        reason: run.reason === "client_missing" ? "no_client" : "jcode_usage_failed",
+      };
+    return jcodeUsageOutcome(run.stdout, row, now);
+  }
+
+  /** The model ids Jcode lists for a provider in this account's home. */
+  async modelsOf(home: string, providerId: string): Promise<string[]> {
+    return await this.list(home, providerId);
   }
 }
 
 /**
- * The account's own OpenRouter list, read from Jcode's `listModels` answer:
- * a provider with no Jcode account here returns `skipped` (never a log), and
- * an empty or failed read falls back to the shipped catalog as every read does.
+ * The account's own list for one provider, read from Jcode's `listModels`
+ * answer: an account that does not live in a Jcode home returns `skipped`
+ * (never a log), and an empty or failed read falls back to the shipped
+ * catalog as every read does (a Jcode Claude or Grok account has none).
  */
 export function jcodeCatalogReader(
   backend: JcodeAccountBackend,
@@ -592,7 +687,7 @@ export function jcodeCatalogReader(
     const home = homeOf(account.accountId);
     if (!home) return { status: "skipped" };
     try {
-      const models = await backend.openRouterModels(home);
+      const models = await backend.modelsOf(home, account.providerId);
       if (models.length === 0) {
         return { status: "failed", reason: "unrecognised" };
       }

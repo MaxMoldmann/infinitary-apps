@@ -19,6 +19,7 @@ import type { JcodeClient } from "@1jehuang/jcode-sdk";
 import { hostEnv } from "../hostEnv";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
+import { jcodeAllOutputCaps } from "./jcodeProviders";
 
 /**
  * The Jcode daemon Infinitary runs for itself: one private instance under a
@@ -367,8 +368,12 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
       // The daemon fixes the provider output cap at launch; an account
       // operation may start the shared daemon before the seat, so the seat's
       // bound is always present unless a caller names its own.
-      JCODE_OPENROUTER_MAX_TOKENS:
-        base.JCODE_OPENROUTER_MAX_TOKENS ?? String(FIRSTMATE_MAX_OUTPUT_TOKENS),
+      ...Object.fromEntries(
+        Object.entries(jcodeAllOutputCaps(FIRSTMATE_MAX_OUTPUT_TOKENS)).map(([name, value]) => [
+          name,
+          base[name] ?? value,
+        ]),
+      ),
       TMPDIR: join(options.home, "tmp"),
     },
   });

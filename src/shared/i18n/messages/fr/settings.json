@@ -1328,6 +1328,7 @@
   "settingsIntegrationsTitle": "Intégrations",
   "settingsIntegrationsUnreachable": "injoignable",
   "settingsIntegrationsUseOnUnread": "Lecture impossible. Choisissez à nouveau",
+  "settingsJcodeNoWindows": "Jcode n’a signalé aucune fenêtre d’utilisation pour ce compte, donc Infinitary ne le mesure pas.",
   "settingsKeepHomeFailed": "Votre second n’a pas pu en garder un. Réessayez.",
   "settingsKeepHomeHere": "Garder celui-ci",
   "settingsKeepHomeLabel": "Deux seconds",

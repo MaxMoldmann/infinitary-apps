@@ -71,6 +71,7 @@ As contas que você conectou ao OpenRouter antes desta versão permanecem no dis
 Claude e Grok também oferecem o Jcode: ao tocar em um dos dois, o app pergunta como conectar, com **Fazer login com o Jcode** e **Usar uma chave de API com o Jcode** ao lado do login acima.
 Uma conta do Jcode guarda o login em uma pasta própria, e o Infinitary nunca traz um login que outro programa guarda.
 Suas contas anteriores do Claude e do Grok continuam como estão, e a opção do Jcode só aparece neste computador.
+Uma conta Claude ou Grok conectada com o Jcode lista os modelos que o Jcode oferece a ela. O Infinitary também lê pelo Jcode as janelas de uso de uma conta Claude e os créditos e o limite de uma chave do OpenRouter, e uma conta Grok aparece como não medida porque o Jcode não informa janelas para ela.
 
 Você pode adicionar mais de uma conta do mesmo provedor.
 O botão passa então a dizer **Adicionar outra conta do Codex**, por exemplo.

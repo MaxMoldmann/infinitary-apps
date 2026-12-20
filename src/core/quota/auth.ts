@@ -20,6 +20,13 @@ export type ManagedAuth = {
   plan?: string;
 };
 
+/**
+ * The row id of an OpenRouter account read through Jcode: OpenRouter is no
+ * HTTP-sensed quota provider, so its Credits and Key limit come only from
+ * `jcode usage --json` (`docs/quota.md`, "Read through Jcode").
+ */
+export const JCODE_OPENROUTER_QUOTA_ID = "openrouter";
+
 /** One quota-sensed account: the vault account plus its provider mapping. */
 export type QuotaAccountRef = {
   accountId: string;
@@ -29,7 +36,7 @@ export type QuotaAccountRef = {
    * The row's provider: a quota provider's id, or a custom connection's own
    * provider id, whose only reading is its allowance reader's.
    */
-  quotaId: QuotaProviderId | `fm-custom-${string}`;
+  quotaId: QuotaProviderId | typeof JCODE_OPENROUTER_QUOTA_ID | `fm-custom-${string}`;
   piId: string;
   providerLabel: string;
 };

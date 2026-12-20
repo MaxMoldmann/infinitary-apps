@@ -117,7 +117,7 @@ export async function bindHere(
       vault?.backendIdOf(id) === "jcode" &&
       vault.connectedSync(id) !== false &&
       vault.cutOff(id)?.class !== "signed_out";
-    const here = vault?.list(JCODE_PROVIDER_ID).filter(signedIn) ?? [];
+    const here = vault?.list().filter(signedIn) ?? [];
     const account =
       here.find(({ id }) => id === binding.accountId && allowed(id)) ??
       here.find(({ id }) => allowed(id));

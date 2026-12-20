@@ -1298,6 +1298,7 @@
   "settingsIntegrationsTitle": "Integrationen",
   "settingsIntegrationsUnreachable": "nicht erreichbar",
   "settingsIntegrationsUseOnUnread": "Konnte nicht gelesen werden. Neu wählen",
+  "settingsJcodeNoWindows": "Jcode hat für dieses Konto keine Nutzungsfenster gemeldet, daher misst Infinitary es nicht.",
   "settingsKeepHomeFailed": "Dein erster Offizier konnte keinen behalten. Versuche es noch einmal.",
   "settingsKeepHomeHere": "Diesen behalten",
   "settingsKeepHomeLabel": "Zwei erste Offiziere",
