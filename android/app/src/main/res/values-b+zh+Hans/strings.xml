@@ -6599,6 +6599,7 @@
     <string name="settingsIntegrationsTitle">集成</string>
     <string name="settingsIntegrationsUnreachable">无法连接到它</string>
     <string name="settingsIntegrationsUseOnUnread">无法读取。请重新选择</string>
+    <string name="settingsJcodeNoWindows">Jcode 没有报告此账户的用量窗口，因此 Infinitary 不会测量它。</string>
     <string name="settingsKeepHomeFailed">大副没能保留其中一个。请再试一次。</string>
     <string name="settingsKeepHomeHere">保留这个</string>
     <string name="settingsKeepHomeLabel">两个大副</string>

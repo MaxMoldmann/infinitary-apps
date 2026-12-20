@@ -341,7 +341,6 @@ export class SavedOutsideData {
           {
             dir: sessionsDir,
             ...(record.sessionFile ? { token: record.sessionFile } : {}),
-            cwd: record.worktreeDir,
           },
           listed,
         );

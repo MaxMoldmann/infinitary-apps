@@ -15,6 +15,7 @@ import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import { goesIntoOwnBranch } from "@shared/workingBranch";
 import { attachmentPath, loadImages } from "../attachments";
 import {
+  appTool,
   type AppToolWordsMode,
   renderKeptAppToolMentions,
   withAppToolWords,

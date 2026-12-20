@@ -6599,6 +6599,7 @@
     <string name="settingsIntegrationsTitle">Tích hợp</string>
     <string name="settingsIntegrationsUnreachable">không thể liên lạc</string>
     <string name="settingsIntegrationsUseOnUnread">Không đọc được. Hãy chọn lại</string>
+    <string name="settingsJcodeNoWindows">Jcode không báo cửa sổ sử dụng nào cho tài khoản này nên Infinitary không đo tài khoản này.</string>
     <string name="settingsKeepHomeFailed">Thuyền phó không thể giữ lại một bản. Hãy thử lại.</string>
     <string name="settingsKeepHomeHere">Giữ bản này</string>
     <string name="settingsKeepHomeLabel">Hai thuyền phó</string>

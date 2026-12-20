@@ -6836,6 +6836,7 @@
     <string name="settingsIntegrationsTitle">Integrationen</string>
     <string name="settingsIntegrationsUnreachable">nicht erreichbar</string>
     <string name="settingsIntegrationsUseOnUnread">Konnte nicht gelesen werden. Neu wählen</string>
+    <string name="settingsJcodeNoWindows">Jcode hat für dieses Konto keine Nutzungsfenster gemeldet, daher misst Infinitary es nicht.</string>
     <string name="settingsKeepHomeFailed">Dein erster Offizier konnte keinen behalten. Versuche es noch einmal.</string>
     <string name="settingsKeepHomeHere">Diesen behalten</string>
     <string name="settingsKeepHomeLabel">Zwei erste Offiziere</string>

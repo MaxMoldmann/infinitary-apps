@@ -5206,6 +5206,7 @@
   {"said":{"m":"settingsIntegrationsTitle"},"words":"Integrations"},
   {"said":{"m":"settingsIntegrationsUnreachable"},"words":"could not reach it"},
   {"said":{"m":"settingsIntegrationsUseOnUnread"},"words":"Couldn't be read. Choose again"},
+  {"said":{"m":"settingsJcodeNoWindows"},"words":"Jcode reported no usage windows for this account, so Infinitary doesn't measure it."},
   {"said":{"m":"settingsKeepHomeFailed"},"words":"Your first mate could not keep one. Try again."},
   {"said":{"m":"settingsKeepHomeHere"},"words":"Keep this one"},
   {"said":{"m":"settingsKeepHomeLabel"},"words":"Two first mates"},

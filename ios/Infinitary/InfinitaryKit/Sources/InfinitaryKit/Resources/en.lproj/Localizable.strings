@@ -5885,6 +5885,7 @@
 "settingsIntegrationsTitle" = "Integrations";
 "settingsIntegrationsUnreachable" = "could not reach it";
 "settingsIntegrationsUseOnUnread" = "Couldn't be read. Choose again";
+"settingsJcodeNoWindows" = "Jcode reported no usage windows for this account, so Infinitary doesn't measure it.";
 "settingsKeepHomeFailed" = "Your first mate could not keep one. Try again.";
 "settingsKeepHomeHere" = "Keep this one";
 "settingsKeepHomeLabel" = "Two first mates";

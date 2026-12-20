@@ -7073,6 +7073,7 @@
     <string name="settingsIntegrationsTitle">Integraciones</string>
     <string name="settingsIntegrationsUnreachable">no se pudo contactar</string>
     <string name="settingsIntegrationsUseOnUnread">No se pudo leer. Elige de nuevo</string>
+    <string name="settingsJcodeNoWindows">Jcode no informó de ninguna ventana de uso para esta cuenta, así que Infinitary no la mide.</string>
     <string name="settingsKeepHomeFailed">Tu primer oficial no pudo conservar ninguno. Inténtalo de nuevo.</string>
     <string name="settingsKeepHomeHere">Conservar este</string>
     <string name="settingsKeepHomeLabel">Dos primeros oficiales</string>

@@ -7784,6 +7784,7 @@
     <string name="settingsIntegrationsTitle">التكاملات</string>
     <string name="settingsIntegrationsUnreachable">تعذّر الوصول إليه</string>
     <string name="settingsIntegrationsUseOnUnread">تعذّرت قراءته. اختر مجددًا</string>
+    <string name="settingsJcodeNoWindows">لم يبلغ Jcode عن أي نافذة استخدام لهذا الحساب، لذلك لا يقيسه Infinitary.</string>
     <string name="settingsKeepHomeFailed">تعذّر على نائب القبطان الإبقاء على أحدهما. حاول مرة أخرى.</string>
     <string name="settingsKeepHomeHere">الإبقاء على هذا</string>
     <string name="settingsKeepHomeLabel">نائبا قبطان</string>

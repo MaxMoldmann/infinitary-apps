@@ -296,6 +296,7 @@ export function createAccountStore(
   // When each Pi account's catalog was last asked for here; its own list's
   // tries are the served reads' own (`ServedModels.lastTried`).
   const piTried = new Map<string, number>();
+  const isPi = (providerId: string) => backendForProvider(providerId) === "pi";
   const isPiAccount = (accountId: string) => vault.backendIdOf(accountId) === "pi";
   const refreshCatalogs = async (passOptions?: { clientLists?: boolean }): Promise<void> => {
     const enabled = vault.list().filter((account) => account.enabled);

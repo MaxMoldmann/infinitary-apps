@@ -89,6 +89,8 @@ describe("the host's stall card", () => {
     expect(card?.body).toContain(
       "<p>Its last try ended in a problem: the provider had a problem on its side - the app tries again on its own.</p>",
     );
+  });
+
 
   it("quotes the crewmate's last report, not the first mate's later seat row", () => {
     const db = freshDatabase();

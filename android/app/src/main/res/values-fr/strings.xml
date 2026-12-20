@@ -7073,6 +7073,7 @@
     <string name="settingsIntegrationsTitle">Intégrations</string>
     <string name="settingsIntegrationsUnreachable">injoignable</string>
     <string name="settingsIntegrationsUseOnUnread">Lecture impossible. Choisissez à nouveau</string>
+    <string name="settingsJcodeNoWindows">Jcode n’a signalé aucune fenêtre d’utilisation pour ce compte, donc Infinitary ne le mesure pas.</string>
     <string name="settingsKeepHomeFailed">Votre second n’a pas pu en garder un. Réessayez.</string>
     <string name="settingsKeepHomeHere">Garder celui-ci</string>
     <string name="settingsKeepHomeLabel">Deux seconds</string>

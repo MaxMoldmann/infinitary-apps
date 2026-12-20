@@ -6836,6 +6836,7 @@
     <string name="settingsIntegrationsTitle">Integrations</string>
     <string name="settingsIntegrationsUnreachable">could not reach it</string>
     <string name="settingsIntegrationsUseOnUnread">Couldn\'t be read. Choose again</string>
+    <string name="settingsJcodeNoWindows">Jcode reported no usage windows for this account, so Infinitary doesn\'t measure it.</string>
     <string name="settingsKeepHomeFailed">Your first mate could not keep one. Try again.</string>
     <string name="settingsKeepHomeHere">Keep this one</string>
     <string name="settingsKeepHomeLabel">Two first mates</string>

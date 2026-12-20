@@ -6127,6 +6127,7 @@ object PhoneMessages {
     fun `settingsIntegrationsTitle`(): String = PhoneWords.format("settingsIntegrationsTitle", listOf())
     fun `settingsIntegrationsUnreachable`(): String = PhoneWords.format("settingsIntegrationsUnreachable", listOf())
     fun `settingsIntegrationsUseOnUnread`(): String = PhoneWords.format("settingsIntegrationsUseOnUnread", listOf())
+    fun `settingsJcodeNoWindows`(): String = PhoneWords.format("settingsJcodeNoWindows", listOf())
     fun `settingsKeepHomeFailed`(): String = PhoneWords.format("settingsKeepHomeFailed", listOf())
     fun `settingsKeepHomeHere`(): String = PhoneWords.format("settingsKeepHomeHere", listOf())
     fun `settingsKeepHomeLabel`(): String = PhoneWords.format("settingsKeepHomeLabel", listOf())

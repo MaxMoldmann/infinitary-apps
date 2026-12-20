@@ -12,8 +12,8 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { CardService } from "../orchestrator/cardService";
-import { taskCardRowsWithHolds } from "../storage/cardHolds";
 import { renderWake } from "../orchestrator/wakes";
+import { taskCardRowsWithHolds } from "../storage/cardHolds";
 import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import { timelineEventIdentity } from "../storage/taskEventStore";
@@ -837,6 +837,8 @@ it("words a record's own event lines and an offer's recommended mark in the wind
   expect(own(shownInEnglish)).toEqual(english);
   expect(offer(shownInEnglish)).toBe(offer(record));
   world.cards.dispose();
+  world.db.close();
+});
 
 it("shows a Jcode message announcement, the crewmate's progress and its report", () => {
   const world = setup();

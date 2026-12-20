@@ -6599,6 +6599,7 @@
     <string name="settingsIntegrationsTitle">연동</string>
     <string name="settingsIntegrationsUnreachable">연락이 닿지 않았음</string>
     <string name="settingsIntegrationsUseOnUnread">읽을 수 없어요. 다시 고르세요</string>
+    <string name="settingsJcodeNoWindows">Jcode가 이 계정의 사용량 구간을 알려 주지 않아 Infinitary는 이 계정을 측정하지 않습니다.</string>
     <string name="settingsKeepHomeFailed">일등항해사가 하나를 남기지 못했어요. 다시 시도하세요.</string>
     <string name="settingsKeepHomeHere">이쪽 남기기</string>
     <string name="settingsKeepHomeLabel">일등항해사 둘</string>
