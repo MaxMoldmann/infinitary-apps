@@ -1698,8 +1698,8 @@ export class AccountVault {
       await backend.logout(ref).catch(() => undefined);
       if (existing) {
         // The re-signed login replaced the account's own, so the row ends
-        // signed out and signs in afresh; a Jcode home holds nothing else
-        // that is worth keeping beside a login the app never reads.
+        // signed out and signs in afresh. Clearing a Jcode home also drops
+        // Jcode's own saved conversations there; the app's session records stay.
         if (backend.id === "jcode") {
           this.removeStoreDir(ref.providerId, ref.accountId);
           mkdirSync(ref.dir, { recursive: true, mode: 0o700 });
