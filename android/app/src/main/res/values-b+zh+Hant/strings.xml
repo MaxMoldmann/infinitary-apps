@@ -6019,6 +6019,7 @@
     <string name="settingsIntegrationsThroughCli">透過 GitHub CLI</string>
     <string name="settingsIntegrationsTitle">整合</string>
     <string name="settingsIntegrationsUnreachable">連不上它</string>
+    <string name="settingsJcodeNoWindows">Jcode 沒有回報此帳戶的用量視窗，因此 Infinitary 不會測量它。</string>
     <string name="settingsKeepHomeFailed">大副沒能保留其中一個。請再試一次。</string>
     <string name="settingsKeepHomeHere">保留這個</string>
     <string name="settingsKeepHomeLabel">兩個大副</string>

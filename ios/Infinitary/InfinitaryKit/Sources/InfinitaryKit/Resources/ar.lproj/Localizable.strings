@@ -5380,6 +5380,7 @@
 "settingsIntegrationsThroughCli" = "عبر GitHub CLI";
 "settingsIntegrationsTitle" = "التكاملات";
 "settingsIntegrationsUnreachable" = "تعذّر الوصول إليه";
+"settingsJcodeNoWindows" = "لم يبلغ Jcode عن أي نافذة استخدام لهذا الحساب، لذلك لا يقيسه Infinitary.";
 "settingsKeepHomeFailed" = "تعذّر على نائب القبطان الإبقاء على أحدهما. حاول مرة أخرى.";
 "settingsKeepHomeHere" = "الإبقاء على هذا";
 "settingsKeepHomeLabel" = "نائبا قبطان";

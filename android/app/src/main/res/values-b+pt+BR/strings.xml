@@ -6443,6 +6443,7 @@
     <string name="settingsIntegrationsThroughCli">pelo GitHub CLI</string>
     <string name="settingsIntegrationsTitle">Integrações</string>
     <string name="settingsIntegrationsUnreachable">não foi possível contatar</string>
+    <string name="settingsJcodeNoWindows">O Jcode não informou nenhuma janela de uso para esta conta, então o Infinitary não a mede.</string>
     <string name="settingsKeepHomeFailed">Seu imediato não conseguiu manter um. Tente de novo.</string>
     <string name="settingsKeepHomeHere">Manter este</string>
     <string name="settingsKeepHomeLabel">Dois imediatos</string>

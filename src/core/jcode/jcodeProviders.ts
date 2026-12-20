@@ -89,6 +89,7 @@ export const JCODE_PROVIDER_ROWS: readonly JcodeProviderRow[] = [
     prefix: "grok-build",
     modelRoute: "prefixed",
     usageSource: "jcode-usage",
+    // i18n-exempt: the provider name Jcode's runtime reports on a route, matched not shown
     routes: { methods: ["grok-build-acp", "grok-build", "xai"], providers: ["grok build", "xai"] },
     listsByCli: true,
     usageName: /^(grok|xai)/i,
