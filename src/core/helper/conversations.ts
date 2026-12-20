@@ -112,17 +112,22 @@ export async function bindHere(
     return { backend: "antigravity", accountId: account.id };
   }
   if (binding.backend === "jcode") {
+    // The provider the task asks for, else the one its named account row keeps:
+    // a Jcode account of another provider never serves this task.
+    const provider =
+      binding.provider ??
+      (binding.accountId ? vault?.get(binding.accountId)?.providerId : undefined);
     const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
       enabled &&
       vault?.backendIdOf(id) === "jcode" &&
       vault.connectedSync(id) !== false &&
       vault.cutOff(id)?.class !== "signed_out";
-    const here = vault?.list().filter(signedIn) ?? [];
+    const here = vault?.list(provider).filter(signedIn) ?? [];
     const account =
       here.find(({ id }) => id === binding.accountId && allowed(id)) ??
       here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
-    if (!account) throw new Error(noSignInHere(JCODE_PROVIDER_ID));
+    if (!account) throw new Error(noSignInHere(provider ?? JCODE_PROVIDER_ID));
     return { backend: "jcode", accountId: account.id };
   }
   const provider =

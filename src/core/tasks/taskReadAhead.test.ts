@@ -143,6 +143,31 @@ describe("reads ahead of the first mate's context", () => {
     }
   });
 
+  it("keep a first mate's seat report out of a task's last report, read ahead or alone", () => {
+    // A bug fix: the first mate's seat reports never count as a crewmate's last report, on either read.
+    const db = freshDatabase();
+    let clock = 1_000;
+    const tasks = new TaskService({ db, strict: true, now: () => clock });
+    const reportedAt = outsideCensus(() => {
+      seedTask(tasks, { id: "t0", title: "Work", status: "running", shape: { kind: "implement" } });
+      const at = clock;
+      tasks.turns.recordReport("t0", { text: "Crewmate report." });
+      clock += 5;
+      tasks.turns.noteReportRow("t0", { text: "Seat report.", actor: "firstmate" });
+      return at;
+    });
+    try {
+      expect(tasks.lastReportAt("t0")).toBe(reportedAt);
+      const shared = tasks.readProjection(() => {
+        tasks.readAheadTaskFacts(["t0"]);
+        return tasks.lastReportAt("t0");
+      });
+      expect(shared).toBe(reportedAt);
+    } finally {
+      db.close();
+    }
+  });
+
   it("give each link and reference list of one kind what that kind's own statement gives", () => {
     for (let c = 0; c < CASES; c += 1) {
       const { db, ids, ahead } = generatedRecord(SEED + c);

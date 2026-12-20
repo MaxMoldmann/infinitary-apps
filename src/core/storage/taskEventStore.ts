@@ -930,6 +930,7 @@ export class TaskEventStore {
   }
 
   /** `latestAt` of each of these tasks in one read; a task with none is absent. */
+  /** A report is a crewmate's unless the first mate wrote it, so its seat reports stay out, as `lastReports` leaves them out. */
   latestAtEach(taskIds: readonly string[], kind: TaskEventKind): Map<string, number> {
     const byTask = new Map<string, number>();
     if (taskIds.length === 0) return byTask;
@@ -940,6 +941,7 @@ export class TaskEventStore {
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT task_id, MAX(at) AS at FROM task_events
        WHERE task_id IN (SELECT value FROM json_each(?)) AND kind = ${literal}
+         AND NOT (kind = 'report' AND actor = 'firstmate')
        GROUP BY task_id`,
     ).all(JSON.stringify(taskIds)) as { task_id: string; at: number | null }[];
     for (const row of rows) if (row.at !== null) byTask.set(row.task_id, row.at);

@@ -1,7 +1,7 @@
 /**
- * Review finding on the Jcode serving change: Grok's ids come from the CLI
- * under every Jcode id the row signs in with (`grok-build` for the
- * subscription, `xai` for a pasted key), and no daemon starts for the read.
+ * Grok's ids come from the CLI under every Jcode id the row signs in with
+ * (`grok-build` for the subscription, `xai` for a pasted key), and no daemon
+ * starts for the read.
  */
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

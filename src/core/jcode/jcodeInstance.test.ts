@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
@@ -157,7 +157,7 @@ describe("one Jcode daemon per home", () => {
       const home = socketScratchDir("jcdu-env-");
       const daemon = await startJcodeInstance({ home, workingDir: home });
       const env = sdk.launches.at(-1)?.env ?? {};
-      expect(env.JCODE_HOME).toBeUndefined();
+      expect(env.JCODE_HOME).toBe(realpathSync(home));
       expect(env.JCODE_RUNTIME_DIR).toBeUndefined();
       expect(env.OPENAI_API_KEY).toBeUndefined();
       expect(env.ANTHROPIC_API_KEY).toBeUndefined();

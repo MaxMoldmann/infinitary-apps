@@ -2,6 +2,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "n
 import { join } from "node:path";
 import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { fencedAnswer } from "@shared/outsideData";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { type PlacedEventRecord, type PlacedSpec, workRequests } from "@shared/work";
 import { WORK_SAVE_ORDER } from "@shared/workUpdate";
 import { expect, it } from "vitest";
@@ -209,6 +210,30 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     await host?.close();
     accounts.close();
     await api.close();
+  }
+}, 120_000);
+
+it("binds no Jcode account of another provider when the task names one", async () => {
+  const root = scratchDir("infinitary-jcode-helper-provider-");
+  const accounts = await startComputerAccounts({
+    dataDir: root,
+    clock: false,
+    onAllowance: () => {},
+    claude: { available: () => false },
+    jcode: {
+      enabled: () => true,
+      binary: () => authCli(root),
+      setApiKey: async () => {},
+      listModels: async () => ["stub-1"],
+    },
+  });
+  try {
+    await accounts.vault.add(OPENROUTER_PROVIDER_ID, "api_key", PROMPT);
+    await expect(
+      bindHere({ backend: "jcode", provider: CLAUDE_PROVIDER_ID }, accounts),
+    ).rejects.toThrow(CLAUDE_PROVIDER_ID);
+  } finally {
+    accounts.close();
   }
 }, 120_000);
 

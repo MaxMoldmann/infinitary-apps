@@ -126,8 +126,9 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
 /**
  * Which backend serves a provider's accounts. `pi` is the default; `claude`,
  * `antigravity` and Cursor (through Grok Build, crew only) are the three
- * subscription exceptions to running through Pi, and `jcode` is the
- * OpenRouter API-key account path Jcode holds (docs/jcode-client.md,
+ * subscription exceptions to running through Pi, and `jcode` holds the
+ * OpenRouter API-key account and any Claude or Grok account signed in through
+ * Jcode, whose models and allowance Jcode serves (docs/jcode-client.md,
  * docs/principles.md). Pi, Claude and Jcode each have a Firstmate seat of
  * their own (`src/core/orchestrator/seat.ts`); Antigravity and Cursor run
  * crewmates only (docs/antigravity-client.md, docs/principles.md).
