@@ -453,7 +453,8 @@ export async function saveQueue(
   const commits = (await deps.git(["rev-list", "--reverse", `${base}..HEAD`])).trim();
   if (!commits) return { ok: false, message: "This copy has no commits of its own to save." };
   const files = (await deps.git(["diff", "--name-only", base, "HEAD"])).trim().split("\n").filter(Boolean);
-  const stamped = (await deps.git(["format-patch", "--no-signature", "--stdout", `${base}..HEAD`])).trimEnd();
+  // Only the newlines go: a hunk's blank context line ends the patch in a line holding one space.
+  const stamped = (await deps.git(["format-patch", "--no-signature", "--stdout", `${base}..HEAD`])).replace(/\n+$/, "");
   const patch = withoutEmptyCommits(withoutLockfileHunks(stamped));
   if (!patch.includes("diff --git "))
     return { ok: false, message: "This change only touches a lockfile, so there is nothing to carry: it is regenerated." };

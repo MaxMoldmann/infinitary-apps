@@ -136,6 +136,21 @@ describe("the local patch queue", () => {
     );
   });
 
+  it("keeps a blank context line at the end of a saved patch, so the item applies", async () => {
+    // A hunk that ends in a blank context line ends its patch in a line holding one space;
+    // trimming the output drops it and git refuses the patch as corrupt.
+    const { base, copy, remote, start } = copyWithOwnChange({ "doc.md": "alpha\nbeta\n\n" });
+    writeFileSync(join(copy, "doc.md"), "ALPHA\nbeta\n\n");
+    run(copy, "add", "doc.md");
+    run(copy, "commit", "--quiet", "-m", "shout the first line");
+    expect(await saved(copy, { name: "blank-context" })).toMatchObject({ ok: true });
+    const check = join(base, "check");
+    run(base, "clone", "--quiet", remote, check);
+    run(check, "checkout", "--quiet", start);
+    run(check, "am", "-3", "--quiet", join(copy, "local-patches/items/01-blank-context.patch"));
+    expect(readFileSync(join(check, "doc.md"), "utf8")).toBe("ALPHA\nbeta\n\n");
+  });
+
   it("applies the item on the newer upstream commit and runs its proving command", async () => {
     const { copy, advance } = copyWithOwnChange();
     await saved(copy, { prove: "test -f own.txt" });
