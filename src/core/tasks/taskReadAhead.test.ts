@@ -144,7 +144,6 @@ describe("reads ahead of the first mate's context", () => {
   });
 
   it("keep a first mate's seat report out of a task's last report, read ahead or alone", () => {
-    // A bug fix: the first mate's seat reports never count as a crewmate's last report, on either read.
     const db = freshDatabase();
     let clock = 1_000;
     const tasks = new TaskService({ db, strict: true, now: () => clock });
