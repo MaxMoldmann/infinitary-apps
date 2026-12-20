@@ -107,6 +107,26 @@ describe("one Jcode daemon per home", () => {
     expect(sdk.launches.at(-1)?.jcodeHome).toBe(home);
     await daemon.shutdown();
   });
+
+  it("leaves the person's Jcode home and provider keys out of the daemon's environment", async () => {
+    vi.stubEnv("JCODE_HOME", "/host/jcode");
+    vi.stubEnv("JCODE_RUNTIME_DIR", "/host/run");
+    vi.stubEnv("OPENAI_API_KEY", "host-openai");
+    vi.stubEnv("ANTHROPIC_API_KEY", "host-anthropic");
+    try {
+      const home = socketScratchDir("jcdu-env-");
+      const daemon = await startJcodeInstance({ home, workingDir: home });
+      const env = sdk.launches.at(-1)?.env ?? {};
+      expect(env.JCODE_HOME).toBeUndefined();
+      expect(env.JCODE_RUNTIME_DIR).toBeUndefined();
+      expect(env.OPENAI_API_KEY).toBeUndefined();
+      expect(env.ANTHROPIC_API_KEY).toBeUndefined();
+      expect(env.HOME).toBe(home);
+      await daemon.shutdown();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });
 
 describe("where the packaged runtime comes from", () => {

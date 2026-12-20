@@ -362,8 +362,17 @@ export function ownAllowance(
     if (jcodeRead) {
       const outcome = await jcodeRead;
       unread.set(accountId, outcome);
-      if (outcome.status === "ok")
-        sensed(accountId, outcome.windows, roomOf(outcome.windows).planLeft);
+      if (outcome.status === "ok") {
+        // The spending budget holds an OpenRouter account that has spent it, whatever
+        // credits Jcode still reports; its pass owns that hold (`budgetRows`), so this
+        // reading must not end it only for the pass to set it again.
+        const budgetHeld =
+          vault.cutOff(accountId)?.class === "no_headroom" &&
+          vault.list().find((account) => account.id === accountId)?.providerId ===
+            JCODE_OPENROUTER_QUOTA_ID;
+        if (budgetHeld) sensedRoom.set(accountId, roomOf(outcome.windows));
+        else sensed(accountId, outcome.windows, roomOf(outcome.windows).planLeft);
+      }
       return undefined;
     }
     const dir = claudeFolderOf(vault, accountId, claude.configDir);

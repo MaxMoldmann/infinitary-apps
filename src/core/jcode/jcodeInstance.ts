@@ -191,6 +191,20 @@ export function prepareJcodeHome(home: string): void {
 }
 
 /**
+ * Variables of the person's own shell that would point the private daemon at
+ * their Jcode home or serve a session from their provider keys. The SDK merges
+ * `options.env` after its own `JCODE_HOME`, so a host value would win.
+ */
+const HOST_LOGIN_VARIABLE =
+  /^(JCODE_(HOME|RUNTIME_DIR)|(OPENAI|ANTHROPIC|OPENROUTER|XAI|GROK|GEMINI|GOOGLE)_API_KEY|ANTHROPIC_AUTH_TOKEN|CLAUDE_CODE_OAUTH_TOKEN)$/;
+
+export function withoutHostLogins(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return Object.fromEntries(
+    Object.entries(env).filter(([name]) => !HOST_LOGIN_VARIABLE.test(name)),
+  );
+}
+
+/**
  * Wraps the shell Jcode's bash tool spawns. The daemon's environment is
  * fixed at launch, but one daemon now holds the seat and its crewmates:
  * before handing the call to `/bin/bash`, the wrapper sources the file
@@ -326,7 +340,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   const sdk = await loadJcodeSdk();
   prepareJcodeHome(options.home);
   const binary = jcodeBinary(sdk, options.env, options.binaryLocation);
-  const base = { ...hostEnv(), ...options.env };
+  const base = { ...withoutHostLogins(hostEnv()), ...options.env };
   const path = [join(options.home, "bin"), base.PATH]
     .filter((entry): entry is string => Boolean(entry))
     .join(delimiter);

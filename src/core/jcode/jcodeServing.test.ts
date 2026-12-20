@@ -236,6 +236,35 @@ describe("the allowance of a Jcode account, read through Jcode", () => {
     expect(rows[0]?.budget).toMatchObject({ usd: 10, period: "month" });
   });
 
+  it("keeps a failed Jcode read's status when the account also has a spending budget", async () => {
+    const { store, connect, sensor } = setup();
+    const account = await connect("openrouter");
+    const { allowance } = sensor();
+    const homeQuota = startHomeQuota({
+      standIns: {},
+      db: freshDatabase(),
+      own: { vault: store.vault, served: store.served, allowance },
+      auth: { catalogModels: () => [] } as never,
+      broadcast: () => {},
+    });
+    await homeQuota.setBudget(account.id, { usd: 10, period: "month" });
+    await homeQuota.quota.refresh("demand");
+    const row = (homeQuota.quota.latest()?.providers ?? []).find(
+      (entry) => entry.accountId === account.id,
+    );
+    expect(row).toMatchObject({ status: "unavailable", reason: "jcode_usage_failed" });
+  });
+
+  it("does not let Jcode's remaining credits end a spent spending budget's hold", async () => {
+    const { store, connect, sensor } = setup();
+    const account = await connect("openrouter", OPENROUTER_USAGE);
+    const resetsAt = Date.now() + 86_400_000;
+    store.vault.noteCutOff(account.id, { class: "no_headroom", resetsAt }, { leftPercent: 0 });
+    const { allowance, http } = sensor();
+    await allowance.sensor({ http })("test");
+    expect(store.vault.cutOff(account.id)?.class).toBe("no_headroom");
+  });
+
   it("says unavailable, never a zero, when Jcode's usage command could not run", async () => {
     const { connect, sensor } = setup();
     const account = await connect("anthropic-claude");
