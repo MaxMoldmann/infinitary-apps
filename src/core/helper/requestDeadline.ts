@@ -27,8 +27,10 @@ export async function withRequestDeadline<T>(
       ? // i18n-exempt: the crewmate's tool answer, served only to a model
         `This computer stopped before ${HOME.the} answered`
       : controller.signal.aborted
-        ? `The request waited ${days} days for ${HOME.the}`
-        : `The conversation stopped waiting for ${HOME.the}`;
+        ? // i18n-exempt: the crewmate's tool answer, served only to a model
+          `The request waited ${days} days for ${HOME.the}`
+        : // i18n-exempt: the crewmate's tool answer, served only to a model
+          `The conversation stopped waiting for ${HOME.the}`;
     const sent =
       (error instanceof WorkRequestAbortedError || error instanceof HomeLinkStoppedError) &&
       error.everSent;
