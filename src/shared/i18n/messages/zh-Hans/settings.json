@@ -1145,6 +1145,7 @@
   "settingsIntegrationsThroughCli": "通过 GitHub CLI",
   "settingsIntegrationsTitle": "集成",
   "settingsIntegrationsUnreachable": "无法连接到它",
+  "settingsJcodeNoWindows": "Jcode 没有报告此账户的用量窗口，因此 Infinitary 不会测量它。",
   "settingsKeepHomeFailed": "大副没能保留其中一个。请再试一次。",
   "settingsKeepHomeHere": "保留这个",
   "settingsKeepHomeLabel": "两个大副",

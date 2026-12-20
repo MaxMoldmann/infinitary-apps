@@ -36,6 +36,7 @@ import type { AppDatabase } from "../storage/db";
 import { UsageStore } from "../storage/usageStore";
 import { type AllowanceAt, allowanceOfComputers } from "./allowanceAt";
 import { type QuotaCatalogModel, quotaEntryForPiProvider } from "./auth";
+import { JCODE_OPENROUTER_QUOTA_ID } from "./auth";
 import { type BudgetAccount, type BudgetCopy, budgetRow } from "./budgetRows";
 import {
   buildModelsCatalog,
@@ -274,6 +275,32 @@ export function startHomeQuota(options: {
     }
     return rows;
   };
+  // An OpenRouter account in a Jcode home has its row from `jcode usage --json`
+  // (Credits and Key limit); its spending budget stays beside that reading, as
+  // one more window of the same row, never a second row (docs/quota.md,
+  // "Read through Jcode"). Budgets are read once per pass: every row of a
+  // pass carries the same `now`.
+  let budgetPass: { now: number; rows: Map<string, QuotaProviderView> } | undefined;
+  const budgetsAt = (now: number) => {
+    if (budgetPass?.now !== now) budgetPass = { now, rows: budgetRows(now) };
+    return budgetPass.rows;
+  };
+  const readThroughJcode = (accountId: string | undefined, providerId: string): boolean =>
+    accountId !== undefined &&
+    providerId === JCODE_OPENROUTER_QUOTA_ID &&
+    vault.backendIdOf(accountId) === "jcode";
+  const withBudget = (view: QuotaProviderView, now: number): QuotaProviderView => {
+    if (!readThroughJcode(view.accountId, view.provider)) return view;
+    const budget = view.accountId ? budgetsAt(now).get(view.accountId) : undefined;
+    if (!budget) return view;
+    return {
+      ...view,
+      status: "ok",
+      windows: [...view.windows, ...budget.windows],
+      measuredAt: budget.measuredAt ?? view.measuredAt ?? now,
+      ...(budget.budget ? { budget: budget.budget } : {}),
+    };
+  };
   // A pay-per-use account's models join the catalog only while its
   // allowance is read - a custom connection's reader, or a budget - and
   // otherwise stay models no allowance is read for (docs/routing.md).
@@ -350,11 +377,11 @@ export function startHomeQuota(options: {
         // A session's refusal is a zero window until its reset, even on a
         // sensed row: the vendor said no, and the sensor lags behind it.
         refusalEnded: endRefusedReadings,
-        overlay: words.overlay,
+        overlay: (view, at) => withBudget(words.overlay(view, at), at),
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
         pushed: (now) => {
-          const budgets = budgetRows(now);
+          const budgets = budgetsAt(now);
           return [
             ...vault
               .list()
@@ -404,7 +431,11 @@ export function startHomeQuota(options: {
               (accountId) => pushedQuota.windowsFor(accountId),
               now,
             ),
-            ...[...budgets.values()].filter((row) => row.provider !== BEDROCK_PROVIDER_ID),
+            ...[...budgets.values()].filter(
+              (row) =>
+                row.provider !== BEDROCK_PROVIDER_ID &&
+                !readThroughJcode(row.accountId, row.provider),
+            ),
           ];
         },
       });

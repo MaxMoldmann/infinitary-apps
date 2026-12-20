@@ -71,6 +71,7 @@ OpenRouter 會要求輸入 API 金鑰，而不是開啟瀏覽器：貼上你 Ope
 Claude 和 Grok 也提供 Jcode：按下其中任何一個，會詢問如何連線，在上面的登入旁邊顯示 **使用 Jcode 登入** 和 **透過 Jcode 使用 API 金鑰**。
 Jcode 帳號把登入保存在自己的資料夾裡，Infinitary 絕不會帶入其他程式保存的登入。
 你之前的 Claude 和 Grok 帳號維持原樣，Jcode 選項只在這台電腦上提供。
+以 Jcode 登入的 Claude 或 Grok 帳戶會列出 Jcode 提供給它的模型。Infinitary 也透過 Jcode 讀取 Claude 帳戶的用量視窗，以及 OpenRouter 金鑰的額度與金鑰上限；Grok 帳戶顯示為未測量，因為 Jcode 沒有為它回報視窗。
 
 同一個供應商可以加入不只一個帳號。
 這時它的按鈕會顯示像是 **再加入一個 Codex 帳號** 這樣的字。

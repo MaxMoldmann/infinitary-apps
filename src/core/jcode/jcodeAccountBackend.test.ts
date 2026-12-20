@@ -36,10 +36,12 @@ import {
   JCODE_PROVIDER_ID,
   JcodeAccountBackend,
   jcodeCatalogReader,
+  jcodeCliModelIds,
   jcodeHealthFromAuthStatus,
-  jcodeOpenRouterModelIds,
+  jcodeModelIds,
 } from "./jcodeAccountBackend";
 import { jcodeSocketHome } from "./jcodeInstance";
+import { type JcodeProviderRow, jcodeRowFor } from "./jcodeProviders";
 
 const fsProbe = vi.hoisted(() => ({ credentialReads: 0 }));
 const credentialNames = new Set([
@@ -524,12 +526,58 @@ describe("Jcode provider row and account-only routing", () => {
       { model: "claude-opus-5", provider: "OpenRouter" },
       { model: "not-in-list", provider: "OpenRouter", api_method: "openrouter" },
     ];
-    expect(jcodeOpenRouterModelIds(models, routes)).toEqual([
+    expect(jcodeModelIds(models, routes, jcodeRowFor("openrouter") as JcodeProviderRow)).toEqual([
       "anthropic/claude-sonnet-4",
       "claude-opus-5-5",
       "vendor/unplaceable-id",
       "claude-opus-5",
     ]);
+  });
+
+  // Routes as the pinned runtime's getRuntimeInfo answered for a signed-in Claude login:
+  // the OAuth route names its login (`claude-oauth@claude-1`) and bracket ids stay opaque.
+  it("serves a Claude account the ids on its OAuth and key routes, never OpenAI's or OpenRouter's", () => {
+    const models = [
+      "claude-opus-5-5",
+      "claude-opus-4-6[1m]",
+      "gpt-5.6",
+      "gpt-5.6-pro[web]",
+      "anthropic/claude-sonnet-4",
+    ];
+    const routes = [
+      { model: "claude-opus-5-5", provider: "Anthropic", api_method: "claude-oauth@claude-1" },
+      { model: "claude-opus-4-6[1m]", provider: "Anthropic", api_method: "claude-oauth@claude-1" },
+      { model: "claude-opus-5-5", provider: "Anthropic", api_method: "claude-api" },
+      { model: "gpt-5.6", provider: "OpenAI", api_method: "openai-oauth" },
+      { model: "gpt-5.6-pro[web]", provider: "OpenAI", api_method: "chatgpt-web" },
+      { model: "anthropic/claude-sonnet-4", provider: "Anthropic", api_method: "openrouter" },
+    ];
+    expect(jcodeModelIds(models, routes, jcodeRowFor("anthropic-claude") as JcodeProviderRow)).toEqual([
+      "claude-opus-5-5",
+      "claude-opus-4-6[1m]",
+    ]);
+    expect(jcodeModelIds(models, routes, jcodeRowFor("xai") as JcodeProviderRow)).toEqual([]);
+  });
+
+  // `jcode model list --provider grok-build --json` as the pinned runtime printed it.
+  it("reads Grok's ids from the CLI's routes when the daemon lists none of them", () => {
+    const stdout = JSON.stringify({
+      provider: "Grok Build",
+      selected_model: "grok-4.6",
+      models: ["grok-4.6", "grok-4.5", "grok-code-fast-1"],
+      routes: [
+        { provider: "Grok Build", model: "grok-4.6", method: "grok-build-acp", available: true },
+        { provider: "Grok Build", model: "grok-4.5", method: "grok-build-acp", available: true },
+        {
+          provider: "Grok Build",
+          model: "grok-code-fast-1",
+          method: "grok-build-acp",
+          available: false,
+        },
+      ],
+    });
+    expect(jcodeCliModelIds(stdout)).toEqual(["grok-4.6", "grok-4.5"]);
+    expect(jcodeCliModelIds("not json")).toEqual([]);
   });
 
   it("uses a short per-user symlink when a home would push Jcode's socket past the limit", () => {

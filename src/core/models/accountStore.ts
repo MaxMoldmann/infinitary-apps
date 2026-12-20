@@ -9,6 +9,7 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
+import type { ProviderOutcome } from "../quota/outcome";
 import { type JcodeAccountBackend, jcodeCatalogReader } from "../jcode/jcodeAccountBackend";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
@@ -34,10 +35,19 @@ import {
  * the account's own list behind the safety rail, judged where the models
  * the captain kept are (`rail`). When each list is read stays the caller's.
  */
-/** A reader of another client's login skips an account that lives in a Jcode home. */
-function ownedByJcode(vault: AccountVault, reader: CatalogReader): CatalogReader {
+/**
+ * A provider's list is read by the harness its account lives in: an account in
+ * a Jcode home is read through Jcode, never through another client's login.
+ */
+function byBackend(
+  vault: AccountVault,
+  own: CatalogReader,
+  jcode: CatalogReader | undefined,
+): CatalogReader {
   return async (account) =>
-    vault.backendIdOf(account.accountId) === "jcode" ? { status: "skipped" } : reader(account);
+    vault.backendIdOf(account.accountId) === "jcode"
+      ? (jcode?.(account) ?? { status: "skipped" })
+      : own(account);
 }
 
 export type AccountStoreOptions = Omit<
@@ -114,6 +124,12 @@ export type AccountStore = {
    * account's list. Never rejects; nothing waits on it.
    */
   readAccount: (accountId: string) => Promise<void>;
+  /**
+   * An account in a Jcode home reads its allowance through its own Jcode
+   * (`docs/quota.md`, "Read through Jcode"); absent where no Jcode backend
+   * is admitted, and `undefined` for an account that does not live in one.
+   */
+  jcodeUsage?: (accountId: string, now: number) => Promise<ProviderOutcome> | undefined;
   /**
    * One account's read on the person's Check for new models, answering how
    * it ended (docs/model-lists.md, "Checking one account now"): the read
@@ -198,9 +214,15 @@ export function createAccountStore(
     return value ? { url: value } : {};
   };
   const resolveAuth = (id: string) => vault.resolveForQuota(id);
+  const homeOfJcode = (accountId: string): string | undefined => {
+    if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+    const binding = vault.binding(accountId);
+    return binding.via === "jcode-home" ? binding.home : undefined;
+  };
+  const jcodeReader = jcode ? jcodeCatalogReader(jcode, homeOfJcode) : undefined;
   served = new ServedModels({
     readers: {
-      [CLAUDE_PROVIDER_ID]: ownedByJcode(
+      [CLAUDE_PROVIDER_ID]: byBackend(
         vault,
         claudeListReader({
           configDir: ({ accountId }) => {
@@ -209,6 +231,7 @@ export function createAccountStore(
           },
           ...claudeList,
         }),
+        jcodeReader,
       ),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
       "openai-codex": codexListReader({
@@ -217,19 +240,12 @@ export function createAccountStore(
         offline,
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
-      xai: ownedByJcode(
+      xai: byBackend(
         vault,
         grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+        jcodeReader,
       ),
-      ...(jcode
-        ? {
-            openrouter: jcodeCatalogReader(jcode, (accountId) => {
-              if (vault.backendIdOf(accountId) !== "jcode") return undefined;
-              const binding = vault.binding(accountId);
-              return binding.via === "jcode-home" ? binding.home : undefined;
-            }),
-          }
-        : {}),
+      ...(jcodeReader ? { openrouter: jcodeReader } : {}),
     },
     accounts: () =>
       vault
@@ -270,7 +286,10 @@ export function createAccountStore(
     for (const account of enabled) if (isPiAccount(account.id)) piTried.set(account.id, now());
     const clients = passOptions?.clientLists
       ? enabled
-          .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
+          .filter(
+            (account) =>
+              account.providerId === CLAUDE_PROVIDER_ID && vault.backendIdOf(account.id) !== "jcode",
+          )
           .map((account) => ownLists.refresh(account.id))
       : [];
     const jcodeLists = enabled
@@ -353,5 +372,14 @@ export function createAccountStore(
     readAccount: (accountId) => readAccount(accountId).then(() => undefined),
     checkAccount,
     readStale,
+    ...(jcode
+      ? {
+          jcodeUsage: (accountId: string, now: number) => {
+            const home = homeOfJcode(accountId);
+            const providerId = vault.get(accountId)?.providerId;
+            return home && providerId ? jcode.usageOf(home, providerId, now) : undefined;
+          },
+        }
+      : {}),
   };
 }

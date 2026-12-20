@@ -218,14 +218,26 @@ The first mate offers, once per account, to have a crewmate write an account's a
   Neither saves anything: only Run it and save in the sheet, or Save and command approval in Edit, sets the reader, as for a command the person typed.
   The first mate's `show-settings` opens the same sheet or Edit dialog with the item alone.
 
-## OpenRouter served by Jcode
+## Read through Jcode
 
-A Claude or Grok account signed in through Jcode is read by no quota or model reader of the Claude client or Pi: both skip an account that lives in a Jcode home, and its usage windows are the serving part of the Jcode plan.
+An account that lives in a Jcode home (Claude, Grok or OpenRouter, `docs/jcode-client.md`) is read by its own Jcode and by no other reader: the Claude client's folder, the Keychain and Pi skip it, and a failed read never falls through to them.
+The sensor runs `jcode usage --json` in the account's home on its usual schedule (`JcodeAccountBackend.usageOf`; `jcodeUsageOutcome` in `src/core/jcode/jcodeUsage.ts`) and reads the provider report whose `provider_name` is the row's.
+The app keeps no copy of a key: the command runs where Jcode keeps the login.
 
-OpenRouter accounts run by Jcode (`docs/jcode-client.md`) have no allowance reader, as OpenRouter never had one: no quota snapshot row is read for them, and the row says so.
-Health is not an allowance: `jcode auth status --json` answers only whether the pasted key is available, needs signing in again, is not configured, or could not be read, and that answer is credential health (`AccountBackend.health`), never a meter.
-Burn comes from the turn's `token_usage` events added onto its `turn_end` usage, so a spending budget counts those replies exactly as it counts a Pi-run OpenRouter account's (`docs/budgetProviders.ts` in `src/shared/budgetProviders.ts`).
-A spent budget holds the account as it holds any OpenRouter account, and routing weighs the budget reading on those models while every enabled OpenRouter account on the home has one.
+- **Claude.**
+  The `5-hour window` and `7-day window` limits are the session and weekly windows, with Jcode's `resets_at`; each window's left is 100 less its `usage_percent`.
+  Any other limit keeps its own name and bounds the whole account.
+- **OpenRouter.**
+  The `Credits` and `Key limit` limits are windows with no reset time, and the report's dollar lines (Balance, Today, This week, This month, Key limit) become the row's detail.
+  The account keeps its spending budget: the budget's window rides the same row beside Jcode's two, and the account's budget still holds it when spent (`A spending budget`).
+  No app-side OpenRouter usage reader exists.
+- **Grok.**
+  Jcode reports no windows for a Grok Build sign-in, so the row is not measured, with the reason in words, never a zero.
+
+A report with no limits is not measured; a report with an `error`, an answer that is not the report, or a command that could not run is unavailable (`jcode_usage_error`, `jcode_usage_unreadable`, `jcode_usage_failed`); a missing runtime is `no_client`.
+Typed cut-offs are unchanged: a reading that leaves nothing in a bounding window holds the account as every measured window does, a refused turn holds it by its type, and Jcode renews its own login, so the app renews none.
+Health is not an allowance: `jcode auth status --json` answers credential health (`AccountBackend.health`), never a meter.
+Burn from an OpenRouter account's turns still counts toward its spending budget (`takesBudget` in `src/shared/budgetProviders.ts`).
 An unpackaged checkout without the Jcode dev switch reads OpenRouter allowances through Pi as before.
 
 ## A spending budget

@@ -774,6 +774,7 @@ An export this build writes carries the cause on the task's gate, which an older
 
 A Claude or Grok account signed in through Jcode records `backend: "jcode"` on its registry row and keeps its login in its own 0700 home at `accounts/<provider>/<id>/`; accounts recorded before it have no `backend` field (or `claude` or `pi`) and are untouched.
 An older build that does not know the field reads a Jcode Claude row as a Claude client account with no folder, so the row reads as signed out and nothing of it is read or removed; the Jcode home stays on disk.
+The models and allowance of a Jcode Claude, Grok or OpenRouter account are read live through Jcode and saved nowhere new: the served list is in memory and a reading is the quota snapshot's usual row, so no field, setting row or migration is added.
 
 ## Jcode OpenRouter accounts
 

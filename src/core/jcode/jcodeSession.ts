@@ -40,7 +40,12 @@ import {
   removeJcodeSessionEnv,
   writeJcodeSessionEnv,
 } from "./jcodeInstance";
-import { jcodePrefixFor, jcodeRowFor } from "./jcodeProviders";
+import {
+  jcodeAllOutputCaps,
+  jcodeOutputCapEnv,
+  jcodePrefixFor,
+  jcodeRowFor,
+} from "./jcodeProviders";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
 import {
   JCODE_CODING_TOOLS,
@@ -48,6 +53,12 @@ import {
   JCODE_WINDOWS_CODING_TOOLS,
   jcodeToolsOf,
 } from "./jcodeTools";
+
+/** A routed provider's own dial, or every dial when the model names no Jcode provider. */
+function outputCaps(provider: string | undefined, tokens: number): Record<string, string> {
+  const row = provider ? jcodeRowFor(provider) : undefined;
+  return row ? jcodeOutputCapEnv(row, tokens) : jcodeAllOutputCaps(tokens);
+}
 
 /**
  * The Jcode backend's factory and session: task 1 of the plan the captain
@@ -470,8 +481,11 @@ export class JcodeSession implements ModelSession {
         // spec's `maxOutputTokens`. It reads it for every compatible route,
         // as the contract's stub provider measured. The daemon is shared
         // with the seat's crewmates and fixes the cap at launch, so a
-        // crewmate opening the home first passes the seat's default.
-        JCODE_OPENROUTER_MAX_TOKENS: String(
+        // crewmate opening the home first passes the seat's default. Each
+        // provider has its own dial (`outputCapEnv`); Grok Build has none, so
+        // its requests keep Jcode's own cap.
+        ...outputCaps(
+          this.spec.model?.provider,
           this.spec.bounds?.request?.maxOutputTokens ?? FIRSTMATE_MAX_OUTPUT_TOKENS,
         ),
         // Jcode extracts memories by calling the model again when a
