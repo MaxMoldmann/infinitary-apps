@@ -67,7 +67,7 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 export type ComputerAccounts = {
   vault: AccountVault;
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
-  /** This computer's own Jcode sessions, in a packaged build or a checkout with its dev switch. */
+  /** This computer's own Jcode sessions, present only in a checkout with its dev switch. */
   jcodeSessions?: SessionFactory;
   /** Whether the Jcode backend owns this provider on this computer. */
   jcodeOwns?: (providerId: string) => boolean;
