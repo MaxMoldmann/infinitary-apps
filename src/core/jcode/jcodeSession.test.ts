@@ -1,7 +1,11 @@
 import { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { JcodeClient as SdkJcodeClient, type ApiEvent, type JcodeClient } from "@1jehuang/jcode-sdk";
+import {
+  type ApiEvent,
+  type JcodeClient,
+  JcodeClient as SdkJcodeClient,
+} from "@1jehuang/jcode-sdk";
 import { placedEventSchema } from "@shared/work";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
@@ -73,6 +77,15 @@ type FakeTools = { enabled?: string[]; custom?: FakeCustomTool[] };
  * acknowledged with `ok`, and the frames the client writes are kept, so a test
  * can see the `tool_result` the SDK sends.
  */
+/** The SDK keeps its tool callbacks private; the fake reaches them to play the daemon's side. */
+type CallbacksOf = {
+  abort(sessionId: string): void;
+  dispatch(sessionId: string, callId: string, name: string, input: unknown): void;
+};
+function callbacksOf(client: SdkJcodeClient): CallbacksOf {
+  return (client as unknown as { toolCallbacks: CallbacksOf }).toolCallbacks;
+}
+
 class AckingTransport {
   readonly written: { id: number; req?: string; call_id?: string }[] = [];
   private listener: ((chunk: string) => void) | undefined;
@@ -88,7 +101,9 @@ class AckingTransport {
       if (!line.trim()) continue;
       const frame = JSON.parse(line) as { id: number; req?: string; call_id?: string };
       this.written.push(frame);
-      queueMicrotask(() => this.listener?.(`${JSON.stringify({ reply_to: frame.id, ev: "ok" })}\n`));
+      queueMicrotask(() =>
+        this.listener?.(`${JSON.stringify({ reply_to: frame.id, ev: "ok" })}\n`),
+      );
     }
   }
 
@@ -100,9 +115,15 @@ class FakeJcodeClient extends EventEmitter {
   readonly created: { systemPrompt?: string; tools?: FakeTools }[] = [];
   /** The SDK's own client, which dispatches the app's tool callbacks and aborts them on cancel. */
   readonly transport = new AckingTransport();
-  readonly sdk = Object.assign(new SdkJcodeClient(this.transport, 0, undefined, "jcode-fake"), {
-    capabilities: ["session_tools"],
-  });
+  readonly sdk = Object.assign(
+    Reflect.construct(SdkJcodeClient, [
+      this.transport,
+      0,
+      undefined,
+      "jcode-fake",
+    ]) as SdkJcodeClient,
+    { capabilities: ["session_tools"] },
+  );
   private nextId = 0;
 
   private readonly stream: { closed: boolean; queue: ApiEvent[]; wake: (() => void)[] } = {
@@ -192,7 +213,7 @@ class FakeJcodeClient extends EventEmitter {
   /** The SDK's cancel, minus its request: the abort of the callbacks still running is the SDK's own. */
   async cancel(sessionId: string): Promise<void> {
     this.cancels += 1;
-    this.sdk["toolCallbacks"].abort(sessionId);
+    callbacksOf(this.sdk).abort(sessionId);
   }
 
   async close(): Promise<void> {}
@@ -842,7 +863,7 @@ describe("the first mate seat on Jcode", () => {
       const oldPath = join(sessionsDir, "jcode-fake-1.jsonl");
       writeFileSync(
         oldPath,
-        [
+        `${[
           JSON.stringify({
             type: "session",
             version: 3,
@@ -863,7 +884,7 @@ describe("the first mate seat on Jcode", () => {
             parentId: null,
             timestamp: "2026-12-16T00:00:00.000Z",
           }),
-        ].join("\n") + "\n",
+        ].join("\n")}\n`,
       );
       const session = await factory(true).open(spec);
       expect(session.sessionId).toBe("jcode-fake-1");
@@ -1134,7 +1155,7 @@ describe("a safe stop and the call it lets finish", () => {
         call_id: "call_stop_1",
         name: "look_up",
       } as ApiEvent);
-      client.sdk["toolCallbacks"].dispatch(session.sessionId, "call_stop_1", "look_up", {});
+      callbacksOf(client.sdk).dispatch(session.sessionId, "call_stop_1", "look_up", {});
       await started;
       const waits: string[][] = [];
       const stopping = session.stopSafely?.({
