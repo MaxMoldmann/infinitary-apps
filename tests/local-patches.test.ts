@@ -14,7 +14,7 @@ import {
   statusQueue,
   updateQueue,
 } from "../scripts/local-patches.ts";
-import { queueDigest, readQueue, readQueueState } from "../src/core/update/localPatches";
+import { queueDigest, queueDir, readQueue, readQueueState } from "../src/core/update/localPatches";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-20's approved plan (the captain's "Both now"): a copy run from source
@@ -336,5 +336,45 @@ describe("the local patch queue", () => {
     });
     expect(readFileSync(join(copy, "README.md"), "utf8")).toContain("five");
     expect(run(copy, "rev-parse", "HEAD~1")).toBe(target);
+  });
+  it("goes back when a resumed update cannot read upstream's log, rather than carrying nothing", async () => {
+    const { copy, advance } = copyWithOwnChange({
+      "package.json": '{\n  "name": "x",\n  "mine": true\n}\n',
+    });
+    await saved(copy);
+    const control = tool(copy);
+    advance({ "package.json": '{\n  "name": "x",\n  "theirs": true\n}\n' }, "upstream package");
+    expect(await updateQueue(control.deps)).toMatchObject({ ok: false, reason: "conflict" });
+    writeFileSync(
+      join(copy, "package.json"),
+      '{\n  "name": "x",\n  "mine": true,\n  "theirs": true\n}\n',
+    );
+    run(copy, "add", "package.json");
+    // The recorded upstream commit is gone, so the rest of the update cannot read its log.
+    const stopped = readQueueState(copy);
+    if (!stopped?.saved) throw new Error("the stopped update recorded no saved state");
+    writeFileSync(
+      join(queueDir(copy), "state.json"),
+      `${JSON.stringify({ ...stopped, saved: { ...stopped.saved, upstream: "0".repeat(40) } }, null, 2)}\n`,
+    );
+    const answer = await continueQueue(control.deps);
+    expect(answer).toMatchObject({ ok: false, reason: "move" });
+    expect(answer).toMatchObject({
+      message: expect.stringContaining("could not read the upstream commits"),
+    });
+    expect(run(copy, "rev-parse", "HEAD")).toBe(stopped.saved.head);
+  });
+
+  it("says in the status that upstream's log cannot be read, instead of failing", async () => {
+    const { copy } = copyWithOwnChange({ "own.txt": "mine\n" });
+    await saved(copy, { name: "own-runner" });
+    const state = readQueueState(copy);
+    if (!state?.good) throw new Error("the save recorded no good state");
+    writeFileSync(
+      join(queueDir(copy), "state.json"),
+      `${JSON.stringify({ ...state, good: { ...state.good, upstream: "0".repeat(40) } }, null, 2)}\n`,
+    );
+    const status = await statusQueue(tool(copy).deps);
+    expect(status.lines.join("\n")).toContain("Upstream's commits could not be read");
   });
 });
