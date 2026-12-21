@@ -166,6 +166,10 @@ export const SEAT_COMMANDS = [
     move: "move_task",
     settle: { tool: "settle_task", shows: ["why"], showsWhenNeeded: ["closing_sentence"] },
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
+    // The seat's own timeline writers take a task and text, not the crew's plan or summary,
+    // so their verbs are named apart from the crew's `progress` and `report`.
+    "note-progress": "note_progress",
+    "report-row": "report",
   }),
   seatCommand(KNOWLEDGE_AXI_COMMAND, {
     search: "knowledge",
