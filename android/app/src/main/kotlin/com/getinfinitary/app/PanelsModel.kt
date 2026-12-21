@@ -46,12 +46,14 @@ import kotlinx.serialization.json.JsonPrimitive
 sealed class PanelStatusPress {
     data object Retry : PanelStatusPress()
     data object Update : PanelStatusPress()
+    data object Allow : PanelStatusPress()
     data object AskFirstmate : PanelStatusPress()
     data class AskAgain(val integration: String, val action: String) : PanelStatusPress()
 
     fun key(panel: String): String = when (this) {
         Retry -> "$panel/retry"
         Update -> "$panel/update"
+        Allow -> "$panel/allow"
         AskFirstmate -> "$panel/ask-firstmate"
         is AskAgain -> "$panel/ask-again/$integration/$action"
     }
@@ -104,8 +106,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
 
     /** Where a panel's pointing goes: Home's message box, Settings, a task's record, a card on Home. */
     var onDraft: (String) -> Unit = {}
-    /** Opens Settings at a section the phone has, answering whether it did. */
-    var onSettings: (String) -> Boolean = { false }
+    /** Opens Settings at a section the phone has, and the rule or project its item names, answering whether it did. */
+    var onSettings: (section: String, item: String?) -> Boolean = { _, _ -> false }
     var onTask: (String) -> Unit = {}
 
     // State, so a card on Home drawn before the panels were read finds its panel and page once they are.
@@ -309,7 +311,7 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
             val text = payload["text"].text
             if (text.isNullOrEmpty()) false else { onDraft(text); true }
         }
-        "settings" -> payload["section"].text?.let(onSettings) ?: false
+        "settings" -> payload["section"].text?.let { onSettings(it, payload["item"].text) } ?: false
         "task", "record" -> {
             val id = payload["taskId"].text
             val board = session.taskBoard.value
@@ -397,6 +399,8 @@ class PanelsModel(private val session: PhoneSession, context: Context) {
                 when (press) {
                     PanelStatusPress.Retry -> ask(PhonePanelRequest.`pluginsRetry`, listOf(id))
                     PanelStatusPress.Update -> ask(PhonePanelRequest.`pluginsUpdate`, listOf(id))
+                    // A project panel's newer version asks for more: the computer puts up its add card.
+                    PanelStatusPress.Allow -> ask(PhonePanelRequest.`pluginsAllow`, listOf(id))
                     PanelStatusPress.AskFirstmate -> ask(PhonePanelRequest.`pluginsAskFirstmate`, listOf(id))
                     is PanelStatusPress.AskAgain ->
                         ask(PhonePanelRequest.`pluginsAskAgain`, listOf(id, JsonPrimitive(press.integration), JsonPrimitive(press.action)))

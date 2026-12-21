@@ -165,6 +165,14 @@ export type OutgoingHost = {
    * Written at the stop, before the record's last files cross.
    */
   leaveBehind?: (deviceId: string, leave: MoveLeave) => void;
+  /**
+   * Seals each code-host sign-in Secrets keep into its file for this
+   * computer's work and forgets its entry (`ForgeSignIns.sealForLeaving`),
+   * at the stop and before the Secrets are sealed for the move, so the
+   * record carries no entry for them. Absent where this computer has no
+   * native store to keep the sealing key; never rejects.
+   */
+  sealSignIns?: () => Promise<void>;
   /** The started tasks on this computer, each read against moving to `to`. */
   localTasks: (to: string, signal?: AbortSignal) => Promise<LocalTask[]>;
   moveTask: (taskId: string, to: string) => Promise<{ ok: boolean; text: string }>;
@@ -538,6 +546,7 @@ export class OutgoingHomeMove {
       ...(stay ? { stay } : {}),
       left: facts.leftBytes ?? 0,
       ...(canGiveAddress ? { canGiveAddress: true } : {}),
+      ...(facts.canStartAtLogin ? { canStartAtLogin: true } : {}),
       ...(addressCheck ? { addressCheck } : {}),
       ...(signIns.missing ? { missing: signIns.missing } : {}),
     };
@@ -640,6 +649,7 @@ export class OutgoingHomeMove {
     deviceId: string,
     leave: MoveLeave = KEEP_BOTH,
     address?: string,
+    startAtLogin?: boolean,
   ): Promise<{ ok: boolean; text: string }> {
     if (this.running || this.starting) return { ok: false, text: HOME_MOVE_WORDS.alreadyMoving };
     const signal = this.host.remoteAccessSignal?.();
@@ -704,6 +714,7 @@ export class OutgoingHomeMove {
       frozen: false,
       ...(resumes ? { resumes } : {}),
       ...(address ? { givenAddress: address } : {}),
+      ...(startAtLogin === undefined ? {} : { startAtLogin }),
       ...(resumes && left > 0 ? { reuse: true } : {}),
       ...(secrets ? { secrets } : {}),
     };
@@ -882,6 +893,7 @@ export class OutgoingHomeMove {
       const ownName = await this.host.ownName();
       movedHome = this.host.addMovedHome(ownName, running.to);
       this.host.leaveBehind?.(movedHome.deviceId, running.leave);
+      await this.host.sealSignIns?.().catch(() => {});
       if (typeof running.secrets === "object")
         running.secrets.sealed = await (
           this.host.moveSecrets?.seal(
@@ -898,6 +910,7 @@ export class OutgoingHomeMove {
         projects,
         from: { userData: this.host.userData, homeDir: this.host.homeDir },
         name: (await this.host.ownName()).slice(0, 160),
+        ...(running.startAtLogin === undefined ? {} : { startAtLogin: running.startAtLogin }),
         ...(running.givenAddress
           ? { checkedAddress: { at: running.givenAddress, by: movedHome.deviceId } }
           : {}),

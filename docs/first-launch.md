@@ -50,7 +50,7 @@ When the gate is up only because the custom connection the first mate was chosen
 That happens after an upgrade whose check profile is new, which makes every saved check an earlier version's (`docs/custom-api.md`, "Protocol and storage profile").
 The core says so as `freshCheck` on `inf:app:first-run`: the enabled connection holding the first mate's chosen model, and its models whose saved check no longer counts.
 The caption names the connection ("Check Operator gateway again to begin"), then one sentence on the models the check covers and that checking may use billable tokens, then a primary **Check again**.
-The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input reads "check your connection first" (`GATED_CHECK_PLACEHOLDER`).
+The words live in `src/renderer/src/app/firstRunGateWords.ts`, and the input reads "check your connection first" (`shellPromptCheckConnection`).
 **Check again** runs the check right there (`inf:accounts:custom:recheck`); a failure takes the sentence's place above the button, and a passing check closes the gate without a restart.
 A short window keeps that sentence, since it says what the check may cost before it is pressed, and the band scrolls.
 The provider chips stay below it for a person who would rather connect a subscription, and a Mac that controls another's first mate runs the same check there.
@@ -121,7 +121,7 @@ The first-run steps themselves (the gate shown, the first sign-in, the first tur
 The captain's approved plan on INF-9573 (2026-12-05) replaces the five-page “How we work” welcome card for new profiles with an empty-stage greeting, so a new person's first card is the answer to their own ask rather than arriving behind a welcome card.
 On an eligible new profile, the host commits no How we work card: when a usable model closes the gate, `FirstRunService` records `welcomeState: "consumed"`, `welcomedAt`, and `greetingState: "stage"` (`src/shared/firstRun.ts`).
 
-While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), and on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`):
+While the gate is closed, `greetingState` is `"stage"`, no captain message has been accepted (`firstTurnAt === null`), and no card is up (`showsStageGreeting`), the empty stage shows the greeting in the gate caption's place under the first mate (`StageGreeting`, `src/renderer/src/app/StageGreeting.tsx`), on iPhone and iPad on the empty Home stage (`PhoneStageGreeting`, `ios/Infinitary/InfinitaryApp/PhoneStageGreeting.swift`), and on Android on the empty Home stage (`StageGreeting`, `android/app/src/main/kotlin/com/getinfinitary/app/StageGreeting.kt`):
 
 - Heading: “What should we work on first?”
 - Line: “Tell me in the message box.”
@@ -178,7 +178,7 @@ Reconciliation never overwrites authored changes.
 Obsolete typed welcome inbox requests are retired before draining; unrelated work and legacy cards remain intact.
 
 The input's hint follows the record: the gated line while the gate is up; “give your first mate a task, or press/hold right ⌥ to talk” from creation until the captain's first accepted turn; then the standard hint.
-`src/shared/firstRun.ts` is the one home of the unchanged strings and hint rule.
+`src/shared/firstRun.ts` holds the record and when the first-run hint shows (`isFirstRunHint`); the hints themselves are catalog messages in the captain's language, picked by `inputPlaceholder` (`docs/composer.md`, "Growth and reflow").
 
 ## The first turn
 

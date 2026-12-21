@@ -1,4 +1,5 @@
 import { cardCornerOf } from "@shared/cardLeave";
+import { cardShareable } from "@shared/cardLinks";
 import { placeKey } from "@shared/cardNotes";
 import { isDrawingSource, withDrawingFaces } from "@shared/cardPictures";
 import { cardTakesReplies } from "@shared/cards";
@@ -34,6 +35,9 @@ import { usePastCard } from "../../cards/PastCard";
 import type { ExpandRequest } from "../../cards/PrototypeBody";
 import { setDemoSounding, stopAnyCardSound } from "../../cards/playingSound";
 import { scrollCardBody } from "../../cards/SurfaceReveal";
+import { CardShareMenu } from "../../cards/share/CardShareMenu";
+import { useCardSharingOff } from "../../cards/share/cardLinksView";
+import { LinkInputCount } from "../../cards/share/LinkInputPanel";
 import {
   markStage,
   type PreparedDrawing,
@@ -59,6 +63,7 @@ import { cardWidth, THREAD_CARD_MAX, THREAD_STAGE_MARGIN } from "../../cards/thr
 import { useSeenReport } from "../../cards/useSeenReport";
 import { CardStack } from "../../design";
 import type { CardFind } from "../../design/cards/CardFind";
+import { CardMenu } from "../../design/cards/CardMenu";
 import { type CardSize, CardSizeContext } from "../../design/cards/CardSize";
 import type { CardViewSwitch } from "../../design/cards/CardStack";
 import { cardFace } from "../../design/cards/drawingFaces";
@@ -78,7 +83,7 @@ import { dictationKeyTakenByPointer } from "../dictationKey";
 import { useCommandKeys } from "../keyHints";
 import { oncePressesHeard, pressesSoFar } from "../presses";
 import { firstTabbable, lastTabbable } from "../regions";
-import { foldRails, type ShellLayout, useShellLayout } from "../shellLayout";
+import { foldRails, readShellLayout, type ShellLayout, useShellLayout } from "../shellLayout";
 import {
   type CenterView,
   CONVERSATION_ENTRY_ID,
@@ -108,6 +113,7 @@ import {
   drawnBody,
   type EntryView,
   entryView,
+  panelsBack,
   STAGE_LIFT_EASE,
   STAGE_TOP,
   unpreparable,
@@ -213,6 +219,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   const nextKeys = useCommandKeys("cards.next");
   const newKeys = useCommandKeys("cards.next-new");
   const maximizeKeys = useCommandKeys("cards.maximize");
+  const sharingOff = useCardSharingOff();
   const minimizeKeys = useCommandKeys("cards.minimize");
   const minimizeAllKeys = useCommandKeys("cards.minimize-all");
   const findKeys = useCommandKeys("cards.find");
@@ -397,6 +404,17 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   const view = card ? entryView(card, pastRead, facts, maximized) : undefined;
   const folded = !listing && (view?.folded ?? false);
+  // A panel asked into sight over this entry (`askPanelRoom`), as Find a task
+  // asks the Tasks panel, takes its docks back: the entry gives up what folds
+  // them, as the Show panels edge tabs do (`panelsBack`). The rails never
+  // fold for it meanwhile, or the panel would slide away and hand the focus
+  // the ask gave it to the main message.
+  const panelAskOver = useShellStore((s) => s.panelAskOver);
+  const givesRoom =
+    folded && card && view && panelAskOver === cardId
+      ? panelsBack(card, pastRead, facts, view)
+      : null;
+  const foldsRails = folded && givesRoom === null;
   // The fold is one CSS state on the document (design/styles.css): the
   // rails keep their panels and give up their width, so the measurement
   // that folded them still reads true and the pair cannot oscillate. A
@@ -409,7 +427,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     const root = document.documentElement;
     if (cardId) root.setAttribute("data-card-stack-open", "");
     else root.removeAttribute("data-card-stack-open");
-    foldRails("card", folded);
+    foldRails("card", foldsRails);
     if (maximized) root.setAttribute("data-card-maximized", "");
     else root.removeAttribute("data-card-maximized");
     return () => {
@@ -417,7 +435,30 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       root.removeAttribute("data-card-stack-open");
       root.removeAttribute("data-card-maximized");
     };
-  }, [folded, cardId, maximized]);
+  }, [foldsRails, cardId, maximized]);
+  // The ask is answered once, on a layout that measured the panel it brought
+  // out of its collapse: this render's may predate it, and `useShellLayout`
+  // has then already asked for the render that reads it. An ask over an
+  // entry that is no longer shown is let go.
+  useLayoutEffect(() => {
+    if (panelAskOver === null) return;
+    if (panelAskOver === cardId) {
+      const now = readShellLayout();
+      if (
+        now.windowWidth !== layout.windowWidth ||
+        now.left !== layout.left ||
+        now.right !== layout.right
+      )
+        return;
+      if (givesRoom?.thread) {
+        if (view?.request || view?.crewColumn)
+          setRequestColumn(view.request?.cardId ?? panelAskOver, "folded");
+        else closeThread(panelAskOver);
+      }
+      if (givesRoom?.regular) dragCard(panelAskOver, THREAD_CARD_MAX);
+    }
+    useShellStore.setState({ panelAskOver: null });
+  });
   // What focus left last, read by the maximized Tab round's guards
   // (`FocusEdge`): `relatedTarget` names no element when focus leaves a
   // frame, such as a side panel's or the card's own body, and the element
@@ -1067,9 +1108,31 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
     corner: cardCornerOf("window-panel"),
     minimize: { run: closeConversation },
   };
+  // Share in the card's own menu (docs/card-links.md, "The Share panel"): an open card a person could share, or a past
+  // card, which the first mate's computer judges from its kept card as the menu opens since a past card's buttons
+  // reach the window without their effects; never another held view, and never while the administrator turned
+  // sharing off. What came in from a card's links counts beside the menu even while sharing is off, since it came
+  // in before (docs/card-links.md, "What came in from the link").
+  const shareCardId =
+    card?.pastCardId ??
+    (card !== undefined && !isHeldEntry(card) && cardShareable(card, false) ? card.id : undefined);
   const cardSize: CardSize | null = cardId
     ? {
         maximized,
+        ...(shareCardId
+          ? {
+              menu: (before) => (
+                <>
+                  <LinkInputCount key={`input-${shareCardId}`} cardId={shareCardId} />
+                  {sharingOff ? (
+                    before.length > 0 && <CardMenu items={before} />
+                  ) : (
+                    <CardShareMenu key={shareCardId} cardId={shareCardId} before={before} />
+                  )}
+                </>
+              ),
+            }
+          : {}),
         corner: isHeldEntry(card)
           ? cardCornerOf(card.recordTaskId ? "record" : "window-panel")
           : (card.corner ?? cardCornerOf("note")),
@@ -1368,7 +1431,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   };
   return (
     <>
-      {folded && !maximized && view && cardId && (view.threadOpen || canRestoreLonePanels) && (
+      {foldsRails && !maximized && view && cardId && (view.threadOpen || canRestoreLonePanels) && (
         <FoldedRailTabs
           left={layout.left > 0}
           right={layout.right > 0}

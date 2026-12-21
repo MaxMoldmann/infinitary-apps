@@ -148,6 +148,7 @@ dependencies {
     implementation(libs.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.webkit)
+    implementation(libs.javascriptengine)
     implementation(libs.camera.camera2)
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
@@ -157,6 +158,8 @@ dependencies {
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.biometric)
+    implementation(libs.glance.appwidget)
+    implementation(libs.window)
     // Installs the Baseline Profile on phones whose store did not, so the scene and Home start compiled.
     implementation(libs.profileinstaller)
     implementation(platform(libs.firebase.bom))
@@ -171,6 +174,7 @@ dependencies {
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
+    testImplementation(libs.glance.appwidget.testing)
     // The empty activity Robolectric draws a picture's composable in.
     debugImplementation(libs.compose.ui.test.manifest)
     androidTestImplementation(libs.androidx.test.runner)

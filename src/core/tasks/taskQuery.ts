@@ -17,6 +17,7 @@ import type { TaskSelection, TaskSelectionInput } from "../storage/taskSelection
 import type { TagReader } from "../workspace/tagReader";
 import { alreadyAllowed } from "./alreadyAllowed";
 import { crewFilingStateOf, queueWaitOf } from "./queueWait";
+import { servedLinkLines } from "./readerLinkLines";
 import type { ReportEntry } from "./reportEntry";
 import { servedHoldWords } from "./servedHold";
 import { TaskService } from "./taskService";
@@ -110,6 +111,13 @@ export type TaskQueryReach = {
   cardWords?: (taskId: string) => string | undefined;
   /** Where a task's time went, as its record's Timeline tab reads it (`taskTimeFrom`). */
   time?: (record: TaskRecord) => TaskTime;
+  /**
+   * Runs each synchronous part of the read on the main thread as a step of
+   * the freeze recorder: the start, and a list's rows built once the
+   * record's thread answers its page (docs/freeze-recorder.md, "Work outside
+   * the pass").
+   */
+  step?: <T>(run: () => T) => T;
 };
 
 /** Closing metadata keeps distinct bodies; a body equal to the newest card is not repeated. */
@@ -172,6 +180,12 @@ export type TaskQueryRow = {
   kind: string;
   status: string;
   title: string;
+  /**
+   * Its author's short title (docs/task-record.md, "A task's short title"),
+   * or null when it has none and labels read its cut title. A reader's
+   * follow-up's is marked as its title is (docs/agents-reach.md). By-key only.
+   */
+  short_title?: string | null;
   project: string;
   /** Its project's tags it carries (docs/task-tags.md), by name. */
   tags?: string[];
@@ -390,7 +404,9 @@ export async function queryTasksAsync(
   ...args: Parameters<typeof queryTasks>
 ): Promise<ReturnType<typeof queryTasks>> {
   const [tasks, input, , , , reach] = args;
-  const result = await selectAndQuery(...args);
+  const result = await (reach?.step
+    ? reach.step(() => selectAndQuery(...args))
+    : selectAndQuery(...args));
   // Only a key read shows first_tag: a list row is compact, so a list's git reads would be thrown away.
   const row = input.key ? result.rows[0] : undefined;
   if (!row || !reach?.projectFolder || !reach.tags) return result;
@@ -444,7 +460,8 @@ async function selectAndQuery(
     limit: Math.max(1, Math.min(input.limit ?? TASK_QUERY_DEFAULT_LIMIT, TASK_QUERY_MAX_LIMIT)),
     skip: Math.max(0, Math.floor(input.skip ?? 0)),
   });
-  return queryTasks(tasks, input, args[2], args[3], args[4], reach, selection);
+  const build = () => queryTasks(tasks, input, args[2], args[3], args[4], reach, selection);
+  return reach.step ? reach.step(build) : build();
 }
 
 export function queryTasks(
@@ -539,11 +556,7 @@ export function queryTasks(
             ...(one
               ? {
                   ...(input.field === "timeline" && reach.timeline
-                    ? {
-                        timeline: record.shape?.unsafe_data_reader
-                          ? readerTimeline(record.id, reach.timeline.sources(record.id))
-                          : reach.timeline.sources(record.id),
-                      }
+                    ? { timeline: agentTimeline(tasks, record, reach.timeline) }
                     : {}),
                   ...(reach.pendingResponses
                     ? { response_requests: reach.pendingResponses(record.id) }
@@ -585,6 +598,15 @@ export function queryTasks(
     total: selected?.total ?? matched.length,
     ...(selected?.order ? { order: selected.order } : {}),
   };
+}
+
+function agentTimeline(
+  tasks: TaskService,
+  record: TaskRecord,
+  timeline: Pick<TaskTimeline, "sources">,
+): ReturnType<TaskTimeline["sources"]> {
+  const sources = servedLinkLines(record.id, timeline.sources(record.id), tasks);
+  return record.shape?.unsafe_data_reader ? readerTimeline(record.id, sources) : sources;
 }
 
 function reportRead(entry: ReportEntry): NonNullable<TaskQueryRow["reports"]>[number] {
@@ -699,6 +721,13 @@ function toRow(
     kind: record.kind,
     status: statusText(record),
     title: servedTaskTitle(record, tasks.graph, "answer"),
+    ...(cardBody
+      ? {
+          short_title: record.shortTitle
+            ? servedTaskTitle({ id: record.id, title: record.shortTitle }, tasks.graph, "answer")
+            : null,
+        }
+      : {}),
     project: projectKeys.get(record.projectId) ?? record.projectId,
     ...(tags.length > 0 ? { tags } : {}),
     priority: record.priority,

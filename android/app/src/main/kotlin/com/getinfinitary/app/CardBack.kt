@@ -58,9 +58,20 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.style.TextDecoration
+import com.getinfinitary.kit.PhoneThreadSettings
+import com.getinfinitary.kit.PhoneLinkedWords
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneFormats
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSentFile
@@ -145,7 +156,7 @@ internal fun ThreadCue(messages: List<JsonElement>, working: Boolean, unread: In
         Text(state, style = PhoneFonts.mono, color = if (unread > 0 && !working) palette.accent else palette.muted)
         if (working) CircularProgressIndicator(Modifier.size(12.dp), color = palette.muted, strokeWidth = 1.5.dp)
         Box {
-            Icon(PhoneIcons.chevronRight, contentDescription = null, tint = palette.muted, modifier = Modifier.size(14.dp))
+            RowChevron(14.dp)
             if (unread > 0) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
         }
     }
@@ -176,6 +187,8 @@ internal fun CardBack(
     onAside: () -> Unit,
     onNote: (suspend (JsonElement) -> CardBody.NoteReveal)?,
     modifier: Modifier,
+    /** The card the back turns from, which Report beside the size names. */
+    card: PhoneCard? = null,
     foot: @Composable () -> Unit,
 ) {
     val palette = LocalPalette.current
@@ -203,7 +216,7 @@ internal fun CardBack(
                 ) {
                     // The latest line's own mark: a dot on the chevron, here for a revision behind the thread.
                     Box {
-                        Icon(PhoneIcons.chevronLeft, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(16.dp))
+                        BackChevron(16.dp, palette.secondary)
                         if (updated) Box(Modifier.align(Alignment.TopEnd).offset(3.dp, (-3).dp).size(6.dp).background(palette.accent, CircleShape))
                     }
                     Text(PhoneCardWords.threadCard, style = PhoneFonts.callout, color = palette.secondary)
@@ -211,6 +224,8 @@ internal fun CardBack(
                 Spacer(Modifier.weight(1f))
                 Text(PhoneCardWords.threadCount(messages.size).uppercase(), style = PhoneFonts.micro, color = palette.muted,
                     modifier = Modifier.testTag("thread-count"))
+                CardSizeButton()
+                card?.let { CardReportButton(session, it) }
                 // A tap the back's scroll or the row took still puts the card aside, as on the face (`tapThroughScroll`).
                 IconButton(onClick = onAside, enabled = asideEnabled, modifier = Modifier.size(48.dp)
                     .tapThroughScroll(enabled = asideEnabled, onTap = onAside).testTag("card-aside")
@@ -391,9 +406,61 @@ private fun ThreadLine(session: PhoneSession, message: JsonElement, onNote: (sus
             }
         }
         if (text.isNotEmpty() || (notes.isEmpty() && sent == null && files.isEmpty())) {
-            Text(text, style = PhoneFonts.callout, color = if (who == "host") palette.secondary else palette.text)
+            Text(linkedWords(text, palette.accent), style = PhoneFonts.callout, color = if (who == "host") palette.secondary else palette.text,
+                modifier = Modifier.testTag("thread-words"))
         }
         if (notes.isNotEmpty()) ThreadNotes(notes, onNote)
         SentRows(session, sent, files)
+        // Who really wrote the line, and whether it came after the card closed ("Shared cards").
+        val contributor = PhoneCardWords.contributor(
+            host = who == "host", label = message["contributor"]["label"].text, clarification = message["clarification"].flag,
+        )
+        if (contributor.isNotEmpty()) {
+            Text(contributor, style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("thread-contributor"))
+        }
+        val rows = if (who == "captain") PhoneThreadSettings.rows(message["answers"].list) else emptyList()
+        if (rows.isNotEmpty()) ThreadSettings(rows)
+    }
+}
+
+/**
+ * A reply's words with each address the safe opener takes a link, split where the computer splits them
+ * (`PhoneLinkedWords`), as the iPhone's `linkedWords`; a press, or Enter on a focused link, opens it in the default browser.
+ */
+internal fun linkedWords(text: String, accent: Color): AnnotatedString = buildAnnotatedString {
+    for (part in PhoneLinkedWords.parts(text)) when (part) {
+        is PhoneLinkedWords.Part.Text -> append(part.value)
+        is PhoneLinkedWords.Part.Address -> withLink(
+            LinkAnnotation.Url(part.value, TextLinkStyles(SpanStyle(color = accent, textDecoration = TextDecoration.Underline))),
+        ) { append(part.value) }
+    }
+}
+
+/**
+ * The settings a reply carried, folded on one line that names how many, as the Mac's and the iPhone's thread fold them;
+ * a press opens each as its key and value.
+ */
+@Composable
+private fun ThreadSettings(rows: List<PhoneThreadSettings.Row>) {
+    val palette = LocalPalette.current
+    var open by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().testTag("thread-settings")) {
+        // The line fills the width and ends with its arrow, as the iPhone's fold does.
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open }.testTag("thread-settings-toggle"),
+            horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(PhoneCardWords.settingsCount(rows.size), style = PhoneFonts.mono, color = palette.secondary, modifier = Modifier.weight(1f))
+            Text(if (open) "▾" else "▸", style = PhoneFonts.mono, color = palette.secondary)
+        }
+        if (open) Column(Modifier.fillMaxWidth().testTag("thread-settings-rows"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            for (row in rows) {
+                Text(buildAnnotatedString {
+                    withStyle(SpanStyle(color = palette.secondary)) { append(row.key) }
+                    append("  ")
+                    append(row.value)
+                }, style = PhoneFonts.mono, color = palette.text)
+            }
+        }
     }
 }

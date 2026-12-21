@@ -1,18 +1,22 @@
+import { randomBytes } from "node:crypto";
 import {
   chmodSync,
   copyFileSync,
   existsSync,
+  linkSync,
   mkdirSync,
   readdirSync,
   readFileSync,
   realpathSync,
   renameSync,
+  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import { HOME_ARRIVE_ORDER, HOME_MOVE_MANIFEST } from "@shared/homeMove";
+import { HOME_ARRIVE_ORDER, HOME_MOVE_MANIFEST, type HomeMoveOrderChannel } from "@shared/homeMove";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
+import { WORK } from "../../../tests/helpers/handedOverCopy";
 import {
   destination,
   filesUnder,
@@ -34,6 +38,7 @@ import {
   world,
   writeJson,
 } from "../../../tests/helpers/workTakeoverWorld";
+import { FileReach, protectedPlaces } from "../files/fileReach";
 import { HandOverEnd } from "../helper/handOverEnd";
 import { AccountVault } from "../pi/accountVault";
 import { STANDBY_DIR } from "../standby/keeper";
@@ -50,7 +55,7 @@ import {
   HOME_ARRIVING_DIR,
   IncomingHomeMove,
 } from "./arriving";
-import { HANDED_OVER_FILE, HANDED_OVER_OUTBOX } from "./handOver";
+import { HANDED_OVER_FILE, HANDED_OVER_OUTBOX, UNHEARD_FILE } from "./handOver";
 import { type HandOverSave, type HandOverStep, HandOverStepLog } from "./handOverJournal";
 import { hashFile, listRecord } from "./record";
 import { HOME_MOVE_WORDS } from "./words";
@@ -124,6 +129,60 @@ describe("a first mate arriving over a computer's work service", () => {
     TIMEOUT_MS,
   );
 
+  // INF-14072: a conflict resolved before a move left git's cleanup failing in the project at
+  // every commit and fetch, 3.88 GiB of partial packs in 28 hours.
+  it(
+    "brings all the copy's index and history log name, so git's cleanup finishes in the project folder",
+    async () => {
+      const at = await world();
+      const replaced = await git(at.copy, ["rev-parse", "HEAD"]);
+      await WORK.amend(at.copy, "Hello again");
+      await WORK.rebase(at.copy, "Hello");
+      await WORK.later(at.copy, "To do");
+      // A person's own settings and tag: bringing objects deletes no ref the clone lacks.
+      await git(at.project, ["config", "fetch.prune", "true"]);
+      await git(at.project, ["config", "fetch.pruneTags", "true"]);
+      await git(at.project, ["tag", "my-own"]);
+
+      const { result } = await handOver(at);
+
+      expect(result.tasks).toEqual([{ id: "t1", copy: "linked" }]);
+      await git(at.project, ["gc", "--quiet"]);
+      expect(
+        readdirSync(join(at.project, ".git", "objects", "pack")).filter((name) =>
+          name.startsWith("tmp_pack"),
+        ),
+      ).toEqual([]);
+      // The history log's older version can still be restored.
+      expect(await git(at.copy, ["show", `${replaced}:page.html`])).toBe("<h1>Hello there</h1>");
+      expect(await git(at.project, ["tag"])).toBe("my-own");
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "unpacks anew a copy whose clone lacks a file version its index names, so git's cleanup finishes in the project folder",
+    async () => {
+      const at = await world();
+      await WORK.rebase(at.copy, "Hello");
+      // As a cleanup by git before 2.38 leaves a clone: the version from before the conflict was
+      // resolved is gone once no history log names its commit, while the index still names it.
+      await git(at.copy, ["reflog", "expire", "--expire=now", "--all"]);
+      const undo = await git(at.copy, ["ls-files", "--resolve-undo"]);
+      const ours = /^\d+ ([0-9a-f]+) 3\t/m.exec(undo)?.[1] as string;
+      expect(await git(at.copy, ["cat-file", "blob", ours])).toBe("Hello ours");
+      rmSync(join(at.clone, ".git", "objects", ours.slice(0, 2), ours.slice(2)));
+
+      const { result, lines } = await handOver(at);
+
+      expect(result.tasks).toEqual([{ id: "t1", copy: "unpacked" }]);
+      expect(lines.join("\n")).toContain(`its index names ${ours}`);
+      await git(at.project, ["gc", "--quiet"]);
+      expect(readFileSync(join(at.copy, "page.html"), "utf8")).toBe("Hello both\n");
+    },
+    TIMEOUT_MS,
+  );
+
   it(
     "carries a copy a re-link cannot by packing and unpacking it, reading the same",
     async () => {
@@ -190,6 +249,49 @@ describe("a first mate arriving over a computer's work service", () => {
   );
 
   it(
+    "keeps the part files a display's start left beside its key in the work folder, where the files command refuses them",
+    async () => {
+      // INF-15970: a start writes its key whole beside the display key and
+      // links it into place; one that ended before removing that part file
+      // left the live key under the part's name, and one that ended before
+      // linking it left a key of its own.
+      const at = await world();
+      // An X authority entry as a start writes it: any display here, one MIT-MAGIC-COOKIE-1.
+      const authority = () =>
+        Buffer.concat([
+          Buffer.from([0xff, 0xff, 0, 0, 0, 0, 0, 18]),
+          Buffer.from("MIT-MAGIC-COOKIE-1"),
+          Buffer.from([0, 16]),
+          randomBytes(16),
+        ]);
+      const live = authority();
+      writeFileSync(join(at.workDir, "display.auth.4101.part"), live, { mode: 0o600 });
+      linkSync(join(at.workDir, "display.auth.4101.part"), join(at.workDir, "display.auth"));
+      const own = authority();
+      writeFileSync(join(at.workDir, "display.auth.4187.part"), own, { mode: 0o600 });
+      await handOver(at);
+      expect(readFileSync(join(at.workDir, "display.auth.4101.part"))).toEqual(live);
+      expect(readFileSync(join(at.workDir, "display.auth.4187.part"))).toEqual(own);
+      expect(
+        readdirSync(join(at.homeData, "moved-away", MOVE, "work")).filter((name) =>
+          name.endsWith(".part"),
+        ),
+      ).toEqual([]);
+      const files = new FileReach({
+        home: at.root,
+        protectedPlaces: protectedPlaces({ userData: at.homeData, home: at.root }),
+        stagingDir: join(at.root, "file-reach"),
+      });
+      const work = await files.answer("inf:files:list", [{ path: at.workDir }]);
+      expect(work.entries.filter((entry) => entry.name.endsWith(".part"))).toEqual([
+        { name: "display.auth.4101.part", kind: "protected" },
+        { name: "display.auth.4187.part", kind: "protected" },
+      ]);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
     "sets the rest of the work folder aside, keeping what the first mate starts from",
     async () => {
       const at = await world();
@@ -220,6 +322,38 @@ describe("a first mate arriving over a computer's work service", () => {
       // A login both held: the service's folder for it went aside, never dropped.
       expect(existsSync(join(aside, "accounts", CLAUDE, "svc-claude", "kept.json"))).toBe(true);
       expect(existsSync(join(aside, "forges", "github.com", "sign-in.json"))).toBe(true);
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "keeps the running service's display key in the work folder, where the files command refuses it",
+    async () => {
+      // INF-15878: on Linux the running service's display reads this key, and
+      // its later children find that display by the key's path.
+      const at = await world();
+      // An X authority entry as the display's start writes it: any display here, one MIT-MAGIC-COOKIE-1.
+      const key = Buffer.concat([
+        Buffer.from([0xff, 0xff, 0, 0, 0, 0, 0, 18]),
+        Buffer.from("MIT-MAGIC-COOKIE-1"),
+        Buffer.from([0, 16]),
+        randomBytes(16),
+      ]);
+      writeFileSync(join(at.workDir, "display.auth"), key, { mode: 0o600 });
+      await handOver(at);
+      expect(readFileSync(join(at.workDir, "display.auth"))).toEqual(key);
+      expect(readdirSync(join(at.homeData, "moved-away", MOVE, "work"))).not.toContain(
+        "display.auth",
+      );
+      const files = new FileReach({
+        home: at.root,
+        protectedPlaces: protectedPlaces({ userData: at.homeData, home: at.root }),
+        stagingDir: join(at.root, "file-reach"),
+      });
+      const work = await files.answer("inf:files:list", [{ path: at.workDir }]);
+      expect(work.entries.filter((entry) => entry.name === "display.auth")).toEqual([
+        { name: "display.auth", kind: "protected" },
+      ]);
     },
     TIMEOUT_MS,
   );
@@ -383,21 +517,34 @@ describe("the hand-over inside the arrive", () => {
   );
 
   it(
-    "lets the service go once the first mate started, and takes that last step again after a restart cut it short",
+    "keeps the service and its grant until the old home heard the arrival, then lets it go, and takes that last step again after a restart cut it short",
     async () => {
       const calls: string[] = [];
       const to = destination(undefined, undefined, undefined, serviceHost(calls));
       const workDir = join(to.homeData, "work");
       serviceFolder(workDir);
+      // The old home's `inf:home:moved` reaches nothing here, as while that computer sleeps (#2066).
       const { outgoing, progress } = move(oldHome(), to);
       await outgoing.start("mini");
       expect(await finished(progress)).toMatchObject({ stage: "moved" });
-      expect(calls).toEqual(["stop, its sign-ins there", "first step", "finished"]);
+      expect(calls).toEqual(["stop, its sign-ins there", "first step"]);
       const [moveId] = readdirSync(join(workDir, HOME_ARRIVING_DIR));
       const aside = join(to.homeData, "moved-away", moveId as string, "work");
+      expect(existsSync(join(workDir, "home.json"))).toBe(true);
+      expect(existsSync(join(to.homeData, "accounts", CODEX, "svc-codex", "auth.json"))).toBe(true);
+      // Started again meanwhile, the service holds its work and keeps the grant.
+      expect(to.incomingAt().holdsHandOver()).toBe(true);
+      expect(to.incomingAt().finishHandOvers()).toBe(false);
+      // The old home's own number before the move says nothing of the arrival.
+      expect(to.incoming.oldHomeHeard(1)).toBe(false);
+      expect(existsSync(join(workDir, "home.json"))).toBe(true);
+
+      // The move's own number, as `inf:home:moved` tells it.
+      expect(to.incoming.oldHomeHeard(2)).toBe(true);
+      expect(calls.at(-1)).toBe("finished");
       expect(existsSync(join(workDir, "home.json"))).toBe(false);
       expect(existsSync(join(aside, "home.json"))).toBe(true);
-      expect(existsSync(join(to.homeData, "accounts", CODEX, "svc-codex", "auth.json"))).toBe(true);
+      expect(to.incomingAt().holdsHandOver()).toBe(false);
       expect(to.incomingAt().finishHandOvers()).toBe(false);
 
       // A restart between the arrival and its last step: the grant is still there.
@@ -406,6 +553,52 @@ describe("the hand-over inside the arrive", () => {
       expect(to.incomingAt().finishHandOvers()).toBe(true);
       expect(existsSync(join(aside, "home.json"))).toBe(true);
       expect(calls.at(-1)).toBe("finished");
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "starts the first mate again when the old home asks the arrive again after a restart here, still holding the grant until it heard (#2066)",
+    async () => {
+      const calls: string[] = [];
+      const to = destination(undefined, undefined, undefined, serviceHost(calls));
+      const workDir = join(to.homeData, "work");
+      serviceFolder(workDir);
+      let order: unknown;
+      const { outgoing } = move(oldHome(), to, {
+        ask: async (_id, channel, args) => {
+          const sent = JSON.parse(JSON.stringify(args));
+          const answer = await to.incoming.answer(channel as HomeMoveOrderChannel, sent);
+          if (channel !== HOME_ARRIVE_ORDER) return JSON.parse(JSON.stringify(answer));
+          // The old home sleeps before the arrival reaches it.
+          order = sent;
+          return new Promise(() => {});
+        },
+      });
+      await outgoing.start("mini");
+      await vi.waitFor(() => expect(to.started).toHaveLength(1), { timeout: TIMEOUT_MS });
+      const [moveId] = readdirSync(join(workDir, HOME_ARRIVING_DIR));
+      await vi.waitFor(() =>
+        expect(existsSync(join(workDir, HOME_ARRIVING_DIR, moveId as string, UNHEARD_FILE))).toBe(
+          true,
+        ),
+      );
+
+      // This computer restarts: its first mate is not running when the old home wakes and asks again.
+      to.firstMate.stop();
+      to.incoming = to.incomingAt();
+      expect(to.incoming.holdsHandOver()).toBe(true);
+      expect(await to.incoming.firstMateRunning()).toBe(false);
+      const again = await to.incoming.answer(HOME_ARRIVE_ORDER, order);
+      expect(again).toEqual({ addresses: ["192.168.1.30:47213"], started: true });
+      expect(to.started).toHaveLength(2);
+      expect(await to.incoming.firstMateRunning()).toBe(true);
+      expect(existsSync(join(workDir, "home.json"))).toBe(true);
+      expect(calls).not.toContain("finished");
+
+      // Asked once more while it runs, it starts nothing.
+      expect(await to.incoming.answer(HOME_ARRIVE_ORDER, order)).toEqual(again);
+      expect(to.started).toHaveLength(2);
     },
     TIMEOUT_MS,
   );

@@ -3,7 +3,7 @@ import { isGitHubCliPath, normalizeGitHubCliPath } from "./githubCli";
 
 describe("the program path a GitHub CLI sign-in keeps", () => {
   // A drive path is relative to the working directory on Linux and macOS, so
-  // only Windows may keep one; its backslashes stay out, the helper cannot read them back.
+  // only Windows may keep one; its backslashes stay out so one spelling is kept.
   it("takes a forward-slash drive path on Windows only", () => {
     expect(isGitHubCliPath("C:/Program Files/GitHub CLI/gh.exe", "win32")).toBe(true);
     expect(isGitHubCliPath("C:/Program Files/GitHub CLI/gh.exe", "linux")).toBe(false);

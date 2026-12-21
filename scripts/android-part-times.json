@@ -10,6 +10,8 @@
     "address": 62252,
     "tailscale": 80731,
     "push": 47459,
+    "widget": 66362,
+    "shortcuts": 143395,
     "task-updates-bottom": 120456,
     "task-updates-middle": 71070,
     "task-updates-finish": 57452,
@@ -25,6 +27,7 @@
     "cards-top-bar": 336400,
     "cards-revised-scroll": 142662,
     "cards-merge": 239710,
+    "cards-swipe": 209841,
     "cards-revise": 48550,
     "cards-drafts": 100586,
     "cards-reader": 36466,
@@ -34,6 +37,7 @@
     "cards-diagram": 69893,
     "cards-run": 73587,
     "cards-reads": 46684,
+    "cards-copy": 45000,
     "cards-place": 69311,
     "cards-turn-place": 150000,
     "cards-files": 53120,
@@ -56,6 +60,7 @@
     "google": 148156,
     "cards-secret": 79401,
     "cards-secret-bring": 79388,
+    "cards-share": 93138,
     "secrets-approvals": 196838,
     "take-over": 107059,
     "keyboard-pinned": 69496,
@@ -64,7 +69,9 @@
     "keyboard-scrolling": 66485,
     "sample": 36950,
     "move-reach": 60000,
-    "push-doze": 60000
+    "push-doze": 60000,
+    "settings-pages": 116832,
+    "call": 94553
   },
   "phone-low": {
     "scene-tier": 99000
@@ -77,7 +84,8 @@
   },
   "foldable": {
     "scene-tier": 124000,
-    "fold-control": 42000
+    "fold-control": 42000,
+    "fold": 99509
   },
   "tablet": {
     "join-read": 95000,
@@ -91,8 +99,17 @@
     "scene-tier": 120000,
     "talk-tasks": 142998,
     "cards-secret-bring": 61117,
+    "cards-share": 132339,
     "move-reach": 69339,
     "keyboard-scrolling": 54991,
-    "rest": 262724
+    "rest": 262724,
+    "panels": 143562,
+    "panels-files": 79727,
+    "cards-swipe": 232437,
+    "keyboard-pinned": 64835,
+    "keys": 110000,
+    "stylus": 64000,
+    "settings-pages": 118510,
+    "call": 86561
   }
 }
