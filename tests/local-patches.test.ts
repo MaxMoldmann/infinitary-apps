@@ -308,7 +308,10 @@ describe("the local patch queue", () => {
     run(copy, "commit", "--quiet", "-m", "my own change with its lockfile");
     await saved(copy, { name: "own-lockfile" });
     writeFileSync(join(seed, "own.txt"), "mine\n");
-    writeFileSync(join(seed, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {upstream: 1}\n");
+    writeFileSync(
+      join(seed, "pnpm-lock.yaml"),
+      "lockfileVersion: '9.0'\npackages: {upstream: 1}\n",
+    );
     run(seed, "add", "own.txt", "pnpm-lock.yaml");
     run(seed, "commit", "--quiet", "-m", "the same change, upstream, with its lockfile");
     run(seed, "push", "--quiet", remote, "main");
@@ -384,13 +387,18 @@ describe("the local patch queue", () => {
     const { deps } = tool(copy);
     deps.install = async () => {
       // The regenerated lockfile is tracked, and the install leaves an untracked file behind.
-      writeFileSync(join(copy, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {regenerated: 1}\n");
+      writeFileSync(
+        join(copy, "pnpm-lock.yaml"),
+        "lockfileVersion: '9.0'\npackages: {regenerated: 1}\n",
+      );
       writeFileSync(join(copy, "install.log"), "untracked\n");
       return 0;
     };
     const answer = await updateQueue(deps, { install: true });
     expect(answer).toMatchObject({ ok: true, applied: ["own-package"] });
-    expect(run(copy, "show", "--name-only", "--format=", "HEAD").split("\n")).not.toContain("install.log");
+    expect(run(copy, "show", "--name-only", "--format=", "HEAD").split("\n")).not.toContain(
+      "install.log",
+    );
     expect(run(copy, "ls-files", "--others", "--exclude-standard")).toContain("install.log");
   });
 });
