@@ -263,7 +263,19 @@ type ApplyOptions = {
 async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: ApplyOptions): Promise<Outcome> {
   const items = readQueue(deps.root);
   const paths = itemPaths(deps.root);
-  const carried = await upstreamPatchIds(deps, `${options.upstream}..${options.target}`);
+  const range = `${options.upstream}..${options.target}`;
+  let carried: Map<string, string>;
+  try {
+    carried = await upstreamPatchIds(deps, range);
+  } catch (error) {
+    // The copy already stands on the target here, so it goes back to what it ran before anything applies.
+    await restoreSaved(deps, state);
+    return {
+      ok: false,
+      reason: "move",
+      message: `Infinitary could not read the upstream commits ${range}: ${String(error)}. This copy goes back to what it ran.`,
+    };
+  }
   const applied: string[] = [];
   const retired: { name: string; commit: string }[] = [];
   let packages = false;
