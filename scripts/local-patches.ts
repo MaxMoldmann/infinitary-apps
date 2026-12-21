@@ -141,12 +141,7 @@ export async function patchIds(deps: QueueDeps, text: string): Promise<string[]>
 /** Each upstream commit by the patch id of the change it makes, over `range`. */
 export async function upstreamPatchIds(deps: QueueDeps, range: string): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  let log: string;
-  try {
-    log = await deps.git(["log", "--no-merges", "-p", range]);
-  } catch {
-    return found;
-  }
+  const log = await deps.git(["log", "--no-merges", "-p", range]);
   const out = await deps.git(["patch-id", "--stable"], log);
   for (const line of out.split("\n")) {
     const [id, commit] = line.trim().split(/\s+/);
@@ -647,9 +642,14 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
   const paths = itemPaths(deps.root);
   const lines: string[] = [];
   const following = await upstreamOf(deps);
-  const upstream = following
-    ? await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`)
-    : new Map<string, string>();
+  let upstream = new Map<string, string>();
+  if (following) {
+    try {
+      upstream = await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`);
+    } catch (error) {
+      lines.push(`Upstream's commits could not be read, so none is shown as carrying an item: ${String(error)}.`);
+    }
+  }
   // What an update already found upstream stays found, whichever commit the copy is on now.
   for (const [name, commit] of Object.entries(state.retired)) if (!upstream.has(name)) upstream.set(name, commit);
   const head = (await deps.git(["rev-parse", "HEAD"])).trim();

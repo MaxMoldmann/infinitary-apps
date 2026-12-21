@@ -10,14 +10,14 @@
  * electron-vite did when `pnpm dev` started it: a person starts this from a
  * shell, so there is no login environment to read in its place.
  */
-import { execFile, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promisify } from "node:util";
 import { DEV_STARTER_VARIABLE } from "../src/core/update/devStarter.ts";
 import { runDevStarter } from "./dev-starter.ts";
+import { gitIn } from "./dev-git.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const session = mkdtempSync(join(tmpdir(), "infinitary-dev-"));
@@ -71,42 +71,13 @@ for (const signal of ["SIGTERM", "SIGHUP"] as const)
     child?.kill(signal);
   });
 
-/**
- * Git in the copy, answering its output; `input` becomes its standard input,
- * which the local patch queue's `git patch-id` reads (docs/local-patches.md).
- */
-function gitIn(args: string[], input?: string): Promise<string> {
-  // LC_ALL keeps git's words, above all rerere's "using previous resolution", the same
-  // whichever language the person reads.
-  const env = { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" };
-  if (input === undefined)
-    return promisify(execFile)("git", ["-C", root, ...args], { env, maxBuffer: 16 * 1024 * 1024 }).then(
-      (answer) => answer.stdout,
-    );
-  return new Promise((done, fail) => {
-    const child = spawn("git", ["-C", root, ...args], { env });
-    let out = "";
-    let err = "";
-    child.stdout.on("data", (chunk: Buffer) => {
-      out += chunk.toString();
-    });
-    child.stderr.on("data", (chunk: Buffer) => {
-      err += chunk.toString();
-    });
-    child.once("error", fail);
-    child.once("close", (code) =>
-      code === 0 ? done(out) : fail(new Error(err.trim() || `git ${args.join(" ")} answered ${code}`)),
-    );
-    child.stdin.end(input);
-  });
-}
 
 let code = 1;
 try {
   code = await runDevStarter({
     root,
     session,
-    git: (args, input) => gitIn(args, input),
+    git: (args, input) => gitIn(root, args, input),
     install: () => run(pnpm[0], [...pnpm[1], "install", "--frozen-lockfile"]),
     lockfile: () => run(pnpm[0], [...pnpm[1], "install", "--lockfile-only"]),
     prepare: () => run(pnpm[0], [...pnpm[1], "run", "predev"]),
