@@ -1,5 +1,5 @@
 name: Electron's download
-description: Keep what a dependency install downloads from GitHub's release server - Electron's binary, on macOS the app's own git, and the Jcode runtime release - in the Actions cache, so the install reads it there instead.
+description: Keep what a dependency install downloads from GitHub's release server - Electron's binary and, on macOS, the app's own git - in the Actions cache, so the install reads it there instead.
 inputs:
   working-directory:
     description: Checkout whose package.json names the Electron and dugite versions.

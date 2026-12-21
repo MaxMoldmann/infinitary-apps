@@ -242,8 +242,7 @@ mac:
   # SDK's platform binaries are excluded from `files` and never reach the
   # merge.
   # The app's own git ships both architectures' trees side by side in each
-  # slice (Contents/Resources/git/darwin-{arm64,x64}), the same shape, and so
-  # does the bundled Jcode runtime.
+  # slice (Contents/Resources/git/darwin-{arm64,x64}), the same shape.
   x64ArchFiles: "Contents/Resources/{app.asar.unpacked/node_modules/{koffi,@koromix/koffi-darwin-arm64,@koromix/koffi-darwin-x64,@earendil-works/pi-tui/native,@mariozechner/clipboard-darwin-arm64,@mariozechner/clipboard-darwin-x64,better-sqlite3/prebuilds,onnxruntime-node/bin},git/darwin-arm64,git/darwin-x64,tailscale/darwin-arm64,tailscale/darwin-x64}/**"
 
 dmg:

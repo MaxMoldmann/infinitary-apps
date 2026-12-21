@@ -46,6 +46,7 @@ export function startHomeSessionFactories({
   addBypassCard,
   resolveWorkSettings,
   jcodeBinaryLocation,
+  packaged,
 }: {
   paths: Pick<AppPaths, "piAgentDir" | "userData">;
   version: string;
@@ -67,10 +68,12 @@ export function startHomeSessionFactories({
   resolveWorkSettings?: ResolveClaudeSettings;
   /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
   jcodeBinaryLocation?: JcodeBinaryLocation;
+  /** This build is packaged: a packaged build never admits Jcode (rev-21). */
+  packaged: boolean;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
-  // Jcode is admitted by the dev switch alone, read once for this home's factories.
-  const jcodeOn = jcodeAdmitted();
+  // Jcode is admitted by a checkout's dev switch alone, read once for this home's factories.
+  const jcodeOn = jcodeAdmitted(packaged);
   return {
     pi: bounds.factory(
       createPiSessionFactory({
@@ -104,8 +107,7 @@ export function startHomeSessionFactories({
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
     antigravity: bounds.factory(antigravity.sessions(version, served)),
-    // The Jcode session (docs/jcode-client.md): admitted in every packaged
-    // build and by an unpackaged checkout's dev switch.
+    // The Jcode session (docs/jcode-client.md): admitted only by a checkout's dev switch.
     ...(jcodeOn
       ? {
           jcode: bounds.factory(

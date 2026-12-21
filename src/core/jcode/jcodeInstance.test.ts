@@ -212,10 +212,11 @@ describe("where the checkout's runtime comes from", () => {
     ).toBe("/sdk/package/jcode");
   });
 
-  it("admits Jcode only with the dev switch", () => {
-    expect(jcodeAdmitted({})).toBe(false);
-    expect(jcodeAdmitted({ INFINITARY_JCODE: "0" })).toBe(false);
-    expect(jcodeAdmitted({ INFINITARY_JCODE: "1" })).toBe(true);
+  it("admits Jcode only with the dev switch, and never in a packaged build", () => {
+    expect(jcodeAdmitted(false, {})).toBe(false);
+    expect(jcodeAdmitted(false, { INFINITARY_JCODE: "0" })).toBe(false);
+    expect(jcodeAdmitted(false, { INFINITARY_JCODE: "1" })).toBe(true);
+    expect(jcodeAdmitted(true, { INFINITARY_JCODE: "1" })).toBe(false);
   });
 });
 

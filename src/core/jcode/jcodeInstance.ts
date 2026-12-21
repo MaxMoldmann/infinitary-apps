@@ -60,9 +60,9 @@ export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[JCODE_SWITCH_ENV] === "1";
 }
 
-/** Whether this build admits Jcode: the dev switch alone. */
-export function jcodeAdmitted(env: NodeJS.ProcessEnv = process.env): boolean {
-  return jcodeEnabled(env);
+/** Whether this build admits Jcode: never a packaged build (rev-21), a checkout with the dev switch. */
+export function jcodeAdmitted(packaged: boolean, env: NodeJS.ProcessEnv = process.env): boolean {
+  return !packaged && jcodeEnabled(env);
 }
 
 /**

@@ -225,7 +225,7 @@ export async function createServices(
   const jcodeBinaryLocation: JcodeBinaryLocation = {
     projectRoot: host.app.appDir,
   };
-  const jcodeBackend = jcodeAdmitted()
+  const jcodeBackend = jcodeAdmitted(host.app.packaged)
     ? new JcodeAccountBackend({ binaryLocation: jcodeBinaryLocation })
     : undefined;
   // A sign-in or sign-out first holds the Firstmate's seat off the account
@@ -554,6 +554,7 @@ export async function createServices(
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
     jcodeBinaryLocation,
+    packaged: host.app.packaged,
   });
   const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").

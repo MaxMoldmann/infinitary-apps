@@ -2,7 +2,7 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Seven steps are built and shipped: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, a Claude or Grok sign-in through Jcode beside today's, on this computer only, and the models and allowance those accounts serve.
+Seven steps are built, and a checkout runs them behind the dev switch: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, a Claude or Grok sign-in through Jcode beside today's, on this computer only, and the models and allowance those accounts serve.
 The runtime is a local install that a checkout names with `INFINITARY_JCODE_BINARY`; no packaged build carries or admits it.
 The question's one-shot session remains out of scope.
 
