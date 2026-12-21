@@ -401,4 +401,38 @@ describe("the local patch queue", () => {
     );
     expect(run(copy, "ls-files", "--others", "--exclude-standard")).toContain("install.log");
   });
+  it("restores the copy and its saved state when an upstream log cannot be read, and does not start the update", async () => {
+    const { copy, advance } = copyWithOwnChange();
+    await saved(copy, { name: "own-runner" });
+    const before = run(copy, "rev-parse", "HEAD");
+    const state = readQueueState(copy);
+    advance({ "README.md": "one\ntwo\nthree\nfour\n" }, "upstream four");
+    // The git log that reads the upstream commits fails, as one over its output buffer does.
+    const control = tool(copy);
+    const git = control.deps.git;
+    control.deps.git = async (args, input) => {
+      if (args[0] === "log") throw new Error("stdout maxBuffer length exceeded");
+      return git(args, input);
+    };
+    const answer = await updateQueue(control.deps);
+    expect(answer).toMatchObject({ ok: false, reason: "move" });
+    expect(answer.ok ? "" : answer.message).toContain("could not read the upstream commits");
+    expect(run(copy, "rev-parse", "HEAD")).toBe(before);
+    expect(readQueueState(copy)).toEqual(state);
+    expect(readQueue(copy).map((item) => item.name)).toEqual(["own-runner"]);
+  });
+
+  it("reports an unreadable upstream log in the queue's status, rather than failing it", async () => {
+    const { copy } = copyWithOwnChange();
+    await saved(copy, { name: "own-runner" });
+    const control = tool(copy);
+    const git = control.deps.git;
+    control.deps.git = async (args, input) => {
+      if (args[0] === "log") throw new Error("stdout maxBuffer length exceeded");
+      return git(args, input);
+    };
+    const status = await statusQueue(control.deps);
+    expect(status.lines.join("\n")).toContain("Upstream's commits could not be read");
+    expect(status.lines.join("\n")).toContain("The queue holds 1 item");
+  });
 });

@@ -13,7 +13,7 @@
  * it, which starts again and says why.
  */
 import { createHash } from "node:crypto";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
   type SourceUpdateRequest,
@@ -22,13 +22,14 @@ import {
   takeStarted,
   writeStarterSession,
 } from "../src/core/update/devStarter.ts";
+import { type LocalPatchState, queueDigest, queueSummary } from "../src/core/update/localPatches.ts";
 import {
-  LOCAL_PATCH_STATE,
-  queueDigest,
-  queueDir,
-  queueSummary,
-} from "../src/core/update/localPatches.ts";
-import { type QueueDeps, runShell, updateQueue } from "./local-patches.ts";
+  type QueueDeps,
+  restoreQueueState,
+  runShell,
+  snapshotQueueState,
+  updateQueue,
+} from "./local-patches.ts";
 
 /** What changes which packages `pnpm install` puts in place. */
 export const PACKAGE_FILES = ["pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml", "patches"];
@@ -81,18 +82,6 @@ async function packagesChanged(deps: DevStarterDeps, from: string, to: string): 
   return names.trim() !== "";
 }
 
-/** The queue's state file as it is now, or null when the queue holds none. */
-async function queueStateText(root: string): Promise<string | null> {
-  return readFile(join(queueDir(root), LOCAL_PATCH_STATE), "utf8").catch(() => null);
-}
-
-/** Writes the queue's state file back as it was, or removes it when there was none. */
-async function restoreQueueState(root: string, text: string | null): Promise<void> {
-  const path = join(queueDir(root), LOCAL_PATCH_STATE);
-  if (text === null) await rm(path, { force: true });
-  else await writeFile(path, text);
-}
-
 /**
  * Moves the copy back to `from` after an update moved it; false when it could not.
  * `queueBefore` is the queue's state as the update found it: the state names the
@@ -102,7 +91,7 @@ async function goBack(
   deps: DevStarterDeps,
   from: string,
   reinstall: boolean,
-  queueBefore?: string | null,
+  queueBefore?: LocalPatchState | null,
 ): Promise<boolean> {
   try {
     await deps.git(["reset", "--keep", from]);
@@ -110,7 +99,7 @@ async function goBack(
     deps.say(`Infinitary could not move this copy back to ${short(from)}: ${String(error)}`);
     return false;
   }
-  if (queueBefore !== undefined) await restoreQueueState(deps.root, queueBefore);
+  if (queueBefore !== undefined) restoreQueueState(deps.root, queueBefore);
   if (reinstall && (await deps.install()) !== 0) {
     deps.say(`Installing packages for ${short(from)} failed. Run pnpm install, then pnpm dev.`);
     return false;
@@ -123,7 +112,7 @@ async function goBack(
 }
 
 type Moved =
-  | { ok: true; outcome: StarterOutcome; reinstall: boolean; queueBefore?: string | null }
+  | { ok: true; outcome: StarterOutcome; reinstall: boolean; queueBefore?: LocalPatchState | null }
   | { ok: false; outcome: StarterOutcome | null };
 
 /** Moves the copy forward to the asked commit, or back where it was when a step fails. */
@@ -190,7 +179,7 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
     return { ok: true, outcome: notMoved, reinstall: false };
   }
   deps.say(`Updating this copy from ${short(from)} to ${short(to)}, carrying its local patches.`);
-  const queueBefore = await queueStateText(deps.root);
+  const queueBefore = snapshotQueueState(deps.root);
   const moved = await updateQueue(queueDeps(deps), { to, rollbackOnConflict: true });
   if (!moved.ok) {
     deps.say(`${moved.message}. This copy stays where it ran.`);
@@ -235,7 +224,7 @@ async function update(deps: DevStarterDeps, request: SourceUpdateRequest): Promi
 export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
   let last: StarterOutcome | undefined;
   // An update that moved the copy, until its first start reaches the app's main process.
-  let unproven: { from: string; to: string; reinstall: boolean; queueBefore?: string | null } | undefined;
+  let unproven: { from: string; to: string; reinstall: boolean; queueBefore?: LocalPatchState | null } | undefined;
   let code = 0;
   for (let first = true; ; first = false) {
     // A stop during an update starts nothing again.

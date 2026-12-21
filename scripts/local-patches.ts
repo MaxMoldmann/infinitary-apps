@@ -100,6 +100,16 @@ function writeState(root: string, state: LocalPatchState): void {
   writeWhole(join(queueDir(root), LOCAL_PATCH_STATE), `${JSON.stringify(state, null, 2)}\n`);
 }
 
+/** The queue's state as it is now, for the starter to put back if an update it moved the copy for does not stand. */
+export function snapshotQueueState(root: string): LocalPatchState | null {
+  return readQueueState(root);
+}
+
+/** Puts a snapshot back; a queue that held no state reads as the empty state, which is what it reads as without one. */
+export function restoreQueueState(root: string, snapshot: LocalPatchState | null): void {
+  writeState(root, snapshot ?? emptyState());
+}
+
 /**
  * Keeps the queue out of git in this copy alone, so it is never committed
  * and no upstream update carries it: `.git/info/exclude` is the copy's own
@@ -248,7 +258,19 @@ type ApplyOptions = {
  */
 async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: ApplyOptions): Promise<Outcome> {
   const entries = queueEntries(deps.root);
-  const carried = await upstreamPatchIds(deps, `${options.upstream}..${options.target}`);
+  const range = `${options.upstream}..${options.target}`;
+  let carried: Map<string, string>;
+  try {
+    carried = await upstreamPatchIds(deps, range);
+  } catch (error) {
+    // The copy already stands on the target here, so it goes back to what it ran before anything applies.
+    await restoreSaved(deps, state);
+    return {
+      ok: false,
+      reason: "move",
+      message: `Infinitary could not read the upstream commits ${range}: ${String(error)}. This copy goes back to what it ran.`,
+    };
+  }
   const applied: string[] = [];
   const retired: { name: string; commit: string }[] = [];
   let packages = false;
@@ -613,9 +635,14 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
   const entries = queueEntries(deps.root);
   const lines: string[] = [];
   const following = await upstreamOf(deps);
-  const upstream = following
-    ? await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`)
-    : new Map<string, string>();
+  let upstream = new Map<string, string>();
+  if (following) {
+    try {
+      upstream = await upstreamPatchIds(deps, `${state.good?.upstream ?? "HEAD"}..@{upstream}`);
+    } catch (error) {
+      lines.push(`Upstream's commits could not be read, so none is shown as carrying an item: ${String(error)}.`);
+    }
+  }
   // What an update already found upstream stays found, whichever commit the copy is on now.
   for (const [name, commit] of Object.entries(state.retired)) if (!upstream.has(name)) upstream.set(name, commit);
   const head = (await deps.git(["rev-parse", "HEAD"])).trim();
