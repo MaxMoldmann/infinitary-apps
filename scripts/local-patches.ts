@@ -101,6 +101,16 @@ function writeState(root: string, state: LocalPatchState): void {
   writeWhole(join(queueDir(root), LOCAL_PATCH_STATE), `${JSON.stringify(state, null, 2)}\n`);
 }
 
+/** The queue's state as it is now, for the starter to put back if an update it moved the copy for does not stand. */
+export function snapshotQueueState(root: string): LocalPatchState | null {
+  return readQueueState(root);
+}
+
+/** Puts a snapshot back; a queue that held no state reads as the empty state, which is what it reads as without one. */
+export function restoreQueueState(root: string, snapshot: LocalPatchState | null): void {
+  writeState(root, snapshot ?? emptyState());
+}
+
 /**
  * Keeps the queue out of git in this copy alone, so it is never committed
  * and no upstream update carries it: `.git/info/exclude` is the copy's own

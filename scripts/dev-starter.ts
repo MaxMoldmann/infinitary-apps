@@ -26,8 +26,8 @@ import {
   takeStarted,
   writeStarterSession,
 } from "../src/core/update/devStarter.ts";
-import { queueDigest, queueSummary, readQueueState } from "../src/core/update/localPatches.ts";
-import { type QueueDeps, runShell, updateQueue } from "./local-patches.ts";
+import { type LocalPatchState, queueDigest, queueSummary, readQueueState } from "../src/core/update/localPatches.ts";
+import { type QueueDeps, restoreQueueState, runShell, snapshotQueueState, updateQueue } from "./local-patches.ts";
 
 /** What changes which packages `pnpm install` puts in place. */
 export const PACKAGE_FILES = ["pnpm-lock.yaml", "package.json", "pnpm-workspace.yaml", "patches"];
@@ -82,14 +82,24 @@ async function packagesChanged(deps: DevStarterDeps, from: string, to: string): 
   return names.trim() !== "";
 }
 
-/** Moves the copy back to `from` after an update moved it; false when it could not. */
-async function goBack(deps: DevStarterDeps, from: string, reinstall: boolean): Promise<boolean> {
+/**
+ * Moves the copy back to `from` after an update moved it; false when it could not.
+ * `queueBefore` is the queue's state as the update found it: the state names the
+ * commit the copy stands on, so it goes back with the commit.
+ */
+async function goBack(
+  deps: DevStarterDeps,
+  from: string,
+  reinstall: boolean,
+  queueBefore?: LocalPatchState | null,
+): Promise<boolean> {
   try {
     await deps.git(["reset", "--keep", from]);
   } catch (error) {
     deps.say(`Infinitary could not move this copy back to ${short(from)}: ${String(error)}`);
     return false;
   }
+  if (queueBefore !== undefined) restoreQueueState(deps.root, queueBefore);
   if (reinstall && (await deps.install()) !== 0) {
     deps.say(`Installing packages for ${short(from)} failed. Run pnpm install, then pnpm dev.`);
     return false;
@@ -137,7 +147,7 @@ async function forgetSavedCopy(deps: DevStarterDeps, dir: string): Promise<void>
 }
 
 type Moved =
-  | { ok: true; outcome: StarterOutcome; reinstall: boolean; resolve?: string }
+  | { ok: true; outcome: StarterOutcome; reinstall: boolean; resolve?: string; queueBefore?: LocalPatchState | null }
   | { ok: false; outcome: StarterOutcome | null };
 
 /** Moves the copy forward to the asked commit, or back where it was when a step fails. */
@@ -206,6 +216,7 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
   deps.say(`Updating this copy from ${short(from)} to ${short(to)}, carrying its local patches.`);
   // A conflict stays in the main copy, so the first mate can resolve it; the
   // app then runs from a saved copy of the commit it ran before the update.
+  const queueBefore = snapshotQueueState(deps.root);
   const moved = await updateQueue(queueDeps(deps), { to, rollbackOnConflict: false });
   if (!moved.ok) {
     const patch =
@@ -242,7 +253,7 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
     deps.say("The packages changed, so pnpm install runs.");
     if ((await deps.install()) !== 0) {
       deps.say(`Installing packages for ${short(to)} failed, so this copy goes back to ${short(from)}.`);
-      const back = await goBack(deps, from, true);
+      const back = await goBack(deps, from, true, queueBefore);
       return back
         ? { ok: true, outcome: { outcome: "went-back", from, to, step: "install" }, reinstall: false }
         : { ok: false, outcome: null };
@@ -250,12 +261,12 @@ async function updateWithPatches(deps: DevStarterDeps, request: SourceUpdateRequ
   }
   if ((await deps.prepare()) !== 0) {
     deps.say(`Preparing ${short(to)} failed, so this copy goes back to ${short(from)}.`);
-    const back = await goBack(deps, from, reinstall);
+    const back = await goBack(deps, from, reinstall, queueBefore);
     return back
       ? { ok: true, outcome: { outcome: "went-back", from, to, step: "build" }, reinstall: false }
       : { ok: false, outcome: null };
   }
-  return { ok: true, outcome: { outcome: "updated", from, to, installed: reinstall }, reinstall };
+  return { ok: true, outcome: { outcome: "updated", from, to, installed: reinstall }, reinstall, queueBefore };
 }
 
 /** Moves the copy forward: across the local patch queue it carries, or as a fast-forward. */
@@ -267,7 +278,7 @@ async function update(deps: DevStarterDeps, request: SourceUpdateRequest): Promi
 export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
   let last: StarterOutcome | undefined;
   // An update that moved the copy, until its first start reaches the app's main process.
-  let unproven: { from: string; to: string; reinstall: boolean } | undefined;
+  let unproven: { from: string; to: string; reinstall: boolean; queueBefore?: LocalPatchState | null } | undefined;
   // A saved copy the app runs from while the main copy waits at a conflict.
   let resolving: string | undefined;
   let code = 0;
@@ -333,10 +344,10 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
         return code;
       }
       if (unproven && !started) {
-        const { from, to, reinstall } = unproven;
+        const { from, to, reinstall, queueBefore } = unproven;
         unproven = undefined;
         deps.say(`${short(to)} did not start, so this copy goes back to ${short(from)}.`);
-        if (!(await goBack(deps, from, reinstall))) return 1;
+        if (!(await goBack(deps, from, reinstall, queueBefore))) return 1;
         last = { outcome: "went-back", from, to, step: "build" };
         continue;
       }
@@ -351,7 +362,7 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
         continue;
       }
       if (moved.outcome.outcome === "updated")
-        unproven = { from: request.from, to: request.to, reinstall: moved.reinstall };
+        unproven = { from: request.from, to: request.to, reinstall: moved.reinstall, queueBefore: moved.queueBefore };
       deps.say("Starting Infinitary again.");
     }
   } finally {
