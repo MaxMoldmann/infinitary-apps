@@ -220,15 +220,12 @@ export async function createServices(
   const auth = await PiAuthService.create(paths);
   // Settled reads move the lists and the news; wired once the feed exists.
   let onCatalogSettled: () => void = () => {};
-  // The Jcode tree's location in this build (Contents/Resources/jcode in a
-  // packaged app, vendor/jcode in a checkout); the backend and the session
-  // factory resolve the binary through it.
+  // The Jcode tree's location in this checkout (vendor/jcode); the backend and
+  // the session factory resolve the binary through it.
   const jcodeBinaryLocation: JcodeBinaryLocation = {
-    packaged: host.app.packaged,
-    resourcesDir: host.app.resourcesDir,
     projectRoot: host.app.appDir,
   };
-  const jcodeBackend = jcodeAdmitted(host.app.packaged)
+  const jcodeBackend = jcodeAdmitted()
     ? new JcodeAccountBackend({ binaryLocation: jcodeBinaryLocation })
     : undefined;
   // A sign-in or sign-out first holds the Firstmate's seat off the account

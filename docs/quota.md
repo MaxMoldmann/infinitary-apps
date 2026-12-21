@@ -242,7 +242,7 @@ A report with no limits is not measured; a report with an `error`, an answer tha
 Typed cut-offs are unchanged: a reading that leaves nothing in a bounding window holds the account as every measured window does, a refused turn holds it by its type, and Jcode renews its own login, so the app renews none.
 Health is not an allowance: `jcode auth status --json` answers credential health (`AccountBackend.health`), never a meter.
 Burn from an OpenRouter account's turns still counts toward its spending budget (`takesBudget` in `src/shared/budgetProviders.ts`).
-An unpackaged checkout without the Jcode dev switch reads OpenRouter allowances through Pi as before.
+A checkout without the Jcode dev switch, and every packaged build, reads OpenRouter allowances through Pi as before.
 
 ## A spending budget
 

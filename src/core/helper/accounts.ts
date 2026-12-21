@@ -192,9 +192,7 @@ export async function startComputerAccounts(
     pasteCode: true,
   });
   const claudeDir = options.claude?.configDir ?? (() => defaultClaudeConfigDir());
-  const jcodeOn =
-    options.jcode?.enabled ??
-    (options.jcode ? () => true : () => jcodeAdmitted(options.packaged ?? false));
+  const jcodeOn = options.jcode?.enabled ?? (options.jcode ? () => true : () => jcodeAdmitted());
   const jcode = jcodeOn()
     ? new JcodeAccountBackend({
         ...options.jcode,

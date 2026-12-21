@@ -96,8 +96,8 @@ auto_background_timeout_ms = 0
     createJcodeSessionFactory({
       home: instanceHome,
       enabled: () => true,
-      // Test the runtime the packaged app ships, not the SDK's older bundled fallback.
-      binaryLocation: { packaged: false, resourcesDir: "", projectRoot },
+      // Test the checkout's own runtime, not the SDK's older bundled fallback.
+      binaryLocation: { projectRoot },
     }),
   );
   const factory: SessionFactory = {

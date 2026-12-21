@@ -27,16 +27,10 @@ import { jcodeAllOutputCaps } from "./jcodeProviders";
  * dials the socket inside our own home, never the default one that would
  * attach to their running Jcode. The plan the captain
  * approved on the INA-7 card (2026-12-07) admits it as a second agent
- * runtime; every packaged build admits it, and an unpackaged checkout needs
- * the dev switch below (`docs/jcode-client.md`).
+ * runtime, behind the dev switch below (`docs/jcode-client.md`).
  *
- * The runtime ships as an extra resource outside `app.asar`
- * (`Contents/Resources/jcode/<platform>-<arch>/jcode[.exe]`, vendored by
- * `scripts/ensure-bundled-jcode.ts`), so a packaged app resolves that copy by
- * platform and chip and ignores `INFINITARY_JCODE_BINARY`. An unpackaged
- * checkout resolves the same `vendor/jcode` tree first, then the platform
- * package `@1jehuang/jcode-sdk` installs, and `INFINITARY_JCODE_BINARY` names
- * one elsewhere (docs/jcode-client.md).
+ * The runtime is a local install: `INFINITARY_JCODE_BINARY` names it, else the
+ * `vendor/jcode` tree, else the platform package `@1jehuang/jcode-sdk` installs.
  */
 
 /** The environment variable an unpackaged checkout sets to admit the Jcode runtime. */
@@ -47,8 +41,6 @@ export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
 
 /** Where this build keeps its Jcode tree, from the host's own location facts. */
 export type JcodeBinaryLocation = {
-  readonly packaged: boolean;
-  readonly resourcesDir: string;
   readonly projectRoot?: string;
 };
 
@@ -68,9 +60,9 @@ export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
   return env[JCODE_SWITCH_ENV] === "1";
 }
 
-/** Whether this build admits Jcode: every packaged build does; a checkout needs the dev switch. */
-export function jcodeAdmitted(packaged: boolean, env: NodeJS.ProcessEnv = process.env): boolean {
-  return packaged || jcodeEnabled(env);
+/** Whether this build admits Jcode: the dev switch alone. */
+export function jcodeAdmitted(env: NodeJS.ProcessEnv = process.env): boolean {
+  return jcodeEnabled(env);
 }
 
 /**
@@ -111,11 +103,8 @@ export async function loadJcodeSdk(): Promise<JcodeSdk> {
 }
 
 /**
- * The executable this instance runs. A packaged app always runs its own
- * bundled copy: the path is returned even when missing, so a damaged bundle
- * fails its spawn instead of falling back to a `jcode` the search path finds.
- * An unpackaged checkout tries `INFINITARY_JCODE_BINARY`, then the vendored
- * tree, then the SDK's own platform package.
+ * The executable this instance runs: `INFINITARY_JCODE_BINARY` when it names an
+ * absolute path, else the vendored tree, else the SDK's own platform package.
  */
 export function jcodeBinary(
   sdk: JcodeSdk,
@@ -126,9 +115,6 @@ export function jcodeBinary(
 ): string | undefined {
   const binaryName = platform === "win32" ? "jcode.exe" : "jcode";
   const chip = arch === "arm64" ? "arm64" : "x64";
-  if (location?.packaged) {
-    return join(location.resourcesDir, "jcode", `${platform}-${chip}`, binaryName);
-  }
   const named = env[JCODE_BINARY_ENV];
   if (named) return isAbsolute(named) ? named : undefined;
   if (location) {

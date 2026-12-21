@@ -69,9 +69,8 @@ export function startHomeSessionFactories({
   jcodeBinaryLocation?: JcodeBinaryLocation;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
-  // Every packaged build admits Jcode; an unpackaged checkout needs the dev
-  // switch, read once for this home's factories.
-  const jcodeOn = jcodeAdmitted(jcodeBinaryLocation?.packaged ?? false);
+  // Jcode is admitted by the dev switch alone, read once for this home's factories.
+  const jcodeOn = jcodeAdmitted();
   return {
     pi: bounds.factory(
       createPiSessionFactory({

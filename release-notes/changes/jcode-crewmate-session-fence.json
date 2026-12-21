@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-crewmate-session-fence",
-      "reason": "Jcode is admitted in packaged builds by jcode-runtime-packaged, whose release note entry covers the packaged Jcode runtime; a crewmate session can now run on Jcode in packaged builds as well as in a dev checkout that sets INFINITARY_JCODE=1, and this change added the runtime seam beneath it."
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose it; a crewmate session can run on Jcode there, and this change added the runtime seam beneath it."
     }
   ]
 }

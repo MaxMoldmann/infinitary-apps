@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-firstmate-seat",
-      "reason": "Jcode is admitted in packaged builds by jcode-runtime-packaged, whose release note entry covers the packaged Jcode runtime; the first mate seat on Jcode now ships exposed in packaged builds."
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose the first mate seat on Jcode."
     }
   ]
 }

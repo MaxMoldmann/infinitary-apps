@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-agent-exchange",
-      "reason": "Jcode is admitted in packaged builds by jcode-runtime-packaged, whose release note entry covers the packaged Jcode runtime; this change's seat-and-crewmate exchange, file-touch notices, the first mate's added note_progress and report task-record tools, and the Windows Git Bash coding tool now ship exposed there."
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose this change's seat-and-crewmate exchange, file-touch notices, the first mate's added note_progress and report task-record tools, or the Windows Git Bash coding tool."
     }
   ]
 }

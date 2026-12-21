@@ -88,9 +88,6 @@ BUNDLED_GIT_VERSION="$("$SCRIPT_DIR/check-bundled-git.sh" "$APP_DIR")" || exit 1
 # The app's built-in Tailscale helper (docs/devices.md): both slices outside
 # app.asar, checked on the dev bundle too.
 BUNDLED_TAILSCALE_VERSION="$("$SCRIPT_DIR/check-bundled-tailscale.sh" "$APP_DIR")" || exit 1
-# The app's bundled Jcode runtime (docs/jcode-client.md): both slices outside
-# app.asar, checked on the dev bundle too.
-BUNDLED_JCODE_VERSION="$("$SCRIPT_DIR/check-bundled-jcode.sh" "$APP_DIR")" || exit 1
 
 # ---- Architecture: universal (D-1) ----
 # Every Mach-O must carry both arm64 and x86_64, except the files the
@@ -157,7 +154,7 @@ fi
 SHORT_VERSION="$(plist_get CFBundleShortVersionString)"
 [[ -n "$SHORT_VERSION" ]] || fail "CFBundleShortVersionString missing"
 
-echo "verify-app: structure OK ($MACH_O_COUNT Mach-O files, ${#SINGLE_ARCH[@]} single-arch under mac.x64ArchFiles, version $SHORT_VERSION, $BUNDLED_GIT_VERSION, $BUNDLED_JCODE_VERSION)"
+echo "verify-app: structure OK ($MACH_O_COUNT Mach-O files, ${#SINGLE_ARCH[@]} single-arch under mac.x64ArchFiles, version $SHORT_VERSION, $BUNDLED_GIT_VERSION)"
 
 if [[ "$MODE_SIGNED" -eq 0 ]]; then
   exit 0
@@ -194,11 +191,6 @@ check_signature "$APP_DIR"
 check_signature "$APP_DIR/Contents/MacOS/$EXPECTED_EXECUTABLE"
 check_signature "$APP_DIR/Contents/MacOS/$BACKGROUND_EXECUTABLE"
 check_signature "$FSEVENTSD_HELPER"
-# The bundled Jcode runtime signs inside-out with the app, under its own
-# identifier and hardened runtime, like every other nested executable.
-for jcode_arch in arm64 x64; do
-  check_signature "$APP_DIR/Contents/Resources/jcode/darwin-$jcode_arch/jcode"
-done
 # The requirement the app's reader holds root's copy to after an update
 # (src/core/placed/fseventsdAutoRestart.ts): a helper signed under another
 # identifier would read as off on every opted-in Mac.

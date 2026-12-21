@@ -751,8 +751,6 @@ async function runCommand(
         ...(context.appGit
           ? {
               jcodeBinaryLocation: {
-                packaged: context.appGit.packaged,
-                resourcesDir: context.appGit.resourcesDir,
                 projectRoot: context.appGit.appDir,
               },
             }

@@ -15,7 +15,6 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { SessionHost } from "../helper/sessionHost";
 import { SignInHost } from "../helper/signIns";
 import type { WorkingCopies } from "../helper/workingCopies";
-import { catalogRefreshesSettled } from "../pi/modelRuntime";
 import { JCODE_PROVIDER_ID } from "./jcodeAccountBackend";
 import { JCODE_ON_COMPUTERS } from "./placedContract";
 
@@ -81,7 +80,6 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     const binding = accounts.vault.binding(account.id);
     if (binding.via !== "jcode-home") throw new Error("The account has no Jcode home.");
     writeFileSync(join(binding.home, "config.toml"), stubConfig(api.url));
-    const plantHome = join(root, "plant-home");
 
     expect(accounts.jcodeSessions?.backend).toBe("jcode");
     expect(accounts.jcodeOwns?.(OPENROUTER_PROVIDER_ID)).toBe(true);
@@ -440,21 +438,3 @@ it("keeps a closed task's folder when its Jcode home stays in use past the remov
     await h.close();
   }
 }, 120_000);
-
-it("admits Jcode on a packaged computer without any development switch", async () => {
-  const root = scratchDir("infinitary-jcode-helper-packaged-");
-  const accounts = await startComputerAccounts({
-    dataDir: root,
-    packaged: true,
-    clock: false,
-    onAllowance: () => {},
-    claude: { available: () => false },
-  });
-  try {
-    expect(accounts.jcodeSessions?.backend).toBe("jcode");
-    expect(accounts.jcodeOwns?.(OPENROUTER_PROVIDER_ID)).toBe(true);
-  } finally {
-    accounts.close();
-    await catalogRefreshesSettled();
-  }
-}, 60_000);

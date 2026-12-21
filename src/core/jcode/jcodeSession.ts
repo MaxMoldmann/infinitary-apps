@@ -107,7 +107,7 @@ export type JcodeSessionDeps = {
   accountHome?: (accountId: string) => string | undefined;
   /** How a bound Jcode account signed in; a key account's models carry its key provider's prefix. */
   accountKind?: (accountId: string) => "oauth" | "api_key" | undefined;
-  /** Admission, read at every open: always true in a packaged build, the dev switch in a checkout. */
+  /** Admission, read at every open: the dev switch. */
   enabled?: () => boolean;
   /** Where this build keeps the Jcode binary; absent uses the SDK's platform package. */
   binaryLocation?: JcodeBinaryLocation;
@@ -1178,9 +1178,7 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
     controlProfile: JCODE_CONTROL_PROFILE,
     async open(spec: SessionSpec): Promise<ModelSession> {
       if (!enabled()) {
-        throw new Error(
-          "The Jcode backend runs in every packaged build, or in an unpackaged checkout with INFINITARY_JCODE=1.",
-        );
+        throw new Error("The Jcode backend runs only in a checkout with INFINITARY_JCODE=1.");
       }
       if (spec.binding.backend !== "jcode") {
         throw new Error(`A Jcode session cannot serve a ${spec.binding.backend} binding.`);
