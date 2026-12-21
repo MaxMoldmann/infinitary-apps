@@ -339,6 +339,34 @@ describe("pnpm dev's starter", () => {
     expect(readQueueState(copy)?.good).toEqual(before);
   });
 
+  it("puts the queue's saved state back when the new commit's packages do not install", async () => {
+    const { copy, from, to } = copyBehind(true);
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "my own change");
+    const own = run(copy, "rev-parse", "HEAD");
+    await saveOwnChange(copy, from);
+    const before = readQueueState(copy)?.good;
+    const ended = await starter(copy, [asksPatchUpdate(to), closes], { install: [1, 0] });
+    expect(ended.seen[1]?.last).toMatchObject({ outcome: "went-back", step: "install" });
+    expect(ended.head).toBe(own);
+    expect(readQueueState(copy)?.good).toEqual(before);
+  });
+
+  it("puts the queue's saved state back when the new commit does not start, before the app has run on it", async () => {
+    const { copy, from, to } = copyBehind(false);
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "my own change");
+    const own = run(copy, "rev-parse", "HEAD");
+    await saveOwnChange(copy, from);
+    const before = readQueueState(copy)?.good;
+    const ended = await starter(copy, [asksPatchUpdate(to), failsToBuild, closes]);
+    expect(ended.seen[2]?.last).toMatchObject({ outcome: "went-back", step: "build" });
+    expect(ended.head).toBe(own);
+    expect(readQueueState(copy)?.good).toEqual(before);
+  });
+
   it("starts an app that crashes after it started again on the new commit, without going back", async () => {
     const { copy, to } = copyBehind(false);
     const crashesAfterStart: App = (session) => {
