@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { ApiEvent, JcodeClient } from "@1jehuang/jcode-sdk";
+import { JcodeClient as SdkJcodeClient, type ApiEvent, type JcodeClient } from "@1jehuang/jcode-sdk";
 import { placedEventSchema } from "@shared/work";
 import { Type } from "typebox";
 import { describe, expect, it, vi } from "vitest";
@@ -68,9 +68,41 @@ type FakeCustomTool = {
 };
 type FakeTools = { enabled?: string[]; custom?: FakeCustomTool[] };
 
+/**
+ * The daemon's side of the wire for the SDK's own client: every request is
+ * acknowledged with `ok`, and the frames the client writes are kept, so a test
+ * can see the `tool_result` the SDK sends.
+ */
+class AckingTransport {
+  readonly written: { id: number; req?: string; call_id?: string }[] = [];
+  private listener: ((chunk: string) => void) | undefined;
+
+  onData(listener: (chunk: string) => void): void {
+    this.listener = listener;
+  }
+
+  onClose(): void {}
+
+  write(chunk: string): void {
+    for (const line of chunk.split("\n")) {
+      if (!line.trim()) continue;
+      const frame = JSON.parse(line) as { id: number; req?: string; call_id?: string };
+      this.written.push(frame);
+      queueMicrotask(() => this.listener?.(`${JSON.stringify({ reply_to: frame.id, ev: "ok" })}\n`));
+    }
+  }
+
+  close(): void {}
+}
+
 class FakeJcodeClient extends EventEmitter {
   sent = 0;
   readonly created: { systemPrompt?: string; tools?: FakeTools }[] = [];
+  /** The SDK's own client, which dispatches the app's tool callbacks and aborts them on cancel. */
+  readonly transport = new AckingTransport();
+  readonly sdk = Object.assign(new SdkJcodeClient(this.transport, 0, undefined, "jcode-fake"), {
+    capabilities: ["session_tools"],
+  });
   private nextId = 0;
 
   private readonly stream: { closed: boolean; queue: ApiEvent[]; wake: (() => void)[] } = {
@@ -90,7 +122,11 @@ class FakeJcodeClient extends EventEmitter {
   }): Promise<{ session_id: string }> {
     this.created.push(options ?? {});
     this.nextId += 1;
-    return { session_id: `jcode-fake-${this.nextId}` };
+    const sessionId = `jcode-fake-${this.nextId}`;
+    if (options?.tools) {
+      await this.sdk.configureTools(sessionId, options.tools as never);
+    }
+    return { session_id: sessionId };
   }
 
   async attachSession(sessionId?: string): Promise<{ session_id: string } | undefined> {
@@ -153,8 +189,10 @@ class FakeJcodeClient extends EventEmitter {
 
   cancels = 0;
 
-  async cancel(): Promise<void> {
+  /** The SDK's cancel, minus its request: the abort of the callbacks still running is the SDK's own. */
+  async cancel(sessionId: string): Promise<void> {
     this.cancels += 1;
+    this.sdk["toolCallbacks"].abort(sessionId);
   }
 
   async close(): Promise<void> {}
@@ -1054,6 +1092,63 @@ describe("Jcode bash calls on the audit stream", () => {
         exitCode: 4,
         success: false,
       });
+      session.dispose();
+      await session.closed();
+    } finally {
+      fakeInstance.current = undefined;
+    }
+  });
+});
+
+describe("a safe stop and the call it lets finish", () => {
+  it("sends the running call's result to the daemon before the stop's cancel aborts callbacks", async () => {
+    const dir = scratchDir("jcode-unit-stop-result-");
+    const client = new FakeJcodeClient();
+    fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+    let running = (): void => {};
+    const started = new Promise<void>((resolve) => {
+      running = resolve;
+    });
+    let finish = (): void => {};
+    const released = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    const lookUp = boundTool({
+      name: "look_up",
+      label: "Look up",
+      description: "Read a named thing.",
+      parameters: Type.Object({}),
+      run: async () => {
+        running();
+        await released;
+        return { text: "read" };
+      },
+    });
+    try {
+      const session = await factory(true).open({ ...crewmateSpec(), tools: [lookUp] });
+      const prompting = session.prompt("hello");
+      await expect.poll(() => client.sent).toBe(1);
+      client.push({
+        ev: "tool_start",
+        session_id: session.sessionId,
+        call_id: "call_stop_1",
+        name: "look_up",
+      } as ApiEvent);
+      client.sdk["toolCallbacks"].dispatch(session.sessionId, "call_stop_1", "look_up", {});
+      await started;
+      const waits: string[][] = [];
+      const stopping = session.stopSafely?.({
+        waiting: (calls) => waits.push(calls.map((call) => call.toolName)),
+      });
+      await expect.poll(() => waits.at(-1)).toEqual(["look_up"]);
+      finish();
+      await expect.poll(() => client.cancels).toBe(1);
+      client.push({ ev: "turn_done", session_id: session.sessionId } as ApiEvent);
+      await expect(stopping).resolves.toBe("stopped");
+      await prompting;
+      await expect
+        .poll(() => client.transport.written.filter((frame) => frame.req === "tool_result"))
+        .toEqual([expect.objectContaining({ call_id: "call_stop_1" })]);
       session.dispose();
       await session.closed();
     } finally {

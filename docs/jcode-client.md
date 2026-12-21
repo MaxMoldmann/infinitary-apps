@@ -8,7 +8,7 @@ The question's one-shot session remains out of scope.
 
 ## Admission
 
-Jcode is admitted only in a checkout that sets `INFINITARY_JCODE=1` (`jcodeAdmitted(env)` in `src/core/jcode/jcodeInstance.ts`); a packaged build does not run it.
+Jcode is admitted only in a checkout that sets `INFINITARY_JCODE=1` (`jcodeAdmitted(packaged, env)` in `src/core/jcode/jcodeInstance.ts`); a packaged build does not run it.
 `startHomeSessionFactories` registers its factory (`src/core/session/homeSessionFactories.ts`), and the account build registers `JcodeAccountBackend`: Settings offers OpenRouter with a pasted API key, crewmate routing sends OpenRouter work only to an account that backend holds, and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
 OpenRouter's older Pi sign-in is hidden while the Jcode backend claims OpenRouter: its provider row shows the API-key path, and an account row recorded on Pi stays on disk but out of the live rows.
 Claude and Grok rows also offer Jcode's own sign-in ("Signing in with Jcode" below); every other provider's accounts, catalogue, quota reads and routing stay on Pi.

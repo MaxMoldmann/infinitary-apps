@@ -981,10 +981,19 @@ export class JcodeSession implements ModelSession {
     if (!stop || stop.cut || ![...stop.asked_calls].every((asked) => asked === callId)) return;
     stop.cut = true;
     turn.abort = {};
+    // The SDK's cancel aborts every callback still running, and it sends no
+    // result for an aborted callback. This call's result is returned after this
+    // hook, so the cancel waits one event-loop turn for that result to reach the
+    // daemon first.
+    setImmediate(() => void this.sendSafeStopCut(turn));
+  }
+
+  private async sendSafeStopCut(turn: RunningTurn): Promise<void> {
+    if (this.turn !== turn) return;
     const client = this.client;
     const id = this.id;
     if (!client || !id) {
-      if (this.turn === turn) void this.endTurn();
+      void this.endTurn();
       return;
     }
     try {
