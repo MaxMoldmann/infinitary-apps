@@ -23,7 +23,4 @@ SOFTWARE.
 -------------------------------------------------------------------------------
 
 Third-party components bundled with Infinitary carry their own terms, which
-ship with the app and are listed in NOTICE. The bundled Jcode runtime and its
-SDK (https://github.com/1jehuang/jcode) are Copyright (c) 2025 Jeremy Huang and
-are licensed under the MIT License reproduced above; its full license text
-ships as licenses/jcode-LICENSE.md.
+ship with the app and are listed in NOTICE.
