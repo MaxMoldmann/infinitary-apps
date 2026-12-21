@@ -125,6 +125,8 @@ type Stop = {
   settled: Promise<void>;
   settle: () => void;
   withdrawn: boolean;
+  /** The cut has been asked, by the stop's own settle or by the last call's callback; it is asked once. */
+  cut: boolean;
 };
 
 type RunningTurn = {
@@ -370,6 +372,7 @@ export class JcodeSession implements ModelSession {
         }),
         settle,
         withdrawn: false,
+        cut: false,
       };
       turn.stop = stop;
       for (const callId of this.toolNames.keys()) stop.asked_calls.add(callId);
@@ -395,7 +398,8 @@ export class JcodeSession implements ModelSession {
         if (held) options?.waiting?.([]);
         // The turn may have ended while the stop waited - disposed, or ended
         // by the daemon - and then there is nothing left to cut.
-        if (this.turn === turn) {
+        if (this.turn === turn && !current.cut) {
+          current.cut = true;
           turn.abort = {};
           this.cut();
         }
@@ -752,7 +756,9 @@ export class JcodeSession implements ModelSession {
       }
       case "text_delta": {
         const turn = this.turn;
-        if (turn.kind === "running") turn.text += event.text;
+        // Words the daemon streams after a safe stop's cut was asked are not the
+        // stopped turn's answer: the daemon may have started its next step first.
+        if (turn.kind === "running" && turn.stop?.cut !== true) turn.text += event.text;
         return;
       }
       case "soft_interrupt_injected": {
@@ -910,8 +916,8 @@ export class JcodeSession implements ModelSession {
         ]
       : this.spec.tools;
     return jcodeToolsOf(tools, {
-      beforeRun: () => this.beforeToolRun(),
-      afterRun: () => this.stopAtModelTurnCap(),
+      beforeRun: (callId) => this.beforeToolRun(callId),
+      afterRun: (callId) => this.afterToolRun(callId),
     });
   }
 
@@ -957,6 +963,40 @@ export class JcodeSession implements ModelSession {
   }
 
   /**
+   * After an app tool's callback has run, and before its answer goes back: the
+   * safe stop's cut lands here when this call is the last one the stop waits
+   * on, while the daemon still waits on the callback. The cut that waits for
+   * the daemon's `tool_done` would race the daemon's next model step.
+   */
+  private async afterToolRun(callId: string): Promise<void> {
+    await this.cutWhenLastCall(callId);
+    await this.stopAtModelTurnCap();
+  }
+
+  /** Cuts the turn once, for a safe stop whose only call still waiting is `callId`. */
+  private async cutWhenLastCall(callId: string): Promise<void> {
+    const turn = this.turn;
+    if (turn.kind !== "running") return;
+    const stop = turn.stop;
+    if (!stop || stop.cut || ![...stop.asked_calls].every((asked) => asked === callId)) return;
+    stop.cut = true;
+    turn.abort = {};
+    const client = this.client;
+    const id = this.id;
+    if (!client || !id) {
+      if (this.turn === turn) void this.endTurn();
+      return;
+    }
+    try {
+      await client.cancel(id);
+    } catch (error: unknown) {
+      // i18n-exempt: a diagnostic line the app's log keeps, never shown in the window.
+      this.deps.log?.(`a Jcode cancel at the safe stop did not take: ${String(error)}`);
+      if (this.turn === turn) void this.endTurn();
+    }
+  }
+
+  /**
    * The daemon's own tools this session may use. A fenced reader gets none of
    * Jcode's coding tools (`docs/agents-reach.md`): they include bash, edit and
    * write, and its `read` has no path fence. It keeps only the app's own bound
@@ -979,9 +1019,10 @@ export class JcodeSession implements ModelSession {
    * reads why when its turn carries on: the blocked words are the result the
    * next request carries (INF-2223's approved plan).
    */
-  private beforeToolRun(): string | undefined {
+  private async beforeToolRun(callId: string): Promise<string | undefined> {
     const turn = this.turn;
     if (turn.kind !== "running" || !turn.stop?.asked) return undefined;
+    await this.cutWhenLastCall(callId);
     return SAFE_STOP_BLOCKED_TEXT;
   }
 
