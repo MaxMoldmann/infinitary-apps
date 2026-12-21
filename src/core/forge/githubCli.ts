@@ -43,17 +43,17 @@ export type GitHubCli = {
 };
 
 /**
- * A path the git helper can read back from the one-line sign-in file with a
- * line tool: absolute from the root, or from a Windows drive with forward
- * slashes (`C:/...`). A backslash is JSON-escaped on disk, which the helper
- * cannot read back, so a Windows path is kept in the forward-slash form.
+ * A path the sign-in file keeps: absolute from the root, or from a Windows
+ * drive with forward slashes (`C:/...`). A drive path is relative to the
+ * working directory elsewhere, so only Windows accepts one; a backslash is
+ * refused so one spelling is kept.
  */
 export function isGitHubCliPath(path: string, platform: string = process.platform): boolean {
   const root = path.startsWith("/") || (platform === "win32" && /^[A-Za-z]:\//.test(path));
   return root && !/["\\\n\r]/.test(path);
 }
 
-/** A Windows drive path with its backslashes as slashes, which Node and Git for Windows both run. */
+/** A Windows drive path with its backslashes as slashes, which Node runs. */
 export function normalizeGitHubCliPath(path: string, platform: string = process.platform): string {
   return platform === "win32" && /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
 }
