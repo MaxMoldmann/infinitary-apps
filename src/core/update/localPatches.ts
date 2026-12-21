@@ -136,11 +136,23 @@ export function readItem(root: string, name: string): LocalPatchItem | null {
   }
 }
 
+/**
+ * Every item the queue holds with its patch, in the order it applies. One
+ * whose metadata cannot be read is skipped with its patch, so a later item
+ * never pairs with the wrong patch.
+ */
+export function queueEntries(
+  root: string,
+): { item: LocalPatchItem; path: { name: string; patch: string; meta: string } }[] {
+  return itemPaths(root).flatMap((path) => {
+    const item = readItem(root, path.name);
+    return item ? [{ item, path }] : [];
+  });
+}
+
 /** Every item the queue holds, in the order it applies; one whose metadata cannot be read is skipped. */
 export function readQueue(root: string): LocalPatchItem[] {
-  return itemPaths(root)
-    .map((item) => readItem(root, item.name))
-    .filter((item): item is LocalPatchItem => item !== null);
+  return queueEntries(root).map((entry) => entry.item);
 }
 
 /**

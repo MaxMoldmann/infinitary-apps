@@ -11,7 +11,7 @@ import {
   requestSourceUpdate,
   type StarterSession,
 } from "../src/core/update/devStarter.ts";
-import { queueSummary } from "../src/core/update/localPatches.ts";
+import { queueSummary, readQueueState } from "../src/core/update/localPatches.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INF-5635's approved plan, piece 2: pnpm dev's starter moves the copy
@@ -289,6 +289,21 @@ describe("pnpm dev's starter", () => {
     });
     // The copy runs again exactly as it did, its own commit included.
     expect(ended.head).toBe(own);
+  });
+
+  it("puts the queue's saved state back with the copy when the new commit's build fails", async () => {
+    const { copy, from, to } = copyBehind(false);
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "my own change");
+    const own = run(copy, "rev-parse", "HEAD");
+    await saveOwnChange(copy, from);
+    const before = readQueueState(copy)?.good;
+    const ended = await starter(copy, [asksPatchUpdate(to), closes], { prepare: [1, 0] });
+    expect(ended.seen[1]?.last).toMatchObject({ outcome: "went-back", step: "build" });
+    expect(ended.head).toBe(own);
+    // The state names the commit the copy runs again, not the one the update rebuilt and dropped.
+    expect(readQueueState(copy)?.good).toEqual(before);
   });
 
   it("starts an app that crashes after it started again on the new commit, without going back", async () => {

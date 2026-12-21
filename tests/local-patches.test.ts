@@ -12,8 +12,9 @@ import {
   saveQueue,
   statusQueue,
   updateQueue,
+  upstreamPatchIds,
 } from "../scripts/local-patches.ts";
-import { queueDigest, readQueue, readQueueState } from "../src/core/update/localPatches";
+import { queueDigest, queueDir, readQueue, readQueueState } from "../src/core/update/localPatches";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-20's approved plan (the captain's "Both now"): a copy run from source
@@ -296,5 +297,100 @@ describe("the local patch queue", () => {
     });
     expect(readFileSync(join(copy, "README.md"), "utf8")).toContain("five");
     expect(run(copy, "rev-parse", "HEAD~1")).toBe(target);
+  });
+  it("retires an item whose upstream commit carries the same change with a lockfile change too", async () => {
+    // Fixture: the copy's commit changes own.txt and the lockfile; upstream makes the same
+    // own.txt change with its own lockfile, so only the lockfile differs between them.
+    const { copy, seed, remote } = copyWithOwnChange({});
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    writeFileSync(join(copy, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {mine: 1}\n");
+    run(copy, "add", "own.txt", "pnpm-lock.yaml");
+    run(copy, "commit", "--quiet", "-m", "my own change with its lockfile");
+    await saved(copy, { name: "own-lockfile" });
+    writeFileSync(join(seed, "own.txt"), "mine\n");
+    writeFileSync(join(seed, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {upstream: 1}\n");
+    run(seed, "add", "own.txt", "pnpm-lock.yaml");
+    run(seed, "commit", "--quiet", "-m", "the same change, upstream, with its lockfile");
+    run(seed, "push", "--quiet", remote, "main");
+    const carrying = run(seed, "rev-parse", "HEAD");
+    expect(await updateQueue(tool(copy).deps)).toMatchObject({
+      ok: true,
+      applied: [],
+      retired: [{ name: "own-lockfile", commit: carrying }],
+    });
+  });
+
+  it("fails the update when upstream's log cannot be read, rather than carrying nothing", async () => {
+    const { copy } = copyWithOwnChange({});
+    await expect(upstreamPatchIds(tool(copy).deps, "no-such-commit..HEAD")).rejects.toThrow();
+  });
+
+  it("saves each commit's subject with the commit it came from, skipping one that only changes the lockfile", async () => {
+    const { copy } = copyWithOwnChange({});
+    writeFileSync(join(copy, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {only: 1}\n");
+    run(copy, "add", "pnpm-lock.yaml");
+    run(copy, "commit", "--quiet", "-m", "regenerate the lockfile");
+    writeFileSync(join(copy, "own.txt"), "mine\n");
+    run(copy, "add", "own.txt");
+    run(copy, "commit", "--quiet", "-m", "my own change");
+    await saved(copy, { name: "own-runner" });
+    expect(readQueue(copy)[0]?.commits.map((commit) => commit.subject)).toEqual(["my own change"]);
+  });
+
+  it("numbers a new item after the highest number still in the queue, so a dropped gap is not reused", async () => {
+    const { copy } = copyWithOwnChange({});
+    writeFileSync(join(copy, "first.txt"), "first\n");
+    run(copy, "add", "first.txt");
+    run(copy, "commit", "--quiet", "-m", "my first");
+    await saved(copy, { name: "alpha-first" });
+    writeFileSync(join(copy, "second.txt"), "second\n");
+    run(copy, "add", "second.txt");
+    run(copy, "commit", "--quiet", "-m", "my second");
+    await saved(copy, { name: "zeta" });
+    // Dropping item 01 leaves a gap at the front: the queue holds only 02-zeta.
+    const items = join(queueDir(copy), "items");
+    rmSync(join(items, "01-alpha-first.patch"));
+    rmSync(join(items, "01-alpha-first.json"));
+    writeFileSync(join(copy, "third.txt"), "third\n");
+    run(copy, "add", "third.txt");
+    run(copy, "commit", "--quiet", "-m", "my third");
+    const answer = await saved(copy, { name: "alpha" });
+    expect(answer).toMatchObject({ ok: true, file: "03-alpha" });
+    expect(readQueue(copy).map((item) => item.name)).toEqual(["zeta", "alpha"]);
+  });
+
+  it("keeps each queue item's status line with its own patch when an earlier item's metadata is unreadable", async () => {
+    const { copy } = copyWithOwnChange({});
+    for (const [file, name] of [
+      ["alpha.txt", "alpha-one"],
+      ["beta.txt", "beta-two"],
+      ["gamma.txt", "gamma-three"],
+    ] as const) {
+      writeFileSync(join(copy, file), `${name}\n`);
+      run(copy, "add", file);
+      run(copy, "commit", "--quiet", "-m", `my ${name}`);
+      await saved(copy, { name });
+    }
+    writeFileSync(join(queueDir(copy), "items", "02-beta-two.json"), "{not json");
+    const { lines } = await statusQueue(tool(copy).deps);
+    const gamma = lines.find((line) => line.includes("gamma-three"));
+    expect(gamma).toMatch(/^03-gamma-three/);
+    expect(lines.join("\n")).not.toContain("02-beta-two");
+  });
+
+  it("stages only tracked files when a package item regenerates the lockfile", async () => {
+    const { copy } = copyWithOwnChange({ "package.json": '{"name":"copy"}\n' });
+    await saved(copy, { name: "own-package" });
+    const { deps } = tool(copy);
+    deps.install = async () => {
+      // The regenerated lockfile is tracked, and the install leaves an untracked file behind.
+      writeFileSync(join(copy, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\npackages: {regenerated: 1}\n");
+      writeFileSync(join(copy, "install.log"), "untracked\n");
+      return 0;
+    };
+    const answer = await updateQueue(deps, { install: true });
+    expect(answer).toMatchObject({ ok: true, applied: ["own-package"] });
+    expect(run(copy, "show", "--name-only", "--format=", "HEAD").split("\n")).not.toContain("install.log");
+    expect(run(copy, "ls-files", "--others", "--exclude-standard")).toContain("install.log");
   });
 });

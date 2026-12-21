@@ -73,7 +73,8 @@ for (const signal of ["SIGTERM", "SIGHUP"] as const)
 function gitIn(args: string[], input?: string): Promise<string> {
   const env = { ...process.env, GIT_TERMINAL_PROMPT: "0" };
   if (input === undefined)
-    return promisify(execFile)("git", ["-C", root, ...args], { env, maxBuffer: 16 * 1024 * 1024 }).then(
+    // The queue's own git calls allow 1 GiB: one upstream commit's generated bundles pass 16 MiB.
+    return promisify(execFile)("git", ["-C", root, ...args], { env, maxBuffer: 1024 * 1024 * 1024 }).then(
       (answer) => answer.stdout,
     );
   return new Promise((done, fail) => {

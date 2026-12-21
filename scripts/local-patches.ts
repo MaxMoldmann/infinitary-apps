@@ -43,7 +43,7 @@ import {
   type LocalPatchItem,
   type LocalPatchState,
   queueDir,
-  readQueue,
+  queueEntries,
   readQueueState,
 } from "../src/core/update/localPatches.ts";
 
@@ -130,13 +130,10 @@ export async function patchIds(deps: QueueDeps, text: string): Promise<string[]>
 /** Each upstream commit by the patch id of the change it makes, over `range`. */
 export async function upstreamPatchIds(deps: QueueDeps, range: string): Promise<Map<string, string>> {
   const found = new Map<string, string>();
-  let log: string;
-  try {
-    log = await deps.git(["log", "--no-merges", "-p", range]);
-  } catch {
-    return found;
-  }
-  const out = await deps.git(["patch-id", "--stable"], log);
+  // A log that cannot be read is an error for the update, never a range with nothing carried.
+  const log = await deps.git(["log", "--no-merges", "-p", range]);
+  // The item's patch has its lockfile hunks stripped, so the upstream commits are stripped too.
+  const out = await deps.git(["patch-id", "--stable"], withoutLockfileHunks(log));
   for (const line of out.split("\n")) {
     const [id, commit] = line.trim().split(/\s+/);
     if (id && commit) found.set(id, commit);
@@ -157,7 +154,7 @@ export function withoutLockfileHunks(patch: string): string {
     if (line.startsWith("diff --git ")) {
       const path = /^diff --git a\/(.+?) b\//.exec(line)?.[1] ?? "";
       skipping = isLockfile(path);
-    } else if (skipping && (/^-- $/.test(line) || /^From [a-f0-9]{7,} /.test(line))) {
+    } else if (skipping && (/^-- $/.test(line) || /^From [a-f0-9]{7,} /.test(line) || /^commit [a-f0-9]{40}/.test(line))) {
       skipping = false;
     }
     if (!skipping) kept.push(line);
@@ -250,8 +247,7 @@ type ApplyOptions = {
  * until the person continues it or puts it back.
  */
 async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: ApplyOptions): Promise<Outcome> {
-  const items = readQueue(deps.root);
-  const paths = itemPaths(deps.root);
+  const entries = queueEntries(deps.root);
   const carried = await upstreamPatchIds(deps, `${options.upstream}..${options.target}`);
   const applied: string[] = [];
   const retired: { name: string; commit: string }[] = [];
@@ -280,10 +276,10 @@ async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: Apply
     return failure;
   };
 
-  for (; next < items.length; next++) {
-    const item = items[next];
-    const path = paths[next];
-    if (!item || !path) continue;
+  for (; next < entries.length; next++) {
+    const entry = entries[next];
+    if (!entry) continue;
+    const { item, path } = entry;
     const ids = await patchIds(deps, readFileSync(path.patch, "utf8"));
     const carries = ids.map((id) => carried.get(id)).find((commit) => commit !== undefined);
     if (carries) {
@@ -324,7 +320,8 @@ async function applyFrom(deps: QueueDeps, state: LocalPatchState, options: Apply
           };
           return stop(failure, true);
         }
-        await deps.git(["add", "-A"]);
+        // Only the tracked files: the regenerated lockfile, never an untracked file the copy holds.
+        await deps.git(["add", "-u"]);
         if (await quiet(deps, ["diff", "--cached", "--name-only"]))
           await deps.git(["commit", "--amend", "--no-edit", "--quiet"]);
       }
@@ -467,10 +464,19 @@ export async function saveQueue(
     packages: files.some(isPackagePath),
     commits: [],
   };
+  // Ids and subjects come from the same commits: the patch keeps only the commits that carry a change.
   const ids = await patchIds(deps, patch);
-  const subjects = (await deps.git(["log", "--format=%s", "--reverse", `${base}..HEAD`])).trim().split("\n");
-  saved.commits = ids.map((patchId, index) => ({ subject: subjects[index] ?? "", patchId }));
-  const number = String(paths.length + 1).padStart(2, "0");
+  const subjectOf = new Map(
+    (await deps.git(["log", "--format=%H %s", `${base}..HEAD`]))
+      .trim()
+      .split("\n")
+      .map((line) => [line.slice(0, line.indexOf(" ")), line.slice(line.indexOf(" ") + 1)] as const),
+  );
+  const kept = [...patch.matchAll(/^From ([a-f0-9]{40,64}) /gm)].map((match) => match[1] ?? "");
+  saved.commits = ids.map((patchId, index) => ({ subject: subjectOf.get(kept[index] ?? "") ?? "", patchId }));
+  // A drop leaves gaps, so the count can repeat a number; the next follows the highest in the queue.
+  const highest = Math.max(0, ...paths.map((path) => Number(/^(\d+)-/.exec(path.name)?.[1] ?? 0)));
+  const number = String(highest + 1).padStart(2, "0");
   const stem = `${number}-${input.name}`;
   const dir = join(queueDir(deps.root), LOCAL_PATCH_ITEMS);
   writeWhole(join(dir, `${stem}.patch`), `${patch}\n`);
@@ -514,9 +520,9 @@ export async function continueQueue(
       intent: state.stopped.intent,
     };
   }
-  const items = readQueue(deps.root);
-  const index = items.findIndex((item) => item.name === state.stopped?.name);
-  const item = items[index];
+  const entries = queueEntries(deps.root);
+  const index = entries.findIndex((entry) => entry.item.name === state.stopped?.name);
+  const item = entries[index]?.item;
   if (item?.prove && (options.prove ?? true)) {
     deps.say(`Proving ${item.name}: ${item.prove}`);
     if ((await deps.prove(item.prove)) !== 0) {
@@ -604,8 +610,7 @@ export async function dropQueue(
 /** What the queue holds and where the copy stands, item by item, for the person at the terminal. */
 export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; upstream: Map<string, string> }> {
   const state = readQueueState(deps.root) ?? emptyState();
-  const items = readQueue(deps.root);
-  const paths = itemPaths(deps.root);
+  const entries = queueEntries(deps.root);
   const lines: string[] = [];
   const following = await upstreamOf(deps);
   const upstream = following
@@ -625,14 +630,13 @@ export async function statusQueue(deps: QueueDeps): Promise<{ lines: string[]; u
       `Stopped at ${state.stopped.name} (${state.stopped.files.join(", ")}): it is there to ${state.stopped.intent}.`,
     );
   else if (state.phase === "updating") lines.push("An update is under way.");
-  lines.push(`The queue holds ${items.length} ${items.length === 1 ? "item" : "items"}, in this order:`);
-  for (const [index, item] of items.entries()) {
-    const path = paths[index];
-    const ids = path ? await patchIds(deps, readFileSync(path.patch, "utf8")) : [];
+  lines.push(`The queue holds ${entries.length} ${entries.length === 1 ? "item" : "items"}, in this order:`);
+  for (const { item, path } of entries) {
+    const ids = await patchIds(deps, readFileSync(path.patch, "utf8"));
     const carries = state.retired[item.name] ?? ids.map((id) => upstream.get(id)).find((commit) => commit !== undefined);
     lines.push(
       [
-        `${path?.name ?? item.name}: ${item.intent}.`,
+        `${path.name}: ${item.intent}.`,
         `Files: ${item.files.join(", ") || "none tracked"}.`,
         item.prove ? `Proves: ${item.prove}.` : "No proving command.",
         `Retires ${item.retires}.`,
