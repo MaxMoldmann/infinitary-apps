@@ -131,7 +131,7 @@ describe("the local patch queue", () => {
     const { copy } = copyWithOwnChange({ "bundle.generated.js": bundle });
     const answer = await saved(copy, { name: "large-bundle" });
     expect(answer).toMatchObject({ ok: true, name: "large-bundle", file: "01-large-bundle" });
-    expect(readQueue(copy)[0].files).toEqual(["bundle.generated.js"]);
+    expect(readQueue(copy)[0]?.files).toEqual(["bundle.generated.js"]);
     expect(statSync(join(copy, "local-patches/items/01-large-bundle.patch")).size).toBeGreaterThan(
       64 * 1024 * 1024,
     );
