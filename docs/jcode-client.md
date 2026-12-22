@@ -93,7 +93,9 @@ A crewmate or a pinned-model conversation resumes on its recorded account's home
 
 ## The runtime's location
 
-The runtime is a local install, found by `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`): `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable, else the SDK's `bundledJcodeBinary()` from the installed `@1jehuang/jcode-sdk@1.2.0` platform package.
+The runtime is a local install, found by `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`): `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable.
+The seat copies an absolute `INFINITARY_JCODE_BINARY` from the process environment when its own environment omits it.
+There is no fallback to the SDK's platform package; a start with neither source does not launch.
 The Electron build carries no copy of it: `electron-builder.yml` keeps the SDK's npm platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`), and a packaged app never runs Jcode.
 The same location travels to the helper process as `jcodeBinaryLocation`, so work run for a paired computer resolves that computer's own copy.
 

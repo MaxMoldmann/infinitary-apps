@@ -20,7 +20,6 @@ import {
   JCODE_BINARY_ENV,
   JCODE_SWITCH_ENV,
   type JcodeInstance,
-  type JcodeSdk,
   jcodeBinary,
   jcodeDevHome,
   jcodeEnabled,
@@ -577,14 +576,12 @@ describe("a turn's token usage", () => {
 });
 
 describe("the binary", () => {
-  const sdk = { bundledJcodeBinary: () => "/sdk/bin/jcode" } as unknown as JcodeSdk;
-
-  it("takes the checkout's own word when it names an absolute path, and the SDK's package otherwise", () => {
-    expect(jcodeBinary(sdk, { [JCODE_BINARY_ENV]: "/opt/jcode/bin/jcode" })).toBe(
+  it("takes an absolute path and does not use a bundled package when none is named", () => {
+    expect(jcodeBinary({ [JCODE_BINARY_ENV]: "/opt/jcode/bin/jcode" })).toBe(
       "/opt/jcode/bin/jcode",
     );
-    expect(jcodeBinary(sdk, { [JCODE_BINARY_ENV]: "bin/jcode" })).toBeUndefined();
-    expect(jcodeBinary(sdk, {})).toBe("/sdk/bin/jcode");
+    expect(jcodeBinary({ [JCODE_BINARY_ENV]: "bin/jcode" })).toBeUndefined();
+    expect(jcodeBinary({})).toBeUndefined();
   });
 });
 
@@ -690,6 +687,30 @@ describe("the first mate seat on Jcode", () => {
       }
     },
   );
+
+  it("passes an absolute installed binary from the process environment when the seat environment omits it", async () => {
+    vi.stubEnv(JCODE_BINARY_ENV, "/opt/jcode/bin/jcode");
+    const { spec } = seatSetup("jcode-unit-seat-binary-");
+    try {
+      await factory(true).open(spec);
+      expect(fakeInstance.lastEnv?.[JCODE_BINARY_ENV]).toBe("/opt/jcode/bin/jcode");
+    } finally {
+      vi.unstubAllEnvs();
+      fakeInstance.current = undefined;
+    }
+  });
+
+  it("does not copy a relative process binary, so a vendored tree stays reachable", async () => {
+    vi.stubEnv(JCODE_BINARY_ENV, "bin/jcode");
+    const { spec } = seatSetup("jcode-unit-seat-relative-");
+    try {
+      await factory(true).open(spec);
+      expect(fakeInstance.lastEnv?.[JCODE_BINARY_ENV]).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+      fakeInstance.current = undefined;
+    }
+  });
 
   it("opens with Jcode's own tools off, the app's tools alone, the seat's output cap and a stamped record", async () => {
     const { client, spec } = seatSetup("jcode-unit-seat-open-");
