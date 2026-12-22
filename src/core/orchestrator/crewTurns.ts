@@ -907,7 +907,7 @@ export class CrewTurns {
       cutOff?.class !== "no_headroom" &&
       task.backend === "jcode" &&
       task.accountId !== undefined &&
-      this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID &&
+      // Another computer's account is not in this Mac's vault, so it falls back nowhere.
       this.core.options.fallBackFromJcode?.(task.accountId) === true;
     if (jcodeFellBack) cutOff = undefined;
     // Either way the work goes on in a new conversation.
@@ -1317,6 +1317,7 @@ export class CrewTurns {
       if (jcodeFellBack) {
         this.core.options.broadcastEvent({
           type: "firstmate_note",
+          // i18n-exempt: a feed note beside the conversation-limit one, which stays English
           text: `Task ${task.title} could not reach its model through Jcode and goes on through Pi in a new conversation.`,
           taskId: task.id,
         });

@@ -15,6 +15,10 @@ export { CONTEXT_CONTINUE_TEXT };
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
 const CONTEXT_RENEWED_NOTE =
   "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
+// i18n-exempt: wake words stay English (docs/i18n.md)
+const CONTEXT_LIMIT_WORDS = "conversation reached the model's context limit";
+// i18n-exempt: wake words stay English (docs/i18n.md)
+const JCODE_UNREACHABLE_WORDS = "Jcode session could not reach its model";
 const JCODE_FALLBACK_NOTE =
   // i18n-exempt: a restart reason's note stays English (docs/i18n.md)
   "its Jcode session could not reach its model, so it goes on through Pi in a new conversation; the earlier one is kept";
@@ -378,6 +382,7 @@ export class CrewRenewals {
       )
         return;
       const message = caught instanceof Error ? caught.message : String(caught);
+      const stopped = why === "context" ? CONTEXT_LIMIT_WORDS : JCODE_UNREACHABLE_WORDS;
       this.core.options.tasks.note(task.id, `its new conversation could not open: ${message}`, {
         news: true,
       });
@@ -389,7 +394,7 @@ export class CrewRenewals {
             task: { id: task.id, title: task.title },
             crewmate: task.crewmate,
             error: capWithOverflow(
-              `its ${why === "context" ? "conversation reached the model's context limit" : "Jcode session could not reach its model"}, and a new one could not open: ${message}`,
+              `its ${stopped}, and a new one could not open: ${message}`,
               "turn-error",
             ),
           },

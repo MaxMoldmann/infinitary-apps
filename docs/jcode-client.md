@@ -18,7 +18,8 @@ A checkout admits the backend only with `INFINITARY_JCODE=1` in its environment 
 ## Falling back to Pi
 
 A crewmate's Jcode turn that its provider fails (a refused login, a model id the provider does not know, a broken request) moves that provider's crew work to another sign-in this computer holds: the older Pi OpenRouter key, a Pi xAI account or a Claude client account.
-`AccountVault.fallBackFromJcode` owns the choice. It does nothing when no other account is free of a cut-off, for a one-active provider, a spent allowance, a full conversation or an oversized request.
+`AccountVault.fallBackFromJcode` owns the choice.
+It does nothing when no other account is free of a cut-off, for a one-active provider, a spent allowance, a full conversation or an oversized request.
 For the rest of the run `JcodeAccountBackend` no longer claims that provider, only offers it, so the Pi row is live again, crew routing withholds the Jcode account (`jcode_fell_back`), and the failed task goes on at once in a new conversation on the other sign-in.
 A Jcode session that cannot open notes the same, and the next try takes Pi.
 The first mate keeps its own Jcode account; a restart of the app tries Jcode again.
