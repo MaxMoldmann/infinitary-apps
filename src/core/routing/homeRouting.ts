@@ -1,9 +1,14 @@
+import { JCODE_FELL_BACK } from "./accountRouter";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { servedProviderOf } from "@shared/quota";
 import { antigravityReasoningCapabilities } from "../antigravity/antigravityModels";
 import { claudeReasoningCapabilities } from "../claude/reasoning";
-import { AccountSelectors, SelectionMarks, withheldModelsOf } from "../computers/accountChoice";
+import {
+  AccountSelectors,
+  SelectionMarks,
+  withheldModelsOf,
+} from "../computers/accountChoice";
 import { ownAccountFacts } from "../computers/accountFacts";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { ServedModels } from "../models/servedModels";
@@ -228,6 +233,7 @@ export function startHomeRouting(options: {
   });
   const selectors = new AccountSelectors({
     home: () => homeFacts,
+    homeWithheld: (accountId) => (vault.jcodeFellBack(accountId) ? JCODE_FELL_BACK : undefined),
     said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
     projectOf,
     decisions: ledger,

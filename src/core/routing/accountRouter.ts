@@ -29,6 +29,9 @@ import type { PlacedWorkData, PlacedWorkScores } from "./placedWork";
 /** The flagship keeps this much headroom in reserve from crewmate burn. */
 export const FLAGSHIP_RESERVE_FLOOR_PERCENT = 15;
 
+/** Why a Jcode account takes no crew work after a fall back to Pi (`AccountVault.fallBackFromJcode`). */
+export const JCODE_FELL_BACK = "jcode_fell_back";
+
 /**
  * The accounts one computer holds, as the selector reads them: the home's
  * own vault, or a computer that runs work's last report of its sign-ins
@@ -302,6 +305,8 @@ export class AccountSelector {
       account?.enabled === true &&
       activeAllowed &&
       serves &&
+      // A fall back from Jcode moves a resume off it at once.
+      this.options.pool.withheldReason(accountId) !== JCODE_FELL_BACK &&
       this.options.pool.connectedSync(accountId) !== false &&
       this.allows(accountId, project);
     return { keeps, ...(account ? { providerId: account.providerId } : {}) };

@@ -852,6 +852,22 @@ export class CrewTurns {
     const recoverContext = overflowed && !task.contextRecovered;
     if (!providerError && !paused && !cut) task.contextRecovered = undefined;
     if (overflowed && !recoverContext) task.contextSpent = true;
+    // A Jcode turn its provider failed goes on over Pi when a sign-in there
+    // can take it: that is the remedy, so nothing holds the Jcode account and
+    // no retry or wake waits on it (docs/jcode-client.md, "Falling back to Pi").
+    const jcodeFellBack =
+      providerError !== undefined &&
+      !recoverContext &&
+      !overflowed &&
+      !tooLong &&
+      cutOff?.class !== "no_headroom" &&
+      task.backend === "jcode" &&
+      task.accountId !== undefined &&
+      this.core.facts.machineOf(task.id) === LOCAL_MACHINE_ID &&
+      this.core.options.fallBackFromJcode?.(task.accountId) === true;
+    if (jcodeFellBack) cutOff = undefined;
+    // Either way the work goes on in a new conversation.
+    const startsAnew = recoverContext || jcodeFellBack;
     // A cut-off is a fact about the account, not only this turn: it stands
     // there until a fact changes (docs/quota.md "Typed cut-offs"). A turn on
     // another computer met it on that computer's own sign-in, which records
@@ -930,6 +946,7 @@ export class CrewTurns {
     const signInFailure =
       !disconnecting &&
       providerError !== undefined &&
+      !jcodeFellBack &&
       isSignInFailure(task.session?.controlProfile, providerError, cutOff);
     const outage = this.core.options.inbox.outage(task.id);
     const inFlight = task.turn.takeRows();
@@ -987,10 +1004,10 @@ export class CrewTurns {
     // conversation, each of which has its own way back.
     let released: { failures: number; refusals: number } | undefined;
     // Only the honest retry below keeps a row held; every other end lets it go.
-    if (recoverContext || overflowed || !providerError || signInFailure || tooLong)
+    if (startsAnew || overflowed || !providerError || signInFailure || tooLong)
       this.held.release(task.id, inFlight);
     if (inFlight.length > 0) {
-      if (recoverContext) {
+      if (startsAnew) {
         // Its words never reached a conversation that goes on: they go
         // again, due now, as the fresh conversation's first turn - all but
         // the brief, which the restart's own words already serve whole.
@@ -1057,6 +1074,7 @@ export class CrewTurns {
       !signInFailure &&
       !tooLong &&
       !overflowed &&
+      !jcodeFellBack &&
       inFlight.length > 0;
     const firstFailure = !retrying || outage.failures === 0;
     const stuckAt = bypassWithheld ? 1 : STUCK_REFUSAL_LIMIT;
@@ -1112,6 +1130,7 @@ export class CrewTurns {
       !signInFailure &&
       !cutOff &&
       !overflowed &&
+      !jcodeFellBack &&
       isProviderRefusal(providerError)
         ? this.accountRefusals.tell(account, refusalWords(providerError, serverReason), task.id)
         : undefined;
@@ -1307,7 +1326,13 @@ export class CrewTurns {
                 : {}),
             },
           };
-      if (signInFailure) {
+      if (jcodeFellBack) {
+        this.core.options.broadcastEvent({
+          type: "firstmate_note",
+          text: `Task ${task.title} could not reach its model through Jcode and goes on through Pi in a new conversation.`,
+          taskId: task.id,
+        });
+      } else if (signInFailure) {
         if (!accountTells) this.core.hooks().notifyOp(failedOp, "agent", task.id);
         // Auth-required is never silent (docs/architecture.md section 6): a
         // decision card offers the way back to a signed-in provider. Its
@@ -1385,7 +1410,7 @@ export class CrewTurns {
     }
     if (!turnError && !options.interrupted && !paused && !quiet)
       this.askForCheckBack(task, declared);
-    this.afterTurn(task, recoverContext);
+    this.afterTurn(task, recoverContext, jcodeFellBack);
   }
 
   /**
@@ -1400,7 +1425,7 @@ export class CrewTurns {
   }
 
   /** Every idle boundary hands off its deferred work through this one exit. */
-  private afterTurn(task: TaskRuntime, recoverContext = false): void {
+  private afterTurn(task: TaskRuntime, recoverContext = false, jcodeFellBack = false): void {
     // A captured settle owns this idle boundary: the one waiting goes on now,
     // and no other queued guidance turn starts before its close/CI gates run.
     const settleWaited = this.core.settling.locks.turnEnded(task.id);
@@ -1409,6 +1434,8 @@ export class CrewTurns {
       // The settle's own outcome speaks for this boundary.
     } else if (recoverContext) {
       void this.renewals.recoverContext(task);
+    } else if (jcodeFellBack) {
+      void this.renewals.moveOffJcode(task);
     } else if (this.core.options.tasks.get(task.id)?.shape?.model_switch) {
       // A switch to another model asked for mid-turn waits on the record and
       // runs at this boundary, ahead of a move to another computer, and

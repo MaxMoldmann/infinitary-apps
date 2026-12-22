@@ -191,9 +191,22 @@ export class CrewSessions {
       throw new Error(`No backend is registered to serve account "${accountId ?? ""}".`);
     }
     noteOpenedAt(task, crewmate, accountId);
-    return openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
-      this.openBound(task, served, binding, factory, movedTo, beforeOpen),
-    );
+    try {
+      return await openInWords(this.core.options, task, binding.backend, crewmate, (served) =>
+        this.openBound(task, served, binding, factory, movedTo, beforeOpen),
+      );
+    } catch (caught) {
+      // A Jcode session that could not open leaves the next try to Pi.
+      if (
+        binding.backend === "jcode" &&
+        accountId &&
+        crewmate.machineId === LOCAL_MACHINE_ID &&
+        !(caught instanceof ModelWaitError) &&
+        !this.core.disposed()
+      )
+        this.core.options.fallBackFromJcode?.(accountId);
+      throw caught;
+    }
   }
 
   private async openBound(
