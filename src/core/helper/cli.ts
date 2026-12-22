@@ -752,6 +752,7 @@ async function runCommand(
           ? {
               jcodeBinaryLocation: {
                 projectRoot: context.appGit.appDir,
+                installed: true,
               },
             }
           : {}),

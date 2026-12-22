@@ -3,7 +3,7 @@
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
 Seven steps are built, and a checkout runs them behind the dev switch: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, a Claude or Grok sign-in through Jcode beside today's, on this computer only, and the models and allowance those accounts serve.
-The runtime is a local install that a checkout names with `INFINITARY_JCODE_BINARY`; no packaged build carries or admits it.
+The runtime is the person's local install; no packaged build carries or admits it.
 The question's one-shot session remains out of scope.
 
 ## Admission
@@ -14,6 +14,15 @@ OpenRouter's older Pi sign-in is hidden while the Jcode backend claims OpenRoute
 Claude and Grok rows also offer Jcode's own sign-in ("Signing in with Jcode" below); every other provider's accounts, catalogue, quota reads and routing stay on Pi.
 
 A checkout admits the backend only with `INFINITARY_JCODE=1` in its environment (the dev switch); without it the session factory refuses every open and the account build hides the Jcode rows as the Pi OpenRouter path did before.
+
+## Falling back to Pi
+
+A crewmate's Jcode turn that its provider fails (a refused login, a model id the provider does not know, a broken request) moves that provider's crew work to another sign-in this computer holds: the older Pi OpenRouter key, a Pi xAI account or a Claude client account.
+`AccountVault.fallBackFromJcode` owns the choice. It does nothing when no other account is free of a cut-off, for a one-active provider, a spent allowance, a full conversation or an oversized request.
+For the rest of the run `JcodeAccountBackend` no longer claims that provider, only offers it, so the Pi row is live again, crew routing withholds the Jcode account (`jcode_fell_back`), and the failed task goes on at once in a new conversation on the other sign-in.
+A Jcode session that cannot open notes the same, and the next try takes Pi.
+The first mate keeps its own Jcode account; a restart of the app tries Jcode again.
+A computer that runs work keeps its own sign-ins and does not fall back.
 
 ## Providers
 
@@ -93,7 +102,8 @@ A crewmate or a pinned-model conversation resumes on its recorded account's home
 
 ## The runtime's location
 
-The runtime is a local install, found by `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`): `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable.
+The runtime is a local install, found by `jcodeBinary()` (`src/core/jcode/jcodeInstance.ts`): `INFINITARY_JCODE_BINARY` when it names an absolute path, else `vendor/jcode/<platform>-<arch>/jcode[.exe]` when that is executable, else the installed `jcode` on the login PATH.
+The SDK's bundled platform packages are not installed (`ignoredOptionalDependencies` in `pnpm-workspace.yaml`), so a checkout never runs an older bundled Jcode.
 The seat copies an absolute `INFINITARY_JCODE_BINARY` from the process environment when its own environment omits it.
 There is no fallback to the SDK's platform package; a start with neither source does not launch.
 The Electron build carries no copy of it: `electron-builder.yml` keeps the SDK's npm platform packages out of `app.asar` (`files: !node_modules/@1jehuang/jcode-*/**`), and a packaged app never runs Jcode.
