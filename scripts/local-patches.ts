@@ -551,6 +551,24 @@ export async function continueQueue(
   const items = readQueue(deps.root);
   const index = items.findIndex((item) => item.name === state.stopped?.name);
   const item = items[index];
+  if (item?.packages && (options.install ?? true)) {
+    // The stopped item's lockfile step, which the update never reached.
+    deps.say("The item changes packages, so the lockfile is regenerated.");
+    if ((await deps.install()) !== 0) {
+      await restoreSaved(deps, { ...state, stopped: null });
+      return {
+        ok: false,
+        reason: "install",
+        message: `Installing packages after ${item.name} failed`,
+        name: item.name,
+        files: item.files,
+        intent: item.intent,
+      };
+    }
+    await deps.git(["add", "-A"]);
+    if (await quiet(deps, ["diff", "--cached", "--name-only"]))
+      await deps.git(["commit", "--amend", "--no-edit", "--quiet"]);
+  }
   if (item?.prove && (options.prove ?? true)) {
     deps.say(`Proving ${item.name}: ${item.prove}`);
     if ((await deps.prove(item.prove)) !== 0) {
