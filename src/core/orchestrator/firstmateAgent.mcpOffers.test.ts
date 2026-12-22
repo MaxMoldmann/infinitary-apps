@@ -156,8 +156,9 @@ describe("the first mate's offer of an MCP server that signs in", () => {
   /**
    * Formal verification, a bounded check of the rule: an offer goes up only
    * when the source it names carries the captain's own words - their
-   * message the turn holds, read or accepted as a steer, or a report
-   * passing on words the host read (INF-11307's plan, "Per action"). Every
+   * message the turn holds, read, accepted as a steer, or served as a
+   * taken prompt, or a report passing on words the host read
+   * (INF-11307's plan, "Per action"). Every
    * order of steering the message in, the model reading it and the offer,
    * up to four steps, on each of the three wakes, runs on the real agent;
    * an offer names the steered message once it was steered, and nothing
