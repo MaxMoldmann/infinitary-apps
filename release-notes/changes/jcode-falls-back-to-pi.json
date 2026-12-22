@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-falls-back-to-pi",
+      "reason": "A checkout that runs Jcode moves a crewmate whose Jcode session its provider failed to another sign-in on Pi, and no longer installs Jcode's bundled binary. Packaged builds never admit Jcode, so an installed app shows no change."
+    }
+  ]
+}
