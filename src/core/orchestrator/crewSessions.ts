@@ -200,7 +200,6 @@ export class CrewSessions {
       if (
         binding.backend === "jcode" &&
         accountId &&
-        crewmate.machineId === LOCAL_MACHINE_ID &&
         !(caught instanceof ModelWaitError) &&
         !this.core.disposed()
       )
