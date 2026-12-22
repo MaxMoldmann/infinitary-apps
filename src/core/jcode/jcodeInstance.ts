@@ -30,7 +30,8 @@ import { jcodeAllOutputCaps } from "./jcodeProviders";
  * runtime, behind the dev switch below (`docs/jcode-client.md`).
  *
  * The runtime is a local install: `INFINITARY_JCODE_BINARY` names it, else the
- * `vendor/jcode` tree. The SDK's platform package is not a fallback.
+ * `vendor/jcode` tree, else the person's installed `jcode` on their PATH. The
+ * SDK's platform package is not installed and never a fallback.
  */
 
 /** The environment variable an unpackaged checkout sets to admit the Jcode runtime. */
@@ -42,6 +43,8 @@ export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
 /** Where this build keeps its Jcode tree, from the host's own location facts. */
 export type JcodeBinaryLocation = {
   readonly projectRoot?: string;
+  /** Whether the person's installed `jcode` on their login PATH may serve. */
+  readonly installed?: boolean;
 };
 
 function isExecutable(filePath: string, platform: NodeJS.Platform): boolean {
@@ -104,8 +107,8 @@ export async function loadJcodeSdk(): Promise<JcodeSdk> {
 
 /**
  * The executable this instance runs: `INFINITARY_JCODE_BINARY` when it names an
- * absolute path, else the vendored tree. No path means do not launch: the SDK
- * selects its bundled platform binary when `binary` is omitted.
+ * absolute path, else the vendored tree, else the installed `jcode` on the
+ * login PATH. No path means do not launch.
  */
 export function jcodeBinary(
   env: NodeJS.ProcessEnv = process.env,
@@ -126,6 +129,13 @@ export function jcodeBinary(
       binaryName,
     );
     if (isExecutable(vendored, platform)) return vendored;
+  }
+  if (location?.installed) {
+    for (const folder of (hostEnv().PATH ?? "").split(delimiter)) {
+      if (!isAbsolute(folder)) continue;
+      const found = join(folder, binaryName);
+      if (isExecutable(found, platform)) return found;
+    }
   }
   return undefined;
 }
@@ -332,7 +342,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
   // Omitting `binary` makes launchInstance select the npm-bundled platform package.
   if (!binary) {
     throw new Error(
-      "Jcode binary was not found. Set INFINITARY_JCODE_BINARY to an absolute path, or place an executable under vendor/jcode.",
+      "Jcode binary was not found. Install jcode on your PATH, or set INFINITARY_JCODE_BINARY to an absolute path.",
     );
   }
   prepareJcodeHome(options.home);
