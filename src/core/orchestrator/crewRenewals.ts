@@ -15,7 +15,7 @@ export { CONTEXT_CONTINUE_TEXT };
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
 const CONTEXT_RENEWED_NOTE = said("recordNoteCrewContextRenewed");
 // i18n-exempt: wake words stay English (docs/i18n.md)
-const CONTEXT_LIMIT_WORDS = "conversation reached the model's context limit";
+const CONTEXT_FULL_WORDS = "conversation reached the model's context limit";
 // i18n-exempt: wake words stay English (docs/i18n.md)
 const JCODE_UNREACHABLE_WORDS = "Jcode session could not reach its model";
 const JCODE_FALLBACK_NOTE =
@@ -434,7 +434,7 @@ export class CrewRenewals {
       )
         return;
       const message = caught instanceof Error ? caught.message : String(caught);
-      const stopped = why === "context" ? CONTEXT_LIMIT_WORDS : JCODE_UNREACHABLE_WORDS;
+      const stopped = why === "context" ? CONTEXT_FULL_WORDS : JCODE_UNREACHABLE_WORDS;
       this.core.options.tasks.note(
         task.id,
         said("recordNoteCrewNewConversationFailed", { message }),
