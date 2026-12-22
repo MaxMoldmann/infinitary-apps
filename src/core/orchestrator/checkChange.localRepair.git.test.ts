@@ -81,7 +81,12 @@ async function localRepairLab(origin: string | null) {
     git(cwd, "commit", "-q", "-m", message);
     return git(cwd, "rev-parse", "HEAD");
   };
-  const approved = commit(worktree, "meter.ts", "export const meter = 1;\n", "fix(meter): read true");
+  const approved = commit(
+    worktree,
+    "meter.ts",
+    "export const meter = 1;\n",
+    "fix(meter): read true",
+  );
   const now = at.tasks.get(taskId);
   const base = now?.delivery?.checkTarget?.base ?? now?.delivery?.prBase;
   seedDelivery(at.tasks, taskId, {
