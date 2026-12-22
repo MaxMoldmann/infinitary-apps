@@ -74,11 +74,10 @@ Find subsystem owners in `docs/README.md` and reusable contracts in `primitives/
 | The iPhone, iPad and Android apps | `docs/ios.md`, `docs/android.md` |
 | Saved data and where state lives | `docs/saved-data-compatibility.md` |
 | The license and outside contributions | `LICENSE`, `NOTICE`, `CONTRIBUTING.md`, `docs/sharing.md` |
-| Agent lessons and decisions for this copy | `wiki/README.md`, `wiki/index.md`, `wiki/lessons.md` |
 
 ## Agent wiki
 
-`wiki/` holds the lessons and decisions this copy's agents keep. Read `wiki/index.md` and `wiki/lessons.md` before work, and write a lesson after a trap or a decision. It is untracked, so an update never carries it.
+This copy keeps lessons and decisions in an untracked folder. Read its index and lessons before work, and write a lesson after a trap or a decision. An update never carries that folder.
 
 ## Maintaining this file
 

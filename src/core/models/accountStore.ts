@@ -190,8 +190,10 @@ export function createAccountStore(
     ...vaultOptions
   } = options;
   // Until an account's read succeeds - and whenever one fails - its models
-  // are the shipped catalog. Either way each keeps its name, so the Models
-  // board names it before the first allowance read builds the catalog.
+  // are the shipped catalog, except a Jcode Claude or Grok account, which
+  // stays empty until a read succeeds and after a failed one. A shipped
+  // name is kept, so the Models board names it before the first allowance
+  // read builds the catalog.
   let served: ServedModels | undefined;
   // Held here too, so one account's catalog can be asked for alone.
   const pi = vaultOptions.pi ?? new PiAccountBackend();
