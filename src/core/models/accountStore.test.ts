@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "@shared/claudeClient";
-import { CLAUDE_PROVIDER_ID } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AccountBackend, statusFromHealth } from "../accounts/accountBackend";
@@ -243,6 +243,52 @@ describe("a Claude account signed in through Jcode", () => {
     expect(readIn).toEqual([]);
     const row = store.vault.availableModelsByAccount().find((r) => r.accountId === account.id);
     expect(row?.models ?? []).toEqual([]);
+  });
+
+  it("returns the successful Jcode catalog for Claude and Grok, and never the shipped Claude list", async () => {
+    const dir = scratchDir("infinitary-account-store-jcode-catalog-");
+    const catalog: Record<string, readonly string[]> = {
+      [CLAUDE_PROVIDER_ID]: ["claude-opus-4-6"],
+      [GROK_PROVIDER_ID]: ["grok-4.6"],
+    };
+    const jcodeBackend = {
+      ...claudeCredential,
+      id: "jcode",
+      offersProvider: (providerId: string) =>
+        providerId === CLAUDE_PROVIDER_ID || providerId === GROK_PROVIDER_ID,
+      binding: () => ({ via: "jcode-home", home: join(dir, "jcode-home") }),
+      modelsOf: async (_home: string, providerId: string) => catalog[providerId] ?? [],
+    } as AccountBackend;
+    const store = createAccountStore(
+      { accountsDir: join(dir, "accounts") },
+      {
+        backends: [claudeCredential, jcodeBackend],
+        packaged: false,
+        claudeConfigDir: () => join(dir, ".claude"),
+        claudeList: {
+          read: async () => CLIENT_ROWS,
+          clientVersion: async () => CLAUDE_HAIKU_CATALOG_VERSION,
+        },
+        rail: { protectedIds: () => [] },
+      },
+    );
+    const claude = await store.vault.add(CLAUDE_PROVIDER_ID, "oauth", bridge, {
+      backend: "jcode",
+    });
+    const grok = await store.vault.add(GROK_PROVIDER_ID, "oauth", bridge, { backend: "jcode" });
+    const ids = (accountId: string) =>
+      store.vault
+        .availableModelsByAccount()
+        .find((row) => row.accountId === accountId)
+        ?.models.map((model) => model.id) ?? [];
+    expect(ids(claude.id)).toEqual([]);
+    expect(ids(grok.id)).toEqual([]);
+    expect(ids(claude.id)).not.toEqual(CLAUDE_MODELS.map((model) => model.id));
+    await store.served.refresh(claude.id);
+    await store.served.refresh(grok.id);
+    expect(ids(claude.id)).toEqual(catalog[CLAUDE_PROVIDER_ID]);
+    expect(ids(grok.id)).toEqual(catalog[GROK_PROVIDER_ID]);
+    expect(ids(claude.id)).not.toContain(CLAUDE_MODELS[0]?.id);
   });
 });
 

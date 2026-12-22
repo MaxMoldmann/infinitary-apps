@@ -18,7 +18,6 @@ import {
   acquireJcodeInstance,
   type JcodeBinaryLocation,
   jcodeBinary,
-  loadJcodeSdk,
   releaseJcodeInstance,
 } from "./jcodeInstance";
 import {
@@ -170,12 +169,11 @@ function identityOf(
   };
 }
 
-async function defaultBinary(
+function defaultBinary(
   env: NodeJS.ProcessEnv = process.env,
   location?: JcodeBinaryLocation,
-): Promise<string | undefined> {
-  const sdk = await loadJcodeSdk();
-  return jcodeBinary(sdk, env, location);
+): string | undefined {
+  return jcodeBinary(env, location);
 }
 
 /** Provision a key into the account's own Jcode home through the SDK harness. */
@@ -683,8 +681,9 @@ export class JcodeAccountBackend implements AccountBackend {
 /**
  * The account's own list for one provider, read from Jcode's `listModels`
  * answer: an account that does not live in a Jcode home returns `skipped`
- * (never a log), and an empty or failed read falls back to the shipped
- * catalog as every read does (a Jcode Claude or Grok account has none).
+ * (never a log). An empty or failed read is not a successful catalog. A Jcode
+ * Claude or Grok account then has no models until a read succeeds, and never
+ * another client's shipped list.
  */
 export function jcodeCatalogReader(
   backend: JcodeAccountBackend,

@@ -222,7 +222,11 @@ export function createAccountStore(
       const read = served?.read(accountId);
       // A Jcode Claude or Grok account's models are the serving part's to
       // give; the shipped Claude or Pi list is another client's, never its.
-      if (providerId !== OPENROUTER_PROVIDER_ID && vault.backendIdOf(accountId) === "jcode")
+      if (
+        providerId !== OPENROUTER_PROVIDER_ID &&
+        vault.backendIdOf(accountId) === "jcode" &&
+        !read
+      )
         return [];
       const models: { provider: string; id: string; name?: string }[] =
         read && (read.models.length > 0 || providerId !== OPENROUTER_PROVIDER_ID)

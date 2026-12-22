@@ -5,7 +5,6 @@ import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import {
   acquireJcodeInstance,
-  type JcodeSdk,
   jcodeAdmitted,
   jcodeBinary,
   jcodeDaemonHome,
@@ -14,8 +13,15 @@ import {
   startJcodeInstance,
 } from "./jcodeInstance";
 
+/** Absolute path the daemon tests name so a launch does not depend on the host environment. */
+const installedBinary = { INFINITARY_JCODE_BINARY: "/opt/jcode/bin/jcode" };
+
 const sdk = vi.hoisted(() => ({
-  launches: [] as { jcodeHome: string; env?: Record<string, string | undefined> }[],
+  launches: [] as {
+    jcodeHome: string;
+    binary?: string;
+    env?: Record<string, string | undefined>;
+  }[],
   connects: [] as { socketPath: string }[],
   nextErrors: [] as unknown[],
   closes: 0,
@@ -33,9 +39,14 @@ vi.mock("@1jehuang/jcode-sdk", () => ({
   bundledJcodeBinary: () => undefined,
   launchInstance: async (options: {
     jcodeHome: string;
+    binary?: string;
     env?: Record<string, string | undefined>;
   }) => {
-    sdk.launches.push({ jcodeHome: options.jcodeHome, env: options.env });
+    sdk.launches.push({
+      jcodeHome: options.jcodeHome,
+      binary: options.binary,
+      env: options.env,
+    });
     return {
       socketPath: join(options.jcodeHome, "run", "jcode-api.sock"),
       shutdown: async () => {
@@ -63,8 +74,8 @@ describe("one Jcode daemon per home", () => {
     const connects = sdk.connects.length;
     const closes = sdk.closes;
     const shutdowns = sdk.shutdowns;
-    const first = await acquireJcodeInstance({ home, workingDir: home });
-    const second = await acquireJcodeInstance({ home, workingDir: home });
+    const first = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
+    const second = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
     expect(first.home).toBe(home);
     expect(second.home).toBe(home);
     expect(first.client).not.toBe(second.client);
@@ -92,10 +103,14 @@ describe("one Jcode daemon per home", () => {
     const home = socketScratchDir("jcdu-a-");
     const other = socketScratchDir("jcdu-b-");
     const launches = sdk.launches.length;
-    const first = await acquireJcodeInstance({ home, workingDir: home });
+    const first = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
     await releaseJcodeInstance(first);
-    const again = await acquireJcodeInstance({ home, workingDir: home });
-    const secondHome = await acquireJcodeInstance({ home: other, workingDir: other });
+    const again = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
+    const secondHome = await acquireJcodeInstance({
+      home: other,
+      workingDir: other,
+      env: installedBinary,
+    });
     await releaseJcodeInstance(again);
     await releaseJcodeInstance(secondHome);
     expect(sdk.launches.length - launches).toBe(3);
@@ -112,7 +127,7 @@ describe("one Jcode daemon per home", () => {
     const connects = sdk.connects.length;
     sdk.nextErrors.push(connectFailure("ECONNREFUSED"));
     try {
-      const held = await acquireJcodeInstance({ home, workingDir: home });
+      const held = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
       try {
         expect(sdk.connects.length - connects).toBe(2);
       } finally {
@@ -128,9 +143,9 @@ describe("one Jcode daemon per home", () => {
     const connects = sdk.connects.length;
     sdk.nextErrors.push(connectFailure("ENOENT"));
     try {
-      await expect(acquireJcodeInstance({ home, workingDir: home })).rejects.toThrow(
-        "connect_failed",
-      );
+      await expect(
+        acquireJcodeInstance({ home, workingDir: home, env: installedBinary }),
+      ).rejects.toThrow("connect_failed");
       expect(sdk.connects.length - connects).toBe(1);
     } finally {
       sdk.nextErrors.length = 0;
@@ -140,8 +155,9 @@ describe("one Jcode daemon per home", () => {
   it("starts the daemon with its own home and the shared swarm enabled", async () => {
     const home = socketScratchDir("jcdu-start-");
     const before = sdk.launches.length;
-    const daemon = await startJcodeInstance({ home, workingDir: home });
+    const daemon = await startJcodeInstance({ home, workingDir: home, env: installedBinary });
     expect(sdk.launches.length - before).toBe(1);
+    expect(sdk.launches.at(-1)?.binary).toBe(installedBinary.INFINITARY_JCODE_BINARY);
     expect(sdk.launches.at(-1)?.env?.JCODE_SWARM_ENABLED).toBe("1");
     expect(sdk.launches.at(-1)?.jcodeHome).toBe(home);
     await daemon.shutdown();
@@ -155,7 +171,7 @@ describe("one Jcode daemon per home", () => {
     vi.stubEnv("Openrouter_Api_Key", "host-mixed-case");
     try {
       const home = socketScratchDir("jcdu-env-");
-      const daemon = await startJcodeInstance({ home, workingDir: home });
+      const daemon = await startJcodeInstance({ home, workingDir: home, env: installedBinary });
       const env = sdk.launches.at(-1)?.env ?? {};
       expect(env.JCODE_HOME).toBe(realpathSync(home));
       expect(env.JCODE_RUNTIME_DIR).toBeUndefined();
@@ -171,11 +187,7 @@ describe("one Jcode daemon per home", () => {
 });
 
 describe("where the checkout's runtime comes from", () => {
-  const sdkPackage = {
-    bundledJcodeBinary: () => "/sdk/package/jcode",
-  } as unknown as JcodeSdk;
-
-  it("prefers a checkout's named binary, then its vendored copy, then the SDK package", () => {
+  it("prefers a checkout's named binary, then its vendored copy, and never a bundled package", () => {
     const projectRoot = scratchDir("jcbin-proj-");
     const vendored = join(projectRoot, "vendor", "jcode", "darwin-arm64", "jcode");
     mkdirSync(dirname(vendored), { recursive: true });
@@ -183,33 +195,22 @@ describe("where the checkout's runtime comes from", () => {
     chmodSync(vendored, 0o755);
     const location = { projectRoot };
     expect(
-      jcodeBinary(
-        sdkPackage,
-        { INFINITARY_JCODE_BINARY: "/custom/jcode" },
-        location,
-        "darwin",
-        "arm64",
-      ),
+      jcodeBinary({ INFINITARY_JCODE_BINARY: "/custom/jcode" }, location, "darwin", "arm64"),
     ).toBe("/custom/jcode");
     expect(
-      jcodeBinary(
-        sdkPackage,
-        { INFINITARY_JCODE_BINARY: "relative/jcode" },
-        location,
-        "darwin",
-        "arm64",
-      ),
+      jcodeBinary({ INFINITARY_JCODE_BINARY: "relative/jcode" }, location, "darwin", "arm64"),
     ).toBeUndefined();
-    expect(jcodeBinary(sdkPackage, {}, location, "darwin", "arm64")).toBe(vendored);
+    expect(jcodeBinary({}, location, "darwin", "arm64")).toBe(vendored);
     expect(
-      jcodeBinary(
-        sdkPackage,
-        {},
-        { ...location, projectRoot: scratchDir("jcbin-empty-") },
-        "darwin",
-        "arm64",
-      ),
-    ).toBe("/sdk/package/jcode");
+      jcodeBinary({}, { ...location, projectRoot: scratchDir("jcbin-empty-") }, "darwin", "arm64"),
+    ).toBeUndefined();
+  });
+
+  it("does not launch when no installed or vendored binary is resolved", async () => {
+    const before = sdk.launches.length;
+    const home = socketScratchDir("jcbin-missing-");
+    await expect(startJcodeInstance({ home, workingDir: home, env: {} })).rejects.toThrow();
+    expect(sdk.launches.length).toBe(before);
   });
 
   it("admits Jcode only with the dev switch, and never in a packaged build", () => {
@@ -225,7 +226,7 @@ describe("the daemon's HOME", () => {
     const home = socketScratchDir("jcdh-");
     const hostHome = process.env.HOME;
     const before = sdk.launches.length;
-    const instance = await acquireJcodeInstance({ home, workingDir: home });
+    const instance = await acquireJcodeInstance({ home, workingDir: home, env: installedBinary });
     const env = sdk.launches[before]?.env;
     expect(env?.HOME).toBe(home);
     expect(env?.INFINITARY_HOST_HOME).toBe(hostHome);

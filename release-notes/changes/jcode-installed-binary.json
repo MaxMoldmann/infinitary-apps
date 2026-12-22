@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-installed-binary",
+      "reason": "A checkout that runs Jcode lists the successful catalog for a Claude or Grok account and launches the installed binary instead of a bundled copy. Packaged builds never admit Jcode, so an installed app shows no change."
+    }
+  ]
+}

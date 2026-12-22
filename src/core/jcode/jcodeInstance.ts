@@ -30,13 +30,13 @@ import { jcodeAllOutputCaps } from "./jcodeProviders";
  * runtime, behind the dev switch below (`docs/jcode-client.md`).
  *
  * The runtime is a local install: `INFINITARY_JCODE_BINARY` names it, else the
- * `vendor/jcode` tree, else the platform package `@1jehuang/jcode-sdk` installs.
+ * `vendor/jcode` tree. The SDK's platform package is not a fallback.
  */
 
 /** The environment variable an unpackaged checkout sets to admit the Jcode runtime. */
 export const JCODE_SWITCH_ENV = "INFINITARY_JCODE";
 
-/** Where a developer names the binary themselves, instead of the installed package's. */
+/** Where a checkout names the installed Jcode binary by an absolute path. */
 export const JCODE_BINARY_ENV = "INFINITARY_JCODE_BINARY";
 
 /** Where this build keeps its Jcode tree, from the host's own location facts. */
@@ -104,10 +104,10 @@ export async function loadJcodeSdk(): Promise<JcodeSdk> {
 
 /**
  * The executable this instance runs: `INFINITARY_JCODE_BINARY` when it names an
- * absolute path, else the vendored tree, else the SDK's own platform package.
+ * absolute path, else the vendored tree. No path means do not launch: the SDK
+ * selects its bundled platform binary when `binary` is omitted.
  */
 export function jcodeBinary(
-  sdk: JcodeSdk,
   env: NodeJS.ProcessEnv = process.env,
   location?: JcodeBinaryLocation,
   platform: NodeJS.Platform = hostPlatform(),
@@ -127,7 +127,7 @@ export function jcodeBinary(
     );
     if (isExecutable(vendored, platform)) return vendored;
   }
-  return sdk.bundledJcodeBinary();
+  return undefined;
 }
 
 /**
@@ -272,7 +272,10 @@ export type JcodeInstanceOptions = {
   /** The working copy a session starts in. */
   workingDir: string;
   env?: NodeJS.ProcessEnv;
-  /** Where this build keeps the Jcode tree; absent uses the SDK's platform package. */
+  /**
+   * Where this build keeps the vendored tree. Absent, only an absolute
+   * `INFINITARY_JCODE_BINARY` names the binary.
+   */
   binaryLocation?: JcodeBinaryLocation;
 };
 
@@ -325,8 +328,14 @@ export function jcodeSocketHome(home: string): string {
  */
 export async function startJcodeInstance(options: JcodeInstanceOptions): Promise<JcodeDaemon> {
   const sdk = await loadJcodeSdk();
+  const binary = jcodeBinary(options.env, options.binaryLocation);
+  // Omitting `binary` makes launchInstance select the npm-bundled platform package.
+  if (!binary) {
+    throw new Error(
+      "Jcode binary was not found. Set INFINITARY_JCODE_BINARY to an absolute path, or place an executable under vendor/jcode.",
+    );
+  }
   prepareJcodeHome(options.home);
-  const binary = jcodeBinary(sdk, options.env, options.binaryLocation);
   // Jcode loads a checkout's saved cloud environment before every bash call
   // and refuses any symlink on the way to JCODE_HOME; the short socket home
   // below can be a symlink and macOS `/tmp` and `/var` are too, so the daemon
@@ -344,7 +353,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     inheritStderr: false,
     startupTimeoutMs: 30_000,
     wakeMode: "external",
-    ...(binary ? { binary } : {}),
+    binary,
     // One daemon holds the seat and its crewmates, so this environment is
     // the daemon's, not a task's: the wrapper on PATH overlays each
     // session's own shell, and the swarm id joins them in one swarm so
