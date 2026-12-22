@@ -156,6 +156,14 @@ export interface AccountBackend {
    */
   offersProvider?(providerId: string): boolean;
   /**
+   * This backend's sessions could not use a provider: for the rest of this
+   * run it claims it no more, and only offers it beside the provider's own
+   * backend (Jcode, `docs/jcode-client.md`, "Falling back to Pi").
+   */
+  fallBack?(providerId: string): void;
+  /** Whether `fallBack` was called for this provider this run. */
+  fellBack?(providerId: string): boolean;
+  /**
    * Why `authTypes` is empty right now, when the backend can say and the
    * provider should still be listed (disabled, with the words): the client
    * the person has to install, in the one sentence a chip shows. A backend
