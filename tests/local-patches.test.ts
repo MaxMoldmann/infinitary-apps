@@ -246,6 +246,8 @@ describe("the local patch queue", () => {
     run(copy, "add", "package.json");
     const resumed = await continueQueue(control.deps);
     expect(resumed).toMatchObject({ ok: true, to: expect.any(String) });
+    // The stopped item changes packages, so continue regenerates the lockfile too.
+    expect(control.installs).toHaveLength(1);
     expect(readFileSync(join(copy, "package.json"), "utf8")).toContain("theirs");
     const after = run(copy, "rev-parse", "HEAD");
     expect(after).not.toBe(good);
