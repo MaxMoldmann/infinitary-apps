@@ -208,10 +208,11 @@ async function buildServices(
   let onCatalogSettled: () => void = () => {};
   // Late-bound like the settled reads: the news is wired once the feed exists.
   let modelNews: () => Promise<void> = async () => {};
-  // The Jcode tree's location in this checkout (vendor/jcode); the backend and
+  // Where this checkout's Jcode is (vendor/jcode, else the installed one); the backend and
   // the session factory resolve the binary through it.
   const jcodeBinaryLocation: JcodeBinaryLocation = {
     projectRoot: host.app.appDir,
+    installed: true,
   };
   const jcodeBackend = jcodeAdmitted(host.app.packaged)
     ? new JcodeAccountBackend({ binaryLocation: jcodeBinaryLocation })
