@@ -16,9 +16,6 @@ import { currentCarefulApproval } from "./carefulRepair";
 import { type ChangeDelivery, createChangeDelivery } from "./changeDelivery";
 import type { CrewmateSpec } from "./crewSession";
 
-// Intent: INA-108. A local-only careful approval stored with the project's
-// GitHub origin was refused as "no CI to check"; only an empty origin declared.
-
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
