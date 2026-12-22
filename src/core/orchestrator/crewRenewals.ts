@@ -16,7 +16,7 @@ export { CONTEXT_CONTINUE_TEXT };
 const CONTEXT_RENEWED_NOTE =
   "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
 // i18n-exempt: wake words stay English (docs/i18n.md)
-const CONTEXT_LIMIT_WORDS = "conversation reached the model's context limit";
+const CONTEXT_FULL_WORDS = "conversation reached the model's context limit";
 // i18n-exempt: wake words stay English (docs/i18n.md)
 const JCODE_UNREACHABLE_WORDS = "Jcode session could not reach its model";
 const JCODE_FALLBACK_NOTE =
@@ -382,7 +382,7 @@ export class CrewRenewals {
       )
         return;
       const message = caught instanceof Error ? caught.message : String(caught);
-      const stopped = why === "context" ? CONTEXT_LIMIT_WORDS : JCODE_UNREACHABLE_WORDS;
+      const stopped = why === "context" ? CONTEXT_FULL_WORDS : JCODE_UNREACHABLE_WORDS;
       this.core.options.tasks.note(task.id, `its new conversation could not open: ${message}`, {
         news: true,
       });
