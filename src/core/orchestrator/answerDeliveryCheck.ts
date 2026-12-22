@@ -103,6 +103,12 @@ export class AnswerDeliveryCheck {
   /** The running turn reads an answer a captain's message waits on. */
   private answerTurn = false;
   private readonly waiting: WaitingThreads;
+  /**
+   * The session has taken this turn's prompt and has not refused it.
+   * Tools run only inside that hand-off, so a thread answer is saved
+   * before a late read. A refusal clears it before the turn is judged.
+   */
+  private promptTaken = false;
 
   constructor(private readonly host: AnswerDeliveryHost) {
     this.waiting = new WaitingThreads(host.tasks, host.ending);
@@ -204,6 +210,32 @@ export class AnswerDeliveryCheck {
   /** The message this turn retries, once that wake is the turn being served. */
   retryingAsk(): string | undefined {
     return this.retryAsk;
+  }
+
+  /** The session has taken this turn's prompt. A later refusal drops it. */
+  takePrompt(): void {
+    this.promptTaken = true;
+  }
+
+  /** A refusal, or the turn's close, drops the hold before the turn is judged. */
+  dropPrompt(): void {
+    this.promptTaken = false;
+  }
+
+  /**
+   * Whether this taken prompt holds the message. A refused prompt and a
+   * message this turn was not served do not count.
+   */
+  holdsServedPrompt(askId: string): boolean {
+    return this.promptTaken && this.promptAsks().includes(askId);
+  }
+
+  /**
+   * Live and parked words this taken prompt holds for authority. The retry
+   * is not among them: its words are not this turn's.
+   */
+  servedForAuthority(): string[] {
+    return this.promptTaken ? [...this.spoken] : [];
   }
 
   /** The captain's live words start the running turn: theirs until it ends. */
@@ -322,6 +354,7 @@ export class AnswerDeliveryCheck {
     this.spoken.clear();
     this.retryAsk = undefined;
     this.answerTurn = false;
+    this.promptTaken = false;
   }
 
   private hold(id: string): void {
