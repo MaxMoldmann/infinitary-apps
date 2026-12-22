@@ -296,13 +296,6 @@ export class FirstmateAgent {
   private readonly takeBacks: TakeBacks;
   /** Messages steered into the running turn that the session refused: a later turn reads them. */
   private unreadAsks = new Set<string>();
-  /**
-   * The running turn's prompt was handed to the session and has not been
-   * refused. Tools run only inside that hand-off, so a thread answer is saved
-   * before a late read. Cleared before the turn is judged: a refusal, which
-   * throws before those tools, credits nothing.
-   */
-  private promptTaken = false;
   /** Prospective provenance: one decision per served turn (R2). */
   private readonly decisions: DecisionCapture;
 
@@ -1171,7 +1164,7 @@ export class FirstmateAgent {
     if (!this.running) return false;
     if (this.turn.read.has(askId)) return true;
     if (this.acceptedSteers.some((steer) => steer.askId === askId)) return true;
-    return this.promptTaken && this.delivery.promptAsks().includes(askId);
+    return this.delivery.holdsServedPrompt(askId);
   }
 
   /**
@@ -1184,9 +1177,7 @@ export class FirstmateAgent {
   private heldMessages(): string[] {
     if (!this.running) return [];
     const steered = this.acceptedSteers.flatMap((steer) => (steer.askId ? [steer.askId] : []));
-    // A taken prompt holds the captain's words before the read, as a steer
-    // does. The retry is not among them: its words are not this turn's.
-    const prompted = this.promptTaken ? this.delivery.spokenAsks() : [];
+    const prompted = this.delivery.servedForAuthority();
     const sent = new Set([...this.delivery.spokenAsks(), ...steered]);
     return [
       ...new Set([...[...this.turn.read].filter((id) => sent.has(id)), ...steered, ...prompted]),
@@ -1379,7 +1370,7 @@ export class FirstmateAgent {
     inboxRows: { id: number; attempts: number }[] | undefined,
   ): Promise<void> {
     this.running = true;
-    this.promptTaken = false;
+    this.delivery.dropPrompt();
     beginTurn(this.turn);
     // The captain's live words ride no row (`liveCaptain`); a parked copy is typed the same.
     this.events.wokenBy = this.turn.liveCaptain
@@ -1428,7 +1419,7 @@ export class FirstmateAgent {
     });
     this.options.broadcastEvent({ type: "firstmate_state", busy: true });
     let threw = false;
-    this.promptTaken = true;
+    this.delivery.takePrompt();
     try {
       await this.asks.outsideActions(() => session.prompt(input.framed.text, images));
       if (
@@ -1446,7 +1437,7 @@ export class FirstmateAgent {
       // A refusal throws before tools. Clear the hold before the failure card,
       // so that path cannot credit a prompt the session did not take. Facts a
       // taken prompt already saved stay; this turn failed after them.
-      this.promptTaken = false;
+      this.delivery.dropPrompt();
       // The thrown channel: Pi's pre-request auth preflight lands here, so
       // route through the same auth-vs-generic dispatch as session failures.
       threw = true;
@@ -1457,7 +1448,7 @@ export class FirstmateAgent {
       this.seat.raiseSessionFailureCard(message);
     } finally {
       // Close judges after the hold is down, so a refusal credits nothing here.
-      this.promptTaken = false;
+      this.delivery.dropPrompt();
       // A quit cut this turn: nothing it read is answered, acknowledged or
       // judged now. Its lane rows stay in flight and its messages open, so the
       // next boot reconciles it as it does a crash (docs/task-capture.md).
