@@ -127,6 +127,13 @@ const DECLARATIONS = [
   "captainGuidance",
 ] as const;
 
+function localCarefulOriginMatches(
+  approvalOrigin: string,
+  projectOrigin: string | null | undefined,
+): boolean {
+  return approvalOrigin === "" || approvalOrigin === (projectOrigin ?? "");
+}
+
 /**
  * The crewmate's check_change (git integration PR 1.2): the same reading
  * check_pr_ci takes and records - so the fact strip and check watch see
@@ -310,11 +317,16 @@ export class CheckChangeTool {
         const record = this.options.tasks.get(taskId.trim());
         const approval = currentCarefulApproval(record);
         const repo = approval && this.options.repos.get(approval.target.repoId);
+        // A local-only merge card on a GitHub project stores that clone URL,
+        // not an empty origin; both name this project, so both declare here.
         if (
           !record ||
           !approval ||
           !repo ||
-          approval.target.origin !== "" ||
+          !localCarefulOriginMatches(
+            approval.target.origin,
+            publicationRepo(record, repo).origin,
+          ) ||
           this.options.tasks.policiesOf(record)?.delivery.value !== "local-only"
         )
           return located.said;
