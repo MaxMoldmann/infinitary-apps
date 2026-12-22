@@ -259,9 +259,11 @@ export class FirstmateAgent {
    * the turn has read, or for the messages the action named with `ask_id`
    * (INF-6115, INF-6769): a card shown for one message is shown for it alone.
    * `answers` are the messages a thread line ended; each counts once the turn
-   * holds its words, read or accepted as a steer (INF-11151). A steer the
-   * session hands back unread from a turn that ended well loses them at its
-   * end; a failed turn parks its steers with their facts, as a named one's.
+   * holds its words, read, accepted as a steer, or served as this turn's prompt
+   * once the session has taken that prompt (INF-11151). A steer the session
+   * hands back unread from a turn that ended well loses them at its end; a
+   * failed turn parks its steers with their facts, as a named one's. A prompt
+   * the session refused is not held, so it takes none of this turn's facts.
    */
   private noteDelivery(
     entry: DeliveryNote,
@@ -324,6 +326,13 @@ export class FirstmateAgent {
   private get acceptedSteers(): readonly AcceptedSteer[] {
     return this.steers.accepted;
   }
+  /**
+   * The running turn's prompt was handed to the session and has not been
+   * refused. Tools run only inside that hand-off, so a thread answer is saved
+   * before a late read. Cleared before the turn is judged: a refusal, which
+   * throws before those tools, credits nothing.
+   */
+  private promptTaken = false;
   /** Prospective provenance: one decision per served turn (R2). */
   private readonly decisions: DecisionCapture;
 
@@ -1152,27 +1161,42 @@ export class FirstmateAgent {
     return this.seat.preflightModel();
   }
 
-  /** Read, or accepted as a steer; delivery still waits on the read (docs/task-capture.md). */
+  /**
+   * Read, accepted as a steer, or served as this turn's prompt once the
+   * session has taken that prompt. A session that tells the read only when
+   * the turn ends has already put the words before the model, so a thread
+   * answer is saved before that read. A steer the session has not accepted,
+   * and a prompt it refused, are not held. A message this turn never read is
+   * still judged only once that read arrives (docs/task-capture.md).
+   */
   private holdsWords(askId: string): boolean {
     const late = this.commandWaits.lateTurn();
     if (late) return late.turn.read.has(askId) || late.messages.includes(askId);
-    const steered = this.acceptedSteers.some((steer) => steer.askId === askId);
-    return this.running && (this.turn.read.has(askId) || steered);
+    if (!this.running) return false;
+    if (this.turn.read.has(askId)) return true;
+    if (this.acceptedSteers.some((steer) => steer.askId === askId)) return true;
+    return this.promptTaken && this.delivery.promptAsks().includes(askId);
   }
 
   /**
    * The captain's messages the running turn holds, oldest first: those they
-   * sent into it - live words, a parked captain turn, a steer - read or
-   * accepted as a steer. A message another wake carries back for judging is
-   * read but not held: its words are not served.
+   * sent into it - live words, a parked captain turn, a steer - read, accepted
+   * as a steer, or served as this turn's prompt once the session has taken it.
+   * A message another wake carries back for judging is read but not held: its
+   * words are not served. The retry is that kind.
    */
   private heldMessages(): string[] {
     const late = this.commandWaits.lateTurn();
     if (late) return [...late.messages];
     if (!this.running) return [];
     const steered = this.acceptedSteers.flatMap((steer) => (steer.askId ? [steer.askId] : []));
+    // A taken prompt holds the captain's words before the read, as a steer
+    // does. The retry is not among them: its words are not this turn's.
+    const prompted = this.promptTaken ? this.delivery.spokenAsks() : [];
     const sent = new Set([...this.delivery.spokenAsks(), ...steered]);
-    return [...new Set([...[...this.turn.read].filter((id) => sent.has(id)), ...steered])];
+    return [
+      ...new Set([...[...this.turn.read].filter((id) => sent.has(id)), ...steered, ...prompted]),
+    ];
   }
 
   /** The words of the captain's messages, by their saved message. */
@@ -1367,6 +1391,7 @@ export class FirstmateAgent {
     images: Array<{ mimeType: string; data: string }> | undefined,
     inboxRows: { id: number; attempts: number }[] | undefined,
   ): Promise<void> {
+    this.promptTaken = false;
     this.lastThinking = thinkingLevel;
     this.openTurn(
       // The captain's live words ride no row (`liveCaptain`); a parked copy is typed the same.
@@ -1376,11 +1401,17 @@ export class FirstmateAgent {
     );
     if (!inboxRows) this.lane.servedSources.clear();
     if (this.turn.liveCaptain?.askId) this.delivery.spoke(this.turn.liveCaptain.askId);
+    // The retry's message is already closed, so the open-ask list omits it.
+    // Naming it here keeps the session's later read on this entry; emitting
+    // that read early would drop it.
     this.expectRead(
       input.framed.text,
       [
-        ...this.delivery.adoptedAsks(),
-        ...(this.turn.liveCaptain?.askId ? [this.turn.liveCaptain.askId] : []),
+        ...new Set([
+          ...this.delivery.adoptedAsks(),
+          ...this.delivery.promptAsks(),
+          ...(this.turn.liveCaptain?.askId ? [this.turn.liveCaptain.askId] : []),
+        ]),
       ],
       inboxRows?.map((row) => row.id) ?? [],
     );
@@ -1388,6 +1419,7 @@ export class FirstmateAgent {
     this.serveTurn(session, input, thinkingLevel);
     for (const held of this.steers.held) this.decisions.noteSteer(held.input);
     let threw = false;
+    this.promptTaken = true;
     try {
       await this.asks.outsideActions(() => session.prompt(input.framed.text, images));
       if (
@@ -1402,11 +1434,20 @@ export class FirstmateAgent {
         );
       }
     } catch (caught) {
+      // A refusal throws before tools. Clear the hold before the failure card,
+      // so that path cannot credit a prompt the session did not take.
+      this.promptTaken = false;
+      // A refusal throws before tools. Clear the hold before the failure card,
+      // so that path cannot credit a prompt the session did not take. Facts a
+      // taken prompt already saved stay; this turn failed after them.
+      this.promptTaken = false;
       // The thrown channel: Pi's pre-request auth preflight lands here, so
       // route through the same auth-vs-generic dispatch as session failures.
       threw = true;
       this.turnThrew(caught instanceof Error ? caught.message : String(caught));
     } finally {
+      // Close judges after the hold is down, so a refusal credits nothing here.
+      this.promptTaken = false;
       this.endTurn(session, threw, inboxRows);
     }
   }
@@ -1690,7 +1731,15 @@ export class FirstmateAgent {
     // this turn read is judged by what took effect after it.
     const unread = [...this.steers.unreadAsks];
     this.steers.unreadAsks.clear();
-    this.delivery.endTurn({ asks: readAsks, held: failed || pausing, unread });
+    // A retry's message is already closed, so the open-ask list omits it.
+    // Once the session's read names it, this turn judges it, including a
+    // thread answer saved before that read.
+    const retry = this.delivery.retryingAsk();
+    const judged =
+      retry !== undefined && this.turn.read.has(retry)
+        ? [...new Set([...readAsks, retry])]
+        : readAsks;
+    this.delivery.endTurn({ asks: judged, held: failed || pausing, unread });
     this.takeBacks.ended(readAsks);
     this.turn.pendingReads = [];
     this.turn.read.clear();
