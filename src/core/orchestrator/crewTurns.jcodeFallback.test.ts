@@ -49,7 +49,11 @@ describe("a Jcode crewmate its provider fails", () => {
     await started;
     await vi.waitFor(() => expect(onJcode.promptCalls).toHaveLength(1));
     // As a real session reports a provider's refusal: a failed turn that ends.
-    onJcode.emit({ type: "turn_failed", taskId, error: "claude-haiku-5-5 is not a valid model ID" });
+    onJcode.emit({
+      type: "turn_failed",
+      taskId,
+      error: "claude-haiku-5-5 is not a valid model ID",
+    });
     onJcode.emit({ type: "turn_end", taskId });
     onJcode.finishPrompt();
     await vi.waitFor(() => expect(onPi.promptCalls.length).toBeGreaterThan(0));
