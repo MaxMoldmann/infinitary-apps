@@ -15,6 +15,9 @@ export { CONTEXT_CONTINUE_TEXT };
 /** The task's timeline line when a new conversation replaces one over the model's context limit. */
 const CONTEXT_RENEWED_NOTE =
   "its conversation reached the model's context limit, so it continues in a new one; the earlier one is kept";
+const JCODE_FALLBACK_NOTE =
+  // i18n-exempt: a restart reason's note stays English (docs/i18n.md)
+  "its Jcode session could not reach its model, so it goes on through Pi in a new conversation; the earlier one is kept";
 
 /**
  * A crewmate's conversation let go for a fresh one (docs/inbox.md, "Stuck at
@@ -336,19 +339,32 @@ export class CrewRenewals {
    * there instead. The earlier conversation's file stays. A reopen that fails is a note on the task, and the first mate
    * hears it as the failed turn it is.
    */
-  async recoverContext(task: TaskRuntime): Promise<void> {
+  recoverContext(task: TaskRuntime): Promise<void> {
+    return this.startAnew(task, "context");
+  }
+
+  /** A Jcode turn its provider failed goes on in a new conversation on the sign-in routing picks. */
+  moveOffJcode(task: TaskRuntime): Promise<void> {
+    return this.startAnew(task, "refused");
+  }
+
+  private async startAnew(task: TaskRuntime, why: "context" | "refused"): Promise<void> {
     if (this.core.tasks.get(task.id) !== task) return;
     const from = this.core.options.tasks.get(task.id)?.sessionFile;
-    this.core.options.tasks.note(task.id, CONTEXT_RENEWED_NOTE, { news: false });
+    this.core.options.tasks.note(
+      task.id,
+      why === "context" ? CONTEXT_RENEWED_NOTE : JCODE_FALLBACK_NOTE,
+      { news: false },
+    );
     this.core.sessions.releaseSession(task);
     this.core.tasks.delete(task.id);
     try {
       if (!from) throw new Error("its earlier conversation is not on its record");
       const resumed = await this.core.sessions.resumeTask(task.id, undefined, {
         from,
-        changed: "context",
+        changed: why,
       });
-      resumed.contextRecovered = true;
+      if (why === "context") resumed.contextRecovered = true;
       // The failed turn held only the brief, which the restart serves: the
       // new conversation still takes its turn, on the restart's words.
       this.core.turns.carryOn(resumed);
@@ -373,7 +389,7 @@ export class CrewRenewals {
             task: { id: task.id, title: task.title },
             crewmate: task.crewmate,
             error: capWithOverflow(
-              `its conversation reached the model's context limit, and a new one could not open: ${message}`,
+              `its ${why === "context" ? "conversation reached the model's context limit" : "Jcode session could not reach its model"}, and a new one could not open: ${message}`,
               "turn-error",
             ),
           },

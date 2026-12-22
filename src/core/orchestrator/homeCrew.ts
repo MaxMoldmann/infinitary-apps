@@ -129,6 +129,7 @@ export function startHomeCrew({
   selectors,
   recordReader,
   noteCutOff,
+  fallBackFromJcode,
   costLimitStore,
   recordUsage,
   usageStore,
@@ -209,6 +210,7 @@ export function startHomeCrew({
   selectors: HomeRouting["selectors"];
   recordReader: Pick<RecordReader, "tasks" | "windowUsage">;
   noteCutOff: HomeQuota["noteCutOff"];
+  fallBackFromJcode: (accountId: string) => boolean;
   costLimitStore: CostLimitStore;
   recordUsage: HomeUsage["recordUsage"];
   usageStore: Pick<UsageStore, "latestForTask" | "cacheReadings" | "windowUsage">;
@@ -438,6 +440,7 @@ export function startHomeCrew({
       : async (input) => usageStore.windowUsage(input),
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
+    fallBackFromJcode,
     // The first mate's reading of a refusal holds the account where it
     // lives, the home's own or a computer that runs work's.
     refusals: {

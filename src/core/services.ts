@@ -1005,6 +1005,12 @@ export async function createServices(
     selectors: homeRouting.selectors,
     recordReader,
     noteCutOff,
+    fallBackFromJcode: (accountId) => {
+      const moved = vault.fallBackFromJcode(accountId);
+      // The sign-in taking over was hidden until now: read what it serves.
+      if (moved) void readStale(0);
+      return moved;
+    },
     costLimitStore,
     recordUsage,
     usageStore,

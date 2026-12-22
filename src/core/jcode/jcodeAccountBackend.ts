@@ -367,12 +367,29 @@ export class JcodeAccountBackend implements AccountBackend {
   }
 
   claimsProvider(providerId: string): boolean {
-    return this.admitted() && providerId === JCODE_PROVIDER_ID;
+    return this.admitted() && providerId === JCODE_PROVIDER_ID && !this.fellBack(providerId);
+  }
+
+  /** Providers whose Jcode crew sessions failed this run; a restart tries Jcode again. */
+  private readonly fallenBack = new Set<string>();
+
+  fallBack(providerId: string): void {
+    this.fallenBack.add(providerId);
+  }
+
+  fellBack(providerId: string): boolean {
+    return this.fallenBack.has(providerId);
   }
 
   /** Whether Jcode is a second way in beside the provider's own sign-in (Claude and Grok). */
   offersProvider(providerId: string): boolean {
-    return this.admitted() && jcodeAlsoOffers(providerId);
+    // A claimed provider fallen back from is still served beside Pi, so its
+    // Jcode accounts, the first mate's among them, stay.
+    return (
+      this.admitted() &&
+      (jcodeAlsoOffers(providerId) ||
+        (providerId === JCODE_PROVIDER_ID && this.fellBack(providerId)))
+    );
   }
 
   authTypes(providerId: string): ("oauth" | "api_key")[] {

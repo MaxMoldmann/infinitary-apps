@@ -34,6 +34,7 @@ import {
   isComingSoonProvider,
   isOfferedProvider,
   isProviderOff,
+  isOneActiveProvider,
 } from "@shared/providers";
 import { allowanceProviderOf, CREDITS_SWITCH_PROVIDERS } from "@shared/quota";
 import { cutText } from "@shared/textCut";
@@ -252,6 +253,34 @@ export class AccountVault {
   backendIdOf(accountId: string): BackendId | undefined {
     const account = this.get(accountId);
     return account ? this.backendIdFor(account) : undefined;
+  }
+
+  /**
+   * A crewmate's Jcode session could not use its provider: hand that
+   * provider's crew work to another sign-in held here (docs/jcode-client.md,
+   * "Falling back to Pi"). False, changing nothing, when none could serve it.
+   */
+  fallBackFromJcode(accountId: string): boolean {
+    const account = this.get(accountId);
+    if (!account || this.backendIdFor(account) !== "jcode") return false;
+    // A one-active provider serves its pinned account alone; moving the pin is the person's.
+    if (isOneActiveProvider(account.providerId)) return false;
+    const other = this.registry.accounts.some(
+      (row) =>
+        row.providerId === account.providerId &&
+        row.enabled &&
+        this.backendIdFor(row) !== "jcode" &&
+        this.cutOff(row.id) === undefined,
+    );
+    if (other) this.backends.get("jcode")?.fallBack?.(account.providerId);
+    return other;
+  }
+
+  /** Whether this Jcode account takes no crew work after a fall back to Pi. */
+  jcodeFellBack(accountId: string): boolean {
+    const account = this.get(accountId);
+    if (!account || this.backendIdFor(account) !== "jcode") return false;
+    return this.backends.get("jcode")?.fellBack?.(account.providerId) === true;
   }
 
   /** Which backend owns new accounts and routing for this provider right now. */

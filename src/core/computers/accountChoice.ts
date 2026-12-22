@@ -163,6 +163,8 @@ export function withheldModelsOf(
 }
 
 export type AccountSelectorsOptions = {
+  /** A reason this computer alone holds for keeping one of its accounts off crew work. */
+  homeWithheld?: (accountId: string) => string | undefined;
   /** The home's own account facts, built in process (`ownAccountFacts`). */
   home: () => AccountFacts | null;
   /** What each computer that runs work last said of its sign-ins (`DeviceSignIns.lastSaid`). */
@@ -236,8 +238,14 @@ export class AccountSelectors {
       this.options.now,
     );
     const placedWork = this.options.placedWork;
+    const homeWithheld = deviceId === null ? this.options.homeWithheld : undefined;
     return new AccountSelector({
-      pool,
+      pool: homeWithheld
+        ? {
+            ...pool,
+            withheldReason: (id) => homeWithheld(id) ?? pool.withheldReason(id),
+          }
+        : pool,
       quota,
       ...(accountModels ? { accountModels } : {}),
       ...(placedWork ? { placedWork } : {}),
