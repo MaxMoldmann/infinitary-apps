@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "local-careful-repair-github-origin",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A local Careful change can be offered again after it is brought up to date",
+      "body": "After you approve a Careful change that merges on this computer, bringing that change up to date can be declared even when the approval names the project's GitHub address. The repaired version can then be offered on a merge card.",
+      "noPicture": "Nothing on a screen changes except that a merge card that was refused can now appear.",
+      "noDocsSite": "The docs site does not describe this repair declaration.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
