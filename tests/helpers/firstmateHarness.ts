@@ -164,6 +164,13 @@ export type FakeSession = Omit<ModelSession, "sessionId"> & {
   readSteers: () => void;
   /** Reads one held steer, leaving those before it unread, as a session that refused them. */
   readSteer: (text: string) => void;
+  /**
+   * From now on a prompt's read is told only when the test asks, as a session
+   * that names the read when the turn ends, after tools have run.
+   */
+  holdPromptReads: () => void;
+  /** Tells the read of the prompt now running. The pending entry is still there. */
+  readPrompt: () => void;
 };
 
 /**
@@ -192,6 +199,8 @@ export function fakeSession(
   const served: { text: string; sha: string }[] = [];
   let streaming = false;
   let holding = false;
+  let holdPromptRead = false;
+  let unreadPrompt: string | undefined;
   let queued: string[] = [];
   let resolvePrompt: (() => void) | undefined;
   let rejectPrompt: ((error: Error) => void) | undefined;
@@ -214,7 +223,9 @@ export function fakeSession(
       givenPrompts.push(text);
       promptImages.push(images);
       streaming = true;
-      emit({ type: "input_read", textSha256: createHash("sha256").update(text).digest("hex") });
+      if (holdPromptRead) unreadPrompt = text;
+      else
+        emit({ type: "input_read", textSha256: createHash("sha256").update(text).digest("hex") });
       return new Promise<void>((resolve, reject) => {
         resolvePrompt = () => {
           streaming = false;
@@ -254,6 +265,18 @@ export function fakeSession(
       for (const text of queued.splice(0)) {
         emit({ type: "input_read", textSha256: createHash("sha256").update(text).digest("hex") });
       }
+    },
+    holdPromptReads: () => {
+      holdPromptRead = true;
+    },
+    readPrompt: () => {
+      if (unreadPrompt === undefined) throw new Error("no prompt is waiting to be read");
+      const text = unreadPrompt;
+      unreadPrompt = undefined;
+      emit({
+        type: "input_read",
+        textSha256: createHash("sha256").update(text).digest("hex"),
+      });
     },
     readSteer: (text: string) => {
       const at = queued.findIndex((held) => withoutWordsMarks(held) === withoutWordsMarks(text));

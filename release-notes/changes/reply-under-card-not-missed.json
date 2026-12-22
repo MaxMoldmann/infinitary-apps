@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "reply-under-card-not-missed",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A reply under a card no longer says your message was missed",
+      "body": "When you write under a card and your first mate answers in that thread, the app no longer shows a notice that your message may have been missed. The answer in the thread counts.",
+      "noPicture": "Nothing new appears: a reply under a card no longer raises the missed-message notice.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

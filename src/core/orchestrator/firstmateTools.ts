@@ -94,9 +94,10 @@ export type FirstmateToolHost = FirstmateTaskToolsHost & {
   readonly delivery: AnswerDeliveryCheck;
   /**
    * Whether the running turn holds this message's words: its session read
-   * them, or accepted them as a steer into this turn. A session that tells
-   * a steer's read only at the turn's end (Antigravity's) still delivered
-   * the words the model acts on now, so its tools may name the message.
+   * them, accepted them as a steer, or was served them as this turn's prompt
+   * and has taken that prompt. A session that tells the read only at the
+   * turn's end still delivered the words the model acts on now, so its tools
+   * may name the message. A refused prompt and an unaccepted steer do not.
    */
   holdsWords(askId: string): boolean;
   /** Captain messages accepted as mid-turn steers in the running turn that are not yet marked read. */
@@ -524,15 +525,17 @@ export function buildFirstmateTools(
   // captain reads. A message sent from the main input keeps its retry and
   // notice (INF-8644).
   // A line that ends a captain question also answers the message typed as
-  // that line, even before the session tells its read: Antigravity tells a
-  // steer's read only when the turn ends (INF-11151). The agent keeps only
-  // the ones the running turn holds the words of. The one retry carries back
-  // a message whose own turn has closed, so the messages the drained batch
-  // carried back are read too.
+  // that line, even before the session tells its read: a steer or a prompt
+  // can be told read only when the turn ends (INF-11151). The agent keeps
+  // only the ones the running turn holds. The one retry carries back a
+  // message whose own turn has closed, so that message is looked up with
+  // the ones the drained batch carried back.
   const answeredAsks = (cardId: string, line: number | undefined): string[] => {
     if (line === undefined) return [];
     const capture = host.options.tasks.capture;
-    const carried = host.delivery.adoptedAsks().flatMap((id) => capture.getAsk(id) ?? []);
+    const carried = [
+      ...new Set([...host.delivery.adoptedAsks(), ...host.delivery.promptAsks()]),
+    ].flatMap((id) => capture.getAsk(id) ?? []);
     return [
       ...new Set(
         [...capture.listOpenAsks(), ...carried]
