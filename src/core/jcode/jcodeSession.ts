@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isAbsolute } from "node:path";
 import type { ApiEvent, HistoryMessage, JcodeClient, SdkTool } from "@1jehuang/jcode-sdk";
 import type { ShellAuditBody } from "@shared/auditEvents";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
@@ -32,6 +33,7 @@ import { ShellCalls } from "../session/shellCalls";
 import { jcodeWindowsBashTool } from "./jcodeBashTool";
 import {
   acquireJcodeInstance,
+  JCODE_BINARY_ENV,
   type JcodeBinaryLocation,
   type JcodeInstance,
   jcodeDaemonHome,
@@ -109,7 +111,10 @@ export type JcodeSessionDeps = {
   accountKind?: (accountId: string) => "oauth" | "api_key" | undefined;
   /** Admission, read at every open: the dev switch. */
   enabled?: () => boolean;
-  /** Where this build keeps the Jcode binary; absent uses the SDK's platform package. */
+  /**
+   * Where this build keeps the vendored tree. Absent, only an absolute
+   * `INFINITARY_JCODE_BINARY` names the binary.
+   */
   binaryLocation?: JcodeBinaryLocation;
   /** The host platform; a test names win32 to read the Windows bash path. */
   platform?: string;
@@ -475,28 +480,35 @@ export class JcodeSession implements ModelSession {
     // One daemon holds the seat and its crewmates; each open dials its own
     // connection and takes a hold on that shared daemon, so two sessions
     // never share one connection's attached session and tool callbacks.
+    const seatEnv: Record<string, string> = {
+      // Jcode has no per-session output bound in its API; this is the
+      // daemon's own cap for the provider requests, applied from the seat
+      // spec's `maxOutputTokens`. It reads it for every compatible route,
+      // as the contract's stub provider measured. The daemon is shared
+      // with the seat's crewmates and fixes the cap at launch, so a
+      // crewmate opening the home first passes the seat's default. Each
+      // provider has its own dial (`outputCapEnv`); Grok Build has none, so
+      // its requests keep Jcode's own cap.
+      ...outputCaps(
+        this.spec.model?.provider,
+        this.spec.bounds?.request?.maxOutputTokens ?? FIRSTMATE_MAX_OUTPUT_TOKENS,
+      ),
+      // Jcode extracts memories by calling the model again when a
+      // conversation closes, outside the app's turn, bounds and tool
+      // surface; the app owns memory as typed tools, so keep it off.
+      JCODE_MEMORY_ENABLED: "0",
+    };
+    // The seat environment names output caps only. A relative process value
+    // would make jcodeBinary return no path and skip the vendored tree.
+    const installed = process.env[JCODE_BINARY_ENV];
+    if (seatEnv[JCODE_BINARY_ENV] === undefined && installed && isAbsolute(installed)) {
+      seatEnv[JCODE_BINARY_ENV] = installed;
+    }
     const instance = await acquireJcodeInstance({
       home: this.deps.home,
       workingDir: this.spec.cwd,
       ...(this.deps.binaryLocation ? { binaryLocation: this.deps.binaryLocation } : {}),
-      env: {
-        // Jcode has no per-session output bound in its API; this is the
-        // daemon's own cap for the provider requests, applied from the seat
-        // spec's `maxOutputTokens`. It reads it for every compatible route,
-        // as the contract's stub provider measured. The daemon is shared
-        // with the seat's crewmates and fixes the cap at launch, so a
-        // crewmate opening the home first passes the seat's default. Each
-        // provider has its own dial (`outputCapEnv`); Grok Build has none, so
-        // its requests keep Jcode's own cap.
-        ...outputCaps(
-          this.spec.model?.provider,
-          this.spec.bounds?.request?.maxOutputTokens ?? FIRSTMATE_MAX_OUTPUT_TOKENS,
-        ),
-        // Jcode extracts memories by calling the model again when a
-        // conversation closes, outside the app's turn, bounds and tool
-        // surface; the app owns memory as typed tools, so keep it off.
-        JCODE_MEMORY_ENABLED: "0",
-      },
+      env: seatEnv,
     });
     this.instance = instance;
     try {
