@@ -183,6 +183,21 @@ export class AnswerDeliveryCheck {
     return [...this.spoken];
   }
 
+  /**
+   * The messages this turn was served as its prompt: the live prompt, a
+   * parked captain turn, and the one answer-missing retry. A requested
+   * answer is judged here but was not served as the captain's prompt.
+   * The retry's words are not the turn's for authority (`spokenAsks`).
+   */
+  promptAsks(): string[] {
+    return [...new Set([...this.spoken, ...(this.retryAsk ? [this.retryAsk] : [])])];
+  }
+
+  /** The message this turn retries, once that wake is the turn being served. */
+  retryingAsk(): string | undefined {
+    return this.retryAsk;
+  }
+
   /** The captain's live words start the running turn: theirs until it ends. */
   spoke(askId: string): void {
     this.spoken.add(askId);
