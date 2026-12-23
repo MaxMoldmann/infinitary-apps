@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-patch-queue-records",
+      "reason": "Internal: the local patch queue of a copy run from source regenerates a stale lockfile and records the upstream commit the copy is built on; an installed app is unchanged."
+    }
+  ]
+}
