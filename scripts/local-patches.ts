@@ -50,6 +50,16 @@ import {
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+/**
+ * pnpm's arguments for regenerating a lockfile. Its repeat-install shortcut answers "Already up to
+ * date" on a lockfile a changed workspace setting left stale.
+ */
+export const LOCKFILE_INSTALL = [
+  "install",
+  "--lockfile-only",
+  "--config.optimistic-repeat-install=false",
+];
+
 /** What the tool runs, given to it so tests can stand in for git, install and prove. */
 export type QueueDeps = {
   /** The copy of the project the queue belongs to. */
@@ -205,6 +215,23 @@ async function upstreamOf(deps: QueueDeps): Promise<{ remote: string; merge: str
 /** The commit `@{upstream}` names now, or null on a copy following no branch. */
 async function followedCommit(deps: QueueDeps): Promise<string | null> {
   return quiet(deps, ["rev-parse", "--verify", "@{upstream}"]);
+}
+
+async function contains(deps: QueueDeps, commit: string, head: string): Promise<boolean> {
+  return (await quiet(deps, ["merge-base", "--is-ancestor", commit, head])) !== null;
+}
+
+/**
+ * The upstream commit `head` is built on: what the queue records, `drop` resets onto and upstream's
+ * newer commits are read from. The followed branch's tip is not it once a fetch moved the tip past
+ * the copy. The recorded base wins when it is the nearer one, as after `update --to` a commit off the
+ * followed branch; a record `head` does not contain is ignored.
+ */
+async function builtOn(deps: QueueDeps, head: string, followed: string | null): Promise<string | null> {
+  const shared = followed ? await quiet(deps, ["merge-base", head, followed]) : null;
+  const recorded = readQueueState(deps.root)?.good?.upstream;
+  if (!recorded || !(await contains(deps, recorded, head))) return shared;
+  return !shared || (await contains(deps, shared, recorded)) ? recorded : shared;
 }
 
 /**
@@ -414,17 +441,18 @@ export async function updateQueue(
   const from = (await deps.git(["rev-parse", "HEAD"])).trim();
   // A queue copied into this copy from elsewhere is kept untracked here too.
   if (itemPaths(deps.root).length > 0) await keepQueueUntracked(deps);
-  // Read before the fetch, so the item upstream already carries is found in what the fetch brought.
-  const following = await followedCommit(deps);
+  const base = await builtOn(deps, from, await followedCommit(deps));
   const target = await targetCommit(deps, options);
   if (!target) return { ok: false, reason: "move", message: "This copy follows no branch to update from." };
-  const before = following ?? (await quiet(deps, ["merge-base", from, target])) ?? from;
+  const before = base ?? (await quiet(deps, ["merge-base", from, target])) ?? from;
   const edited = (await quiet(deps, ["--no-optional-locks", "status", "--porcelain", "--untracked-files=no"])) ?? "";
   if (edited !== "") return { ok: false, reason: "move", message: "This copy has edited files, so nothing was moved." };
 
   if (target === from) {
     deps.say(`This copy is already at ${short(from)}.`);
-    writeState(deps.root, { ...state, phase: "idle", good: { upstream: before, head: from }, saved: null, stopped: null });
+    // With no base known the last record stands, since `from` holds the copy's own commits.
+    const good = base ? { upstream: base, head: from } : state.good;
+    writeState(deps.root, { ...state, phase: "idle", good, saved: null, stopped: null });
     return { ok: true, from, to: from, applied: [], retired: [], packages: false };
   }
 
@@ -510,11 +538,9 @@ export async function saveQueue(
   writeWhole(join(dir, `${stem}.patch`), `${patch}\n`);
   writeWhole(join(dir, `${stem}.json`), `${JSON.stringify(saved, null, 2)}\n`);
   await keepQueueUntracked(deps);
-  writeState(deps.root, {
-    ...state,
-    phase: "idle",
-    good: { upstream, head: (await deps.git(["rev-parse", "HEAD"])).trim() },
-  });
+  const head = (await deps.git(["rev-parse", "HEAD"])).trim();
+  const built = (await builtOn(deps, head, (await followedCommit(deps)) ?? upstream)) ?? base;
+  writeState(deps.root, { ...state, phase: "idle", good: { upstream: built, head } });
   return { ok: true, name: input.name, file: stem, files };
 }
 
@@ -627,12 +653,13 @@ export async function dropQueue(
   if (state.phase !== "idle") return { ok: false, reason: "busy", message: "Finish the update under way first." };
   const path = itemPaths(deps.root).find((item) => item.name.replace(/^\d+-/, "") === name || item.name === name);
   if (!path) return { ok: false, reason: "nothing", message: `The queue holds no ${name}.` };
+  const from = (await deps.git(["rev-parse", "HEAD"])).trim();
+  // Found before the item leaves, so a copy with no base keeps its queue whole.
+  const base = await builtOn(deps, from, await followedCommit(deps));
+  if (!base) return { ok: false, reason: "move", message: "This copy follows no branch to re-apply the queue onto." };
   rmSync(path.patch, { force: true });
   rmSync(path.meta, { force: true });
   deps.say(`${path.name.replace(/^\d+-/, "")} left the queue.`);
-  const base = state.good?.upstream ?? (await followedCommit(deps));
-  if (!base) return { ok: false, reason: "move", message: "This copy follows no branch to re-apply the queue onto." };
-  const from = (await deps.git(["rev-parse", "HEAD"])).trim();
   const applying: LocalPatchState = {
     ...state,
     phase: "updating",
@@ -781,7 +808,7 @@ export async function runLocalPatches(argv: string[], root: string = ROOT): Prom
   const deps: QueueDeps = {
     root,
     git: execGit(root),
-    install: () => runCommand("pnpm", ["install", "--lockfile-only"], root),
+    install: () => runCommand("pnpm", LOCKFILE_INSTALL, root),
     prove: (command) => runShell(command, root),
     say: (line) => console.log(line),
   };

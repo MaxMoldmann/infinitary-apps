@@ -41,7 +41,7 @@ export type DevStarterDeps = {
   git: (args: string[], input?: string) => Promise<string>;
   /** `pnpm install --frozen-lockfile` in the copy; its exit code. */
   install: () => Promise<number>;
-  /** `pnpm install --lockfile-only` in the copy, for a local patch that changes packages; its exit code. */
+  /** Regenerates the copy's lockfile (`LOCKFILE_INSTALL`), for a local patch that changes packages; its exit code. */
   lockfile: () => Promise<number>;
   /** The generated files a start needs (`predev`); its exit code. */
   prepare: () => Promise<number>;

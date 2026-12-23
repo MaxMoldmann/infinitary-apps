@@ -61,14 +61,15 @@ A change of two concerns is two items with two intents and two proving commands:
 
 `update` fetches the branch the copy follows, resets the copy to its newest commit and applies each item in order with `git am -3`, so git's three-way merge does the carrying.
 It turns on `rerere` in this copy's own git config, so a conflict resolved once resolves itself the next time.
+The state records as the upstream commit the one the copy is built on, never a fetched tip it does not hold, so `update --to HEAD` after a commit of your own keeps the base where it was.
 It applies nothing over edited files, and it puts the copy back when an install or a proving command fails.
 
 An item whose change the new commit already carries is skipped, and the commit that carries it is named; the item is found by git's patch id, which is the same whatever the base.
-A lockfile hunk is never carried: the item's patch leaves `pnpm-lock.yaml` and the other lockfiles out, the tool runs `pnpm install --lockfile-only`, and it amends the item's commit with the regenerated file.
+A lockfile hunk is never carried: the item's patch leaves `pnpm-lock.yaml` and the other lockfiles out, the tool runs `pnpm install --lockfile-only` with pnpm's repeat-install shortcut off (`LOCKFILE_INSTALL`), and it amends the item's commit with the regenerated file.
 So an upstream lockfile change and a local package change never conflict.
 
 `status` names each item with its intent, files, proving command and retirement rule, whether upstream already carries it and in which commit, and where the copy stands.
-`drop` retires one item: its files leave the queue, and the tool applies the rest again on the upstream commit the copy came from.
+`drop` retires one item: its files leave the queue, and the tool applies the rest again on the upstream commit the copy is built on.
 `back` returns the copy to the last state an update finished in.
 
 ## A conflict is a stop, not a failure

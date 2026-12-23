@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { DEV_STARTER_VARIABLE } from "../src/core/update/devStarter.ts";
 import { runDevStarter } from "./dev-starter.ts";
 import { gitIn } from "./dev-git.ts";
+import { LOCKFILE_INSTALL } from "./local-patches.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const session = mkdtempSync(join(tmpdir(), "infinitary-dev-"));
@@ -79,7 +80,7 @@ try {
     session,
     git: (args, input) => gitIn(root, args, input),
     install: () => run(pnpm[0], [...pnpm[1], "install", "--frozen-lockfile"]),
-    lockfile: () => run(pnpm[0], [...pnpm[1], "install", "--lockfile-only"]),
+    lockfile: () => run(pnpm[0], [...pnpm[1], ...LOCKFILE_INSTALL]),
     prepare: () => run(pnpm[0], [...pnpm[1], "run", "predev"]),
     prepareAt: (at) => run(pnpm[0], [...pnpm[1], "run", "predev"], process.env, at),
     start: (updates, at = root) =>
