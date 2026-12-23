@@ -47,6 +47,7 @@ import {
   jcodeOutputCapEnv,
   jcodePrefixFor,
   jcodeRowFor,
+  jcodeServedRef,
 } from "./jcodeProviders";
 import { contractKey, JcodeRecord } from "./jcodeRecord";
 import {
@@ -577,7 +578,7 @@ export class JcodeSession implements ModelSession {
       const runtime = await instance.client.getRuntimeInfo(this.id);
       this.model =
         runtime.provider && runtime.model
-          ? { provider: runtime.provider, id: runtime.model }
+          ? jcodeServedRef(this.spec.model, { provider: runtime.provider, id: runtime.model })
           : this.spec.model;
       if (this.spec.shape.turns === "rolling") {
         this.record = new JcodeRecord(
@@ -802,7 +803,8 @@ export class JcodeSession implements ModelSession {
       }
       case "model_info": {
         if (event.provider && event.model) {
-          this.model = { provider: event.provider, id: event.model };
+          const served = { provider: event.provider, id: event.model };
+          this.model = jcodeServedRef(this.spec.model, served);
         }
         return;
       }

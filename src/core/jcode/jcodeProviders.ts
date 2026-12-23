@@ -118,6 +118,23 @@ export function jcodeRowFor(appId: string): JcodeProviderRow | undefined {
 }
 
 /**
+ * A served model under the app's provider id. Jcode reports its own name for
+ * the asked provider (`Claude` for `anthropic-claude`), and the app compares the
+ * opened model with the asked one. Another provider's name stays as reported.
+ */
+export function jcodeServedRef(
+  asked: { provider: string; id: string } | undefined,
+  served: { provider: string; id: string },
+): { provider: string; id: string } {
+  const row = asked && jcodeRowFor(asked.provider);
+  if (!row) return served;
+  const names = [row.jcodeId, row.apiKey?.jcodeId, ...row.routes.providers];
+  return names.includes(served.provider.toLowerCase())
+    ? { provider: row.appId, id: served.id }
+    : served;
+}
+
+/**
  * The providers that keep today's sign-in and add Jcode beside it: a row
  * with a subscription sign-in of its own (`oauth` or `device_code`).
  */

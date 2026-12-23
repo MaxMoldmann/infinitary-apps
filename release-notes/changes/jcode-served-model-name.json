@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-served-model-name",
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose it; a crewmate there on a Claude, OpenRouter or Grok account now opens instead of being refused because Jcode names the provider differently."
+    }
+  ]
+}
