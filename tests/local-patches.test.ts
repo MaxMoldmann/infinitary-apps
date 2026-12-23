@@ -1,5 +1,14 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -9,7 +18,9 @@ import {
   continueQueue,
   dropQueue,
   execGit,
+  LOCKFILE_INSTALL,
   type QueueDeps,
+  runCommand,
   saveQueue,
   statusQueue,
   updateQueue,
@@ -51,6 +62,9 @@ function copyWithOwnChange(files: Record<string, string> = { "own.txt": "mine\n"
   run(base, "clone", "--quiet", "--bare", seed, remote);
   const copy = join(base, "copy");
   run(base, "clone", "--quiet", remote, copy);
+  // `git am` in the copy commits under its own config: the unit environment carries no identity.
+  run(copy, "config", "user.name", "Test");
+  run(copy, "config", "user.email", "test@example.invalid");
   const start = run(copy, "rev-parse", "HEAD");
   for (const [path, text] of Object.entries(files)) {
     writeFileSync(join(copy, path), text);
@@ -378,5 +392,98 @@ describe("the local patch queue", () => {
     );
     const status = await statusQueue(tool(copy).deps);
     expect(status.lines.join("\n")).toContain("Upstream's commits could not be read");
+  });
+
+  it("records the commit the copy is built on, not the fetched tip it does not hold", async () => {
+    const { copy, start, advance } = copyWithOwnChange();
+    await saved(copy);
+    advance({ "README.md": "one\ntwo\nthree\nfour\n" }, "upstream four");
+    run(copy, "fetch", "--quiet");
+    const head = run(copy, "rev-parse", "HEAD");
+    expect(await updateQueue(tool(copy).deps, { to: "HEAD" })).toMatchObject({ ok: true });
+    expect(readQueueState(copy)?.good).toEqual({ upstream: start, head });
+    writeFileSync(join(copy, "other.txt"), "also mine\n");
+    run(copy, "add", "other.txt");
+    run(copy, "commit", "--quiet", "-m", "my other.txt");
+    expect(await saved(copy, { name: "other" })).toMatchObject({ ok: true });
+    expect(readQueueState(copy)?.good?.upstream).toBe(start);
+  });
+
+  it("drops onto the commit the copy holds when the record names one it does not", async () => {
+    const { copy, start, advance } = copyWithOwnChange();
+    await saved(copy);
+    const tip = advance({ "README.md": "one\ntwo\nthree\nfour\n" }, "upstream four");
+    run(copy, "fetch", "--quiet");
+    const state = readQueueState(copy);
+    writeFileSync(
+      join(queueDir(copy), "state.json"),
+      JSON.stringify({ ...state, good: { ...state?.good, upstream: tip } }),
+    );
+    expect(await dropQueue(tool(copy).deps, "jcode-runtime")).toMatchObject({ ok: true });
+    expect(run(copy, "rev-parse", "HEAD")).toBe(start);
+  });
+
+  it("keeps the recorded base of a commit off the followed branch", async () => {
+    const { copy, seed, remote } = copyWithOwnChange();
+    await saved(copy);
+    run(seed, "checkout", "--quiet", "-b", "side");
+    writeFileSync(join(seed, "side.txt"), "side\n");
+    run(seed, "add", "side.txt");
+    run(seed, "commit", "--quiet", "-m", "side work");
+    const side = run(seed, "rev-parse", "HEAD");
+    run(seed, "push", "--quiet", remote, "side");
+    run(copy, "fetch", "--quiet");
+    await updateQueue(tool(copy).deps, { to: side });
+    await updateQueue(tool(copy).deps, { to: "HEAD" });
+    expect(readQueueState(copy)?.good?.upstream).toBe(side);
+  });
+
+  it("skips an item upstream carries when the branch was fetched before the update", async () => {
+    const { copy, seed, remote } = copyWithOwnChange();
+    await saved(copy);
+    writeFileSync(join(seed, "own.txt"), "mine\n");
+    run(seed, "add", "own.txt");
+    run(seed, "commit", "--quiet", "-m", "upstream takes it");
+    run(seed, "push", "--quiet", remote, "main");
+    run(copy, "fetch", "--quiet");
+    expect(await updateQueue(tool(copy).deps)).toMatchObject({
+      ok: true,
+      applied: [],
+      retired: [{ name: "jcode-runtime", commit: run(seed, "rev-parse", "HEAD") }],
+    });
+  });
+
+  it("regenerates a lockfile that a changed workspace setting left stale", async () => {
+    // Real pnpm over local packages: its repeat-install shortcut is what skipped the regeneration.
+    const root = scratchDir("infinitary-local-patches-lock-");
+    const write = (path: string, text: string) => {
+      mkdirSync(join(root, path, ".."), { recursive: true });
+      writeFileSync(join(root, path), text);
+    };
+    write("opt/package.json", '{"name":"opt","version":"1.0.0"}');
+    write(
+      "dep/package.json",
+      '{"name":"dep","version":"1.0.0","optionalDependencies":{"opt":"file:../opt"}}',
+    );
+    // The project's own pnpm: the shortcut differs between pnpm's releases.
+    const { packageManager } = JSON.parse(
+      readFileSync(join(import.meta.dirname, "../package.json"), "utf8"),
+    );
+    write(
+      "package.json",
+      JSON.stringify({
+        name: "root",
+        private: true,
+        packageManager,
+        dependencies: { dep: "file:./dep" },
+      }),
+    );
+    write("pnpm-workspace.yaml", 'packages:\n  - "."\n');
+    expect(await runCommand("pnpm", ["install"], root)).toBe(0);
+    appendFileSync(join(root, "pnpm-workspace.yaml"), "ignoredOptionalDependencies:\n  - opt\n");
+    expect(await runCommand("pnpm", LOCKFILE_INSTALL, root)).toBe(0);
+    expect(readFileSync(join(root, "pnpm-lock.yaml"), "utf8")).toContain(
+      "ignoredOptionalDependencies",
+    );
   });
 });
