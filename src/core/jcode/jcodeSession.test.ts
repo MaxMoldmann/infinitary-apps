@@ -840,6 +840,46 @@ describe("the first mate seat on Jcode", () => {
     }
   });
 
+  it.each([
+    ["anthropic-claude", "Claude"],
+    ["openrouter", "OpenRouter"],
+    ["xai", "Grok Build"],
+  ])(
+    "reports a %s model under the app's provider id when Jcode calls it %s",
+    async (provider, name) => {
+      const dir = scratchDir("jcode-unit-served-ref-");
+      const client = new FakeJcodeClient();
+      client.setModel = async () => {
+        client.runtime = { provider: name, model: "model-1" };
+      };
+      fakeInstance.current = { client: client as unknown as JcodeClient, home: dir };
+      try {
+        const accountHome = join(dir, "account-home");
+        mkdirSync(accountHome, { recursive: true, mode: 0o700 });
+        const accountFactory = createJcodeSessionFactory({
+          home: HOME,
+          enabled: () => true,
+          accountHome: () => accountHome,
+        });
+        const session = await accountFactory.open(
+          seatSpec({
+            cwd: dir,
+            sessionsDir: join(dir, "firstmate"),
+            binding: { backend: "jcode", accountId: "acct_x" },
+            model: { provider, id: "model-1" },
+            tools: [lookUp],
+            instructions: SERVED,
+          }),
+        );
+        expect(session.modelRef()).toEqual({ provider, id: "model-1" });
+        session.dispose();
+        await session.closed();
+      } finally {
+        fakeInstance.current = undefined;
+      }
+    },
+  );
+
   it("starts a new conversation with its own contract stamp when the served instructions change", async () => {
     const { client, spec } = seatSetup("jcode-unit-seat-changed-");
     try {
