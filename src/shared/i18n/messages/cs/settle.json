@@ -34,5 +34,8 @@
   "settleMergingAfterTurn": "Sloučí se, až jeho člen posádky dokončí, co právě dělá",
   "settleMergingChange": "Slučuje se {change}",
   "settleMergingChangeAfterTurn": "{change} se sloučí, až jeho člen posádky dokončí, co právě dělá",
-  "settleProjectAddressChanged": "Adresa projektu se změnila. Zobrazte novou kartu sloučení."
+  "settleProjectAddressChanged": "Adresa projektu se změnila. Zobrazte novou kartu sloučení.",
+  "settleRebaseRefused": "nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu",
+  "settleTaskWorktreeOtherBranch": "složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu",
+  "settleTaskWorktreeUncommitted": "složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou"
 }

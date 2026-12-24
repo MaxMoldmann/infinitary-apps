@@ -7736,6 +7736,9 @@
 "settleMergingChange" = "Slučuje se %1$@";
 "settleMergingChangeAfterTurn" = "%1$@ se sloučí, až jeho člen posádky dokončí, co právě dělá";
 "settleProjectAddressChanged" = "Adresa projektu se změnila. Zobrazte novou kartu sloučení.";
+"settleRebaseRefused" = "nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu";
+"settleTaskWorktreeOtherBranch" = "složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu";
+"settleTaskWorktreeUncommitted" = "složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou";
 "shareAddYourName" = "Přidat své jméno";
 "shareAuthorNote" = "%1$@ (sdílí tuto kartu)";
 "shareCancel" = "Zrušit";

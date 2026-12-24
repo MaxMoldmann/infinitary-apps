@@ -9407,6 +9407,9 @@
     <string name="settleMergingChange">Slučuje se %1$s</string>
     <string name="settleMergingChangeAfterTurn">%1$s se sloučí, až jeho člen posádky dokončí, co právě dělá</string>
     <string name="settleProjectAddressChanged">Adresa projektu se změnila. Zobrazte novou kartu sloučení.</string>
+    <string name="settleRebaseRefused">nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu</string>
+    <string name="settleTaskWorktreeOtherBranch">složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu</string>
+    <string name="settleTaskWorktreeUncommitted">složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou</string>
     <string name="shareAddYourName">Přidat své jméno</string>
     <string name="shareAuthorNote">%1$s (sdílí tuto kartu)</string>
     <string name="shareCancel">Zrušit</string>
