@@ -11,6 +11,7 @@ import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
+import { deleteJcodeSessions, jcodeSessionIdsFor } from "../jcode/jcodeStore";
 import type { ServedSequences } from "../personal/sequencesSkill";
 import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
@@ -352,6 +353,9 @@ export class FirstmateSeat {
 
   private async removeConversation(): Promise<unknown[]> {
     const session = this.session;
+    const jcodeId = this.options.settings.getFirstmateJcodeSession?.() ?? undefined;
+    const jcodeIds = jcodeSessionIdsFor([jcodeId], [this.options.paths.firstmateSessionsDir]);
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
     this.detach();
     this.runawayStreak = 0;
     this.runawayRefused = false;
@@ -359,6 +363,7 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
     this.options.settings.setFirstmateAntigravitySession(null);
+    this.options.settings.setFirstmateJcodeSession?.(null);
     // The turns the digest carries across belong to the sessions just forgotten.
     this.options.settings.setFirstmateSeatDigest([]);
     this.options.settings.setFirstmateReload(null);
@@ -373,6 +378,12 @@ export class FirstmateSeat {
       this.creating?.catch(() => {}),
       this.cutting,
     ]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+        waitForIdleMs: 10_000,
+        requireIdle: true,
+      }).catch(() => undefined);
+    }
     const refusals = await Promise.all([
       removePastRefusals(this.options.paths.firstmateSessionsDir),
       removePastRefusals(this.options.paths.firstmateClaudeDir),
@@ -759,6 +770,10 @@ export class FirstmateSeat {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
     }
+    if (backend === "jcode") {
+      const sessionId = settings.getFirstmateJcodeSession?.();
+      return sessionId ? { backend, sessionId } : undefined;
+    }
     const sessionFile = settings.getFirstmateSessionFile();
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }
@@ -770,6 +785,8 @@ export class FirstmateSeat {
       settings.setFirstmateClaudeSession(resume.sessionId);
     } else if (resume?.backend === "antigravity") {
       settings.setFirstmateAntigravitySession(resume.sessionId);
+    } else if (resume?.backend === "jcode") {
+      settings.setFirstmateJcodeSession?.(resume.sessionId);
     } else if (resume?.backend === "pi") {
       settings.setFirstmateSessionFile(resume.sessionFile);
     }

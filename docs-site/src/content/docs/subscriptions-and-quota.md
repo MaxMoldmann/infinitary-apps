@@ -17,6 +17,14 @@ A dot after a computer's name means an account there needs you to sign in, or th
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
 4. When the sign-in finishes, the new account appears in the list.
 
+OpenRouter asks for an API key instead of opening a browser: paste a key from your OpenRouter account.
+Accounts you connected to OpenRouter before this version stay on disk but are hidden while Infinitary manages OpenRouter this way.
+
+Claude and Grok also offer Jcode: pressing either one asks how to connect, with **Sign in with Jcode** and **Use an API key with Jcode** beside the sign-in above.
+A Jcode account keeps its sign-in in a folder of its own, and Infinitary never brings in a login another program holds.
+Your earlier Claude and Grok accounts stay as they are, and the Jcode choice is offered on this computer only.
+A Claude or Grok account signed in with Jcode lists the models Jcode offers it. Infinitary reads a Claude account's usage windows, and an OpenRouter key's Credits and Key limit, through Jcode too, and a Grok account shows as not measured because Jcode reports no windows for it.
+
 You can add more than one account of the same provider.
 Its button then reads **Add another Codex account**, for example.
 

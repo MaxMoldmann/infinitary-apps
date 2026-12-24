@@ -12,6 +12,8 @@ import { ANTIGRAVITY_ON_COMPUTERS, checkAntigravitySave } from "../antigravity/p
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { revisionFor } from "../connection/projectFileCompatibility";
 import { HomeLinkStoppedError, HomeRefusalError } from "../devices/homeLink";
+import { deleteJcodeSessions, jcodeSessionIdsFor } from "../jcode/jcodeStore";
+import { checkJcodeSave, JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import { type JobExit, jobRun } from "../jobs/jobManager";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import {
@@ -119,6 +121,7 @@ export class SessionHost {
       live: () => this.live,
       updateHolding: () => this.updates.holding,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
     });
     this.home = new SessionHostAsks(options, {
       outbox: this.outbox,
@@ -176,6 +179,7 @@ export class SessionHost {
       log: (line) => this.log(line),
       stopped: () => this.stopped,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
       facts: (held) => this.facts(held),
       stateOf: (held) => this.stateOf(held),
       record: (held, event) => this.record(held, event),
@@ -190,6 +194,7 @@ export class SessionHost {
       log: (line) => this.log(line),
       facts: (held) => this.facts(held),
       releaseConversation: (held) => this.releaseConversation(held),
+      releaseIdleJcode: () => this.releaseIdleJcode(),
     });
     // A turn left running by a quit, or a crash, ended then: say so first.
     for (const task of options.tasks.list()) {
@@ -365,6 +370,7 @@ export class SessionHost {
     if (channel === WORK_SAVE_ORDER) {
       if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
       for (const held of this.held.values()) held.endPending?.();
+      if (!this.homeTakesJcode()) checkJcodeSave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -584,6 +590,10 @@ export class SessionHost {
     return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
   }
 
+  private homeTakesJcode(): boolean {
+    return listsChange(this.options.homeChanges?.(), JCODE_ON_COMPUTERS);
+  }
+
   private roster(): WorkOrderResponse<"inf:session:roster"> {
     const open = [...this.held.values()].filter((held) => held.session).map((held) => held.task);
     const copies = this.options.copies;
@@ -604,7 +614,9 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
+          held.session &&
+          (held.backend !== "antigravity" || this.homeTakesAntigravity()) &&
+          (held.backend !== "jcode" || this.homeTakesJcode())
             ? this.stateOf(held)
             : undefined;
         const account = held.account ?? held.state.account;
@@ -642,6 +654,15 @@ export class SessionHost {
       streaming: held.session?.isStreaming() === true,
       clientTasks: this.jobEnds.clientTasks(held.task).size,
     };
+  }
+
+  /** Detach every other idle Jcode conversation, so a shared home can be written. */
+  private async releaseIdleJcode(): Promise<void> {
+    for (const held of this.held.values()) {
+      if (held.backend !== "jcode" || !held.session) continue;
+      if (conversationWorking(this.facts(held))) continue;
+      await held.session.detach();
+    }
   }
 
   private async releaseConversation(held: Held): Promise<void> {
@@ -855,6 +876,26 @@ export class SessionHost {
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      let deleted = false;
+      try {
+        deleted = (
+          await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+            waitForIdleMs: 10_000,
+            requireIdle: true,
+          })
+        ).complete;
+      } catch (error: unknown) {
+        // i18n-exempt: helper log
+        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`);
+      }
+      if (!deleted)
+        throw new Error(
+          "This task's Jcode home is still in use, so its native sessions were not removed here yet.",
+        );
+    }
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];

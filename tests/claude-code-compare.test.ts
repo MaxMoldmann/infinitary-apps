@@ -344,6 +344,7 @@ const ROW_CHANGES: {
 } = {
   id: { to: "acct_00c4d5e6", signIn: true },
   providerId: { to: "openai-codex", signIn: true },
+  backend: { to: "jcode", signIn: true },
   kind: { to: "api_key", signIn: true },
   enabled: { to: false, signIn: true },
   createdAt: { to: 1798050000000, signIn: true },
@@ -426,7 +427,7 @@ it("reads the same sign-in until the compared account's own sign-in changes", ()
         check([...picked, changes[next]!], next + 1);
   };
   check([], 0);
-  expect(combinations).toBe(1 + 42 + 861 + 11480);
+  expect(combinations).toBe(1 + 44 + 946 + 13244);
 });
 
 // Claude Code 2.1.346 loads each of these from any folder above the working copy (the AGENTS.md ones

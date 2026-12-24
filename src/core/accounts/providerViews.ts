@@ -33,6 +33,15 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
   const piViews = new Map(sources.piProviders().map((view) => [view.id, view]));
   const accounts = sources.accounts();
   const views: ProviderView[] = [];
+  // A backend that signs the provider in beside its own backend's sign-in
+  // (Jcode on Claude and Grok) is named on the row, so the connect step can
+  // offer it; a backend that claims the provider outright replaces the row.
+  const alsoOn = (providerId: string): Pick<ProviderView, "alsoOn"> => {
+    const also = [...sources.backends.values()].filter(
+      (backend) => backend.id === "jcode" && backend.offersProvider?.(providerId) === true,
+    );
+    return also.length > 0 ? { alsoOn: ["jcode"] } : {};
+  };
   for (const entry of PROVIDER_CATALOG) {
     // A provider off for now keeps its chip, greyed out as coming soon, and
     // its backend is not asked: nothing runs for it. `connected` says a
@@ -50,20 +59,26 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       });
       continue;
     }
-    if (entry.backend === "pi") {
-      const view = piViews.get(entry.id);
-      if (view) views.push(view);
+    const backend =
+      entry.backend === "pi"
+        ? [...sources.backends.values()].find(
+            (candidate) => candidate.id !== "pi" && candidate.claimsProvider?.(entry.id) === true,
+          )
+        : sources.backends.get(entry.backend);
+    if (!backend) {
+      if (entry.backend === "pi") {
+        const view = piViews.get(entry.id);
+        if (view) views.push({ ...view, ...alsoOn(entry.id) });
+      }
       continue;
     }
-    const backend = sources.backends.get(entry.backend);
-    if (!backend) continue;
     const authTypes = backend.authTypes(entry.id);
     // A backend with no way to sign in is listed only when it can say why
     // (a client the person installs, F14) - the chip then renders disabled
     // with the words. Otherwise a row whose only button cannot work would
     // be worse than none.
     const unavailable = authTypes.length === 0 ? backend.unavailable?.(entry.id) : undefined;
-    if (authTypes.length === 0 && !unavailable) continue;
+    if (authTypes.length === 0 && !unavailable && !alsoOn(entry.id).alsoOn) continue;
     const owned = accounts.filter((account) => account.providerId === entry.id);
     const connected = owned.some((account) => account.connected === true);
     views.push({
@@ -73,10 +88,18 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       authTypes,
       ...(unavailable ? { unavailable } : {}),
       connected,
-      ...(connected ? { activeAuthType: "oauth" as const } : {}),
+      ...(connected
+        ? {
+            activeAuthType:
+              authTypes.length > 0 && !authTypes.includes("oauth")
+                ? ("api_key" as const)
+                : ("oauth" as const),
+          }
+        : {}),
       // Subscriptions bill by plan window, not per token (D-18).
       billedPerToken: false,
       ...(keepsOneAccount(entry.id) ? { oneAccount: true as const } : {}),
+      ...alsoOn(entry.id),
     });
   }
   return views;

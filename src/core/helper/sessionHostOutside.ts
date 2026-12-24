@@ -15,6 +15,13 @@ import {
   savedOutputs,
   storeDue,
 } from "../integrations";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { type ConversationFacts, conversationWorking } from "../session/conversationRules";
 import { type ScrubRule, scrubValue } from "../storage/outsideDataScrub";
@@ -39,6 +46,8 @@ type OutsideHost = {
   log(line: string): void;
   facts(held: Held): ConversationFacts;
   releaseConversation(held: Held): Promise<void>;
+  /** Lets go of every other idle Jcode conversation, so a home its daemon holds can be written. */
+  releaseIdleJcode(): Promise<void>;
 };
 
 /** A job's end as it is told to the home, asked again after each drop until answered. */
@@ -109,12 +118,16 @@ export class SessionHostOutside {
     const folders = this.options.tasks.folders(held.task);
     if (this.working(held)) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
-    const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
+    const token = held.session ? crewmateResumeToken(held.session.resume()) : held.spec?.resume;
     const claude = this.options.claudeConfigDirs?.();
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([token], [folders.sessions]);
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
     const conversation = conversationFiles(
       { dir: folders.sessions, ...(token ? { token } : {}) },
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
+    conversation.push(...jcodeFiles);
     // No conversation holds these: a command or this app wrote each, beside it.
     const outputs = new Set([
       ...(await savedOutputs(folders.root)),
@@ -131,6 +144,7 @@ export class SessionHostOutside {
       asked.store === undefined
         ? { due: found }
         : await storeDue(folders.sessions, found, asked.store, outputs);
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule);
     // i18n-exempt: a line in this computer's own log, read in English like its others
     if (unread.length > 0) this.host.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
     // A turn may have started while the files were read.
@@ -141,6 +155,15 @@ export class SessionHostOutside {
         ? { spec: held.spec, resume: crewmateResumeToken(session.resume()), renewal: held.renewal }
         : undefined;
     if (session) await this.host.releaseConversation(held);
+    // A Jcode daemon holds its whole home, so any of its files asks for the release too.
+    const jcodeDue = metadata.length > 0 || due.some((found) => jcodeFiles.includes(found.file));
+    if (jcodeDue) {
+      // From here only the Jcode release and the writes yield; each checks the
+      // conversation again, so no turn opens these files between them.
+      await this.host.releaseIdleJcode();
+      if (this.working(held) || jcodeHomes.some(jcodeHomeInUse))
+        return { status: "waiting", files: [] };
+    }
     // Before the text that says it is due: what cannot go now is found due again.
     if (store) await this.options.tasks.removeProgramStore(held.task);
     // Its home must hear that the store went, or it has the next one removed for nothing.
@@ -158,7 +181,8 @@ export class SessionHostOutside {
       () => this.working(held) || due.some(({ file }) => this.isWritten(held, file)),
     ).catch(later);
     const unanswered = await this.replaceUnanswered(held, rule).catch(later);
-    const replaced = written.replaced + unanswered.replaced;
+    let replaced = written.replaced + unanswered.replaced;
+    for (const found of metadata) replaced += rewriteJcodeMetadata(found, rule);
     const running = this.options.runningOutputs?.(held.task) ?? [];
     // What it could not read, or was written again each time its replacement was, and what a command
     // still running printed, keeps its words until the home asks again.

@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import type { DeviceSignIns } from "@shared/signIns";
 import { describe, expect, it } from "vitest";
 import { signInRequestForHome } from "./legacySignInChannels";
@@ -138,5 +139,25 @@ describe("signInRequestForHome", () => {
     await expect(signInRequestForHome("inf:forges:cancel", ["mini"], [])).rejects.toThrow(
       "Update Infinitary",
     );
+  });
+
+  it("refuses a Jcode sign-in aimed at another computer, and sends a plain one on", async () => {
+    await expect(
+      signInRequestForHome(
+        "inf:accounts:add",
+        ["anthropic-claude", "oauth", { deviceId: "mini", backend: "jcode" }],
+        [],
+      ),
+    ).rejects.toThrow(m.accountsJcodeElsewhere());
+    await expect(
+      signInRequestForHome(
+        "inf:accounts:add",
+        ["anthropic-claude", "oauth", { deviceId: "mini" }],
+        [],
+      ),
+    ).resolves.toEqual({
+      channel: "inf:devices:sign-in",
+      args: ["mini", "anthropic-claude", "oauth"],
+    });
   });
 });

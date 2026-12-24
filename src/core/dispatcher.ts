@@ -1024,10 +1024,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // The Claude client's own copies stay. A folder or file of any part
       // that refused removal fails the purge only after every other part has
       // gone.
+      const jcodeIds = services.savedOutsideData.jcodeConversationIds();
       const { purged: purgedTasks, refusal } = await services.supervisor.purgeAllTasks();
       const refusals: unknown[] = refusal === undefined ? [] : [refusal];
       services.corrections?.cases.purge();
       refusals.push(...(await services.firstmate.reset()));
+      await services.savedOutsideData.purgeJcode(jcodeIds);
       // Right after the reset, which drops every message sent until then: one
       // sent from here on is kept, and so is the file its long text went to.
       refusals.push(...(await removeOverflowFiles()));

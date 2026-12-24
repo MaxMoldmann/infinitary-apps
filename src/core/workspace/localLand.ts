@@ -632,11 +632,3 @@ function gitFirstLine(failure: unknown): string {
   // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
   return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
 }
-
-async function isAncestor(repo: string, ancestor: string, descendant: string): Promise<boolean> {
-  return git(repo, ["merge-base", "--is-ancestor", ancestor, descendant]).then(
-    () => true,
-    () => false,
-  );
-}
->>>>>>> fix(workspace): report a refused rebase and cover both landings

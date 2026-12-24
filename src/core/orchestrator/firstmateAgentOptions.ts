@@ -35,6 +35,8 @@ import type { ReportHold } from "./routineWakes";
 
 export type FirstmateAgentOptions = {
   paths: AppPaths;
+  /** This home's Jcode homes, whose native seat session the Settings purge removes too. */
+  jcodeHomes?: () => readonly string[];
   /**
    * Runs each turn's end as a named step for the freeze recorder
    * (docs/freeze-recorder.md, "Work outside the pass"); absent, it only runs.

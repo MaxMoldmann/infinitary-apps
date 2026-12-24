@@ -518,7 +518,7 @@ export function sourceFacts(
     ...(basis.outcome ? { outcome: basis.outcome } : {}),
     ...(result ? { result: result.value } : {}),
     reports: timeline
-      .filter((event) => event.kind === "report")
+      .filter((event) => event.kind === "report" && event.actor !== "firstmate")
       .map((event) => ({ event_id: event.id, text: event.text })),
     ...(branch ? { branch } : {}),
     ...(keptRef ? { keptRef } : {}),

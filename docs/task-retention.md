@@ -210,6 +210,13 @@ The same purge removes the first mate's own transcripts:
 `firstmate/sessions/`,
 `firstmate/claude/` (the Claude seat's copies and sidecars),
 `firstmate/antigravity/` and a retired `supervision/sessions/` directory if one remains.
+It also removes the task's and the seat's native Jcode sessions from every Jcode home:
+`sessions/<session id>.json`,
+its `.bak` copy,
+its `session-env/<session id>.env` and its row in `session-metadata-v1.sqlite3`'s `recent_sessions` table (`src/core/jcode/jcodeStore.ts`),
+reached by the task's record files and `jcode:` resume tokens and by the first mate's `firstmate-jcode-session` row;
+a home whose daemon is still running or stopping is waited for up to ten seconds,
+and its native sessions are left untouched when it stays in use.
 One of these that refuses removal is answered as a task's folder is, once everything else has gone (`FirstmateSeat.forget`).
 It deletes every message sent until those are gone, with its record, wherever the message was on its way to the first mate, so none reaches the conversation that starts next (`FirstmateAgent.reset`).
 Nothing else of the old conversation reaches the next one either:
@@ -654,6 +661,13 @@ It reaches, on this computer:
 
 - a crewmate's saved conversation: `crewmates/<taskId>/sessions/`, and the Claude client's transcript with the outputs it saved beside it, under `~/.claude/projects/` and under `projects/` in each Claude account's own folder, every copy a move between accounts left included;
 - the first mate's: `firstmate/sessions/`, `firstmate/claude/`, a retired `supervision/sessions/`, and the Claude client's own files for its sessions;
+- Jcode's own native sessions in each of this computer's Jcode homes:
+  `sessions/<session id>.json` and its `.bak` copy,
+  and the `recent_sessions` title columns in `session-metadata-v1.sqlite3` (`src/core/jcode/jcodeStore.ts`),
+  reached by the task's record files and `jcode:` resume tokens and by the first mate's `firstmate-jcode-session` row;
+  idle Jcode conversations are let go first,
+  and a home whose daemon is still running or stopping after that waits,
+  and the pass tries it again (`jcodeHomeInUse`);
 - a rule's runs, their prompts and event summaries (`ScheduleStore.rewriteRuns`), and the first mate's messages that no turn was handed yet (`InboxStore.rewritePending`).
 
 The Antigravity program's own folder beside a crewmate's record goes whole instead (above).
@@ -690,8 +704,8 @@ A reader that follows a file by its offset starts over when the file was replace
 
 A crewmate's conversation on a computer that runs work is replaced there, by that computer (`inf:session:delete-outside`, `PlacedSessions.deleteOutside`; [Helper](helper.md#words-from-outside)).
 That computer reads its record under `tasks/<taskId>/sessions/`,
-its own Claude client's files for it and the same outputs saved apart from it,
-only between turns and with nothing of its client's own running,
+its own Claude client's files for it, the same outputs saved apart from it, and its own Jcode homes' native session files and metadata,
+only between turns and with nothing of its client's own or a Jcode daemon running,
 and answers `waiting` otherwise.
 It also replaces what waits there for the home to answer,
 a steer no turn read and the end of a finished background command's output,

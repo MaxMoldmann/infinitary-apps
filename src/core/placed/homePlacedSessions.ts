@@ -2,7 +2,10 @@ import { deviceRunsWork } from "@shared/devices";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/antigravitySession";
+import { CONTRACT_CHANGES, listsChange } from "../connection/contractChanges";
 import type { HomeDevices } from "../devices/homeDevices";
+import { JCODE_CONTROL_PROFILE } from "../jcode/jcodeSession";
+import { JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import { reachedByCaptainKey } from "../orchestrator/computerFacts";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { HomePersonalSet } from "../session/homePersonalSet";
@@ -60,6 +63,7 @@ export function startHomePlacedSessions({
     reachOf,
   } = homeDevices;
   const deviceById = (id: string) => devices.list().find((device) => device.id === id);
+  const homeSupportsJcode = listsChange(CONTRACT_CHANGES.names, JCODE_ON_COMPUTERS);
   const sessions = new PlacedSessions({
     tasks,
     paths,
@@ -75,6 +79,7 @@ export function startHomePlacedSessions({
     profiles: {
       pi: sessionFactories.pi.controlProfile,
       ...(sessionFactories.antigravity ? { antigravity: ANTIGRAVITY_CONTROL_PROFILE } : {}),
+      ...(homeSupportsJcode ? { jcode: JCODE_CONTROL_PROFILE } : {}),
       ...(sessionFactories.claude ? { claude: sessionFactories.claude.controlProfile } : {}),
     },
     deviceName: (deviceId) => deviceById(deviceId)?.name,

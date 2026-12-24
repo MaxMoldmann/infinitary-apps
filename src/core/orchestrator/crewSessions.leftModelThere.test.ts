@@ -88,6 +88,44 @@ it("routes a task on a computer that runs work among that computer's own models 
   await relaunched.disposeAll();
 });
 
+it("resolves a rerouted OpenRouter pick's owning Jcode backend from that computer's account rows", async () => {
+  const chat = { provider: "openrouter", id: "gpt-5-mini" };
+  const routing = realRouting([sol, chat]);
+  const crewmate = fakeCrewmate({ model: sol });
+  const h = setup(crewmate, { realRouter: routing.make });
+  const taskId = await startedOnSol(h, crewmate);
+  h.tasks.placement.setDevice(taskId, "mini");
+  routing.takeOffEveryLevel(sol);
+  routing.placeHigh(chat);
+  const machines = {
+    served: async () =>
+      servedThere({
+        available: [chat],
+        catalog: [
+          {
+            provider: "openrouter",
+            id: chat.id,
+            label: chat.id,
+            effectivePercentRemaining: 80,
+          },
+        ],
+        note: "the computer's own sign-ins",
+        accounts: new Map([["openrouter", "there-jcode"]]),
+        modelAccounts: new Map([[offeringKey(chat), "there-jcode"]]),
+        accountBackends: new Map([["there-jcode", "jcode"]]),
+        servesNow: (account: string | undefined, model: { id: string }) =>
+          account === "there-jcode" && model.id === chat.id,
+      }),
+  } as unknown as CrewMachines;
+  const relaunched = reboot(h, vi.fn(), {
+    router: h.router as unknown as Router,
+    machines,
+  });
+  const routed = await relaunched.reopenModel(taskId, "mini", false);
+  expect(routed).toMatchObject({ model: chat, accountId: "there-jcode", backend: "jcode" });
+  await relaunched.disposeAll();
+});
+
 it("waits on a computer that runs work when none of its sign-ins serves a model", async () => {
   const routing = realRouting();
   const crewmate = fakeCrewmate({ model: sol });

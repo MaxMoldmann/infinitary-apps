@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-retention-audit",
+      "reason": "Internal: Jcode's native session store now follows the existing words-from-outside sweep and Settings purge, and organization telemetry now records Jcode as the harness and carries its shell commands; no screen changes for people using the app."
+    }
+  ]
+}

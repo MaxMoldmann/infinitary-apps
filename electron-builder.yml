@@ -49,6 +49,10 @@ files:
   # node_modules for dev and CI and never enter the package;
   # tests/release-contract.test.ts pins this line.
   - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**"
+  # The Jcode SDK's npm platform packages (the SDK's optionalDependencies) stay
+  # out of the archive: the packaged app does not run Jcode, and a checkout
+  # reads them from node_modules. tests/release-contract.test.ts pins this line.
+  - "!node_modules/@1jehuang/jcode-*/**"
   # Chord depends on esbuild only for `@earendil-works/chord/bundler`. The
   # app and the Pi sessions it runs import chord, chord/context, and
   # chord/delta, never the bundler, so the binary is not a runtime need.

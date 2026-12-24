@@ -60,7 +60,9 @@ export class MachineLogins {
  * login, which its move from the terminal's login into a folder of its own
  * keeps (docs/claude-client.md).
  */
-export function claudeLoginContext<A extends { id: string; providerId: string; login?: string }>(
+export function claudeLoginContext<
+  A extends { id: string; providerId: string; login?: string; backend?: string },
+>(
   providerId: string,
   id: string,
   live: readonly A[],
@@ -70,7 +72,11 @@ export function claudeLoginContext<A extends { id: string; providerId: string; l
   const login = live.find((account) => account.id === id)?.login;
   return {
     relatedAccounts: live
-      .filter((account) => account.id !== id && account.providerId === providerId)
+      // A Jcode account's login lives in its own home, never in a Claude folder.
+      .filter(
+        (account) =>
+          account.id !== id && account.providerId === providerId && account.backend !== "jcode",
+      )
       .map(refFor),
     ...(login ? { formerLogin: login } : {}),
   };

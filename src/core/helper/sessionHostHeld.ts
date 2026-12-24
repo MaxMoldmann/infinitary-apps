@@ -1,16 +1,11 @@
 import type { CrewApproval } from "@shared/approvalMode";
 import type { HookRun } from "@shared/hooks";
 import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
-import type { PlacedSpec } from "@shared/work";
+import type { PlacedSpec, PlacedState } from "@shared/work";
 import type { Following } from "../session/followCompletions";
 import { OpenReads } from "../session/openReads";
 import type { PersonalVersion } from "../session/personalSet";
-import type {
-  ModelSession,
-  SessionBackend,
-  SessionCompaction,
-  SessionRenewal,
-} from "../session/session";
+import type { ModelSession, SessionCompaction, SessionRenewal } from "../session/session";
 import type { PlacedTasks } from "./placedTasks";
 import type { OutboxTask } from "./sessionHostOutbox";
 
@@ -29,7 +24,8 @@ export type Held = OutboxTask & {
   approval?: CrewApproval | undefined;
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
-  backend: SessionBackend | null;
+  /** The backend the computer opened this conversation on. */
+  backend: PlacedState["backend"] | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** What the open conversation left out of the working copy's own files, as it last read them. */

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-agent-exchange",
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose this change's seat-and-crewmate exchange, file-touch notices, the first mate's added note_progress and report task-record tools, or the Windows Git Bash coding tool."
+    }
+  ]
+}

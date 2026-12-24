@@ -6,6 +6,8 @@ import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { type JcodeBinaryLocation, jcodeAdmitted, jcodeDevHome } from "../jcode/jcodeInstance";
+import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import type { JobManager } from "../jobs/jobManager";
 import type { AccountStore } from "../models/accountStore";
 import type { AppPaths } from "../paths";
@@ -40,8 +42,10 @@ export function startHomeSessionFactories({
   noteCutOff,
   addBypassCard,
   resolveWorkSettings,
+  jcodeBinaryLocation,
+  packaged,
 }: {
-  paths: Pick<AppPaths, "piAgentDir">;
+  paths: Pick<AppPaths, "piAgentDir" | "userData">;
   version: string;
   clock: SessionClock;
   jobs: Pick<JobManager, "run">;
@@ -59,8 +63,14 @@ export function startHomeSessionFactories({
   addBypassCard: () => void;
   /** The Claude settings reader each session's admission and mode read; a journey's stand-in. */
   resolveWorkSettings?: ResolveClaudeSettings;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  jcodeBinaryLocation?: JcodeBinaryLocation;
+  /** This build is packaged: a packaged build never admits Jcode (rev-21). */
+  packaged: boolean;
 }): SessionFactories {
   const bounds = new BoundsWatcher(clock);
+  // Jcode is admitted by a checkout's dev switch alone, read once for this home's factories.
+  const jcodeOn = jcodeAdmitted(packaged);
   return {
     pi: bounds.factory(
       createPiSessionFactory({
@@ -96,5 +106,26 @@ export function startHomeSessionFactories({
     ),
     // Crewmates on the person's installed Antigravity (docs/antigravity-client.md).
     antigravity: bounds.factory(antigravity.sessions(version, served)),
+    // The Jcode session (docs/jcode-client.md): admitted only by a checkout's dev switch.
+    ...(jcodeOn
+      ? {
+          jcode: bounds.factory(
+            createJcodeSessionFactory({
+              home: jcodeDevHome(paths.userData),
+              enabled: () => jcodeOn,
+              ...(jcodeBinaryLocation ? { binaryLocation: jcodeBinaryLocation } : {}),
+              accountHome: (accountId) => {
+                if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+                const binding = vault.binding(accountId);
+                return binding.via === "jcode-home" ? binding.home : undefined;
+              },
+              accountKind: (accountId) => {
+                const kind = vault.get(accountId)?.kind;
+                return kind === "api_key" ? "api_key" : kind ? "oauth" : undefined;
+              },
+            }),
+          ),
+        }
+      : {}),
   };
 }

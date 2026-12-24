@@ -28,6 +28,17 @@ export const PROJECT_SKILL_DIRS = [join(".claude", "skills"), join(".agents", "s
 
 export type ProjectInstructions = { path: string; content: string };
 
+/**
+ * The working copy's instruction file alone, read now, off the main thread
+ * and within the limits `InsideReads` keeps (`projectResources`).
+ */
+export async function projectInstructions(
+  place: SkillPlace,
+  limits?: InsideLimits,
+): Promise<ProjectInstructions | undefined> {
+  return instructionsOf(place.cwd, new InsideReads(place.cwd, limits));
+}
+
 async function instructionsOf(
   cwd: string,
   reads: InsideReads,

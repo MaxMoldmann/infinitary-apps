@@ -1,7 +1,9 @@
 # Local patches
 
 A copy run from source can keep changes of its own and still move forward with updates.
-The changes live in a queue of named patches in `local-patches/`, which nothing tracks and an update never sees, and the tool in `scripts/local-patches.ts` applies them again on each new upstream commit.
+The changes live in a queue of named patches in `local-patches/`,
+which nothing tracks and an update never sees,
+and the tool in `scripts/local-patches.ts` applies them again on each new upstream commit.
 `pnpm local:patches` runs it.
 
 This serves a copy run by `pnpm dev` (`docs/alpha.md`, "Updates from source") and the builds someone packages from that copy.
@@ -10,7 +12,11 @@ It never serves the installed app: a signed, notarized release carries its own c
 ## Why a queue rather than a branch
 
 A branch with a rebase is the same three-way merge and needs no code.
-The queue adds four things a rebase cannot: a per-item intent and proving command, retirement by git's patch id once upstream makes the change itself, a lockfile that is regenerated rather than merged, and one recorded state the app's own update path can read and drive.
+The queue adds four things a rebase cannot:
+a per-item intent and proving command,
+retirement by git's patch id once upstream makes the change itself,
+a lockfile that is regenerated rather than merged,
+and one recorded state the app's own update path can read and drive.
 A patch does not remove a conflict.
 It makes each one small, named, reversible and proved, which is what makes an update cheap rather than free.
 
@@ -65,7 +71,10 @@ The state records as the upstream commit the one the copy is built on, never a f
 It applies nothing over edited files, and it puts the copy back when an install or a proving command fails.
 
 An item whose change the new commit already carries is skipped, and the commit that carries it is named; the item is found by git's patch id, which is the same whatever the base.
-A lockfile hunk is never carried: the item's patch leaves `pnpm-lock.yaml` and the other lockfiles out, the tool runs `pnpm install --lockfile-only` with pnpm's repeat-install shortcut off (`LOCKFILE_INSTALL`), and it amends the item's commit with the regenerated file.
+A lockfile hunk is never carried:
+the item's patch leaves `pnpm-lock.yaml` and the other lockfiles out,
+the tool runs `pnpm install --lockfile-only` with pnpm's repeat-install shortcut off (`LOCKFILE_INSTALL`),
+and it amends the item's commit with the regenerated file.
 So an upstream lockfile change and a local package change never conflict.
 
 `status` names each item with its intent, files, proving command and retirement rule, whether upstream already carries it and in which commit, and where the copy stands.
@@ -82,14 +91,21 @@ The copy is then mid-apply, with git's conflict markers in the file, and does no
 - run `pnpm local:patches abort`, which puts the copy back exactly as the update found it: git's apply abandoned and the head reset to the commit it ran, the queue untouched.
 - run `pnpm local:patches back` when an update has finished before and the copy should return to that state.
 
-An update the app starts leaves the copy mid-apply the same way, but starts the app from a saved copy of the commit it ran (`scripts/dev-starter.ts`), so the first mate can resolve the main copy while the app keeps running.
+An update the app starts leaves the copy mid-apply the same way,
+but starts the app from a saved copy of the commit it ran (`scripts/dev-starter.ts`),
+so the first mate can resolve the main copy while the app keeps running.
 The saved copy is a git worktree with the main copy's packages linked in, and it is removed when the app ends.
 Once the queue is at the new commit, the starter installs, prepares and starts the app again; if that fails, it says to run `pnpm install`, then `pnpm dev`.
 
 ## Update and restart in the app
 
 The app offers Update and restart on a copy that carries a queue, and drives it (`src/core/update/sourceUpdates.ts`, `scripts/dev-starter.ts`).
-The starter writes the queue's digest and how many items it holds into its session, so the app knows the copy's own commit is that queue applied; an item added since the last start, or a commit made by hand, is not, and the row says the copy cannot move forward until it is saved or set aside.
+The starter writes the queue's digest and how many items it holds into its session,
+so the app knows the copy's own commit is that queue applied;
+an item added since the last start,
+or a commit made by hand,
+is not,
+and the row says the copy cannot move forward until it is saved or set aside.
 An offered update hands the starter its request with the same digest, and the starter applies the queue itself before installing and starting again.
 A patch that does not come across leaves the copy mid-apply and starts the app from a saved copy of the commit it ran, and the update row says which patch it was and what that patch is for.
 The row also says how many local patches the copy carries, so the person knows what the update re-applies.
@@ -99,8 +115,9 @@ A copy updated from a release keeps its signature and its channel, and needs non
 
 ## Adding the first items
 
-The Jcode change is the queue's first user.
-Its items go in the order its commits were made, one concern each: the runtime beside Pi, its config line, its docs, its tests.
-Each gets its own intent and the command that proves it on a new base, and its `retires` names the upstream change that will make it unnecessary, such as the fence merging upstream.
+The Jcode change is the queue's first user, and it is one item: its 96 commits are one concern, the runtime beside Pi with its config, docs and tests.
+Its intent and proving command are the item's own, and its `retires` names the upstream change that will make it unnecessary.
 Once an item's change merges upstream, the next update names the commit that carries it and skips it, and `pnpm local:patches drop <name>` retires it for good.
-The skip is decided by the commits the update moves over: an item still in the queue after its change has moved into history applies again on the update after that, so drop it once upstream carries it.
+The skip is decided by the commits the update moves over:
+an item still in the queue after its change has moved into history applies again on the update after that,
+so drop it once upstream carries it.

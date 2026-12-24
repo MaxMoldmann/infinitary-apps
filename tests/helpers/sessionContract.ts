@@ -120,6 +120,8 @@ export type ContractWorld = {
   foreignBinding: SessionBinding;
   model: { provider: string; id: string };
   homeDir: string;
+  /** The native store home a backend that keeps one owns (Jcode's daemon home). */
+  jcodeHome?: string;
   /** Where a rolling role keeps its record, per backend (the seat preset's paths). */
   paths: SeatSessionInput["paths"];
   /** Scripts the model's answers from now on. */
@@ -158,6 +160,11 @@ export type SessionContractHarness = {
    * case out.
    */
   shell?: string;
+  /**
+   * Non-app tools the seat carries beside its bound tools: Jcode's `swarm`
+   * messaging tool is the one backend that admits one.
+   */
+  seatExtraTools?: number;
   /**
    * The crewmate's session stops safely (`ModelSession.stopSafely`); a
    * conversation held on another computer does not yet, and its owner cuts
@@ -654,7 +661,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
     });
 
     describeSeat("the seat: a rolling session on its own record, steered and resumed", () => {
-      it("answers on the role's prompt, its served instructions and its tools alone", async () => {
+      it("answers on the role's prompt, its served instructions and its seat tools", async () => {
         world.answer({ text: "left" });
         const session = await open(seatOn(world));
         const events = recorder(session);
@@ -663,7 +670,7 @@ export function describeSessionContract(harness: SessionContractHarness): void {
         expect(more).toEqual([]);
         expect(request?.system).toContain(FIRSTMATE_PERSONA);
         expect(request?.system).toContain(SERVED.text);
-        expect(request?.tools).toBe(1);
+        expect(request?.tools).toBe(1 + (harness.seatExtraTools ?? 0));
         expect(request?.coding).toBe(false);
         // The role's output cap, in the backend's own terms (decision D5).
         expect(request?.maxOutputTokens).toBe(FIRSTMATE_MAX_OUTPUT_TOKENS);

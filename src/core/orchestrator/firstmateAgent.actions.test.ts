@@ -64,12 +64,14 @@ describe("FirstmateAgent", () => {
       "link_tasks",
       "locate_project",
       "move_task",
+      "note_progress",
       "open_work",
       "personalize",
       // Every client is served it, since it reads only an answer a tool
       // already gave (src/core/session/answerPages.ts), never a file.
       "read_more",
       "record_knowledge",
+      "report",
       // INF-14711: it says an answer on a live call and reads nothing.
       "say_on_call",
       "settle_task",

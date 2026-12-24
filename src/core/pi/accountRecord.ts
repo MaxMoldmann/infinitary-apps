@@ -1,6 +1,7 @@
 import type { CredentialKind } from "@shared/accounts";
 import { CUT_OFF_CLASSES, type CutOffClass } from "@shared/authFailure";
 import type { AccountBudget } from "@shared/budget";
+import type { BackendId } from "@shared/providers";
 import type { CredentialStamp } from "../accounts/credentialHealth";
 import type { ModelHold } from "./modelHolds";
 
@@ -11,6 +12,8 @@ import type { ModelHold } from "./modelHolds";
 export type AccountRecord = {
   id: string;
   providerId: string;
+  /** The backend that owns this account's store; absent on rows written before a provider had another backend, read as the provider's catalog backend. */
+  backend?: BackendId;
   kind: CredentialKind;
   label: string;
   enabled: boolean;

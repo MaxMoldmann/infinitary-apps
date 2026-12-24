@@ -7,11 +7,13 @@ function backend(
   id: AccountBackend["id"],
   authTypes: ("oauth" | "api_key")[],
   unavailable?: { note: string; detail: string },
+  claims?: (providerId: string) => boolean,
 ): AccountBackend {
   return {
     id,
     authTypes: () => authTypes,
     ...(unavailable ? { unavailable: () => unavailable } : {}),
+    ...(claims ? { claimsProvider: claims } : {}),
   } as unknown as AccountBackend;
 }
 
@@ -82,5 +84,52 @@ describe("buildProviderViews", () => {
       accounts: () => [],
     });
     expect(views[0]?.unavailable).toBeUndefined();
+  });
+
+  it("replaces the Pi OpenRouter row with the Jcode path's api_key row and connected state", () => {
+    const piOpenRouter = {
+      id: "openrouter",
+      name: "OpenRouter",
+      tier: "key" as const,
+      authTypes: ["oauth" as const],
+      connected: true,
+      activeAuthType: "oauth" as const,
+      billedPerToken: false,
+    };
+    const views = buildProviderViews({
+      piProviders: () => [piOpenRouter],
+      backends: new Map([
+        ["jcode", backend("jcode", ["api_key"], undefined, (id) => id === "openrouter")],
+      ]),
+      accounts: () => [{ providerId: "openrouter", connected: true }],
+    });
+    expect(views).toEqual([
+      {
+        id: "openrouter",
+        name: "OpenRouter",
+        tier: "key",
+        authTypes: ["api_key"],
+        connected: true,
+        activeAuthType: "api_key",
+        billedPerToken: false,
+      },
+    ]);
+  });
+
+  it("keeps the Pi OpenRouter row when the Jcode backend is switched off", () => {
+    const piOpenRouter = {
+      id: "openrouter",
+      name: "OpenRouter",
+      tier: "key" as const,
+      authTypes: ["oauth" as const],
+      connected: false,
+      billedPerToken: false,
+    };
+    const views = buildProviderViews({
+      piProviders: () => [piOpenRouter],
+      backends: new Map([["jcode", backend("jcode", [], undefined, () => false)]]),
+      accounts: () => [],
+    });
+    expect(views).toEqual([piOpenRouter]);
   });
 });

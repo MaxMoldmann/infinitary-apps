@@ -6,6 +6,14 @@ import {
   outsideDataDeletedNote,
 } from "@shared/savedOutsideData";
 import { removeStore } from "../antigravity/antigravityHomes";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  deleteJcodeSessions,
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
 import type { RunningOutput } from "../jobs/jobManager";
 import { takeOwnTurn } from "../ownTurns";
 import {
@@ -50,8 +58,9 @@ import { keptOutputs, keptTaskFolders, savedOutputs } from "./taskWordFiles";
  * (`@shared/outsideData`) and note which conversation received it, and when
  * (`OutsideReads`). This pass puts a short note where those words were, in
  * the files that conversation is saved in - the session the app keeps, its
- * copy of a Claude session, and the Claude client's own transcript with the
- * outputs it saved beside it - in the outputs saved apart from it
+ * copy of a Claude session, the Claude client's own transcript with the
+ * outputs it saved beside it, Jcode's native session files and recent
+ * session metadata in its homes - in the outputs saved apart from it
  * (`taskWordFiles.ts`, and `OverflowWords` for the first mate's `overflow/`
  * folder), and in the rules' runs that carried them.
  * The Antigravity program's own store of a conversation goes whole instead,
@@ -132,6 +141,12 @@ export type SavedOutsideDataOptions = {
   firstmateClaudeSessions: () => readonly string[];
   /** The first mate's Pi session file, which its seat resumes on a Pi model; absent when none. */
   firstmateSessionFile?: () => string | undefined;
+  /** This computer's Jcode homes, whose native sessions are saved conversation copies too. */
+  jcodeHomes?: () => readonly string[];
+  /** The first mate's Jcode session ids, the current one before its record copy included. */
+  firstmateJcodeSessions?: () => readonly string[];
+  /** Let go of idle Jcode conversations, so the homes their daemons hold can be written. */
+  releaseJcodeIdle?: () => Promise<void>;
   /** The live conversations' owners: the supervisor's crewmates and the first mate. */
   conversations: {
     /** In a turn, or opening: its files are left for a later sweep, unread. */
@@ -275,6 +290,28 @@ export class SavedOutsideData {
       waiting: visits.filter((visit) => visit === "waiting").length,
       ...(later.size > 0 ? { elsewhere: [...later.values()] } : {}),
     };
+  }
+
+  /** Every Jcode conversation id the tasks and seat name on this computer, before the purge removes them. */
+  jcodeConversationIds(): string[] {
+    if (!this.options.jcodeHomes || this.options.jcodeHomes().length === 0) return [];
+    const ids = new Set<string>();
+    const seatDirs = [this.options.paths.firstmateSessionsDir];
+    for (const id of jcodeSessionIdsFor(this.options.firstmateJcodeSessions?.() ?? [], seatDirs)) {
+      ids.add(id);
+    }
+    for (const record of this.options.tasks()) {
+      const dir = crewmateSessionsDir(this.options.paths, record.id);
+      for (const id of jcodeSessionIdsFor([record.sessionFile ?? undefined], [dir])) ids.add(id);
+    }
+    return [...ids];
+  }
+
+  /** Delete the native Jcode sessions the Settings purge named, once their daemons are idle. */
+  async purgeJcode(ids: readonly string[]): Promise<void> {
+    const homes = this.options.jcodeHomes?.() ?? [];
+    if (homes.length === 0 || ids.length === 0) return;
+    await deleteJcodeSessions(homes, ids, { waitForIdleMs: 10_000, requireIdle: true });
   }
 
   /** The conversations whose words are now past their days, or before the captain's delete, and the set-aside copies. */
@@ -570,6 +607,7 @@ export class SavedOutsideData {
     const { reads } = this.options;
     const recordDir = record && crewmateSessionsDir(this.options.paths, record.id);
     let records = 0;
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
     if (!record) {
       // A rule's events reach the first mate: its runs, and its messages still waiting.
       const at = this.options.now();
@@ -581,6 +619,18 @@ export class SavedOutsideData {
     // No conversation holds these: a command or the app wrote each, beside it.
     const outputs = new Set(record ? await this.outputsHere(visiting) : []);
     const listed = await claude();
+    const jcodeIds =
+      jcodeHomes.length === 0
+        ? []
+        : record
+          ? jcodeSessionIdsFor(
+              [record.sessionFile ?? undefined],
+              [crewmateSessionsDir(this.options.paths, record.id)],
+            )
+          : jcodeSessionIdsFor(this.options.firstmateJcodeSessions?.() ?? [], [
+              this.options.paths.firstmateSessionsDir,
+            ]);
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
     const conversation = recordDir
       ? conversationFiles(
           {
@@ -591,6 +641,7 @@ export class SavedOutsideData {
         )
       : this.firstmateFiles(listed);
     const files = [...conversation, ...outputs];
+    files.push(...jcodeFiles);
     const since = full ? undefined : this.options.reads.earliestDue(reader, cutoff);
     const cleared = this.unfinished.get(reader) ?? new ClearedFiles();
     this.unfinished.set(reader, cleared);
@@ -598,8 +649,9 @@ export class SavedOutsideData {
     const { store, due: dueFiles } = recordDir
       ? await storeDue(recordDir, found, reads.mayBeInStore(reader, due.kinds), outputs)
       : { due: found };
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule, since);
     let changed = records;
-    if (store || dueFiles.length > 0) {
+    if (store || dueFiles.length > 0 || metadata.length > 0) {
       // The first mate keeps every conversation it ever had, and words read
       // a month ago sit in ones it left long since. Letting go of the live
       // conversation for those makes its next turn open it again, read the
@@ -607,7 +659,10 @@ export class SavedOutsideData {
       const live =
         reader === FIRSTMATE_READER ? this.firstmateLive() : (file: string) => !outputs.has(file);
       const liveDue = dueFiles.filter((due) => live(due.file)).length;
-      if (store || liveDue > 0) {
+      // A Jcode daemon holds its whole home, so any of its files asks for the release.
+      const jcodeDue =
+        metadata.length > 0 || dueFiles.some((found) => jcodeFiles.includes(found.file));
+      if (store || liveDue > 0 || jcodeDue) {
         if (!(await this.options.conversations.release(reader))) return "waiting";
         this.options.log(
           `[outside-data] ${reader}: let go of its conversation to rewrite ${liveDue} of its files (${dueFiles.length} due)`,
@@ -623,6 +678,15 @@ export class SavedOutsideData {
         );
         changed += 1;
       }
+      if (jcodeDue) {
+        // From here only the Jcode release and the writes yield; each checks busy
+        // and held again, so no turn opens these files between them.
+        if (this.options.conversations.held(reader)) return "waiting";
+        await this.options.releaseJcodeIdle?.();
+        if (this.options.conversations.busy(reader) || this.options.conversations.held(reader))
+          return "waiting";
+        if (jcodeHomes.some(jcodeHomeInUse)) return "waiting";
+      }
       const written = await writeDue(
         dueFiles,
         { ...rule, noWriter },
@@ -630,16 +694,18 @@ export class SavedOutsideData {
         // A file the live conversation opened since it was listed waits for a later sweep, and so
         // does an output while a turn since then may run the command that writes it.
         () =>
-          (dueFiles.some((due) => live(due.file)) && this.options.conversations.held(reader)) ||
+          ((jcodeDue || dueFiles.some((due) => live(due.file))) &&
+            this.options.conversations.held(reader)) ||
           (dueFiles.some((due) => outputs.has(due.file)) &&
             this.options.conversations.busy(reader)),
       );
       if (!written.finished) return "waiting";
-      if (reader === FIRSTMATE_READER && liveDue === 0 && written.changed.length > 0)
+      if (reader === FIRSTMATE_READER && liveDue === 0 && !jcodeDue && written.changed.length > 0)
         this.options.log(
           `[outside-data] ${reader}: rewrote ${written.changed.length} earlier conversation files and kept its conversation open`,
         );
       changed += written.replaced;
+      for (const found of metadata) changed += rewriteJcodeMetadata(found, rule);
     }
     if (unread.length > 0) throw new Error(unread.join("; "));
     if (await dueInRunning(this.options.running?.(reader) ?? [], rule, legacy, this.options.now()))

@@ -23,6 +23,7 @@ import { signInsReport } from "../computers/signInsReport";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { sealedSignInValues } from "../forge/signInValues";
 import type { HostKeychain } from "../host";
+import { JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { AuthInteractionBridge } from "../pi/piAuth";
 import type { SecretCustody } from "../secrets/custody";
 import {
@@ -85,8 +86,13 @@ export function rowsForHome(
   const useOnRows = listsChange(homeChanges, ACCOUNT_USE_ON);
   const holds = listsChange(homeChanges, MODEL_HOLD_ROWS);
   const antigravity = listsChange(homeChanges, ANTIGRAVITY_ON_COMPUTERS);
+  const jcode = listsChange(homeChanges, JCODE_ON_COMPUTERS);
   return views
-    .filter((view) => antigravity || view.providerId !== ANTIGRAVITY_PROVIDER_ID)
+    .filter(
+      (view) =>
+        (antigravity || view.providerId !== ANTIGRAVITY_PROVIDER_ID) &&
+        (jcode || view.backend !== "jcode"),
+    )
     .map(({ claudeLogin, planSide: _never, useOn, modelHolds, ...view }) => ({
       ...view,
       ...(login && claudeLogin ? { claudeLogin } : {}),
@@ -132,8 +138,11 @@ export class SignInHost {
     const { accounts, forges } = this.options;
     const changes = this.options.homeChanges?.();
     const showsAntigravity = listsChange(changes, ANTIGRAVITY_ON_COMPUTERS);
+    const showsJcode = listsChange(changes, JCODE_ON_COMPUTERS);
+    const jcodeOwns = (providerId: string) => accounts.jcodeOwns?.(providerId) ?? false;
     const canRead = (providerId: string) =>
-      showsAntigravity || providerId !== ANTIGRAVITY_PROVIDER_ID;
+      (showsAntigravity || providerId !== ANTIGRAVITY_PROVIDER_ID) &&
+      (showsJcode || !jcodeOwns(providerId));
     return signInsReport({
       ...accounts,
       forges: forges.view,
@@ -141,8 +150,15 @@ export class SignInHost {
       providers: () => accounts.providers().filter((provider) => canRead(provider.id)),
       allowance: () => {
         const quota = accounts.allowance();
-        return quota && !showsAntigravity
-          ? { ...quota, providers: quota.providers.filter((row) => row.provider !== "antigravity") }
+        return quota && (!showsAntigravity || !showsJcode)
+          ? {
+              ...quota,
+              providers: quota.providers.filter(
+                (row) =>
+                  (showsAntigravity || row.provider !== ANTIGRAVITY_PROVIDER_ID) &&
+                  (showsJcode || !jcodeOwns(row.provider)),
+              ),
+            }
           : quota;
       },
       servedProvider: canRead,
@@ -486,9 +502,13 @@ export class SignInHost {
       async (bridge) => {
         let accountId = start.accountId;
         const provider = accountId ? vault.get(accountId)?.providerId : start.providerId;
+        const homeChanges = this.options.homeChanges?.();
         if (
-          provider === ANTIGRAVITY_PROVIDER_ID &&
-          !listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS)
+          (provider === ANTIGRAVITY_PROVIDER_ID &&
+            !listsChange(homeChanges, ANTIGRAVITY_ON_COMPUTERS)) ||
+          (provider !== undefined &&
+            (this.options.accounts.jcodeOwns?.(provider) ?? false) &&
+            !listsChange(homeChanges, JCODE_ON_COMPUTERS))
         )
           throw new Error(m.commandHomeUpdate());
         if (accountId) {
@@ -632,6 +652,8 @@ export async function startSignIns(options: {
   log: (line: string) => void;
   /** This Mac's saved passwords, read only without asking (`ComputerAccountsOptions.keychain`). */
   keychain?: HostKeychain;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  binaryLocation?: ComputerAccountsOptions["binaryLocation"];
   /** The version of Infinitary it runs, as it greets the Codex CLI. */
   appVersion?: string;
   /** The Codex CLI it finds and starts (`savedResetReach`); a test hands in a stand-in. */
@@ -660,6 +682,7 @@ export async function startSignIns(options: {
     onModels: () => void host?.report(),
     log: options.log,
     ...(options.keychain ? { keychain: options.keychain } : {}),
+    ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
     signOutCodex: (home) => signOutCodexHome(home, version, options.codex),
   });
   const forges = (options.forges ?? startComputerForges)({
