@@ -1,3 +1,4 @@
+import { DEFAULT_BRANCH_PUSH_COVERS } from "@shared/captainAllowances";
 import type { ChangeRequestKind } from "@shared/forgeKinds";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
@@ -37,6 +38,20 @@ export function allowsStrip(label: string, covers: string): string {
     `<div class="inf-call-k">${escapeCardText(label)} is kept as your yes to</div>`,
     `<div class="inf-call-line" data-inf-call-line>${escapeCardText(covers.trim())}</div>`,
     '<p class="inf-muted">It holds for the rest of this task, its review, a retry on a stronger model and any task that takes over its work. Tell the first mate to take it back.</p>',
+    "</section>",
+  ].join("");
+}
+
+/**
+ * The yes that lets a task push the default branch, all in the host's words:
+ * the crewmate's card cannot soften what the click turns on.
+ */
+export function defaultBranchPushStrip(label: string): string {
+  return [
+    '<section class="inf-call" data-inf-call="allows">',
+    `<div class="inf-call-k">${escapeCardText(label)} is kept as your yes to</div>`,
+    `<div class="inf-call-line" data-inf-call-line>${escapeCardText(DEFAULT_BRANCH_PUSH_COVERS)}</div>`,
+    '<p class="inf-muted">No review or merge card stands between this task and the default branch. It lasts until the task closes or you tell the first mate to take it back; a retry or another task asks again.</p>',
     "</section>",
   ].join("");
 }

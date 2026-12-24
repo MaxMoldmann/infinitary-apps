@@ -36,6 +36,19 @@ export type CaptainAllowance = {
   checks?: readonly ListedCheck[];
 };
 
+/**
+ * The `allows.gate` key that lets one task push its repository's default
+ * branch (docs/forge.md, "Crew git through the app"). It names no stopped
+ * call: the yes stands for that task alone while it is open, and is never
+ * used up.
+ */
+export const DEFAULT_BRANCH_PUSH_GATE = "default-branch-push";
+
+/** What that yes covers, in the host's words: the crewmate's never stand for it. */
+export const DEFAULT_BRANCH_PUSH_COVERS =
+  // i18n-exempt: the record's words, served to the model and drawn beside the host's other plain strips
+  "push the default branch directly from this task alone, force pushes included, without the merge card";
+
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */
 export type AllowanceOffer = {
   card: string;
@@ -58,7 +71,9 @@ export function allowanceOfferOf(
 ): Omit<AllowanceOffer, "card"> | undefined {
   if (!allows || !offer) return undefined;
   const gate = allows.gate?.trim();
-  return { offer, action: allows.action, covers: allows.covers.trim(), ...(gate ? { gate } : {}) };
+  const covers =
+    gate === DEFAULT_BRANCH_PUSH_GATE ? DEFAULT_BRANCH_PUSH_COVERS : allows.covers.trim();
+  return { offer, action: allows.action, covers, ...(gate ? { gate } : {}) };
 }
 
 /**
@@ -98,9 +113,11 @@ function allowanceLine(entry: ServedAllowance): string {
     ? ` on ${entry.from.key} "${entry.from.title}", ${entry.from.plan ? "whose approved plan filed this task" : "whose work this is"}`
     : "";
   // i18n-exempt: served to the model, never shown.
-  const gate = entry.gate
-    ? ` It lets the stopped call ${entry.gate} run once${entry.gateUsed ? ", and that call already ran on it" : ""}.`
-    : "";
+  const gate = !entry.gate
+    ? ""
+    : entry.gate === DEFAULT_BRANCH_PUSH_GATE
+      ? " It lets this task push the default branch while it is open."
+      : ` It lets the stopped call ${entry.gate} run once${entry.gateUsed ? ", and that call already ran on it" : ""}.`;
   // i18n-exempt: served to the model, never shown.
   const listed = entry.checks
     ? ` It lists ${entry.checks.map((check) => check.id).join(", ")} and covers no other check: ask for another on a new card.`

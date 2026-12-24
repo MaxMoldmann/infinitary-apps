@@ -5,6 +5,7 @@ import type { PlacedEventRecord } from "@shared/work";
 import { StaleStay } from "@shared/workStay";
 import { errorText } from "../personal/errorText";
 import type { SecretUsesElsewhere } from "../session/tools";
+import { defaultBranchPushAllowed } from "../tasks/alreadyAllowed";
 import { TaskService } from "../tasks/taskService";
 import type { PlacedHost } from "./crewMachines";
 import { answerCall, type CallbackReach, NotHeldHere, replayReport } from "./placedCallbacks";
@@ -176,6 +177,9 @@ export class PlacedRequests {
         rules: browsers?.browserRules?.() ?? browserRuleValues(NO_POLICY),
       } as InvokeResponse<C>;
     }
+    // Read from the task's record at each push: a yes taken back refuses the next one.
+    if (channel === "inf:work:default-branch")
+      return { allowed: defaultBranchPushAllowed(record) } as InvokeResponse<C>;
     if (channel === "inf:work:private-sites") {
       return {
         sites: this.options.browsers?.()?.privateSiteList?.(asked.task) ?? [],

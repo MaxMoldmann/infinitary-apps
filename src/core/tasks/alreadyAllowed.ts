@@ -1,4 +1,9 @@
-import type { AlreadyAllowed, CaptainAllowance, ServedAllowance } from "@shared/captainAllowances";
+import {
+  type AlreadyAllowed,
+  type CaptainAllowance,
+  DEFAULT_BRANCH_PUSH_GATE,
+  type ServedAllowance,
+} from "@shared/captainAllowances";
 import { type HoldOverride, STANDING_WORDS_FROM, standingOverride } from "@shared/holds";
 import type { ValidationAllowance } from "@shared/liveValidation";
 import type { IntegrationAllowance } from "@shared/writeAsk";
@@ -84,18 +89,21 @@ export function alreadyAllowed(
   const sameWork = new Set(sameWorkLineage(tasks, record).map((task) => task.id));
   const allowances: ServedAllowance[] = allowedLineage(tasks, record)
     .flatMap((task) =>
-      (task.delivery?.captainAllowances ?? []).map((entry) =>
-        task.id === record.id
-          ? entry
-          : {
-              ...entry,
-              from: {
-                key: task.key || task.id,
-                title: task.title,
-                ...(sameWork.has(task.id) ? {} : { plan: true as const }),
+      (task.delivery?.captainAllowances ?? [])
+        // A default-branch push is one task's yes: no other task is served it.
+        .filter((entry) => task.id === record.id || entry.gate !== DEFAULT_BRANCH_PUSH_GATE)
+        .map((entry) =>
+          task.id === record.id
+            ? entry
+            : {
+                ...entry,
+                from: {
+                  key: task.key || task.id,
+                  title: task.title,
+                  ...(sameWork.has(task.id) ? {} : { plan: true as const }),
+                },
               },
-            },
-      ),
+        ),
     )
     .sort((a, b) => a.at - b.at);
   return {
@@ -104,6 +112,17 @@ export function alreadyAllowed(
       : {}),
     allowances,
   };
+}
+
+/**
+ * Whether the captain's click lets this task push the default branch: a kept
+ * yes on its own record while it is open, never one from its lineage.
+ */
+export function defaultBranchPushAllowed(record: TaskRecord | undefined): boolean {
+  if (!record || TaskService.isClosed(record)) return false;
+  return (record.delivery?.captainAllowances ?? []).some(
+    (entry) => entry.gate === DEFAULT_BRANCH_PUSH_GATE,
+  );
 }
 
 /**

@@ -61,6 +61,12 @@ export type GitRouteHandle = {
       host: string,
       repository: string,
     ) => readonly string[] | Promise<readonly string[]>;
+    /** Whether a task is explicitly allowed to push a repository's default branch. */
+    allowDefaultBranch?: (
+      taskId: string,
+      host: string,
+      repository: string,
+    ) => boolean | Promise<boolean>;
     /** The project a request is made for (`signInServing`); absent, none is, and the host's first account serves. */
     accountFor?: AccountFor;
   }) => void;
@@ -100,6 +106,8 @@ export async function openGitRoute(options: {
       signInServing(signIns, (...asked) => reads.accountFor?.(...asked), owner, host, repository),
     ownedBranches: (taskId) => reads.ownedBranches(taskId),
     workingBranches: (host, repository) => reads.workingBranches?.(host, repository) ?? [],
+    allowDefaultBranch: (taskId, host, repository) =>
+      reads.allowDefaultBranch?.(taskId, host, repository) ?? false,
     log: (line) => signIns.noteGit(line),
     onRejected: (host) => signIns.rejected(host),
     upstream: options.upstream ?? ((host) => standInUpstream(options.packaged, host)),

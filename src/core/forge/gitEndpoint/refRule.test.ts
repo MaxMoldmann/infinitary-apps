@@ -9,10 +9,11 @@ import { type PushRights, pushVerdicts, type RepositoryFacts } from "./refRule";
  *
  * 1. A crewmate's push may create, update, force or delete only branches its
  *    task recorded, declared through the app or created through the
- *    endpoint, and may create a branch that does not exist yet.
- * 2. It never moves the default branch, a working branch, a tag or a ref
- *    outside `refs/heads/`, and moves nothing when the default branch could
- *    not be read.
+ *    endpoint, and may create a branch that does not exist yet. An
+ *    explicitly allowed task may also move the repository's default branch.
+ * 2. It never moves the default branch unless its task is explicitly
+ *    allowed, never a working branch, a tag or a ref outside `refs/heads/`,
+ *    and moves nothing when the default branch could not be read.
  * 3. A key that only fetches pushes nothing; the app's own git pushes only
  *    the refs its one operation names.
  * 4. A push moves nothing unless every ref it names may move, multi-ref and
@@ -48,8 +49,10 @@ const TASK: PushRights = {
   owned: new Set(["inf/recorded"]),
   createdHere: new Set(["inf/made-here"]),
 };
+const TASK_ALLOWED: PushRights = { ...TASK, allowDefaultBranch: true };
 const RIGHTS: { name: string; rights: PushRights }[] = [
   { name: "a task", rights: TASK },
+  { name: "a task explicitly allowed the default branch", rights: TASK_ALLOWED },
   { name: "a fetch-only key", rights: { kind: "fetch" } },
   {
     name: "the app's push of main",
@@ -73,9 +76,11 @@ function mayMoveAlone(command: RefCommand, rights: PushRights, repo: RepositoryF
   if (!command.ref.startsWith("refs/heads/")) return false;
   if (repo.defaultBranch === null) return false;
   const branch = command.ref.slice("refs/heads/".length);
-  if (branch === repo.defaultBranch || repo.workingBranches.has(branch)) return false;
+  const allowedDefault = rights.allowDefaultBranch === true && branch === repo.defaultBranch;
+  if ((branch === repo.defaultBranch && !allowedDefault) || repo.workingBranches.has(branch))
+    return false;
   const creating = command.old === ZERO && command.new !== ZERO;
-  return branch === "inf/recorded" || branch === "inf/made-here" || creating;
+  return allowedDefault || branch === "inf/recorded" || branch === "inf/made-here" || creating;
 }
 
 function* pushes(maxLength: number): Generator<RefCommand[]> {
@@ -119,5 +124,43 @@ describe("the endpoint's push rule, every push of up to three refs", () => {
     expect(reason("refs/heads/release")).toContain("merge card");
     expect(reason("refs/tags/v1.0.0")).toContain("approves");
     expect(reason("refs/heads/someone-else")).toContain("push a new branch");
+  });
+
+  it("lets an explicitly allowed task move the default branch, and nothing else extra", () => {
+    const repo = REPOS[0]?.facts as RepositoryFacts;
+    for (const move of MOVES) {
+      const verdict = pushVerdicts(
+        [{ old: move.old, new: move.new, ref: "refs/heads/main" }],
+        TASK_ALLOWED,
+        repo,
+      )[0];
+      expect(verdict?.allowed, move.name).toBe(true);
+      expect(verdict?.reason).toBe("");
+    }
+    const refused = (ref: string, old = OLD) =>
+      pushVerdicts([{ old, new: NEW, ref }], TASK_ALLOWED, repo)[0];
+    expect(refused("refs/heads/release")?.reason).toContain("working branch");
+    expect(refused("refs/tags/v1.0.0")?.reason).toContain("approves");
+    expect(refused("refs/notes/commits")?.reason).toContain("branches only");
+    expect(refused("refs/heads/someone-else")?.reason).toContain("push a new branch");
+    const off: PushRights = { ...TASK, allowDefaultBranch: false };
+    expect(
+      pushVerdicts([{ old: OLD, new: NEW, ref: "refs/heads/main" }], off, repo)[0]?.reason,
+    ).toContain("merge card");
+    const unread = REPOS[2]?.facts as RepositoryFacts;
+    expect(
+      pushVerdicts([{ old: OLD, new: NEW, ref: "refs/heads/main" }], TASK_ALLOWED, unread)[0]
+        ?.reason,
+    ).toContain("could not read");
+    const mixed = pushVerdicts(
+      [
+        { old: OLD, new: NEW, ref: "refs/heads/main" },
+        { old: OLD, new: NEW, ref: "refs/tags/v1.0.0" },
+      ],
+      TASK_ALLOWED,
+      repo,
+    );
+    expect(mixed.every((verdict) => !verdict.allowed)).toBe(true);
+    expect(mixed[0]?.reason).toContain("another ref in this push was refused");
   });
 });

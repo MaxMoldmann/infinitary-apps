@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "git-default-branch-allow-push",
+      "reason": "A local patch for this source copy: the captain's click on a crewmate's card lets that one task push the default branch."
+    }
+  ]
+}
