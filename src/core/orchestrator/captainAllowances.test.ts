@@ -771,7 +771,7 @@ describe("a yes to push the default branch", () => {
   it("draws what the click turns on in the app's words, never the crewmate's", async () => {
     const h = await askedPush();
     expect(h.card.body).toContain("push the default branch directly from this task alone");
-    expect(h.card.body).toContain("force pushes included");
+    expect(h.card.body).toContain("force pushes and deleting it included");
     expect(h.card.body).not.toContain(CREW_WORDS);
   });
 
