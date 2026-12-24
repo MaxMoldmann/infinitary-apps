@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dev-restart-script",
+      "reason": "A developer command for restarting a copy run from source; the app is unchanged."
+    }
+  ]
+}

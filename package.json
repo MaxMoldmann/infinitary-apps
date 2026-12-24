@@ -13,6 +13,7 @@
   "main": "./out/main/index.js",
   "scripts": {
     "dev": "node scripts/dev.ts",
+    "dev:restart": "node scripts/dev-restart.ts",
     "build": "node scripts/build.ts",
     "build:tailscale": "node scripts/build-tailscale.ts",
     "start": "electron-vite preview",
