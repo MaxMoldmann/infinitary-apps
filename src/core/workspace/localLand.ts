@@ -237,7 +237,7 @@ export async function rebaseOnto(input: {
   try {
     await git(holder, ["rebase", target]);
   } catch (failure) {
-    throw await conflictAt(holder, branch, into, failure);
+    throw await conflictAt(holder, input, failure);
   }
   return git(holder, ["rev-parse", "HEAD"]);
 }
@@ -256,7 +256,7 @@ async function replayInScratchWorktree(input: {
     try {
       await git(scratch, ["rebase", target]);
     } catch (failure) {
-      throw await conflictAt(scratch, branch, into, failure);
+      throw await conflictAt(scratch, input, failure);
     }
     const landed = await git(scratch, ["rev-parse", "HEAD"]);
     // The branch follows its replayed commits, so its work reads as landed.
@@ -280,14 +280,15 @@ async function replayInScratchWorktree(input: {
  * The words for a rebase that stopped: a rebase in progress is aborted and
  * its clashing paths named; one git never started, such as a hook or a lock
  * refusing, keeps the branch as it was and reports git's own first line, so it
- * never reads as a conflict.
+ * never reads as a conflict. A clash that names its paths goes back to the
+ * card's author for repair (`LocalMergeConflict`).
  */
 async function conflictAt(
   worktree: string,
-  branch: string,
-  into: string,
+  clash: Omit<LocalConflict, "files"> & { branch: string },
   failure: unknown,
 ): Promise<Error> {
+  const { branch, into, target, head } = clash;
   const paths = await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "");
   const files = paths
     .split("\n")
@@ -299,9 +300,8 @@ async function conflictAt(
       `Rebasing ${branch} onto ${into} failed: ${gitFirstLine(failure)}`,
     );
   await git(worktree, ["rebase", "--abort"]).catch(() => {});
-  return new Error(
-    `Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.${files.length ? ` CONFLICT in ${files.join(", ")}` : ""}`,
-  );
+  if (files.length) return new LocalMergeConflict({ into, target, head, files });
+  return new Error(`Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.`);
 }
 
 /** Whether `worktree` holds a rebase git stopped partway, at a conflict or an edit. */
