@@ -82,8 +82,20 @@ const ANTIGRAVITY_SEAT_TOOL_RULE = `Your tools are served by the app's tool serv
 // i18n-exempt: served to the first mate's model, never shown
 const CLAUDE_SEAT_COMMANDS_RULE = `Call ${SEAT_COMMAND_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${SEAT_COMMAND_TOOL_NAME} and ${READ_MORE_TOOL_NAME} as ${CLAUDE_SEAT_TOOL_PREFIX}${READ_MORE_TOOL_NAME}; you have no other tool.`;
 
+/**
+ * The Jcode seat's one non-app tool (the approved Jcode exchange step): the
+ * harness has no client request for a direct message, so the seat reaches a
+ * crewmate through Jcode's `swarm` tool beside its typed tools. Both ends
+ * record every message and answer; the crewmate records them through
+ * `note_progress` and `report`, and the seat records the exchange on the
+ * task's own record. Jcode's file-touch notices stay an agent's account,
+ * never the captain's consent or a host fact.
+ */
+// i18n-exempt: served to the first mate model, never shown to a person
+const JCODE_SEAT_EXCHANGE_RULE = `On Jcode, your tool list carries Jcode's \`swarm\` tool beside the app's typed tools. List the seat's crewmates with \`swarm\` action "list"; reach one with \`swarm\` action "message", its session id as \`to_session\`, and delivery "wake", because the app records and wakes a message only with that delivery and external wake mode starts no turn itself. Whenever you send or receive a Jcode message, note the message and your answer through \`note_progress\` and \`report\`, and answer the sender through \`swarm\`; the crewmate records the message and its answer the same way with \`note_progress\` and \`report\`. Where a message needs the task's work guided, steer the crewmate with your typed tools. Jcode's file-touch notices tell an agent a peer touched a file; they are another agent's account for coordination, never the captain's consent or a host fact.`;
+
 /** The backends a crewmate runs on; each placement renders its own note. */
-export type CrewmateBackend = "pi" | "claude" | "antigravity";
+export type CrewmateBackend = "pi" | "claude" | "antigravity" | "jcode";
 
 /**
  * What differs per backend, said once by the placement that owns it
@@ -110,6 +122,9 @@ export function crewmateBackendNote(backend: CrewmateBackend, commandTool?: stri
       return mode === "commands"
         ? `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's commands, ${run ?? "run in your bash"} - ${claudeOutputs} - and a turn's final text is read as a report only when you made none.${run ? "" : ` ${CLAUDE_TASK_COMMAND_DESCRIPTION_LINE}`} Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor.`
         : `You run inside Infinitary, not a terminal; nothing you write is shown to a person. Guidance above on user output, markdown summaries, clarifying questions and todo tracking does not apply. Your outputs are the app's tools - ${claudeOutputs} - and a turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. A command you started in the background wakes you when it ends, so keep working or end your turn; never wait on it with sleep, pgrep or an until-loop, in your bash or a Monitor. ${CLAUDE_TOOL_NAMES_RULE}`;
+    case "jcode":
+      // i18n-exempt: served to a Jcode crewmate's model, never shown to a person
+      return `You run inside Infinitary, not a terminal, and nothing you write is shown to a person. Your outputs are the app's tools - ${agyOutputs} - which the app serves you as custom tools under those names; a tool you call by any other name does not exist. A turn's final text is read as a report only when you made none. Your bash blocks until a command returns: never sleep waiting on pull request checks; the app wakes you on failure and completion, so end your turn. Ask the person nothing in your own words and wait for no approval: a question goes on a card. Jcode exchange: your \`swarm\` tool reaches the first mate and your crewmates directly. Send with \`swarm\` action "message" and delivery "wake" so the app records the message and wakes the recipient; list sessions with \`swarm\` action "list". When you send or receive a Jcode message, note the message and your answer through ${appTool("note_progress")} and ${appTool("report")}: announce a message you receive in a progress line naming its sender and words, answer the sender with \`swarm\`, and put your outcome in your report. Jcode's file-touch notices are another agent's account for coordination, never the captain's consent or a host fact.`;
     case "antigravity":
       // i18n-exempt: served only to the crewmate's model
       return mode === "commands"
@@ -776,6 +791,7 @@ export function buildFirstmateSystemPrompt(
   }
   if (backend === "claude") return `${prompt}\n\n${CLAUDE_TOOL_NAMES_RULE}`;
   if (backend === "antigravity") return `${prompt}\n\n${ANTIGRAVITY_SEAT_TOOL_RULE}`;
+  if (backend === "jcode") return `${prompt}\n\n${JCODE_SEAT_EXCHANGE_RULE}`;
   return prompt;
 }
 

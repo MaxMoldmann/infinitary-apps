@@ -3,6 +3,7 @@ import { join } from "node:path";
 import type { CustomApiInput } from "@shared/customApi";
 import type { DeviceView } from "@shared/devices";
 import { isFileOrderChannel } from "@shared/files";
+import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { LimitRefusal } from "@shared/signIns";
@@ -537,6 +538,13 @@ describe("ComputerPort.forSignIn", () => {
         ).toEqual({ ok: true });
       });
       expect(await heldAnswer.answered).toBe("via-port");
+
+      // Jcode's sign-in is offered on this computer only; a current home refuses it too.
+      await expect(
+        port
+          .at(MINI.id)
+          .signIns.add(CLAUDE_PROVIDER_ID, "oauth", { backend: "jcode" }, unusedBridge),
+      ).rejects.toThrow(m.accountsJcodeElsewhere());
 
       const heldCancel = remote.world.loginControl.holdNextPrompt();
       const startedCancel = await port

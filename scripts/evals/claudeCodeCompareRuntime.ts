@@ -22,7 +22,7 @@ export function checkCompareRoles(roles: Record<string, AccountModel>) {
 }
 
 /** What says an account's registry row is still the same enabled sign-in. */
-const SIGN_IN = ["id", "providerId", "kind", "enabled", "createdAt", "login"] as const satisfies readonly (keyof AccountRecord)[];
+const SIGN_IN = ["id", "providerId", "backend", "kind", "enabled", "createdAt", "login"] as const satisfies readonly (keyof AccountRecord)[];
 
 /**
  * The named account's sign-in as the app's account registry states it. The running app keeps every

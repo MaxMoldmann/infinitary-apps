@@ -1532,7 +1532,10 @@ export class IdleLadder {
   ): { kind: "report" | "failed"; excerpt: string } | undefined {
     const newest = this.host.tasks
       .timeline(record.id)
-      .filter((event) => event.kind === "report" || event.kind === "failed")
+      .filter(
+        (event) =>
+          (event.kind === "report" && event.actor !== "firstmate") || event.kind === "failed",
+      )
       .at(-1);
     if (!newest) return undefined;
     return newest.kind === "report"

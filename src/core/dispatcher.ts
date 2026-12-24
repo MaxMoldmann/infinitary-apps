@@ -1009,9 +1009,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       // The Claude client's own copies stay. A task folder, a folder of the
       // first mate's or a long text's file that refused removal fails the
       // purge only after every other part has gone.
+      const jcodeIds = services.savedOutsideData.jcodeConversationIds();
       const { purged: purgedTasks, refusal } = await services.supervisor.purgeAllTasks();
       services.corrections?.cases.purge();
       const [firstmateRefusal] = await services.firstmate.reset();
+      await services.savedOutsideData.purgeJcode(jcodeIds);
       // Right after the reset, which drops every message sent until then: one
       // sent from here on is kept, and so is the file its long text went to.
       const [textRefusal] = await removeOverflowFiles();

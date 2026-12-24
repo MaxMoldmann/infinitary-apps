@@ -38,6 +38,7 @@ export const LEDGER: Ledger = {
     "src/core/homeMove/joinHere.ts": [stands("link", JOIN_HERE, 1)],
     "src/core/claude/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/pi/session.ts": [stands("owns", OWN_SESSION, 1)],
+    "src/core/jcode/jcodeSession.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/codex/autoSavedResets.ts": [stands("owns", SIGN_IN_THERE, 2)],
     "src/core/codex/savedResets.ts": [stands("owns", SIGN_IN_THERE, 1)],
     "src/core/dispatcher.ts": [
@@ -403,6 +404,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/taskPlacement.ts": [
       stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16),
       stands("link", "a review button's model menu lists the models and level picks of the computer the review would run on", 3),
+      stands("owns", "an OpenRouter task's backend is owned by the account on the computer that runs it, so placement reads that computer's own account rows for it", 2),
     ],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],

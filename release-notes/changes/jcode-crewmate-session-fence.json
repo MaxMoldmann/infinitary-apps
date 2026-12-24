@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-crewmate-session-fence",
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose it; a crewmate session can run on Jcode there, and this change added the runtime seam beneath it."
+    }
+  ]
+}

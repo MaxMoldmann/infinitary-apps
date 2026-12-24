@@ -81,6 +81,8 @@ accountsConnectCustomApi
 accountsConnectDeviceCode		
 accountsConnectHow	provider	
 accountsConnectInstallClaudeThere		
+accountsConnectJcodeKey		
+accountsConnectJcodeSignIn		
 accountsConnectKeyWhere	provider,site	
 accountsConnectNoBrowser		
 accountsConnectNoBrowserCodex		
@@ -385,8 +387,25 @@ accountsInstallClaude
 accountsInstallCodex		
 accountsInstallFailed		
 accountsInstalling		
+accountsJcodeCodePlaceholder		
+accountsJcodeCodePrompt		
+accountsJcodeCodeRequired		
+accountsJcodeDeviceCode	url	
+accountsJcodeElsewhere		
+accountsJcodeKeyPlaceholder		
+accountsJcodeKeyPrompt		
+accountsJcodeKeyPromptFor	provider	
+accountsJcodeKeyRequired		
+accountsJcodeKeyRequiredFor	provider	
+accountsJcodeNoAddress	provider	
+accountsJcodeNoClient		
+accountsJcodeOpenPage	provider	
+accountsJcodeSignInCancelled		
+accountsJcodeSignInCancelledFor	provider	
+accountsJcodeSignInFailed	provider	
 accountsLocalNetworkOn	computer	
 accountsMacPromptFailed	computer	
+accountsNoSignInHere	provider	
 accountsOpenScreenSharing		
 accountsPanelPlace	number	
 accountsPrivacyOn	computer	
@@ -7520,6 +7539,7 @@ settingsIntegrationsThroughCli
 settingsIntegrationsTitle		
 settingsIntegrationsUnreachable		
 settingsIntegrationsUseOnUnread		
+settingsJcodeNoWindows		
 settingsKeepHomeBoth	home,other	
 settingsKeepHomeFailed		
 settingsKeepHomeHere		

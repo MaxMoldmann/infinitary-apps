@@ -35,6 +35,7 @@ import type { CaptainInputPlace } from "../devices/captainPlaces";
 import { FROM_THE_COMMAND } from "../integrations/commandWords";
 import type { MessageFile } from "../overflow";
 import type { InboxRow, WAKE_ENVELOPE_VERSION } from "../storage/inboxStore";
+import { ANNOUNCEMENT_WORDS, type AnnouncementFacts } from "./announcementWakes";
 import {
   CAPTAIN_WORDS,
   type CaptainFacts,
@@ -243,7 +244,8 @@ export type WakeFacts =
   | NoticeFacts
   | NamedTaskFacts
   | QuietLookFactsKind
-  | PriorityNoticeFacts;
+  | PriorityNoticeFacts
+  | AnnouncementFacts;
 
 /**
  * A wake whose facts are typed, with the ways out when it is a hold. `once`
@@ -443,6 +445,7 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...NAMED_TASK_WORDS,
   ...QUIET_LOOK_WORDS,
   ...PRIORITY_NOTICE_WORDS,
+  ...ANNOUNCEMENT_WORDS,
 };
 
 /** Every wake kind, read off the map the compiler holds complete (`WAKE_WORDS`). */

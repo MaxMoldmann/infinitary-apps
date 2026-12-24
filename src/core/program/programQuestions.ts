@@ -60,7 +60,13 @@ export function startProgramQuestions(options: {
   baseRuntime: ModelRuntime;
   models: Pick<
     QuestionTurnsOptions,
-    "availableModels" | "capabilityFor" | "quotaModels" | "sessions" | "noteCutOff"
+    | "availableModels"
+    | "capabilityFor"
+    | "quotaModels"
+    | "sessions"
+    | "accountBackend"
+    | "providerBackend"
+    | "noteCutOff"
   >;
   selectAccount: QuestionTurnsOptions["selectAccount"];
   recordUsage: (input: { taskId: string } & QuestionUsage) => void;

@@ -447,6 +447,7 @@ Each Claude first mate conversation starts over once at the first release build 
 "The first mate's commands" above),
 while a Pi one resumes with its earlier calls as they were made,
 since Pi serves its prompt and tools afresh on every request.
+Jcode, the fourth crewmate runtime, has no switch and always serves tools words.
 A development build and an evaluation run read the release setting, since neither version is an alpha.
 `INFINITARY_APP_TOOL_COMMANDS` sets the switch whatever the build, for a test or evaluation run: `all`, or a comma-separated list such as `claude,pi`, turns those runtimes on, and `none` turns every runtime off; any other word leaves the table's settings.
 Under a Claude Code policy that turns permission bypass off, a Claude crewmate runs in auto mode, and each of its commands is a `Bash` call the client's own reviewer reads, one reviewer request for a call it allows and two for one it blocks, where the app's tools ran under the app's own allow rule; a call the reviewer blocks never reaches the app.

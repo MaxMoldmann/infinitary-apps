@@ -87,6 +87,8 @@ public enum PhoneMessages {
     public static func `accountsConnectDeviceCode`() -> String { PhoneWords.format("accountsConnectDeviceCode", []) }
     public static func `accountsConnectHow`(`provider`: String) -> String { PhoneWords.format("accountsConnectHow", [`provider`]) }
     public static func `accountsConnectInstallClaudeThere`() -> String { PhoneWords.format("accountsConnectInstallClaudeThere", []) }
+    public static func `accountsConnectJcodeKey`() -> String { PhoneWords.format("accountsConnectJcodeKey", []) }
+    public static func `accountsConnectJcodeSignIn`() -> String { PhoneWords.format("accountsConnectJcodeSignIn", []) }
     public static func `accountsConnectKeyWhere`(`provider`: String, `site`: String) -> String { PhoneWords.format("accountsConnectKeyWhere", [`provider`, `site`]) }
     public static func `accountsConnectNoBrowser`() -> String { PhoneWords.format("accountsConnectNoBrowser", []) }
     public static func `accountsConnectNoBrowserCodex`() -> String { PhoneWords.format("accountsConnectNoBrowserCodex", []) }
@@ -391,8 +393,25 @@ public enum PhoneMessages {
     public static func `accountsInstallCodex`() -> String { PhoneWords.format("accountsInstallCodex", []) }
     public static func `accountsInstallFailed`() -> String { PhoneWords.format("accountsInstallFailed", []) }
     public static func `accountsInstalling`() -> String { PhoneWords.format("accountsInstalling", []) }
+    public static func `accountsJcodeCodePlaceholder`() -> String { PhoneWords.format("accountsJcodeCodePlaceholder", []) }
+    public static func `accountsJcodeCodePrompt`() -> String { PhoneWords.format("accountsJcodeCodePrompt", []) }
+    public static func `accountsJcodeCodeRequired`() -> String { PhoneWords.format("accountsJcodeCodeRequired", []) }
+    public static func `accountsJcodeDeviceCode`(`url`: String) -> String { PhoneWords.format("accountsJcodeDeviceCode", [`url`]) }
+    public static func `accountsJcodeElsewhere`() -> String { PhoneWords.format("accountsJcodeElsewhere", []) }
+    public static func `accountsJcodeKeyPlaceholder`() -> String { PhoneWords.format("accountsJcodeKeyPlaceholder", []) }
+    public static func `accountsJcodeKeyPrompt`() -> String { PhoneWords.format("accountsJcodeKeyPrompt", []) }
+    public static func `accountsJcodeKeyPromptFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeKeyPromptFor", [`provider`]) }
+    public static func `accountsJcodeKeyRequired`() -> String { PhoneWords.format("accountsJcodeKeyRequired", []) }
+    public static func `accountsJcodeKeyRequiredFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeKeyRequiredFor", [`provider`]) }
+    public static func `accountsJcodeNoAddress`(`provider`: String) -> String { PhoneWords.format("accountsJcodeNoAddress", [`provider`]) }
+    public static func `accountsJcodeNoClient`() -> String { PhoneWords.format("accountsJcodeNoClient", []) }
+    public static func `accountsJcodeOpenPage`(`provider`: String) -> String { PhoneWords.format("accountsJcodeOpenPage", [`provider`]) }
+    public static func `accountsJcodeSignInCancelled`() -> String { PhoneWords.format("accountsJcodeSignInCancelled", []) }
+    public static func `accountsJcodeSignInCancelledFor`(`provider`: String) -> String { PhoneWords.format("accountsJcodeSignInCancelledFor", [`provider`]) }
+    public static func `accountsJcodeSignInFailed`(`provider`: String) -> String { PhoneWords.format("accountsJcodeSignInFailed", [`provider`]) }
     public static func `accountsLocalNetworkOn`(`computer`: String) -> String { PhoneWords.format("accountsLocalNetworkOn", [`computer`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
+    public static func `accountsNoSignInHere`(`provider`: String) -> String { PhoneWords.format("accountsNoSignInHere", [`provider`]) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsPrivacyOn`(`computer`: String) -> String { PhoneWords.format("accountsPrivacyOn", [`computer`]) }
@@ -7526,6 +7545,7 @@ public enum PhoneMessages {
     public static func `settingsIntegrationsTitle`() -> String { PhoneWords.format("settingsIntegrationsTitle", []) }
     public static func `settingsIntegrationsUnreachable`() -> String { PhoneWords.format("settingsIntegrationsUnreachable", []) }
     public static func `settingsIntegrationsUseOnUnread`() -> String { PhoneWords.format("settingsIntegrationsUseOnUnread", []) }
+    public static func `settingsJcodeNoWindows`() -> String { PhoneWords.format("settingsJcodeNoWindows", []) }
     public static func `settingsKeepHomeBoth`(`home`: String, `other`: String) -> String { PhoneWords.format("settingsKeepHomeBoth", [`home`, `other`]) }
     public static func `settingsKeepHomeFailed`() -> String { PhoneWords.format("settingsKeepHomeFailed", []) }
     public static func `settingsKeepHomeHere`() -> String { PhoneWords.format("settingsKeepHomeHere", []) }
@@ -10456,6 +10476,8 @@ extension PhoneWords {
         "accountsConnectDeviceCode": [],
         "accountsConnectHow": ["provider"],
         "accountsConnectInstallClaudeThere": [],
+        "accountsConnectJcodeKey": [],
+        "accountsConnectJcodeSignIn": [],
         "accountsConnectKeyWhere": ["provider", "site"],
         "accountsConnectNoBrowser": [],
         "accountsConnectNoBrowserCodex": [],
@@ -10760,8 +10782,25 @@ extension PhoneWords {
         "accountsInstallCodex": [],
         "accountsInstallFailed": [],
         "accountsInstalling": [],
+        "accountsJcodeCodePlaceholder": [],
+        "accountsJcodeCodePrompt": [],
+        "accountsJcodeCodeRequired": [],
+        "accountsJcodeDeviceCode": ["url"],
+        "accountsJcodeElsewhere": [],
+        "accountsJcodeKeyPlaceholder": [],
+        "accountsJcodeKeyPrompt": [],
+        "accountsJcodeKeyPromptFor": ["provider"],
+        "accountsJcodeKeyRequired": [],
+        "accountsJcodeKeyRequiredFor": ["provider"],
+        "accountsJcodeNoAddress": ["provider"],
+        "accountsJcodeNoClient": [],
+        "accountsJcodeOpenPage": ["provider"],
+        "accountsJcodeSignInCancelled": [],
+        "accountsJcodeSignInCancelledFor": ["provider"],
+        "accountsJcodeSignInFailed": ["provider"],
         "accountsLocalNetworkOn": ["computer"],
         "accountsMacPromptFailed": ["computer"],
+        "accountsNoSignInHere": ["provider"],
         "accountsOpenScreenSharing": [],
         "accountsPanelPlace": ["number"],
         "accountsPrivacyOn": ["computer"],
@@ -17895,6 +17934,7 @@ extension PhoneWords {
         "settingsIntegrationsTitle": [],
         "settingsIntegrationsUnreachable": [],
         "settingsIntegrationsUseOnUnread": [],
+        "settingsJcodeNoWindows": [],
         "settingsKeepHomeBoth": ["home", "other"],
         "settingsKeepHomeFailed": [],
         "settingsKeepHomeHere": [],

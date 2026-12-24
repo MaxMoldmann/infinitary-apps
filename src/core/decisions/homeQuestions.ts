@@ -53,6 +53,8 @@ export function startHomeQuestions({
     capabilityFor,
     quotaModels: () => quota.latestModels(),
     sessions: sessionFactories,
+    accountBackend: (accountId: string) => vault.backendIdOf?.(accountId),
+    providerBackend: (providerId: string) => vault.backendIdForProvider?.(providerId),
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
   };

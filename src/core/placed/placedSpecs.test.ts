@@ -98,6 +98,46 @@ it("reattaches to what a computer holds while its task waits for a model, and op
   expect(letGo).toHaveBeenCalledOnce();
 });
 
+it("keeps a rerouted Jcode conversation open on OpenRouter when the route stays on Jcode", async () => {
+  const opened = {
+    model: { provider: "openrouter", id: "old-model" },
+    binding: { backend: "jcode", accountId: "acct_old" },
+    thinking: { level: "medium" },
+    tools: ["report"],
+    instructions: "Fix the footer.",
+  } as unknown as PlacedSpec;
+  const ask = vi.fn(async (_spec: PlacedSpec) => ({
+    state: { model: { provider: "openrouter", id: "new-model" } },
+  }));
+  const letGo = vi.fn();
+  const progress: ReopenProgress = { asked: opened, anew: false };
+  const answer = await askReopen(progress, {
+    reattachOnly: false,
+    held: true,
+    refused: false,
+    ours: () => true,
+    ask,
+    route: async () => ({
+      model: { provider: "openrouter", id: "new-model" },
+      accountId: "acct_new",
+      backend: "jcode",
+      thinking: { level: "medium" },
+      commit: async () => "committed",
+      passOver: () => {},
+    }),
+    letGo,
+    creating: vi.fn(),
+  });
+  expect(answer).toEqual({ state: { model: { provider: "openrouter", id: "new-model" } } });
+  expect(letGo).not.toHaveBeenCalled();
+  expect(ask.mock.calls[0]?.[0].binding).toEqual({
+    backend: "jcode",
+    accountId: "acct_new",
+    provider: "openrouter",
+  });
+  expect(ask.mock.calls[0]?.[0].model).toEqual({ provider: "openrouter", id: "new-model" });
+});
+
 // INF-5438 round 11 finding 7: an open's answer is read as exactly one
 // outcome; an empty answer, or one the home did not ask for, says nothing
 // sure about what opened there and is never leave to open anew.

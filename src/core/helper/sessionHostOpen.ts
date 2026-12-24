@@ -74,6 +74,7 @@ type OpenHost = {
   log(line: string): void;
   stopped(): boolean;
   homeTakesAntigravity(): boolean;
+  homeTakesJcode(): boolean;
   facts(held: Held): ConversationFacts;
   stateOf(held: Held): PlacedState;
   record(held: Held, event: SessionEvent | PlacedEvent): void;
@@ -125,10 +126,10 @@ export class SessionHostOpen {
   ): Promise<PlacedState | undefined> {
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
-    if (
-      (spec.binding.backend === "antigravity" || held.backend === "antigravity") &&
-      !this.host.homeTakesAntigravity()
-    ) {
+    const unsupported = (backend: string | null | undefined) =>
+      (backend === "antigravity" && !this.host.homeTakesAntigravity()) ||
+      (backend === "jcode" && !this.host.homeTakesJcode());
+    if (unsupported(spec.binding.backend) || unsupported(held.backend)) {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }

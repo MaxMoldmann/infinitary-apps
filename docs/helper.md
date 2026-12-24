@@ -1003,7 +1003,22 @@ A home opens one for a task whose record names this computer (`task_execution.de
 The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `CrewSessionPlacement`, which uses its existing crew registry.
 
 - **What runs here.**
-  The real Pi, Claude, or Antigravity conversation, with the crewmate's file tools and shell in the task's own working copy here (below, "Its working copies"), and this Mac's own sign-ins: Claude on this macOS user's own client and each account's own folder, or the token command set up for Claude Code here (`docs/claude-client.md`, "Access a company set up"), Pi with an agent folder of its own, or Antigravity on this computer’s installed program and Google sign-in when both peers list `antigravity-on-computers` (`startConversations`, `src/core/helper/conversations.ts`).
+  The real Pi,
+  Claude,
+  Antigravity,
+  or Jcode conversation,
+  with the crewmate's file tools and shell in the task's own working copy here (below,
+  "Its working copies"),
+  and this Mac's own sign-ins:
+  Claude on this macOS user's own client and each account's own folder,
+  or the token command set up for Claude Code here (`docs/claude-client.md`,
+  "Access a company set up"),
+  Pi with an agent folder of its own,
+  Antigravity on this computer’s installed program and Google sign-in when both peers list `antigravity-on-computers`,
+  or Jcode on this computer’s own OpenRouter account when both peers list `jcode-on-computers`,
+  on that account’s one home shared by its sessions (`startConversations`,
+  `src/core/helper/conversations.ts`;
+  `docs/jcode-client.md`).
   A Pi conversation binds to one of this computer's own accounts for its provider (`bindHere`): the one the home named when it is this computer's, else the one preferred here, else the first that can serve; with none it is refused as having no sign-in here, and never borrows the home's.
   A Claude conversation names this computer's own Claude account the same way, from the sign-ins it already keeps without loading them for it, and with none here it runs on this user's login under no account (`CLAUDE_LOGIN_HERE`), never under the home's.
   The conversation's state names that account to the home (`PlacedState.accountId`), so what its turns spend and meet is that account's (below, "Its own sign-ins").
@@ -1093,6 +1108,8 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   When the task closes, the home asks `inf:session:clean-temp` to remove only the provisioned temporary folder, after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
   A computer older than protocol 7.1 is not reported as cleaned.
   The conversation, card bodies and copies, and protocol state stay; an open conversation refuses cleanup.
+  Removing a task's folder also deletes its native Jcode sessions from this computer's Jcode homes when its `jcode:` resume token or record names them (`deleteJcodeSessions`),
+  waiting up to ten seconds for their home's daemon to be idle and deferring the folder's removal while it stays in use.
 - **Words from outside.**
   The home asks `inf:session:delete-outside` when the Google content a conversation here read is past its days, or the captain deletes it (`docs/task-retention.md`, "Words from outside"); a home asks only a computer on the current contract major.
   The order names each kind's label, the moment its words read by then are due, and the note that takes their place, so this computer holds none of the home's rules.
@@ -1102,7 +1119,12 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   which this computer removes first,
   whatever the conversation is doing;
   one that stays is named in the answer (`docs/helper/outside-files-that-stay.md`).
-  It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`), and answers `waiting` while a turn runs, the conversation opens or carries on by itself, or its client runs work of its own.
+  It reads the conversation's record and this Mac's own Claude client's files for it (`claudeConfigDir`) and its Jcode homes' native session files and recent titles (`jcodeHomes`),
+  lets go of idle Jcode conversations holding a home before writing,
+  and answers `waiting` while a turn runs,
+  the conversation opens or carries on by itself,
+  its client runs work of its own,
+  or a Jcode daemon still holds its home after that.
   A conversation open here is let go of first, so its files have no writer and nothing of them stays in memory, and its due files are written again through a temporary file and one rename, as the home's pass writes them: each replacement is written beside its file with this computer's other work let in between, and renamed into place while the file is still the size and change time it was read at (`writeDue`).
   A file it could not read, or one written again in each of the pass's three tries, keeps its words while the others go, and the answer is `waiting`, so the home asks again on a later pass.
   It reads every file of the conversation,
@@ -2099,6 +2121,9 @@ Nothing moves on its own, and a move between two computers in reach is unchanged
 ## Its own sign-ins
 
 When both computers list `antigravity-on-computers`, a work computer offers its own Antigravity sign-in and runs Antigravity crewmates on it, on any model it offers but Orchestrator models (see [On a computer that runs work](antigravity-client.md#on-a-computer-that-runs-work)).
+When both computers list `jcode-on-computers`,
+a work computer offers its own Jcode OpenRouter account and runs Jcode crewmates on it,
+and reports none of it to a home without the change (see [On a computer that runs work](jcode-client.md#on-a-computer-that-runs-work)).
 From `computer-sign-in-another`, `inf:sign-ins:start` carries `another`, so the home's Sign in with another Google account runs that computer's own Google sign-in with no check; the home refuses it in words for a computer without the change.
 
 A computer that runs work signs in to its own subscriptions, and a task it runs uses only those (design skill `components/devices/SignInOnAMac`).
@@ -2111,6 +2136,9 @@ The sign-ins a first mate kept on this same computer before it moved away become
   The accounts are built by `createOwnAccounts` (`src/core/accounts/ownAccounts.ts`), the one function the home's account startup (`src/core/homeAccountStartup.ts`) calls for its own: the vault and its model lists, credential health, the allowance reads with their plan watch and deferred list retry, cut-off recording and Keep going on credits.
   Claude’s `mayAsk` is false here because nobody may sit at this screen (below, "Claude's allowance, never asking").
   The same build supplies the Antigravity backend, allowance reader, and background model-offer check; the work computer publishes their results alongside its own account rows.
+  A checkout with the Jcode dev switch on also registers the Jcode account backend and session factory,
+  binding only its own OpenRouter account homes from the local runtime (`docs/jcode-client.md`,
+  "On a computer that runs work" and "The runtime's location").
   They are loaded with the first order about sign-ins, the first conversation, or at start when either store already holds a sign-in, so a computer that signs in to nothing never loads them, and a short-lived GitHub sign-in keeps renewing with nobody asking.
 - **Where its code-host sign-ins are kept.**
   Each sign-in's token, or its refresh token where it renews, is sealed with AES-256-GCM under one random key this computer's own native store keeps - the Keychain, the Secret Service or Credential Manager, in the standby lock's store under the `forge-sign-ins` slot (`sealedSignInValues`, `src/core/forge/signInValues.ts`) - and the seal sits in the sign-in's file in place of the token, so no plain file holds it.

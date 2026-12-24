@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-openrouter-account",
+      "reason": "Jcode runs only in a checkout that sets INFINITARY_JCODE=1, so packaged builds do not expose the Jcode OpenRouter account path."
+    }
+  ]
+}

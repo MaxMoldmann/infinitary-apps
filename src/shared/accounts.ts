@@ -3,6 +3,7 @@ import { useOnSchema } from "./accountUseOn";
 import { CUT_OFF_CLASSES } from "./authFailure";
 import { accountBudgetSchema } from "./budget";
 import { CLAUDE_ACCESS_SOURCES } from "./claudeAccess";
+import { backendIdSchema } from "./providers";
 
 /**
  * Account views for the multi-account broker (the AccountVault). An account
@@ -24,6 +25,8 @@ export const accountViewSchema = z.object({
   id: z.string(),
   providerId: z.string(),
   kind: credentialKindSchema,
+  /** The backend that owns this row when it differs from the provider catalog's default. */
+  backend: backendIdSchema.optional(),
   /** User-facing name: Claude follows its current identity; other providers can be renamed. */
   label: z.string(),
   /** Disabled accounts keep their credentials but leave the selection pool. */

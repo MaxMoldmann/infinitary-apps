@@ -21,6 +21,15 @@ import {
   dueRule,
   removeSavedFiles,
 } from "../integrations";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  deleteJcodeSessions,
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
+import { checkJcodeSave, JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { JobExit } from "../jobs/jobManager";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import {
@@ -128,6 +137,7 @@ export class SessionHost {
       live: () => this.live,
       updateHolding: () => this.updates.holding,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
     });
     this.home = new SessionHostAsks(options, {
       outbox: this.outbox,
@@ -185,6 +195,7 @@ export class SessionHost {
       log: (line) => this.log(line),
       stopped: () => this.stopped,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
       facts: (held) => this.facts(held),
       stateOf: (held) => this.stateOf(held),
       record: (held, event) => this.record(held, event),
@@ -359,6 +370,7 @@ export class SessionHost {
     if (channel === WORK_SAVE_ORDER) {
       if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
       for (const held of this.held.values()) held.endPending?.();
+      if (!this.homeTakesJcode()) checkJcodeSave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -574,6 +586,10 @@ export class SessionHost {
     return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
   }
 
+  private homeTakesJcode(): boolean {
+    return listsChange(this.options.homeChanges?.(), JCODE_ON_COMPUTERS);
+  }
+
   private roster(): WorkOrderResponse<"inf:session:roster"> {
     const open = [...this.held.values()].filter((held) => held.session).map((held) => held.task);
     const copies = this.options.copies;
@@ -594,7 +610,9 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
+          held.session &&
+          (held.backend !== "antigravity" || this.homeTakesAntigravity()) &&
+          (held.backend !== "jcode" || this.homeTakesJcode())
             ? this.stateOf(held)
             : undefined;
         const account = held.account ?? held.state.account;
@@ -654,16 +672,22 @@ export class SessionHost {
     const folders = this.options.tasks.folders(held.task);
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
-    const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
+    const token = held.session ? crewmateResumeToken(held.session.resume()) : held.spec?.resume;
     const claude = this.options.claudeConfigDirs?.();
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([token], [folders.sessions]);
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
     const files = conversationFiles(
       { dir: folders.sessions, ...(token ? { token } : {}) },
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
+    files.push(...jcodeFiles);
     const { due, unread } = await dueAmong(files, rule, asked.legacy);
     // i18n-exempt: a line in this computer's own log, read in English like its others
     if (unread.length > 0) this.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
-    if (due.length === 0) return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule);
+    if (due.length === 0 && metadata.length === 0)
+      return { status: unread.length > 0 ? "waiting" : "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const session = held.session;
@@ -672,15 +696,21 @@ export class SessionHost {
         ? { spec: held.spec, resume: crewmateResumeToken(session.resume()), renewal: held.renewal }
         : undefined;
     if (session) await this.releaseConversation(held);
+    const jcodeDue = metadata.length > 0 || due.some((found) => jcodeFiles.includes(found.file));
+    if (jcodeDue) {
+      await this.releaseIdleJcode();
+      if (jcodeHomes.some(jcodeHomeInUse)) return { status: "waiting", files: [] };
+    }
     const { changed, replaced, finished } = await rewriteSessionRecords(
       folders.sessions,
       due,
       rule,
       asked.legacy,
     );
+    let total = replaced;
+    for (const found of metadata) total += rewriteJcodeMetadata(found, rule);
     // A file it could not read, or that was written again each time its replacement was, keeps its words until the home asks again.
-    const status =
-      !finished || unread.length > 0 ? "waiting" : replaced > 0 ? "changed" : "unchanged";
+    const status = !finished || unread.length > 0 ? "waiting" : total > 0 ? "changed" : "unchanged";
     let state: PlacedState | undefined;
     // The home opens it again itself, after routing it (`reattach-only-open.md`).
     if (reopen && asked.holdReopen) {
@@ -718,6 +748,15 @@ export class SessionHost {
       streaming: held.session?.isStreaming() === true,
       clientTasks: this.jobEnds.clientTasks(held.task).size,
     };
+  }
+
+  /** Detach every other idle Jcode conversation, so a shared home can be written. */
+  private async releaseIdleJcode(): Promise<void> {
+    for (const held of this.held.values()) {
+      if (held.backend !== "jcode" || !held.session) continue;
+      if (conversationWorking(this.facts(held))) continue;
+      await held.session.detach();
+    }
   }
 
   private async releaseConversation(held: Held): Promise<void> {
@@ -931,6 +970,26 @@ export class SessionHost {
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      let deleted = false;
+      try {
+        deleted = (
+          await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+            waitForIdleMs: 10_000,
+            requireIdle: true,
+          })
+        ).complete;
+      } catch (error: unknown) {
+        // i18n-exempt: helper log
+        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`);
+      }
+      if (!deleted)
+        throw new Error(
+          "This task's Jcode home is still in use, so its native sessions were not removed here yet.",
+        );
+    }
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];

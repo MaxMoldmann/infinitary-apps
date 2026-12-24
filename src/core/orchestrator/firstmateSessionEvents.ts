@@ -1,5 +1,6 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import type { ServedWakeOrigin } from "@shared/servedFrame";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
@@ -15,7 +16,7 @@ import { type FirstmateTurn, turnFailureReason } from "./firstmateTurn";
 import { firstmateTimeLimitCut } from "./seat";
 import type { HeldRead } from "./turnSources";
 import type { TurnTimeLimit } from "./turnWakes";
-import { wakeTakenBy } from "./wakes";
+import { type TypedWake, wakeTakenBy } from "./wakes";
 
 /** The progress a shortening of the conversation reports itself by. */
 const [FOLD_TOOL] = PROGRESS_TOOL_NAMES;
@@ -35,6 +36,7 @@ export type FirstmateSessionEventsHost = {
   appSteer(input: ServedInput, first?: boolean): void;
   /** The session read this text; the running turn holds it, or none runs. */
   steerRead(textSha256: string): void;
+  notifyOp(wake: TypedWake, origin: ServedWakeOrigin, ref?: string): number | null;
   /** Play an emote the first mate's words marked (`./emoteMarks`), as an action of the turn. */
   emote(emote: AgentEmote): void;
 };
@@ -129,6 +131,23 @@ export class FirstmateSessionEvents {
     }
     // A session's owner-only events other than a turn's close say nothing
     // the agent reads yet, and are never broadcast.
+    if (event.type === "crewmate_announcement") {
+      // In external wake mode Jcode hands the app the message instead of
+      // starting a turn: announce it on the first mate's lane so its record
+      // and next turn carry the exchange.
+      this.host.notifyOp(
+        {
+          facts: {
+            kind: "crewmate-announcement",
+            reason: event.reason,
+            notification: event.notification,
+            recipient: "firstmate",
+          },
+        },
+        "agent",
+      );
+      return;
+    }
     if (
       event.type === "background_work_changed" ||
       event.type === "request_started" ||

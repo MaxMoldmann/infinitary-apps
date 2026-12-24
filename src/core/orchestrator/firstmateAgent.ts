@@ -451,6 +451,7 @@ export class FirstmateAgent {
       servedSources: () => this.lane.servedSources,
       appSteer: (input, first) => this.steers.appSteer(input, first),
       steerRead: (sha) => this.ownTurns.steerRead(sha),
+      notifyOp: (wake, origin, ref) => this.notifyOp(wake, origin, ref),
       emote: (emote) => {
         this.turn.delivered = true;
         this.noteDelivery({ outcome: "action", kind: "reaction", tool: "emote" });
@@ -1026,6 +1027,15 @@ export class FirstmateAgent {
   /** A live session holds the rolling session's files. */
   conversationHeld(): boolean {
     return this.running || this.seat.creating !== undefined || this.seat.session !== undefined;
+  }
+
+  /**
+   * Let go of the rolling seat when it holds an idle Jcode session, so
+   * retention can write the shared home.
+   */
+  async releaseJcodeIdle(): Promise<void> {
+    if (this.seat.session?.resume()?.backend !== "jcode") return;
+    await this.releaseConversation();
   }
 
   /**
@@ -1641,7 +1651,8 @@ export class FirstmateAgent {
       if (backend === "claude") this.options.settings.setFirstmateClaudeSession(null);
       else if (backend === "antigravity") {
         this.options.settings.setFirstmateAntigravitySession(null);
-      } else this.options.settings.setFirstmateSessionFile(null);
+      } else if (backend === "jcode") this.options.settings.setFirstmateJcodeSession?.(null);
+      else this.options.settings.setFirstmateSessionFile(null);
       const recent = digestFor(this.options.settings.getFirstmateSeatDigest(), "");
       this.options.inbox.enqueue(
         FIRSTMATE_RECIPIENT,

@@ -779,6 +779,13 @@ async function runCommand(
         dataDir,
         say: io.say,
         packaged: place.packaged,
+        ...(context.appGit
+          ? {
+              jcodeBinaryLocation: {
+                projectRoot: context.appGit.appDir,
+              },
+            }
+          : {}),
         ...(findHome ? { findHome } : {}),
         dialTailscale: workTailscale.dial,
         tailscale: workTailscale,

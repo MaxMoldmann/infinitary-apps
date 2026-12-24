@@ -1581,6 +1581,7 @@
   "settingsIntegrationsTitle": "Integrace",
   "settingsIntegrationsUnreachable": "nepodařilo se spojit",
   "settingsIntegrationsUseOnUnread": "Nepodařilo se načíst. Vyberte znovu",
+  "settingsJcodeNoWindows": "Jcode pro tento účet neohlásil žádná okna využití, takže ho Infinitary neměří.",
   "settingsKeepHomeBoth": "Počítače {home} a {other} oba tvrdí, že spouštějí vašeho prvního důstojníka se stejným číslem.",
   "settingsKeepHomeFailed": "Váš první důstojník jednoho z nich ponechat nedokázal. Zkuste to znovu.",
   "settingsKeepHomeHere": "Ponechat tento",

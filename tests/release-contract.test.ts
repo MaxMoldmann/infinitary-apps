@@ -501,6 +501,10 @@ describe("electron-builder configuration", () => {
     expect(matches("Contents/Resources/gitx/darwin-arm64/bin/git", pattern)).toBe(false);
   });
 
+  it("keeps the Jcode SDK's npm platform packages out of the archive", () => {
+    expect(parsed.files as string[]).toContain("!node_modules/@1jehuang/jcode-*/**");
+  });
+
   it("ships the task commands' launcher outside the archive, executable, with each command an identical copy of it", () => {
     // A crewmate's shell runs infinitary-browser-axi by path; a file inside app.asar cannot be run.
     const entries = (parsed.extraResources as Array<{ from?: unknown; to?: unknown }>).map(

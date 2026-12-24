@@ -200,6 +200,10 @@ export const SEAT_COMMANDS = [
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
     // Only a first mate on commands holds it (`sqlTool.ts`).
     sql: { tool: "sql", showsWhenNeeded: ["param"] },
+    // The seat's own timeline writers take a task and text, not the crew's plan or summary,
+    // so their verbs are named apart from the crew's `progress` and `report`.
+    "note-progress": "note_progress",
+    "report-row": "report",
   }),
   seatCommand(KNOWLEDGE_AXI_COMMAND, {
     search: "knowledge",

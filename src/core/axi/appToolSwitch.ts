@@ -42,7 +42,7 @@ import type { AppToolWordsMode } from "./appToolWords";
  * (docs/antigravity-client.md), so its first mate row is never read.
  */
 
-/** The runtimes a crewmate or the first mate runs on, each with its own switch. */
+/** The runtimes a crewmate or the first mate runs on, each with its own switch; Jcode runs on tools alone. */
 export type AppToolRuntime = "claude" | "pi" | "antigravity";
 
 /** Who reads the switch: a crewmate or the first mate, each with its own row per runtime. */

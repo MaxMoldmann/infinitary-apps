@@ -1544,6 +1544,7 @@
   "settingsIntegrationsTitle": "Integrações",
   "settingsIntegrationsUnreachable": "não foi possível contatar",
   "settingsIntegrationsUseOnUnread": "Não foi possível ler. Escolha de novo",
+  "settingsJcodeNoWindows": "O Jcode não informou nenhuma janela de uso para esta conta, então o Infinitary não a mede.",
   "settingsKeepHomeBoth": "Tanto {home} quanto {other} dizem que executam seu imediato com o mesmo número.",
   "settingsKeepHomeFailed": "Seu imediato não conseguiu manter um. Tente de novo.",
   "settingsKeepHomeHere": "Manter este",

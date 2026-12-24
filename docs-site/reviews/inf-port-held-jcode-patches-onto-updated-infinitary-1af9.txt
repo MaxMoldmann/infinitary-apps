@@ -1,0 +1,11 @@
+reviewed ar/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed de/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed es/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed fr/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed ja/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed ko/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed pt-br/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed ru/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed vi/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed zh-hans/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717
+reviewed zh-hant/subscriptions-and-quota.md #add-a-subscription read=9336403aab9788d4 lines=a5ea2db3,66eae35a,51f42823,f92b6d5e,5b94dd5e,c86a3717

@@ -51,6 +51,8 @@ import { directionYeses } from "./integrations/directionYeses";
 import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
+import { JcodeAccountBackend } from "./jcode/jcodeAccountBackend";
+import { type JcodeBinaryLocation, jcodeAdmitted } from "./jcode/jcodeInstance";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -206,6 +208,14 @@ async function buildServices(
   let onCatalogSettled: () => void = () => {};
   // Late-bound like the settled reads: the news is wired once the feed exists.
   let modelNews: () => Promise<void> = async () => {};
+  // The Jcode tree's location in this checkout (vendor/jcode); the backend and
+  // the session factory resolve the binary through it.
+  const jcodeBinaryLocation: JcodeBinaryLocation = {
+    projectRoot: host.app.appDir,
+  };
+  const jcodeBackend = jcodeAdmitted(host.app.packaged)
+    ? new JcodeAccountBackend({ binaryLocation: jcodeBinaryLocation })
+    : undefined;
   // A sign-in or sign-out first holds the Firstmate's seat off the account
   // it rewrites (W1 S9); late-bound because the agent is built below.
   let holdSeat: ((accountId: string) => Promise<() => void>) | undefined;
@@ -228,6 +238,7 @@ async function buildServices(
     holdSeat: (accountId) => holdSeat?.(accountId),
     onCatalogSettled: () => onCatalogSettled(),
     newModels: boardNewModels,
+    jcodeBackend,
   });
   const { vault, served, checkAccount, readStale, antigravity } = own;
   startTimings.mark("pi-accounts");
@@ -505,6 +516,8 @@ async function buildServices(
     noteCutOff,
     addBypassCard: () => supervisor.cards.hostCards.addClaudeBypassCard(),
     ...(claudeWorkSettings ? { resolveWorkSettings: claudeWorkSettings } : {}),
+    jcodeBinaryLocation,
+    packaged: host.app.packaged,
   });
   const sessionFactories: SessionFactories = org.telemetry.factories(homeFactories);
   // A clean copy `pnpm dev`'s starter started names its commit (docs/alpha.md, "Updates from source").
@@ -605,6 +618,9 @@ async function buildServices(
   const crewBinder = new SessionBinder({
     runtimeFor: (accountId) => vault.runtimeFor(accountId),
     baseRuntime: auth.modelRuntime,
+    accountBackend: (accountId) => vault.backendIdOf(accountId),
+    providerBackend: (providerId) => vault.backendIdForProvider(providerId),
+    providerBackends: (providerId) => vault.backendIdsForProvider(providerId),
   });
   const { usageRoutes, usageStore, costLimitStore, appCostLimitView, recordUsage, ...usage } =
     org.usage(db, crewmateTranscript, eventSeam, {
@@ -1349,6 +1365,7 @@ async function buildServices(
     tasks,
     integrations,
     claudeLoginFolders,
+    vault,
     settings,
     firstmate,
     supervisor,
@@ -1363,6 +1380,7 @@ async function buildServices(
     own,
     auth,
     claudeBackend,
+    ...(jcodeBackend ? { jcodeBackend } : {}),
     forgeSignIns,
     homeQuota,
     settings,

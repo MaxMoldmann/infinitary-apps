@@ -1470,6 +1470,7 @@
   "settingsIntegrationsTitle": "集成",
   "settingsIntegrationsUnreachable": "无法连接到它",
   "settingsIntegrationsUseOnUnread": "无法读取。请重新选择",
+  "settingsJcodeNoWindows": "Jcode 没有报告此账户的用量窗口，因此 Infinitary 不会测量它。",
   "settingsKeepHomeBoth": "{home} 和 {other} 都说自己在运行你的大副，编号相同。",
   "settingsKeepHomeFailed": "大副没能保留其中一个。请再试一次。",
   "settingsKeepHomeHere": "保留这个",

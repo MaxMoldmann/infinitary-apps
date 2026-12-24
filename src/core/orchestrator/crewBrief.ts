@@ -449,7 +449,7 @@ export class CrewBrief {
     repoId: string | null,
     pictures: string,
     fromSource: boolean,
-    restart?: { id: string; ref: string },
+    restart: { id: string; ref: string } | undefined,
   ): Promise<BriefPart[]> {
     const sections: BriefPart[][] = [];
     // The captain's pictures sit right under the captain's words.

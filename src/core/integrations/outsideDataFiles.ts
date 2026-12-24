@@ -244,7 +244,8 @@ async function holdsMark(source: FileHandle, marks: readonly string[]): Promise<
 
 /** A saved text file other than a JSONL record, with its due words replaced. */
 function scrubFile(file: string, content: string, rule: ScrubRule, at: number): Scrubbed<string> {
-  if (extname(file) === ".json") {
+  // Jcode's native session copies sit beside their JSON as `.bak`.
+  if (extname(file) === ".json" || extname(file) === ".bak") {
     try {
       const done = scrubValue(JSON.parse(content), rule, at);
       return done.replaced
