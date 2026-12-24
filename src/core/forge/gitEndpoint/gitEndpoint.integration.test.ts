@@ -148,6 +148,7 @@ let work: string;
 let template: string;
 const logs: string[] = [];
 let owned: string[] = [OWNED];
+let allowDefaultBranchTask: string | undefined;
 
 function git(args: string[], cwd: string, env: NodeJS.ProcessEnv) {
   return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
@@ -395,6 +396,7 @@ beforeAll(async () => {
   route.attach({
     ownedBranches: () => owned,
     workingBranches: () => ["release"],
+    allowDefaultBranch: (taskId) => taskId === allowDefaultBranchTask,
     accountFor: (_owner, _host, repository) =>
       repository.startsWith("o/held") ? { account: SIGNED_OUT } : {},
   });
@@ -598,6 +600,32 @@ describe("crew pushes of its own branches through the endpoint", () => {
       "[remote rejected] HEAD~1 -> inf/made-here (refused: this task did not create or declare inf/made-here",
     );
   });
+
+  it("lets an explicitly allowed task push the default branch, and no other task", async () => {
+    const run = prepare("allowed default branch", "endpoint");
+    allowDefaultBranchTask = TASK;
+    try {
+      await git(["remote", "set-url", "origin", run.remote], run.client, run.env);
+      const before = gitSync(["rev-parse", "main"], join(run.dir, "host", "o", "r.git"), run.env);
+      const other = await git(["push", "origin", "HEAD:main"], run.client, {
+        ...run.env,
+        INFINITARY_GIT_KEY: route.endpoint.taskKey("task-2"),
+      });
+      expect(other.stderr).toContain(
+        "[remote rejected] HEAD -> main (refused: main is the default branch; changes reach it through the merge card (a direct push the captain asked for needs their click on your card with allows.gate default-branch-push))",
+      );
+      expect(gitSync(["rev-parse", "main"], join(run.dir, "host", "o", "r.git"), run.env)).toBe(
+        before,
+      );
+      const push = await inClient(run, ["push", "origin", "HEAD:main"]);
+      expect(push.code, push.stderr).toBe(0);
+      expect(gitSync(["rev-parse", "main"], join(run.dir, "host", "o", "r.git"), run.env)).toBe(
+        gitSync(["rev-parse", "HEAD"], run.client, run.env),
+      );
+    } finally {
+      allowDefaultBranchTask = undefined;
+    }
+  });
 });
 
 describe("pushes the endpoint refuses, per ref and before the host", () => {
@@ -606,7 +634,7 @@ describe("pushes the endpoint refuses, per ref and before the host", () => {
       name: "the default branch",
       args: ["push", "origin", "HEAD:main"],
       rejected: [
-        "[remote rejected] HEAD -> main (refused: main is the default branch; changes reach it through the merge card)",
+        "[remote rejected] HEAD -> main (refused: main is the default branch; changes reach it through the merge card (a direct push the captain asked for needs their click on your card with allows.gate default-branch-push))",
       ],
     },
     {

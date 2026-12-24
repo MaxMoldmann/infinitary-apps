@@ -79,6 +79,12 @@ export type GitEndpointOptions = {
   signInFor: (owner: KeyOwner, host: string, repository: string) => Promise<GitSignIn | undefined>;
   /** The branches a task owns anywhere on a host: its recorded branch and the ones it declared through the app. */
   ownedBranches: (taskId: string) => readonly string[] | Promise<readonly string[]>;
+  /** Whether a task was explicitly allowed to push this repository's default branch. */
+  allowDefaultBranch?: (
+    taskId: string,
+    host: string,
+    repository: string,
+  ) => boolean | Promise<boolean>;
   /** The working branches of the app's projects in this repository, which only a merge moves. */
   workingBranches?: (
     host: string,
@@ -820,6 +826,8 @@ export class GitEndpoint {
       kind: "task",
       owned: new Set(await this.options.ownedBranches(owner.taskId)),
       createdHere: new Set(this.created[owner.taskId]?.[repositoryKey(host, repository)] ?? []),
+      allowDefaultBranch:
+        (await this.options.allowDefaultBranch?.(owner.taskId, host, repository)) === true,
     };
   }
 

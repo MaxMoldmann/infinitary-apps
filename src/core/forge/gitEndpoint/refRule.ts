@@ -1,3 +1,4 @@
+import { DEFAULT_BRANCH_PUSH_GATE } from "@shared/captainAllowances";
 import { isZeroOid, type RefCommand } from "./pktLine";
 
 /**
@@ -5,11 +6,11 @@ import { isZeroOid, type RefCommand } from "./pktLine";
  * git through the app"). The rule, in one sentence each:
  *
  * - A crewmate's push may create, update, force or delete only a branch
- *   (`refs/heads/`), never the repository's default branch or a project's
- *   working branch, and only one its task owns: its recorded branch, a
- *   branch it declared through the app, or one it created through the
- *   endpoint in this repository; a branch that does not exist yet may be
- *   created.
+ *   (`refs/heads/`), never the repository's default branch unless its task
+ *   is explicitly allowed, never a project's working branch, and only one
+ *   its task owns: its recorded branch, a branch it declared through the
+ *   app, or one it created through the endpoint in this repository; a
+ *   branch that does not exist yet may be created.
  * - A key that only fetches pushes nothing.
  * - The app's own git pushes the refs its one operation names.
  * - A push moves nothing unless every ref it names may move: each refused
@@ -25,6 +26,8 @@ export type PushRights =
       owned: ReadonlySet<string>;
       /** Branch names the task created through the endpoint in this repository. */
       createdHere: ReadonlySet<string>;
+      /** The task was explicitly allowed to push this repository's default branch. */
+      allowDefaultBranch?: boolean;
     }
   | { kind: "app"; refs: ReadonlySet<string> | "any" }
   | { kind: "fetch" };
@@ -67,11 +70,13 @@ function refusalOf(
   if (repo.defaultBranch === null)
     // i18n-exempt: git's report for a refused ref, read by crewmates and in English
     return "refused: the endpoint could not read this repository's default branch";
-  if (branch === repo.defaultBranch)
-    return `refused: ${branch} is the default branch; changes reach it through the merge card`;
+  const allowedDefault = rights.allowDefaultBranch === true && branch === repo.defaultBranch;
+  if (branch === repo.defaultBranch && !allowedDefault)
+    return `refused: ${branch} is the default branch; changes reach it through the merge card (a direct push the captain asked for needs their click on your card with allows.gate ${DEFAULT_BRANCH_PUSH_GATE})`;
   if (repo.workingBranches.has(branch))
     return `refused: ${branch} is a working branch; changes reach it through the merge card`;
-  if (rights.owned.has(branch) || rights.createdHere.has(branch)) return undefined;
+  if (allowedDefault || rights.owned.has(branch) || rights.createdHere.has(branch))
+    return undefined;
   if (isZeroOid(command.old) && !isZeroOid(command.new)) return undefined;
   return `refused: this task did not create or declare ${branch}; push a new branch, or open your change from it through the app first`;
 }

@@ -1121,6 +1121,31 @@ describe("a task that runs on a computer that runs work", () => {
       ]);
   });
 
+  // The captain's pick on the plan card: "Both computers".
+  it("answers from the task's own record whether a computer may push the default branch", async () => {
+    const at = await world();
+    const home = at.home();
+    seedTask(home.tasks, {
+      id: "t-push",
+      title: "Runs there",
+      status: "running",
+      deviceId: at.deviceId,
+    });
+    const ask = () =>
+      home.placed.answer(at.deviceId, "inf:work:default-branch", { task: "t-push" });
+    await expect(ask()).resolves.toEqual({ allowed: false });
+    home.tasks.delivery.recordAllowance("t-push", {
+      words: "Allow",
+      covers: "push the default branch",
+      card: "card-push",
+      at: 1,
+      gate: "default-branch-push",
+    });
+    await expect(ask()).resolves.toEqual({ allowed: true });
+    home.tasks.delivery.withdrawAllowance("t-push", "card-push");
+    await expect(ask()).resolves.toEqual({ allowed: false });
+  });
+
   // Intent: guardrail before the placedSessions.ts split (INF-2625's plan): a
   // file a computer hands this Mac comes in pieces and is kept only when it
   // arrives whole and unchanged; otherwise nothing of it is left here.

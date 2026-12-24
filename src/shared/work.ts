@@ -640,6 +640,16 @@ export const workRequests = {
     response: gateVerdictSchema,
   },
   /**
+   * Whether the captain's click lets this task push the default branch,
+   * asked at each such push (`default-branch-push-allow.md`): only the home
+   * keeps the click.
+   */
+  "inf:work:default-branch": {
+    effect: "read",
+    request: z.tuple([z.object({ task: placedTaskIdSchema })]),
+    response: z.object({ allowed: z.boolean() }),
+  },
+  /**
    * The integrations command's list, with no name, and its show: the home
    * reads its own integrations for the crewmate, as for a crewmate of its
    * own (docs/integrations.md, "On a computer that runs work").
