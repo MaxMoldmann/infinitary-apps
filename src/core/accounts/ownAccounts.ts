@@ -7,6 +7,7 @@ import type { CutOff } from "@shared/authFailure";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
+import { catalogEntry } from "@shared/providers";
 import {
   KEYCHAIN_VALUE_FAILURE_THERE,
   type QuotaSnapshotView,
@@ -32,7 +33,12 @@ import {
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
 import { type AllowanceReaderRun, runAllowanceReader } from "../quota/allowanceReader";
-import { type ManagedAuth, type QuotaAccountRef, quotaEntryForPiProvider } from "../quota/auth";
+import {
+  JCODE_OPENROUTER_QUOTA_ID,
+  type ManagedAuth,
+  type QuotaAccountRef,
+  quotaEntryForPiProvider,
+} from "../quota/auth";
 import { managedFromClaudeStore } from "../quota/claudeAuthResolve";
 import { CreditsWatch, stampSwitch } from "../quota/creditsSwitch";
 import {
@@ -281,7 +287,7 @@ export function createOwnAccounts(options: OwnAccountsOptions): OwnAccounts {
  * a test that keeps its own vault builds it with this alone.
  */
 export function ownAllowance(
-  store: Pick<AccountStore, "vault" | "served" | "readAccount">,
+  store: Pick<AccountStore, "vault" | "served" | "readAccount" | "jcodeUsage">,
   claude: OwnClaude,
   now: () => number = Date.now,
 ): OwnAllowance {
@@ -379,6 +385,25 @@ export function ownAllowance(
         accountId,
         readerOutcome(await readerRead(accountId, custom, asked?.allowPrompt === true)),
       );
+      return undefined;
+    }
+    // An account in a Jcode home is read by its own Jcode, and never by
+    // another client's folder, Keychain or Pi (docs/quota.md, "Read through Jcode").
+    const jcodeRead = store.jcodeUsage?.(accountId, now());
+    if (jcodeRead) {
+      const outcome = await jcodeRead;
+      unread.set(accountId, outcome);
+      if (outcome.status === "ok") {
+        // The spending budget holds an OpenRouter account that has spent it, whatever
+        // credits Jcode still reports; its pass owns that hold (`budgetRows`), so this
+        // reading must not end it only for the pass to set it again.
+        const budgetHeld =
+          vault.cutOff(accountId)?.class === "no_headroom" &&
+          vault.list().find((account) => account.id === accountId)?.providerId ===
+            JCODE_OPENROUTER_QUOTA_ID;
+        if (budgetHeld) sensedRoom.set(accountId, roomOf(outcome.windows));
+        else sensed(accountId, outcome.windows, roomOf(outcome.windows).planLeft);
+      }
       return undefined;
     }
     const dir = claudeFolderOf(vault, accountId, claude.configDir);
@@ -496,6 +521,20 @@ export function ownAllowance(
                     quotaId: account.providerId as `fm-custom-${string}`,
                     piId: account.providerId,
                     providerLabel: account.label,
+                  },
+                ];
+              // OpenRouter has no sensor of its own; only a Jcode home reads it.
+              if (
+                account.providerId === JCODE_OPENROUTER_QUOTA_ID &&
+                vault.backendIdOf(account.id) === "jcode"
+              )
+                return [
+                  {
+                    accountId: account.id,
+                    accountLabel: account.label,
+                    quotaId: JCODE_OPENROUTER_QUOTA_ID,
+                    piId: account.providerId,
+                    providerLabel: catalogEntry(account.providerId)?.name ?? account.providerId,
                   },
                 ];
               const entry = quotaEntryForPiProvider(account.providerId);
@@ -686,6 +725,7 @@ export function claudeFolderOf(
   const account = vault.list().find((row) => row.id === accountId);
   if (!account || quotaEntryForPiProvider(account.providerId)?.quotaId !== "claude")
     return undefined;
+  if (vault.backendIdOf(accountId) === "jcode") return undefined;
   const binding = vault.binding(accountId);
   return binding.via === "own-folder" ? binding.configDir : terminal();
 }

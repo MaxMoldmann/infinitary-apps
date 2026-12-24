@@ -1411,7 +1411,7 @@ export type FirstmateApi = {
       (
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string },
+        options?: { enterpriseHost?: string; backend?: "jcode" },
       ): Promise<AccountView>;
       (
         providerId: string,
@@ -1421,7 +1421,7 @@ export type FirstmateApi = {
       (
         providerId: string,
         type: "oauth" | "api_key",
-        options?: { enterpriseHost?: string; deviceId?: string },
+        options?: { enterpriseHost?: string; deviceId?: string; backend?: "jcode" },
       ): Promise<AccountView | { signInId: string }>;
     };
     /**

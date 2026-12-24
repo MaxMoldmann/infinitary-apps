@@ -48,7 +48,7 @@ import { hasActiveSession, resetStoreLeasesForTest } from "./claudeStoreLease";
  * co-released client, boxed by the e2e stub and pointed at a local stub of
  * the Anthropic API that speaks the mock provider's dialect. No credential is read, no sign-in starts, nothing is
  * billed, and nothing reaches the network. The seat runs with the real
- * Firstmate prompt and the Firstmate's 27 real tools, read off a live agent.
+ * Firstmate prompt and all the Firstmate's real tools, read off a live agent.
  *
  * What it settles that no scripted test can: the steer priority (measured
  * here, then pinned), that the seat settles once per prompt on the client's

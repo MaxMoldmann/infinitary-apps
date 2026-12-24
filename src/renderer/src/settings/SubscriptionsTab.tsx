@@ -401,7 +401,12 @@ export function SubscriptionsTab() {
     },
     [],
   );
-  const startAdd = (provider: ProviderView, type: "oauth" | "api_key", host?: string) => {
+  const startAdd = (
+    provider: ProviderView,
+    type: "oauth" | "api_key",
+    host?: string,
+    backend?: "jcode",
+  ) => {
     setBusyProvider(provider.id);
     setSignInEnded(null);
     setEnterpriseHost(host);
@@ -411,7 +416,9 @@ export function SubscriptionsTab() {
         window.infinitary.accounts.add(
           provider.id,
           type,
-          host ? { enterpriseHost: host } : undefined,
+          host || backend
+            ? { ...(host ? { enterpriseHost: host } : {}), ...(backend ? { backend } : {}) }
+            : undefined,
         ),
       ),
     )
@@ -657,9 +664,9 @@ export function SubscriptionsTab() {
     });
   const actions: AccountActions = {
     signIn: async (account, options) => signIn(account, options),
-    add: async (provider, type) => {
+    add: async (provider, type, backend) => {
       setSignInEnded(null);
-      startAdd(provider, type);
+      startAdd(provider, type, undefined, backend);
     },
     answer: (_flow, value) => answerPrompt(value),
     cancel: (flow) => (flow.prompt ? answerPrompt(null) : cancelSignIn()),

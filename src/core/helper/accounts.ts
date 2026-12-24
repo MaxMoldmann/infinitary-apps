@@ -15,6 +15,9 @@ import type { ClaudeRateLimit } from "../claude/claudeEvents";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { servedLists } from "../computers/signInsReport";
 import { absentKeychain, type HostKeychain } from "../host";
+import { JcodeAccountBackend, type JcodeAccountBackendOptions } from "../jcode/jcodeAccountBackend";
+import { type JcodeBinaryLocation, jcodeAdmitted, jcodeDevHome } from "../jcode/jcodeInstance";
+import { createJcodeSessionFactory } from "../jcode/jcodeSession";
 import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/accountStore";
 import { servedStartersFile } from "../models/servedStarters";
 import { appPathsFor } from "../paths";
@@ -27,6 +30,7 @@ import { stampSnapshot } from "../quota/creditsSwitch";
 import { createQuotaHttp, type QuotaHttp } from "../quota/http";
 import { PushedQuotaStore, pushedProviderViews } from "../quota/pushedQuota";
 import { mergeStaleProviders } from "../quota/quotaService";
+import type { SessionFactory } from "../session/session";
 import { readStandIns } from "../standIns";
 
 /**
@@ -63,6 +67,10 @@ const MODEL_LISTS_EVERY_MS = 24 * 60 * 60 * 1000;
 export type ComputerAccounts = {
   vault: AccountVault;
   antigravitySessions?: ReturnType<AntigravityHome["sessions"]>;
+  /** This computer's own Jcode sessions, present only in a checkout with its dev switch. */
+  jcodeSessions?: SessionFactory;
+  /** Whether the Jcode backend owns this provider on this computer. */
+  jcodeOwns?: (providerId: string) => boolean;
   /** What this start's move onto one Antigravity account did (`AntigravityHome.moved`). */
   antigravityMoved?: () => AntigravityMoved | undefined;
   speedCapabilities?: (accountId: string, id: string) => readonly CrewSpeed[] | undefined;
@@ -129,6 +137,10 @@ export type ComputerAccountsOptions = {
   dataDir: string;
   clientVersion?: string;
   antigravity?: ConstructorParameters<typeof AntigravityHome>[0];
+  /** A stand-in Jcode backend for tests, or its options; absent, admission follows `jcodeAdmitted(packaged)`. */
+  jcode?: JcodeAccountBackendOptions;
+  /** Where this build keeps the Jcode binary; absent resolves through the SDK's package. */
+  binaryLocation?: JcodeBinaryLocation;
   onAllowance: (snapshot: QuotaSnapshotView) => void;
   /** The allowance's requests; the providers' own endpoints unless a test stands in its own. */
   http?: QuotaHttp;
@@ -180,6 +192,16 @@ export async function startComputerAccounts(
     pasteCode: true,
   });
   const claudeDir = options.claude?.configDir ?? (() => defaultClaudeConfigDir());
+  const jcodeOn =
+    options.jcode?.enabled ??
+    (options.jcode ? () => true : () => jcodeAdmitted(options.packaged ?? false));
+  const jcode = jcodeOn()
+    ? new JcodeAccountBackend({
+        ...options.jcode,
+        enabled: jcodeOn,
+        ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
+      })
+    : undefined;
   const pi = new PiAccountBackend({
     modelsPath: join(baseDir, "models.json"),
     ...(options.onModels ? { onCatalogRefreshed: options.onModels } : {}),
@@ -205,7 +227,7 @@ export async function startComputerAccounts(
     ...(options.antigravity ? { antigravity: options.antigravity } : {}),
     store: {
       pi,
-      backends: [claude],
+      backends: [claude, ...(jcode ? [jcode] : [])],
       packaged: options.packaged ?? false,
       claudeConfigDir: claudeDir,
       ...(options.claudeList ? { claudeList: options.claudeList } : {}),
@@ -236,7 +258,25 @@ export async function startComputerAccounts(
     antigravity,
     servedStarters,
   } = own;
-  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const providers = () =>
+    providerViewsOf(vault, base, [claude, antigravity.backend, ...(jcode ? [jcode] : [])]);
+  const jcodeSessions = jcode
+    ? createJcodeSessionFactory({
+        home: jcodeDevHome(options.dataDir),
+        enabled: jcodeOn,
+        ...(options.binaryLocation ? { binaryLocation: options.binaryLocation } : {}),
+        accountHome: (accountId) => {
+          if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+          const binding = vault.binding(accountId);
+          return binding.via === "jcode-home" ? binding.home : undefined;
+        },
+        accountKind: (accountId) => {
+          const kind = vault.get(accountId)?.kind;
+          return kind === "api_key" ? "api_key" : kind ? "oauth" : undefined;
+        },
+        ...(options.log ? { log: options.log } : {}),
+      })
+    : undefined;
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so
@@ -373,6 +413,8 @@ export async function startComputerAccounts(
   if (vault.list().length > 0) void readAntigravity("startup");
   return {
     vault,
+    ...(jcodeSessions ? { jcodeSessions } : {}),
+    jcodeOwns: (providerId) => jcode?.claimsProvider(providerId) ?? false,
     antigravitySessions: antigravity.sessions(options.clientVersion ?? "0.0.0", served),
     antigravityMoved: () => antigravity.moved(),
     readModels: readAccount,

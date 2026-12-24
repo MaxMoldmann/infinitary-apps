@@ -1,7 +1,7 @@
 import type { CutOff } from "@shared/authFailure";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { FmUsage } from "@shared/events";
-import { backendForProvider } from "@shared/providers";
+import { type BackendId, backendForProvider } from "@shared/providers";
 import type { ModelsCatalogView, Slot } from "@shared/quota";
 import type { ModelRuntime } from "../pi/types";
 import { orderCandidates } from "../routing/candidates";
@@ -65,6 +65,10 @@ export type QuestionTurnsOptions = {
   /** The flagship account answers only as a last resort. */
   flagshipAccountId: () => string | null;
   runtimeFor: (accountId: string) => Promise<ModelRuntime>;
+  /** The backend owning an account row now (AccountVault.backendIdOf); absent reads the catalog. */
+  accountBackend?: (accountId: string) => BackendId | undefined;
+  /** The backend owning a provider's accounts now (AccountVault.backendIdForProvider); absent reads the catalog. */
+  providerBackend?: (providerId: string) => BackendId | undefined;
   /** Unneeded when the candidate pool is Claude-only. */
   baseRuntime?: ModelRuntime;
   /**
@@ -105,6 +109,8 @@ export class QuestionTurns {
     this.binder = new SessionBinder({
       runtimeFor: (accountId) => options.runtimeFor(accountId),
       baseRuntime: options.baseRuntime,
+      ...(options.accountBackend ? { accountBackend: options.accountBackend } : {}),
+      ...(options.providerBackend ? { providerBackend: options.providerBackend } : {}),
     });
   }
 
@@ -284,6 +290,7 @@ export class QuestionTurns {
         if (unmanaged) return unmanaged;
         continue;
       }
+      if (!this.answers(model, accountId)) continue;
       if (flagship && accountId === flagship) {
         lastResort ??= { model, accountId };
         continue;
@@ -333,6 +340,7 @@ export class QuestionTurns {
     const selecting = this.options.selectAccount(attribution, model.provider);
     const accountId = selecting instanceof Promise ? await selecting : selecting;
     if (!accountId) return this.unmanaged(model);
+    if (!this.answers(model, accountId)) return undefined;
     try {
       return await this.bindAccount(model, accountId);
     } catch {
@@ -341,13 +349,25 @@ export class QuestionTurns {
   }
 
   /**
-   * Whether the model's backend has a factory to answer on. Antigravity's
-   * runs crewmates only, so it never answers a question
-   * (docs/antigravity-client.md).
+   * Whether the model's owning backend has a one-shot factory to answer on.
+   * Antigravity runs crewmates only, and Jcode's question one-shot is a later
+   * step that its factory refuses (`docs/antigravity-client.md`,
+   * `docs/jcode-client.md`).
    */
-  private answers(model: { provider: string }): boolean {
-    const backend = backendForProvider(model.provider);
-    return backend !== "antigravity" && this.options.sessions[backend] !== undefined;
+  private answers(model: { provider: string }, accountId?: string): boolean {
+    const backend = this.backendOf(model.provider, accountId);
+    return (
+      (backend === "pi" || backend === "claude") && this.options.sessions[backend] !== undefined
+    );
+  }
+
+  /** The backend owning an account, else the provider's owner now, else the catalog's. */
+  private backendOf(providerId: string, accountId?: string): BackendId {
+    return (
+      (accountId ? this.options.accountBackend?.(accountId) : undefined) ??
+      this.options.providerBackend?.(providerId) ??
+      backendForProvider(providerId)
+    );
   }
 
   /**
@@ -356,7 +376,7 @@ export class QuestionTurns {
    * its login IS the account - so without one it cannot answer.
    */
   private unmanaged(model: { provider: string; id: string }): BoundCandidate | undefined {
-    if (backendForProvider(model.provider) !== "pi" || !this.options.baseRuntime) return undefined;
+    if (this.backendOf(model.provider) !== "pi" || !this.options.baseRuntime) return undefined;
     return { model, binding: this.binder.base() };
   }
 

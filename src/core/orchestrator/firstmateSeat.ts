@@ -10,6 +10,7 @@ import { isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
+import { deleteJcodeSessions, jcodeSessionIdsFor } from "../jcode/jcodeStore";
 import type { ServedSequences } from "../personal/sequencesSkill";
 import { createPiSessionFactory } from "../pi/sessionFactory";
 import type {
@@ -266,6 +267,9 @@ export class FirstmateSeat {
    */
   async forget(): Promise<void> {
     const session = this.session;
+    const jcodeId = this.options.settings.getFirstmateJcodeSession?.() ?? undefined;
+    const jcodeIds = jcodeSessionIdsFor([jcodeId], [this.options.paths.firstmateSessionsDir]);
+    const jcodeHomes = this.options.jcodeHomes?.() ?? [];
     this.detach();
     this.creating = undefined;
     this.runawayStreak = 0;
@@ -274,6 +278,7 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateSessionFile(null);
     this.options.settings.setFirstmateClaudeSession(null);
     this.options.settings.setFirstmateAntigravitySession(null);
+    this.options.settings.setFirstmateJcodeSession?.(null);
     // The turns the digest carries across belong to the sessions just forgotten.
     this.options.settings.setFirstmateSeatDigest([]);
     // The Claude seat copies its transcript as the client exits. Wait for that
@@ -281,6 +286,12 @@ export class FirstmateSeat {
     // supervision session retired with S7c; a leftover transcripts dir still goes.
     // The client's own copies under ~/.claude/projects stay.
     await session?.closed().catch(() => {});
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+        waitForIdleMs: 10_000,
+        requireIdle: true,
+      }).catch(() => undefined);
+    }
     await Promise.all([
       rm(this.options.paths.firstmateSessionsDir, { recursive: true, force: true }),
       rm(this.options.paths.firstmateClaudeDir, { recursive: true, force: true }),
@@ -604,6 +615,10 @@ export class FirstmateSeat {
       const sessionId = settings.getFirstmateClaudeSession();
       return sessionId ? { backend, sessionId } : undefined;
     }
+    if (backend === "jcode") {
+      const sessionId = settings.getFirstmateJcodeSession?.();
+      return sessionId ? { backend, sessionId } : undefined;
+    }
     const sessionFile = settings.getFirstmateSessionFile();
     return sessionFile && existsSync(sessionFile) ? { backend, sessionFile } : undefined;
   }
@@ -615,6 +630,8 @@ export class FirstmateSeat {
       settings.setFirstmateClaudeSession(resume.sessionId);
     } else if (resume?.backend === "antigravity") {
       settings.setFirstmateAntigravitySession(resume.sessionId);
+    } else if (resume?.backend === "jcode") {
+      settings.setFirstmateJcodeSession?.(resume.sessionId);
     } else if (resume?.backend === "pi") {
       settings.setFirstmateSessionFile(resume.sessionFile);
     }

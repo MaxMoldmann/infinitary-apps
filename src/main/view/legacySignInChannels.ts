@@ -1,5 +1,6 @@
 import { contractChange, listsChange } from "@core/connection/contractChanges";
 import { HOME } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import type { CoreInvokeChannel } from "@shared/ipc";
 import type { DeviceSignIns } from "@shared/signIns";
 
@@ -81,9 +82,12 @@ export async function signInRequestForHome(
         : { channel, args };
     }
     case "inf:accounts:add": {
-      const opts = args[2] as { enterpriseHost?: string; deviceId?: string } | undefined;
+      const opts = args[2] as
+        | { enterpriseHost?: string; deviceId?: string; backend?: "jcode" }
+        | undefined;
       const target = asTarget(opts?.deviceId);
       if (!target) return { channel, args };
+      if (opts?.backend) throw new Error(m.accountsJcodeElsewhere());
       if (opts?.enterpriseHost)
         throw new Error(
           `Update Infinitary on ${HOME.the} before signing in with GitHub Enterprise there.`,

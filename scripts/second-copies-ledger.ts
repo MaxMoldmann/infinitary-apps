@@ -38,6 +38,7 @@ export const LEDGER: Ledger = {
     "src/core/homeMove/joinHere.ts": [stands("link", JOIN_HERE, 1)],
     "src/core/claude/session.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/pi/session.ts": [stands("owns", OWN_SESSION, 1)],
+    "src/core/jcode/jcodeSession.ts": [stands("owns", OWN_SESSION, 1)],
     "src/core/codex/autoSavedResets.ts": [stands("owns", SIGN_IN_THERE, 2)],
     "src/core/codex/savedResets.ts": [stands("owns", SIGN_IN_THERE, 1)],
     "src/core/dispatcher.ts": [
@@ -389,7 +390,10 @@ export const LEDGER: Ledger = {
       stands("link", "only a computer that runs work waits for its own person's yes, so only a start placed there goes back in line for it", 1),
     ],
     "src/core/orchestrator/taskMoves.ts": [stands("link", MOVES, 3)],
-    "src/core/orchestrator/taskPlacement.ts": [stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16)],
+    "src/core/orchestrator/taskPlacement.ts": [
+      stands("link", "placement chooses the computer a task runs on, and each step then reads whether it runs there", 16),
+      stands("owns", "an OpenRouter task's backend is owned by the account on the computer that runs it, so placement reads that computer's own account rows for it", 2),
+    ],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 2)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 5)],
     "src/renderer/src/design/core/TaskStatusMark.tsx": [stands("link", OUT_OF_REACH, 4)],

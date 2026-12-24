@@ -117,8 +117,8 @@ function censusTools(cwd: string): readonly BoundTool[] {
 
 /**
  * Every app-owned description, by the name it is served under: the
- * Firstmate's whole set as the live agent serves it (all 27, through the
- * same generator a Claude seat uses), the crewmate's emit_card, and every
+ * Firstmate's whole set as the live agent serves it (every tool, through
+ * the same generator a Claude seat uses), the crewmate's emit_card, and every
  * tool a Claude crewmate is served.
  */
 async function appToolDescriptions(): Promise<Map<string, string>> {

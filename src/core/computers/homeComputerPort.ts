@@ -1,3 +1,4 @@
+import type { AccountBackend } from "../accounts/accountBackend";
 import type { OwnAccounts } from "../accounts/ownAccounts";
 import { providerViewsOf } from "../accounts/providerViews";
 import type { ClaudeAuthBackend } from "../claude/claudeAuth";
@@ -27,6 +28,7 @@ export function startHomeComputerPort({
   own,
   auth,
   claudeBackend,
+  jcodeBackend,
   forgeSignIns,
   homeQuota,
   settings,
@@ -46,6 +48,7 @@ export function startHomeComputerPort({
   own: Pick<OwnAccounts, "vault" | "served" | "antigravity" | "allowance">;
   auth: PiAuthService;
   claudeBackend: ClaudeAuthBackend;
+  jcodeBackend?: AccountBackend;
   forgeSignIns: ForgeSignIns;
   homeQuota: HomeQuota;
   settings: SettingsStore;
@@ -64,7 +67,12 @@ export function startHomeComputerPort({
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const providerViews = () =>
+    providerViewsOf(vault, auth, [
+      claudeBackend,
+      antigravity.backend,
+      ...(jcodeBackend ? [jcodeBackend] : []),
+    ]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,

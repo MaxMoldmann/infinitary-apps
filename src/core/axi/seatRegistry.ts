@@ -198,6 +198,10 @@ export const SEAT_COMMANDS = [
       showsWhenNeeded: ["closing_sentence", ...SOURCE_FIELDS],
     },
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
+    // The seat's own timeline writers take a task and text, not the crew's plan or summary,
+    // so their verbs are named apart from the crew's `progress` and `report`.
+    "note-progress": "note_progress",
+    "report-row": "report",
   }),
   seatCommand(KNOWLEDGE_AXI_COMMAND, {
     search: "knowledge",

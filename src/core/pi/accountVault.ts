@@ -60,6 +60,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
+import { offeredBackendsOf, owningBackendOf, rowIsServed } from "./backendOwnership";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -75,6 +76,7 @@ import type { OpenAiVoice } from "./openAiVoiceSocket";
 import { authPathIn, enforceAuthFileMode, PiAccountBackend } from "./piAccountBackend";
 import type { AuthInteractionBridge, ResolvedProviderAuth } from "./piAuth";
 import { piReasoningCapabilities } from "./reasoning";
+import { refuseSameSubscriptionLogin } from "./sameSubscription";
 
 /**
  * The AccountVault: the one owner of the multi-account store matrix
@@ -243,12 +245,27 @@ export class AccountVault {
   }
 
   pinnedAccount(providerId: string): string | undefined {
-    return this.registry.pins[providerId];
+    const pinned = this.registry.pins[providerId];
+    return pinned && this.get(pinned) ? pinned : undefined;
   }
 
   backendIdOf(accountId: string): BackendId | undefined {
     const account = this.get(accountId);
-    return account ? backendForProvider(account.providerId) : undefined;
+    return account ? this.backendIdFor(account) : undefined;
+  }
+
+  /** Which backend owns new accounts and routing for this provider right now. */
+  backendIdForProvider(providerId: string): BackendId {
+    return this.owningBackend(providerId)?.id ?? backendForProvider(providerId);
+  }
+
+  /**
+   * Every backend whose accounts may serve this provider: its owner, plus a
+   * backend that offers it beside the owner's sign-in (Jcode on Claude and Grok).
+   * Existing accounts stay on the backend their row records.
+   */
+  backendIdsForProvider(providerId: string): BackendId[] {
+    return this.offeredBackends(providerId).map((backend) => backend.id);
   }
 
   /** Account views for the renderer: metadata plus live connected status. */
@@ -272,10 +289,12 @@ export class AccountVault {
     // Read after the status, so the row says what stands as it is sent.
     const cutOff = this.cutOff(account.id);
     const modelHolds = this.modelHolds.standing(account.id);
+    const backend = this.backendIdFor(account);
     return {
       id: account.id,
       providerId: account.providerId,
       kind: account.kind,
+      ...(backend !== backendForProvider(account.providerId) ? { backend } : {}),
       label: account.label,
       enabled: account.enabled,
       connected: status?.connected ?? true,
@@ -312,7 +331,7 @@ export class AccountVault {
     providerId: string,
     type: "oauth" | "api_key",
     bridge: AuthInteractionBridge,
-    options: { enterpriseHost?: string } = {},
+    options: { enterpriseHost?: string; backend?: BackendId } = {},
   ): Promise<AccountRecord> {
     if (!isOfferedProvider(providerId)) {
       throw new Error("This provider is not available to connect.");
@@ -323,15 +342,21 @@ export class AccountVault {
         : githubEnterpriseHost(options.enterpriseHost);
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
-    this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
+    const chosen = options.backend
+      ? this.requireOfferedBackend(providerId, options.backend)
+      : this.requireBackend(providerId);
+    // Jcode's sign-in runs in the account's own home, never the machine-wide
+    // login a provider's own program keeps, so neither rule below applies to it.
+    const ownsMachineLogin = chosen.id !== "jcode";
+    if (ownsMachineLogin) this.machineLogins.refuseSecond(providerId, this.list(providerId).length);
     // Set before any await, so a second click cannot start another login
     // while this one still holds the client. The button's own busy flag
     // lives in the mounted tab and does not survive leaving it.
-    const releaseLogin = this.machineLogins.claim(providerId);
+    const releaseLogin = ownsMachineLogin ? this.machineLogins.claim(providerId) : undefined;
     let backend: AccountBackend | undefined;
     let id: string | undefined;
     try {
-      backend = this.requireBackend(providerId);
+      backend = chosen;
       id = `acct_${randomBytes(4).toString("hex")}`;
       const dir = this.storeDir(providerId, id);
       mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -343,9 +368,11 @@ export class AccountVault {
         ...(enterpriseHost ? { enterpriseHost } : {}),
         ...claudeLoginContext(providerId, id, this.liveAccounts(), (a) => this.refFor(a)),
       });
+      await this.refuseSameSubscription(backend, ref);
       const record: AccountRecord = {
         id,
         providerId,
+        ...(backend.id !== backendForProvider(providerId) ? { backend: backend.id } : {}),
         kind: type === "oauth" ? "subscription_oauth" : "api_key",
         label: await this.suggestedLabel(providerId, backend, ref),
         enabled: true,
@@ -501,10 +528,11 @@ export class AccountVault {
     if (isCustomApiProvider(account.providerId))
       throw new Error("Review or replace this connection's key in Intelligence.");
     if (another) this.machineLogins.refuseAnother(account.providerId);
-    const backend = this.requireBackend(account.providerId);
+    const backend = this.requireBackendFor(account);
     const type = account.kind === "api_key" ? "api_key" : "oauth";
     // A second press while this login is open would start a second login.
-    const releaseLogin = this.machineLogins.claim(account.providerId);
+    const releaseLogin =
+      backend.id === "jcode" ? undefined : this.machineLogins.claim(account.providerId);
     let release: (() => void) | undefined;
     try {
       // The seat is released once the fresh read is in, so its next turn
@@ -543,6 +571,7 @@ export class AccountVault {
       // app cannot read now has none to compare. The captain's Sign in is
       // itself the way back. A refusal is not.
       if (this.cutOff(accountId)?.class === "signed_out") this.clearCutOff(accountId);
+      await this.refuseSameSubscription(backend, this.refFor(account), true);
       // The next read must see the fresh credential, not the cached rejection.
       await this.status(accountId, { refresh: true });
     } finally {
@@ -560,7 +589,7 @@ export class AccountVault {
    */
   async remove(accountId: string): Promise<LogoutOutcome | undefined> {
     const account = this.requireAccount(accountId);
-    const backend = this.requireBackend(account.providerId);
+    const backend = this.requireBackendFor(account);
     const release = await this.options.holdSeat?.(accountId);
     let outcome: LogoutOutcome | undefined;
     try {
@@ -927,7 +956,7 @@ export class AccountVault {
         let health: CredentialHealth;
         let read = false;
         try {
-          health = await this.requireBackend(account.providerId).health(this.refFor(account));
+          health = await this.requireBackendFor(account).health(this.refFor(account));
           read = true;
         } catch {
           health = this.lastHealth.get(accountId) ?? { state: "degraded", reason: "unknown" };
@@ -960,10 +989,7 @@ export class AccountVault {
     // A refusal is not a credential problem: renewing cannot fix it, and
     // asking again is retrying into the wall. Nothing renews it, ever.
     if (this.cutOff(accountId)?.class === "refused") return { outcome: "withheld" };
-    const outcome = await this.requireBackend(account.providerId).renew(
-      this.refFor(account),
-      reason,
-    );
+    const outcome = await this.requireBackendFor(account).renew(this.refFor(account), reason);
     if (outcome.outcome === "renewed") {
       this.healthReadAt.delete(accountId);
       this.statusReadAt.delete(accountId);
@@ -977,13 +1003,13 @@ export class AccountVault {
    */
   binding(accountId: string): AccountBinding {
     const account = this.requireAccount(accountId);
-    return this.requireBackend(account.providerId).binding(this.refFor(account));
+    return this.requireBackendFor(account).binding(this.refFor(account));
   }
 
   /** The account's own ModelRuntime (cached): the in-process Pi injection. */
   runtimeFor(accountId: string): Promise<ModelRuntime> {
     const account = this.requireAccount(accountId);
-    if (backendForProvider(account.providerId) !== "pi") {
+    if (this.backendIdFor(account) !== "pi") {
       throw new Error(`Account "${accountId}" does not run on Pi.`);
     }
     return this.pi.runtimeFor(this.refFor(account));
@@ -997,11 +1023,7 @@ export class AccountVault {
    */
   async resolveForQuota(accountId: string): Promise<ResolvedProviderAuth | undefined> {
     const account = this.get(accountId);
-    if (
-      !account ||
-      isCustomApiProvider(account.providerId) ||
-      backendForProvider(account.providerId) !== "pi"
-    )
+    if (!account || isCustomApiProvider(account.providerId) || this.backendIdFor(account) !== "pi")
       return undefined;
     // Copilot's allowance is read with the GitHub sign-in itself, not the
     // Copilot token Pi resolves for requests (copilotMeter.ts).
@@ -1076,7 +1098,7 @@ export class AccountVault {
     return this.liveAccounts().every(
       (account) =>
         !account.enabled ||
-        (backendForProvider(account.providerId) === "pi"
+        (this.backendIdFor(account) === "pi"
           ? this.pi.settledRuntime(account.id) !== undefined
           : this.lastStatus.has(account.id)),
     );
@@ -1120,7 +1142,7 @@ export class AccountVault {
         name?: string;
         reasoningCapabilities?: ReasoningCapabilities;
       }[] = [];
-      if (backendForProvider(account.providerId) !== "pi") {
+      if (this.backendIdFor(account) !== "pi") {
         // A connected credential still serves nothing when the machine has
         // no client to run it (F14), or while a cut-off stands on it: the
         // account stays, its models do not.
@@ -1171,7 +1193,11 @@ export class AccountVault {
    * serve, which routing names when it says why a task took a lower level.
    */
   listedModels(account: { id: string; providerId: string }): { provider: string; id: string }[] {
-    if (backendForProvider(account.providerId) === "pi") return [];
+    const record = this.registry.accounts.find((entry) => entry.id === account.id);
+    const backendId = record
+      ? this.backendIdFor(record)
+      : (this.owningBackend(account.providerId)?.id ?? backendForProvider(account.providerId));
+    if (backendId === "pi") return [];
     return (
       this.options.modelsForAccount?.({ accountId: account.id, providerId: account.providerId }) ??
       []
@@ -1185,7 +1211,7 @@ export class AccountVault {
    */
   piCatalogIds(accountId: string): string[] | undefined {
     const account = this.get(accountId);
-    if (!account || backendForProvider(account.providerId) !== "pi") return undefined;
+    if (!account || this.backendIdFor(account) !== "pi") return undefined;
     const runtime = this.pi.settledRuntime(accountId);
     if (!runtime) return undefined;
     return runtime
@@ -1217,7 +1243,7 @@ export class AccountVault {
     const runtimes: ModelRuntime[] = [];
     for (const account of this.liveAccounts()) {
       if (!account.enabled) continue;
-      if (backendForProvider(account.providerId) !== "pi") continue;
+      if (this.backendIdFor(account) !== "pi") continue;
       const runtime = this.pi.settledRuntime(account.id);
       if (runtime) runtimes.push(runtime);
     }
@@ -1232,7 +1258,7 @@ export class AccountVault {
   refreshPiCatalogs(): Promise<void> {
     return Promise.all(
       this.liveAccounts()
-        .filter((account) => account.enabled && backendForProvider(account.providerId) === "pi")
+        .filter((account) => account.enabled && this.backendIdFor(account) === "pi")
         .map((account) =>
           this.pi.refreshCatalog({ accountId: account.id, providerId: account.providerId }),
         ),
@@ -1483,7 +1509,7 @@ export class AccountVault {
     for (const account of this.liveAccounts()) {
       if (!account.enabled) continue;
       const alive =
-        backendForProvider(account.providerId) === "pi"
+        this.backendIdFor(account) === "pi"
           ? Boolean(await this.resolveForQuota(account.id))
           : (await this.status(account.id, { refresh: true })).connected;
       if (!alive) {
@@ -1597,11 +1623,61 @@ export class AccountVault {
 
   /** Registry rows for providers this build runs. Retired and coming-soon rows stay on disk. */
   private liveAccounts(): AccountRecord[] {
-    return this.registry.accounts.filter((account) => !isProviderOff(account.providerId));
+    return this.registry.accounts.filter(
+      (account) => !isProviderOff(account.providerId) && rowIsServed(this.backends, account),
+    );
+  }
+
+  /** The backend an account row belongs to; rows without one follow the provider catalog. */
+  private backendIdFor(account: AccountRecord): BackendId {
+    return account.backend ?? backendForProvider(account.providerId);
+  }
+
+  private owningBackend(providerId: string): AccountBackend | undefined {
+    return owningBackendOf(this.backends, providerId);
+  }
+
+  private offeredBackends(providerId: string): AccountBackend[] {
+    return offeredBackendsOf(this.backends, providerId);
+  }
+
+  private requireOfferedBackend(providerId: string, id: BackendId): AccountBackend {
+    const backend = this.offeredBackends(providerId).find((candidate) => candidate.id === id);
+    if (!backend) throw new Error("This provider is not available to connect that way.");
+    return backend;
+  }
+
+  /** One subscription cannot back two accounts; see `refuseSameSubscriptionLogin`. */
+  private async refuseSameSubscription(
+    backend: AccountBackend,
+    ref: AccountRef,
+    existing = false,
+  ): Promise<void> {
+    if (ref.providerId !== CLAUDE_PROVIDER_ID) return;
+    const others = this.liveAccounts().filter(
+      (other) =>
+        other.id !== ref.accountId &&
+        other.providerId === ref.providerId &&
+        (this.backendIdFor(other) !== backend.id || backend.id === "jcode"),
+    );
+    await refuseSameSubscriptionLogin({
+      backend,
+      ref,
+      existing,
+      others,
+      statusOf: (accountId, options) => this.status(accountId, options),
+      removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
+    });
   }
 
   private requireBackend(providerId: string): AccountBackend {
-    const backend = this.backends.get(backendForProvider(providerId));
+    const backend = this.owningBackend(providerId);
+    if (!backend) throw new Error("This provider is not available to connect.");
+    return backend;
+  }
+
+  private requireBackendFor(account: AccountRecord): AccountBackend {
+    const backend = this.backends.get(this.backendIdFor(account));
     if (!backend) throw new Error("This provider is not available to connect.");
     return backend;
   }

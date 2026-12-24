@@ -242,6 +242,10 @@ export type AccountAttachment = {
   labelOf(accountId: string, deviceId?: string | null): string | undefined;
   /** An account's provider id, on the computer the task runs on (absent or null, this Mac). */
   providerOf?(accountId: string, deviceId?: string | null): string | undefined;
+  /** The backend owning an account row now (AccountVault.backendIdOf); absent reads the catalog. */
+  backendOf?(accountId: string): import("@shared/providers").BackendId | undefined;
+  /** The backend owning a provider's accounts now (AccountVault.backendIdForProvider); absent reads the catalog. */
+  providerBackend?(providerId: string): import("@shared/providers").BackendId | undefined;
   /**
    * Where a Claude account's access comes from when it is not a
    * subscription: one of this Mac's by its id, a computer's by its key there.
@@ -617,6 +621,8 @@ export type CrewSupervisorOptions = {
     quietLook?: number;
   }) => void;
   paths: AppPaths;
+  /** This home's Jcode homes, whose native sessions the Settings purge removes too. */
+  jcodeHomes?: () => readonly string[];
   /**
    * Whether a quota-reset gate's scope has headroom again (R1), on the
    * computer the task runs on (null, this Mac). Refs are a quota provider

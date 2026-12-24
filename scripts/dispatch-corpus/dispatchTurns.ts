@@ -49,6 +49,9 @@ const OPERATE_TOOLS = [
   "locate_project",
   "update_task",
   "link_tasks",
+  // The first mate's own task-record writers: a progress line or a report row.
+  "note_progress",
+  "report",
   // Moving a started task to another computer (INF-1713) changes where it
   // runs, never what it does: fleet management, like the graph edits.
   "move_task",

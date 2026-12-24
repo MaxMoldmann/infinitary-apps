@@ -143,7 +143,7 @@ export function withheldReasonOf(account: AccountView, nowMs: number): string | 
  * withheld, from its account facts: what `listed` names for the account
  * (`AccountVault.listedModels` at the home), a client-served
  * account's own list, since a withheld account lists nothing it serves.
- * A Pi account is left out, as a withheld one there has no models to name.
+ * A Pi-owned account is left out, as a withheld one there has no models to name.
  * Routing reads them only to say why a task was served from a lower level
  * than it asked for (`Router.withheldCause`), on every computer alike.
  */
@@ -154,7 +154,8 @@ export function withheldModelsOf(
 ): { provider: string; id: string; reason: string }[] {
   if (!facts) return [];
   return facts.accounts.flatMap((account) => {
-    if (!account.enabled || backendForProvider(account.providerId) === "pi") return [];
+    if (!account.enabled || (account.backend ?? backendForProvider(account.providerId)) === "pi")
+      return [];
     const reason = withheldReasonOf(account, nowMs);
     if (!reason) return [];
     return listed(account).map((model) => ({ provider: model.provider, id: model.id, reason }));

@@ -28379,6 +28379,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -28407,6 +28414,15 @@
                             "enum": [
                               "subscription_oauth",
                               "api_key"
+                            ]
+                          },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
                             ]
                           },
                           "label": {
@@ -51757,6 +51773,13 @@
             "oneAccount": {
               "type": "boolean",
               "const": true
+            },
+            "alsoOn": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "const": "jcode"
+              }
             }
           },
           "required": [
@@ -57791,6 +57814,15 @@
                 "api_key"
               ]
             },
+            "backend": {
+              "type": "string",
+              "enum": [
+                "pi",
+                "claude",
+                "antigravity",
+                "jcode"
+              ]
+            },
             "label": {
               "type": "string"
             },
@@ -57996,6 +58028,10 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 64
+              },
+              "backend": {
+                "type": "string",
+                "const": "jcode"
               }
             },
             "additionalProperties": false
@@ -58021,6 +58057,15 @@
                 "enum": [
                   "subscription_oauth",
                   "api_key"
+                ]
+              },
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "pi",
+                  "claude",
+                  "antigravity",
+                  "jcode"
                 ]
               },
               "label": {
@@ -58258,6 +58303,15 @@
                 "enum": [
                   "subscription_oauth",
                   "api_key"
+                ]
+              },
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "pi",
+                  "claude",
+                  "antigravity",
+                  "jcode"
                 ]
               },
               "label": {
@@ -172245,6 +172299,26 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "crewmate_announcement"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "notification": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "reason",
+                                "notification"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "continuation_started"
                                 }
                               },
@@ -172524,7 +172598,8 @@
                                       "enum": [
                                         "pi",
                                         "claude",
-                                        "antigravity"
+                                        "antigravity",
+                                        "jcode"
                                       ]
                                     },
                                     "controlProfile": {
@@ -173866,7 +173941,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -173943,7 +174019,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -174040,7 +174117,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -174159,7 +174237,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -174265,7 +174344,8 @@
                                 "enum": [
                                   "pi",
                                   "claude",
-                                  "antigravity"
+                                  "antigravity",
+                                  "jcode"
                                 ]
                               },
                               "name": {
@@ -174678,6 +174758,13 @@
                     "oneAccount": {
                       "type": "boolean",
                       "const": true
+                    },
+                    "alsoOn": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "const": "jcode"
+                      }
                     }
                   },
                   "required": [
@@ -174706,6 +174793,15 @@
                       "enum": [
                         "subscription_oauth",
                         "api_key"
+                      ]
+                    },
+                    "backend": {
+                      "type": "string",
+                      "enum": [
+                        "pi",
+                        "claude",
+                        "antigravity",
+                        "jcode"
                       ]
                     },
                     "label": {
@@ -196851,6 +196947,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -196879,6 +196982,15 @@
                             "enum": [
                               "subscription_oauth",
                               "api_key"
+                            ]
+                          },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
                             ]
                           },
                           "label": {
@@ -199667,6 +199779,13 @@
                           "oneAccount": {
                             "type": "boolean",
                             "const": true
+                          },
+                          "alsoOn": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "const": "jcode"
+                            }
                           }
                         },
                         "required": [
@@ -199695,6 +199814,15 @@
                             "enum": [
                               "subscription_oauth",
                               "api_key"
+                            ]
+                          },
+                          "backend": {
+                            "type": "string",
+                            "enum": [
+                              "pi",
+                              "claude",
+                              "antigravity",
+                              "jcode"
                             ]
                           },
                           "label": {
@@ -201393,7 +201521,8 @@
                         "enum": [
                           "pi",
                           "claude",
-                          "antigravity"
+                          "antigravity",
+                          "jcode"
                         ]
                       },
                       "controlProfile": {
@@ -201837,7 +201966,8 @@
                           "enum": [
                             "pi",
                             "claude",
-                            "antigravity"
+                            "antigravity",
+                            "jcode"
                           ]
                         },
                         "accountId": {
@@ -202263,7 +202393,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "jcode"
                   ]
                 },
                 "controlProfile": {
@@ -203547,7 +203678,8 @@
                   "enum": [
                     "pi",
                     "claude",
-                    "antigravity"
+                    "antigravity",
+                    "jcode"
                   ]
                 },
                 "controlProfile": {
@@ -205844,6 +205976,13 @@
                   "oneAccount": {
                     "type": "boolean",
                     "const": true
+                  },
+                  "alsoOn": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "const": "jcode"
+                    }
                   }
                 },
                 "required": [
@@ -205872,6 +206011,15 @@
                     "enum": [
                       "subscription_oauth",
                       "api_key"
+                    ]
+                  },
+                  "backend": {
+                    "type": "string",
+                    "enum": [
+                      "pi",
+                      "claude",
+                      "antigravity",
+                      "jcode"
                     ]
                   },
                   "label": {

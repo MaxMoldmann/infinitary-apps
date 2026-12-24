@@ -20,16 +20,34 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  * starts.
  */
 export async function buildAxiProcess(outDir: string): Promise<string> {
-  const { build } = await import("vite");
+  const { build, runnerImport } = await import("vite");
   // Read from this file's own address so Node, Vitest and Playwright's ESM loader all find the repo root.
   const root = fileURLToPath(new URL("../..", import.meta.url));
   const sqlite = pathToFileURL(
     createRequire(join(root, "package.json")).resolve("better-sqlite3"),
   ).href;
+  // Vite reads these two: they import as the app's sources do, which plain Node cannot.
+  const load = async <T>(path: string) => (await runnerImport<T>(join(root, path))).module;
+  const { contractChangeFiles } = await load<
+    typeof import("../../src/core/connection/contractChanges")
+  >("src/core/connection/contractChanges.ts");
+  const { contractRevisionFiles } = await load<
+    typeof import("../../src/core/prompts/contractVersion")
+  >("src/core/prompts/contractVersion.ts");
   await build({
     configFile: false,
     logLevel: "silent",
     root,
+    // The app build bakes these folder lists in (electron.vite.config.ts); a bundle
+    // importing either contract module has no source folder beside it to read.
+    define: {
+      __FM_CONTRACT_REVISIONS__: JSON.stringify(
+        contractRevisionFiles(resolve(root, "src/core/prompts/contract-revisions")),
+      ),
+      __INF_CONTRACT_CHANGES__: JSON.stringify(
+        contractChangeFiles(resolve(root, "src/shared/contract-changes")),
+      ),
+    },
     resolve: {
       alias: {
         "@core": resolve(root, "src/core"),

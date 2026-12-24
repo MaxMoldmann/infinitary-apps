@@ -247,8 +247,10 @@ export type Witnesses = {
   captainGateOwed: boolean;
   /**
    * Guidance its lane will still deliver that a turn would serve, including
-   * a row waiting out the honest retry's backoff, inside its bound
-   * (`CrewFacts.servesTurn`).
+   * a row waiting out the honest retry's backoff and the typed
+   * `crewmate-announcement` row a Jcode message wakes (docs/report-sort.md,
+   * "A Jcode message reaches its recipient through the task's lane"), inside
+   * its bound (`CrewFacts.servesTurn`).
    */
   deliverable: boolean;
   /** A background job is running for the task inside its bound (`JOB_BOUND_MS`). */

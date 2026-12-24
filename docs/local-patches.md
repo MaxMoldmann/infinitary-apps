@@ -98,8 +98,7 @@ A copy updated from a release keeps its signature and its channel, and needs non
 
 ## Adding the first items
 
-The Jcode change is the queue's first user.
-Its items go in the order its commits were made, one concern each: the runtime beside Pi, its config line, its docs, its tests.
-Each gets its own intent and the command that proves it on a new base, and its `retires` names the upstream change that will make it unnecessary, such as the fence merging upstream.
+The Jcode change is the queue's first user, and it is one item: its 96 commits are one concern, the runtime beside Pi with its config, docs and tests.
+Its intent and proving command are the item's own, and its `retires` names the upstream change that will make it unnecessary.
 Once an item's change merges upstream, the next update names the commit that carries it and skips it, and `pnpm local:patches drop <name>` retires it for good.
 The skip is decided by the commits the update moves over: an item still in the queue after its change has moved into history applies again on the update after that, so drop it once upstream carries it.

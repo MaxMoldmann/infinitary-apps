@@ -25,6 +25,9 @@ import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { PlanRefusals } from "../image/imageService";
+import { JCODE_PROVIDER_ID } from "../jcode/jcodeAccountBackend";
+import { JCODE_CONTROL_PROFILE } from "../jcode/jcodeSession";
+import { jcodeHomeDirs } from "../jcode/jcodeStore";
 import { JobManager } from "../jobs/jobManager";
 import { Ticker } from "../orchestrator/ticker";
 import type { AccountVault } from "../pi/accountVault";
@@ -108,6 +111,25 @@ export async function bindHere(
     if (!account && here.length > 0) throw new UseOnLeftOut();
     if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
     return { backend: "antigravity", accountId: account.id };
+  }
+  if (binding.backend === "jcode") {
+    // The provider the task asks for, else the one its named account row keeps:
+    // a Jcode account of another provider never serves this task.
+    const provider =
+      binding.provider ??
+      (binding.accountId ? vault?.get(binding.accountId)?.providerId : undefined);
+    const signedIn = ({ id, enabled }: { id: string; enabled: boolean }) =>
+      enabled &&
+      vault?.backendIdOf(id) === "jcode" &&
+      vault.connectedSync(id) !== false &&
+      vault.cutOff(id)?.class !== "signed_out";
+    const here = vault?.list(provider).filter(signedIn) ?? [];
+    const account =
+      here.find(({ id }) => id === binding.accountId && allowed(id)) ??
+      here.find(({ id }) => allowed(id));
+    if (!account && here.length > 0) throw new UseOnLeftOut();
+    if (!account) throw new Error(noSignInHere(provider ?? JCODE_PROVIDER_ID));
+    return { backend: "jcode", accountId: account.id };
   }
   const provider =
     binding.backend === "claude"
@@ -427,7 +449,17 @@ export async function startConversations(options: {
     personal: new PersonalCopy(join(options.dataDir, "personal")),
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
+    jcodeHomes: async () => jcodeHomeDirs(options.dataDir, (await options.accounts?.())?.vault),
     factories: (options.watchFactories ?? ((factories) => factories))({
+      jcode: {
+        backend: "jcode",
+        controlProfile: JCODE_CONTROL_PROFILE,
+        open: async (spec) => {
+          const factory = (await options.accounts?.())?.jcodeSessions;
+          if (!factory) throw new Error(noSignInHere(JCODE_PROVIDER_ID));
+          return factory.open(spec);
+        },
+      },
       antigravity: {
         backend: "antigravity",
         controlProfile: ANTIGRAVITY_CONTROL_PROFILE,

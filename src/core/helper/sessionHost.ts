@@ -4,10 +4,9 @@ import { basename, join } from "node:path";
 import { UseOnLeftOut } from "@shared/accountUseOn";
 import type { CrewApproval } from "@shared/approvalMode";
 import { crewSpeedSchema } from "@shared/crewSpeed";
-import { HOME } from "@shared/deviceNames";
 import type { HookRun } from "@shared/hooks";
 import * as m from "@shared/i18n/messages.generated";
-import { invokeContract, type WorkInvokeChannel } from "@shared/ipc";
+import type { WorkInvokeChannel } from "@shared/ipc";
 import { NO_POLICY } from "@shared/managedPolicy";
 import {
   isWorkOrderChannel,
@@ -48,6 +47,15 @@ import {
   dueRule,
   keptWrites,
 } from "../integrations";
+import { jcodeHomeInUse } from "../jcode/jcodeInstance";
+import {
+  deleteJcodeSessions,
+  jcodeMetadataDue,
+  jcodeSessionFiles,
+  jcodeSessionIdsFor,
+  rewriteJcodeMetadata,
+} from "../jcode/jcodeStore";
+import { checkJcodeSave, JCODE_ON_COMPUTERS } from "../jcode/placedContract";
 import type { JobExit } from "../jobs/jobManager";
 import {
   crewmateBuild,
@@ -75,7 +83,6 @@ import type { PersonalVersion } from "../session/personalSet";
 import {
   LOCAL_MACHINE_ID,
   type ModelSession,
-  type SessionBackend,
   type SessionCompaction,
   type SessionEvent,
   type SessionRenewal,
@@ -83,8 +90,8 @@ import {
   StoppedBeforeStartError,
 } from "../session/session";
 import { APP_TOOL_REQUESTS } from "../session/toolCrossing";
-import { bindTools, OutcomeUnknownError } from "../session/tools";
-import { changeRecoveryCheck, sameNames } from "../session/workRecovery";
+import { bindTools } from "../session/tools";
+import { sameNames } from "../session/workRecovery";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
 import { withCommitName } from "../workspace/commitName";
 import { conversationHostedTools } from "./besideHosted";
@@ -92,6 +99,7 @@ import { homeActionGate, homeCrewHooks } from "./homeActionGate";
 import { jobEndForHome } from "./jobEndForHome";
 import { heldAccountLeavesOut, LEFT_OUT_HERE } from "./ownAccounts";
 import { keepOrdered } from "./personalCopy";
+import { withRequestDeadline } from "./requestDeadline";
 import { SecretUsesThere } from "./secretUses";
 import type { SessionHostOptions } from "./sessionHostOptions";
 import { messageOf, type OutboxTask, SessionHostOutbox } from "./sessionHostOutbox";
@@ -105,7 +113,6 @@ import {
   type TaskAsks,
   toolCallbacks,
 } from "./toolCallbacks";
-import { PLACED_REQUEST_WAIT_MS } from "./toolWait";
 import { UpdateSaves } from "./updateSaves";
 import { type WorkingCopyHost, workingCopyOrder } from "./workingCopyOrders";
 
@@ -184,7 +191,10 @@ type Held = OutboxTask & {
   approval?: CrewApproval | undefined;
   /** The task's turned-on hooks: its open's, then the newest a prompt carried (`personal-hooks.md`). */
   hooks?: HookRun[] | undefined;
-  backend: SessionBackend | null;
+  /**
+   * The backend the computer opened this conversation on.
+   */
+  backend: PlacedState["backend"] | null;
   /** The version of the home's personal set the open conversation read, when it read one. */
   personal?: PersonalVersion | undefined;
   /** Lets the version folder the open conversation reads go once it ends (`PersonalCopy.forHome`). */
@@ -285,6 +295,7 @@ export class SessionHost {
       live: () => this.live,
       updateHolding: () => this.updates.holding,
       homeTakesAntigravity: () => this.homeTakesAntigravity(),
+      homeTakesJcode: () => this.homeTakesJcode(),
     });
     this.stayHost = { options, outbox: this.outbox, closeTask: (held) => this.closeTask(held) };
     this.stopHearingOutboxes = options.tasks.listenToOutboxes({
@@ -485,6 +496,7 @@ export class SessionHost {
     if (channel === WORK_SAVE_ORDER) {
       if (!this.homeTakesAntigravity()) checkAntigravitySave(this.held.values());
       for (const held of this.held.values()) held.endPending?.();
+      if (!this.homeTakesJcode()) checkJcodeSave(this.held.values());
       return this.updates.saveForUpdate() as Promise<WorkOrderResponse<C>>;
     }
     if (channel === WORK_RELEASE_ORDER)
@@ -707,6 +719,10 @@ export class SessionHost {
     return listsChange(this.options.homeChanges?.(), ANTIGRAVITY_ON_COMPUTERS);
   }
 
+  private homeTakesJcode(): boolean {
+    return listsChange(this.options.homeChanges?.(), JCODE_ON_COMPUTERS);
+  }
+
   private roster(): WorkOrderResponse<"inf:session:roster"> {
     const open = [...this.held.values()].filter((held) => held.session).map((held) => held.task);
     const copies = this.options.copies;
@@ -727,7 +743,9 @@ export class SessionHost {
       tasks: [...tasks].sort().map((task) => {
         const held = this.hold(task);
         const state =
-          held.session && (held.backend !== "antigravity" || this.homeTakesAntigravity())
+          held.session &&
+          (held.backend !== "antigravity" || this.homeTakesAntigravity()) &&
+          (held.backend !== "jcode" || this.homeTakesJcode())
             ? this.stateOf(held)
             : undefined;
         const account = held.account ?? held.state.account;
@@ -767,10 +785,10 @@ export class SessionHost {
   ): Promise<PlacedState | undefined> {
     if (held.state.closed)
       throw new Error("This task's conversation was closed here, so it opens no more.");
-    if (
-      (spec.binding.backend === "antigravity" || held.backend === "antigravity") &&
-      !this.homeTakesAntigravity()
-    ) {
+    const unsupported = (backend: string | null | undefined) =>
+      (backend === "antigravity" && !this.homeTakesAntigravity()) ||
+      (backend === "jcode" && !this.homeTakesJcode());
+    if (unsupported(spec.binding.backend) || unsupported(held.backend)) {
       if (reattach) return undefined;
       throw new Error(m.commandHomeUpdate());
     }
@@ -1185,19 +1203,24 @@ export class SessionHost {
       await rm(join(folders.temp, HANDOVER_IN_DIR_NAME, file), { force: true });
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const rule = dueRule(asked.kinds);
-    const token = held.session ? crewmateResumeToken(held.session.resume()) : undefined;
+    const token = held.session ? crewmateResumeToken(held.session.resume()) : held.spec?.resume;
     const claude = this.options.claudeConfigDirs?.();
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([token], [folders.sessions]);
+    const jcodeFiles = jcodeSessionFiles(jcodeHomes, jcodeIds);
     const files = conversationFiles(
       { dir: folders.sessions, ...(token ? { token } : {}) },
       claude ? await ClaudeFiles.list(claude) : undefined,
     );
+    files.push(...jcodeFiles);
     const due: DueFile[] = [];
     const kept = keptWrites();
     for (const file of files) {
       const found = await dueIn(file, rule, asked.legacy, undefined, kept);
       if (found) due.push(found);
     }
-    if (due.length === 0) return { status: "unchanged", files: [] };
+    const metadata = await jcodeMetadataDue(jcodeHomes, jcodeIds, rule);
+    if (due.length === 0 && metadata.length === 0) return { status: "unchanged", files: [] };
     // A turn may have started while the files were read.
     if (conversationWorking(this.facts(held))) return { status: "waiting", files: [] };
     const session = held.session;
@@ -1206,14 +1229,21 @@ export class SessionHost {
         ? { spec: held.spec, resume: crewmateResumeToken(session.resume()), renewal: held.renewal }
         : undefined;
     if (session) await this.releaseConversation(held);
+    const jcodeDue = metadata.length > 0 || due.some((found) => jcodeFiles.includes(found.file));
+    if (jcodeDue) {
+      await this.releaseIdleJcode();
+      if (jcodeHomes.some(jcodeHomeInUse)) return { status: "waiting", files: [] };
+    }
     const { changed, replaced, finished } = await rewriteSessionRecords(
       folders.sessions,
       due,
       rule,
       asked.legacy,
     );
+    let total = replaced;
+    for (const found of metadata) total += rewriteJcodeMetadata(found, rule);
     // A file written again each time its replacement was keeps its words until the home asks again.
-    const status = !finished ? "waiting" : replaced > 0 ? "changed" : "unchanged";
+    const status = !finished ? "waiting" : total > 0 ? "changed" : "unchanged";
     let state: PlacedState | undefined;
     // The home opens it again itself, after routing it (`reattach-only-open.md`).
     if (reopen && asked.holdReopen) {
@@ -1251,6 +1281,15 @@ export class SessionHost {
       streaming: held.session?.isStreaming() === true,
       clientTasks: this.jobEnds.clientTasks(held.task).size,
     };
+  }
+
+  /** Detach every other idle Jcode conversation, so a shared home can be written. */
+  private async releaseIdleJcode(): Promise<void> {
+    for (const held of this.held.values()) {
+      if (held.backend !== "jcode" || !held.session) continue;
+      if (conversationWorking(this.facts(held))) continue;
+      await held.session.detach();
+    }
   }
 
   private async releaseConversation(held: Held): Promise<void> {
@@ -1488,6 +1527,26 @@ export class SessionHost {
     // No folder is one removed already, or never made.
     if (tasks.has(held.task) && !held.state.closed)
       throw new Error("This task's conversation is not closed here yet.");
+    const jcodeHomes = (await this.options.jcodeHomes?.()) ?? [];
+    const jcodeIds = jcodeSessionIdsFor([held.spec?.resume], [tasks.folders(held.task).sessions]);
+    if (jcodeHomes.length > 0 && jcodeIds.length > 0) {
+      let deleted = false;
+      try {
+        deleted = (
+          await deleteJcodeSessions(jcodeHomes, jcodeIds, {
+            waitForIdleMs: 10_000,
+            requireIdle: true,
+          })
+        ).complete;
+      } catch (error: unknown) {
+        // i18n-exempt: helper log
+        this.log(`could not remove ${held.task}'s Jcode sessions: ${messageOf(error)}`);
+      }
+      if (!deleted)
+        throw new Error(
+          "This task's Jcode home is still in use, so its native sessions were not removed here yet.",
+        );
+    }
     held.removed = true;
     held.outbox = [];
     held.unwritten = [];
@@ -1593,49 +1652,6 @@ export class SessionHost {
    * One deadline spans all requests in a callback, including its asset transfers.
    * The tool's own cancellation, when it passed one, ends them too.
    */
-  private async withDeadline<T>(
-    channel: WorkInvokeChannel,
-    run: (signal: AbortSignal) => Promise<T>,
-    toolSignal?: AbortSignal,
-  ): Promise<T> {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), PLACED_REQUEST_WAIT_MS);
-    const signal = toolSignal
-      ? AbortSignal.any([controller.signal, toolSignal])
-      : controller.signal;
-    try {
-      return await run(signal);
-    } catch (error) {
-      const stopped = error instanceof HomeLinkStoppedError;
-      if (!signal.aborted && !stopped) throw error;
-      const days = PLACED_REQUEST_WAIT_MS / (24 * 60 * 60 * 1000);
-      const ended = stopped
-        ? // i18n-exempt: the crewmate's tool answer, served only to a model
-          `This computer stopped before ${HOME.the} answered`
-        : controller.signal.aborted
-          ? `The request waited ${days} days for ${HOME.the}`
-          : `The conversation stopped waiting for ${HOME.the}`;
-      const sent =
-        (error instanceof WorkRequestAbortedError || error instanceof HomeLinkStoppedError) &&
-        error.everSent;
-      if (invokeContract[channel].effect === "read")
-        throw new Error(
-          sent
-            ? `${ended}; the request was sent, but its answer did not arrive. You can ask for the read again.`
-            : `${ended}; the request was not sent. It will not be sent when ${HOME.the} returns. You can ask again.`,
-        );
-      throw sent
-        ? new OutcomeUnknownError(
-            `${ended}; the change may already be done. ${changeRecoveryCheck(channel)}`,
-          )
-        : new Error(
-            `${ended}; the change was not sent. It will not be sent when ${HOME.the} returns. You can ask again.`,
-          );
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
   /** This task's requests of its home, which its tools and commands here ask through (`toolCallbacks`). */
   private asks(held: Held): TaskAsks {
     return {
@@ -1645,7 +1661,7 @@ export class SessionHost {
       // the files, integrations and secrets-list commands. A request no stop
       // may end, such as a refusal record, is asked through `call` alone.
       withDeadline: (channel, run, toolSignal) =>
-        this.withDeadline(
+        withRequestDeadline(
           channel,
           run,
           toolSignal ? AbortSignal.any([toolSignal, held.waits.signal]) : held.waits.signal,
@@ -1662,7 +1678,7 @@ export class SessionHost {
     signal?: AbortSignal,
   ): Promise<unknown> {
     if (!signal)
-      return this.withDeadline(channel, (deadline) => this.call(held, channel, fields, deadline));
+      return withRequestDeadline(channel, (deadline) => this.call(held, channel, fields, deadline));
     signal.throwIfAborted();
     await this.outbox.flushed(held, signal);
     signal.throwIfAborted();

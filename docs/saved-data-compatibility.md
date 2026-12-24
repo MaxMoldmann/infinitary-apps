@@ -843,6 +843,21 @@ Only the hold that routed the task writes it, and every other gate write clears 
 An older build refuses the profile, because its migration history names a migration it does not know ("Before services start").
 An export this build writes carries the cause on the task's gate, which an older importer drops, so the task imports there waiting for allowance until its next start sets it again.
 
+## Jcode Claude and Grok accounts
+
+A Claude or Grok account signed in through Jcode records `backend: "jcode"` on its registry row and keeps its login in its own 0700 home at `accounts/<provider>/<id>/`; accounts recorded before it have no `backend` field (or `claude` or `pi`) and are untouched.
+An older build that does not know the field reads a Jcode Claude row as a Claude client account with no folder, so the row reads as signed out and nothing of it is read or removed; the Jcode home stays on disk.
+The models and allowance of a Jcode Claude, Grok or OpenRouter account are read live through Jcode and saved nowhere new: the served list is in memory and a reading is the quota snapshot's usual row, so no field, setting row or migration is added.
+
+## Jcode OpenRouter accounts
+
+An OpenRouter account can be served by Jcode (`docs/jcode-client.md`): its registry row records `backend: "jcode"`, and its own 0700 home is `accounts/openrouter/<id>/` under the app's data, where Jcode's harness stores the pasted API key.
+The app never reads or parses that credential file; `{ via: "jcode-home", home }` is the binding it hands a session.
+`AccountRecord.backend` is new on this branch, an optional field on the existing row, so adding it needs no database migration or saved-data format revision and the row and folder keep their usual shapes.
+A checkout with `INFINITARY_JCODE=1` has its Jcode backend claim OpenRouter, so older Pi OpenRouter rows (`backend` absent or `"pi"`) stay on disk and are skipped by live reads while it claims the provider; they reappear in a checkout without `INFINITARY_JCODE=1`, where the backend is absent.
+An older build that does not know the `backend` field reads the same registry, ignores it, and treats a Jcode OpenRouter row as a Pi OpenRouter account with no Pi credential; the row, its Jcode home and its pasted key stay untouched, and its own Pi OpenRouter rows work as before.
+A Jcode account's conversations stay in its own 0700 home (or, under the dev switch, `userData/dev/jcode`), the first mate's conversation id stays in the `firstmate-jcode-session` settings row beside Pi's and Claude's pointers, and a task's copied record stays in its task's sessions folder; retention reads and rewrites Jcode's native session files and recent-title rows as `docs/task-retention.md` says, keeping Jcode's format, and an older build ignores the setting row and the copy.
+
 ## The rails' saved arrangement
 
 Since INF-2344 the rails keep one arrangement of every panel's slot and order, and the last More pick, in a settings row of their own, `panel-arrangement`, beside the `layout` row (`SettingsStore.getLayout` and `setLayout`, `docs/ui-plugins.md` "Preferences by talking").

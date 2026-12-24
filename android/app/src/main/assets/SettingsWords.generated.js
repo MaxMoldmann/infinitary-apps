@@ -24596,7 +24596,15 @@ ${events}` : prompt;
      * no sign-in with another account. A computer built before it
      * (`provider-one-account.md`) sends none.
      */
-    oneAccount: literal(true).optional()
+    oneAccount: literal(true).optional(),
+    /**
+     * Another backend that signs this provider's accounts in beside its own
+     * sign-in: `jcode` on Claude and Grok, where the person picks Jcode's own
+     * sign-in or key in the connect step (`jcode-subscription-sign-in.md`).
+     * A computer built before it sends none, so its chip offers today's
+     * sign-in alone.
+     */
+    alsoOn: array(literal("jcode")).optional()
   });
   const authPromptSchema = object({
     promptId: string(),
@@ -24632,7 +24640,7 @@ ${events}` : prompt;
     /** Set when this sign-in flow offered Pi's headless device_code method. */
     deviceCodeOption: boolean().optional()
   });
-  _enum(["pi", "claude", "antigravity"]);
+  const backendIdSchema = _enum(["pi", "claude", "antigravity", "jcode"]);
   const CLAUDE_PROVIDER_ID = "anthropic-claude";
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
@@ -28200,6 +28208,8 @@ ${events}` : prompt;
     id: string(),
     providerId: string(),
     kind: credentialKindSchema,
+    /** The backend that owns this row when it differs from the provider catalog's default. */
+    backend: backendIdSchema.optional(),
     /** User-facing name: Claude follows its current identity; other providers can be renamed. */
     label: string(),
     /** Disabled accounts keep their credentials but leave the selection pool. */

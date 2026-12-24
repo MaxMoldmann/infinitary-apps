@@ -1,3 +1,4 @@
+import { type JcodeHomeSource, jcodeHomeDirs } from "../jcode/jcodeStore";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
@@ -18,6 +19,7 @@ export function startHomeSavedOutsideData({
   tasks,
   integrations,
   claudeLoginFolders,
+  vault,
   settings,
   firstmate,
   supervisor,
@@ -32,8 +34,12 @@ export function startHomeSavedOutsideData({
   tasks: Pick<TaskService, "get" | "list">;
   integrations: Pick<IntegrationsService, "kept" | "legacyCalls">;
   claudeLoginFolders: SavedOutsideDataOptions["claudeConfigDirs"];
-  settings: Pick<SettingsStore, "getFirstmateClaudeSession">;
-  firstmate: Pick<FirstmateAgent, "conversationBusy" | "releaseConversation" | "conversationHeld">;
+  vault: JcodeHomeSource;
+  settings: Pick<SettingsStore, "getFirstmateClaudeSession" | "getFirstmateJcodeSession">;
+  firstmate: Pick<
+    FirstmateAgent,
+    "conversationBusy" | "releaseConversation" | "conversationHeld" | "releaseJcodeIdle"
+  >;
   supervisor: Pick<CrewSupervisor, "sessions">;
   placed: Pick<PlacedSessions, "deleteOutside">;
   scheduleStore: Pick<ScheduleStore, "rewriteRuns">;
@@ -54,6 +60,15 @@ export function startHomeSavedOutsideData({
     firstmateClaudeSessions: () => {
       const current = settings.getFirstmateClaudeSession();
       return current ? [current] : [];
+    },
+    jcodeHomes: () => jcodeHomeDirs(paths.userData, vault),
+    firstmateJcodeSessions: () => {
+      const current = settings.getFirstmateJcodeSession();
+      return current ? [current] : [];
+    },
+    releaseJcodeIdle: async () => {
+      await supervisor.sessions.releaseJcodeIdle();
+      await firstmate.releaseJcodeIdle();
     },
     conversations: {
       busy: (reader) =>

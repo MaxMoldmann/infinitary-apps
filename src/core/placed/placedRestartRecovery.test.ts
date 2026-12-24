@@ -315,6 +315,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     const commit = vi.fn(async () => "committed" as const);
     vi.spyOn(home.supervisor.moves, "routeAgainIfLeft").mockResolvedValueOnce({
       model: { provider: PROVIDER, id: MODEL },
+      backend: "pi",
       thinkingLevel: "low",
       providerName: "Stub",
       commit,
@@ -1003,6 +1004,7 @@ describe("reopening after a work computer restarts, when the task's model left e
         expect(opens).toEqual([{ reattach: true }]);
         return {
           model: { provider: PROVIDER, id: OTHER_MODEL },
+          backend: "pi",
           thinkingLevel: "low",
           providerName: "Stub",
           commit,
@@ -1029,6 +1031,7 @@ describe("reopening after a work computer restarts, when the task's model left e
     const home = at.home();
     const routed = vi.spyOn(home.supervisor.moves, "routeAgainIfLeft").mockResolvedValue({
       model: { provider: PROVIDER, id: OTHER_MODEL },
+      backend: "pi",
       thinkingLevel: "low",
       providerName: "Stub",
       commit: async () => "committed" as const,

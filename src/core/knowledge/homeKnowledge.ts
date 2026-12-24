@@ -48,7 +48,7 @@ export function startHomeKnowledge({
       reports: (taskId) =>
         tasks
           .timeline(taskId)
-          .filter((event) => event.kind === "report")
+          .filter((event) => event.kind === "report" && event.actor !== "firstmate")
           .map((event) => ({ id: event.id, text: event.text })),
     },
     approvals: {

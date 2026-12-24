@@ -73,7 +73,7 @@ export function raiseStallCard(
   const crashHeld = host.inbox.stuck(record.id)?.crashes !== undefined;
   const observed = host.tasks
     .timeline(record.id)
-    .filter((event) => event.kind === "report")
+    .filter((event) => event.kind === "report" && event.actor !== "firstmate")
     .at(-1);
   const typedWait = workWaitSchema.safeParse(observed?.data?.workWait);
   const id = stallCardId(record.id);
@@ -85,7 +85,10 @@ export function raiseStallCard(
   const stuckFor = formatDurationShort(now - (record.idleSince ?? now));
   const last = host.tasks
     .timeline(record.id)
-    .filter((event) => event.kind === "report" || event.kind === "failed")
+    .filter(
+      (event) =>
+        (event.kind === "report" && event.actor !== "firstmate") || event.kind === "failed",
+    )
     .at(-1);
   const lastLine = !last
     ? "<p>It has not reported anything yet.</p>"

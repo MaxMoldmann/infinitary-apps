@@ -279,8 +279,10 @@ export function ProviderChips({
         : undefined;
     // A provider off for now keeps the computer's own words: there is
     // nothing to install.
+    // Jcode's own sign-in needs no Claude Code, so a row it also signs in
+    // stays pressable when the other client is missing.
     const reason =
-      provider.authTypes.length === 0
+      provider.authTypes.length === 0 && !offersJcode(provider)
         ? unavailable &&
           !unavailable.comingSoon &&
           provider.id === ANTIGRAVITY_PROVIDER_ID &&
@@ -403,10 +405,17 @@ export function connectMethods(
  * choice between two ways in, or the words a provider's terms need said
  * first (Antigravity, INF-3776). Otherwise its one way in starts at once.
  */
-export function asksFirst(provider: Pick<ProviderView, "id" | "authTypes">): boolean {
+export function asksFirst(provider: Pick<ProviderView, "id" | "authTypes" | "alsoOn">): boolean {
   return (
-    connectMethods(provider).length > 1 || catalogEntry(provider.id)?.signInWarning !== undefined
+    connectMethods(provider).length > 1 ||
+    catalogEntry(provider.id)?.signInWarning !== undefined ||
+    offersJcode(provider)
   );
+}
+
+/** Whether Jcode signs this provider in beside its own sign-in, here (`ProviderView.alsoOn`). */
+export function offersJcode(provider: Pick<ProviderView, "alsoOn">): boolean {
+  return provider.alsoOn?.includes("jcode") === true;
 }
 
 /**
@@ -423,7 +432,7 @@ export function AuthMethodChoice({
   placeName,
 }: {
   provider: ProviderView;
-  onPick: (type: "oauth" | "api_key") => void;
+  onPick: (type: "oauth" | "api_key", backend?: "jcode") => void;
   onCancel: () => void;
   framed?: boolean;
   placeName?: string;
@@ -451,12 +460,36 @@ export function AuthMethodChoice({
         {m.accountsConnectHow({ provider: provider.name })}
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <Button variant="secondary" size="sm" onClick={() => onPick("oauth")}>
-          {m.accountsConnectBrowser()}
-        </Button>
-        <Button variant="secondary" size="sm" onClick={() => onPick("api_key")}>
-          {API_KEY_LABEL}
-        </Button>
+        {methods.includes("oauth") && (
+          <Button variant="secondary" size="sm" onClick={() => onPick("oauth")}>
+            {m.accountsConnectBrowser()}
+          </Button>
+        )}
+        {methods.includes("api_key") && (
+          <Button variant="secondary" size="sm" onClick={() => onPick("api_key")}>
+            {API_KEY_LABEL}
+          </Button>
+        )}
+        {offersJcode(provider) && (
+          <>
+            <Button
+              variant="secondary"
+              size="sm"
+              data-connect-jcode="oauth"
+              onClick={() => onPick("oauth", "jcode")}
+            >
+              {m.accountsConnectJcodeSignIn()}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              data-connect-jcode="api_key"
+              onClick={() => onPick("api_key", "jcode")}
+            >
+              {m.accountsConnectJcodeKey()}
+            </Button>
+          </>
+        )}
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {m.accountsConnectCancel()}
         </Button>
@@ -548,6 +581,7 @@ export function AuthPromptPanel({
   return (
     <div
       className="fm-connect-aside"
+      data-connect-prompt={prompt.providerId}
       style={{ display: "flex", flexDirection: "column", gap: 10, paddingTop: 4 }}
     >
       <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-1)" }}>{prompt.message}</div>

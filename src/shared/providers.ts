@@ -72,6 +72,14 @@ export const providerViewSchema = z.object({
    * (`provider-one-account.md`) sends none.
    */
   oneAccount: z.literal(true).optional(),
+  /**
+   * Another backend that signs this provider's accounts in beside its own
+   * sign-in: `jcode` on Claude and Grok, where the person picks Jcode's own
+   * sign-in or key in the connect step (`jcode-subscription-sign-in.md`).
+   * A computer built before it sends none, so its chip offers today's
+   * sign-in alone.
+   */
+  alsoOn: z.array(z.literal("jcode")).optional(),
 });
 export type ProviderView = z.infer<typeof providerViewSchema>;
 
@@ -116,12 +124,16 @@ export const authNoticeSchema = z.object({
 export type AuthNotice = z.infer<typeof authNoticeSchema>;
 
 /**
- * Which backend serves a provider's accounts. `pi` is the default; `claude`
- * and `antigravity` are the two subscriptions Pi cannot reach. Pi and Claude
- * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
- * Antigravity runs crewmates only (docs/antigravity-client.md).
+ * Which backend serves a provider's accounts. `pi` is the default; `claude`,
+ * `antigravity` and Cursor (through Grok Build, crew only) are the three
+ * subscription exceptions to running through Pi, and `jcode` holds the
+ * OpenRouter API-key account and any Claude or Grok account signed in through
+ * Jcode, whose models and allowance Jcode serves (docs/jcode-client.md,
+ * docs/principles.md). Pi, Claude and Jcode each have a Firstmate seat of
+ * their own (`src/core/orchestrator/seat.ts`); Antigravity and Cursor run
+ * crewmates only (docs/antigravity-client.md, docs/principles.md).
  */
-export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
+export const backendIdSchema = z.enum(["pi", "claude", "antigravity", "jcode"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
 
 export type ProviderRole = "firstmate" | "crewmate";

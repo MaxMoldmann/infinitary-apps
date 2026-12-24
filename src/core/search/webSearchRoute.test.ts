@@ -1,5 +1,6 @@
 import type { BackendId } from "@shared/providers";
 import {
+  ROUTED_SEARCH,
   type SearchService,
   WEB_SEARCH_ROWS,
   type WebSearchChoice,
@@ -240,6 +241,35 @@ function isOn(choice: WebSearchChoice, row: WebSearchRow): boolean {
   if (choice[row] === false) return false;
   return row === "brave" || row === "exa-key" ? (choice.added ?? []).includes(row) : true;
 }
+
+describe("Jcode crewmates", () => {
+  it("are served the app's routed web_search like other crewmates", () => {
+    const service = new HomeWebSearch({
+      choice: () => ({}),
+      connected: () => true,
+      models: () => ({}),
+      rows: {
+        codex: async () => outcomeOf("none"),
+        claude: async () => outcomeOf("none"),
+        exa: async () => outcomeOf("pages"),
+      },
+      recordUsage: () => {},
+    });
+    const served = crewWebSearch(
+      { webSearch: service, machines: { listsChange: () => true } as never },
+      "task-1",
+      {
+        taskId: "task-1",
+        machineId: LOCAL_MACHINE_ID,
+        cwd: "/work",
+        model: { provider: "openrouter", id: "a-model" },
+      } as never,
+      { backend: "jcode", accountId: "acct-jcode" } as SessionBinding,
+    );
+    expect(served.search).toEqual(ROUTED_SEARCH);
+    expect(typeof served.onWebSearch).toBe("function");
+  });
+});
 
 describe("no web search reaches a row that is off, with the services a person adds", () => {
   it("in every choice, added services and their order, crewmate, service answer and mid-search change", async () => {

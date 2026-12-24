@@ -3,7 +3,7 @@ source:
   start:
     "5ffdeffef38e862c"
   "#add-a-subscription":
-    "94df10e72b4de4bf"
+    "b3fa3a8449325df3"
   "#name-your-accounts":
     "891f52ee74c926b6"
   "#more-than-one-claude-subscription":
@@ -68,6 +68,14 @@ Ein Punkt nach dem Namen eines Computers heißt, dass ein Konto dort deine Anmel
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
 4. Wenn die Anmeldung abgeschlossen ist, erscheint das neue Konto in der Liste.
+
+OpenRouter fragt nach einem API-Schlüssel, statt einen Browser zu öffnen: Füge einen Schlüssel aus deinem OpenRouter-Konto ein.
+Konten, die du vor dieser Version mit OpenRouter verbunden hast, bleiben auf der Festplatte, werden aber ausgeblendet, solange Infinitary OpenRouter auf diese Weise verwaltet.
+
+Claude und Grok bieten auch Jcode an: Ein Klick auf eines von beiden fragt, wie du verbinden willst, mit **Mit Jcode anmelden** und **Mit einem API-Schlüssel über Jcode verbinden** neben der Anmeldung oben.
+Ein Jcode-Konto behält seine Anmeldung in einem eigenen Ordner, und Infinitary übernimmt nie eine Anmeldung, die ein anderes Programm hält.
+Deine früheren Claude- und Grok-Konten bleiben, wie sie sind, und die Jcode-Auswahl gibt es nur auf diesem Computer.
+Ein Claude- oder Grok-Konto, das mit Jcode angemeldet ist, listet die Modelle, die Jcode ihm anbietet. Infinitary liest die Nutzungsfenster eines Claude-Kontos und das Guthaben und Schlüssellimit eines OpenRouter-Schlüssels ebenfalls über Jcode; ein Grok-Konto erscheint als nicht gemessen, weil Jcode dafür keine Fenster meldet.
 
 Du kannst mehr als ein Konto desselben Anbieters hinzufügen.
 Die Schaltfläche heißt dann zum Beispiel **Weiteres Codex-Konto hinzufügen**.

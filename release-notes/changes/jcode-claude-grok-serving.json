@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "jcode-claude-grok-serving",
+      "kind": "feature",
+      "area": "subscriptions",
+      "title": "Use Claude and Grok accounts signed in with Jcode",
+      "body": "A Claude or Grok account you connected with Jcode now lists the models Jcode offers it and can run the first mate and crewmates. Its usage windows are read through Jcode for Claude, and an OpenRouter account's Credits and Key limit are read there too, beside the spending budget it already had. A Grok account shows as not measured when Jcode reports no usage windows for it.",
+      "noPicture": "The rows appear only after a real Claude, Grok or OpenRouter sign-in through Jcode, which no picture could use.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

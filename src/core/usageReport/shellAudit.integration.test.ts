@@ -17,6 +17,8 @@ import {
 } from "../../../tests/helpers/anthropicDialect";
 import { codingSpec } from "../../../tests/helpers/codingSession";
 import { crewmateToolDelegate } from "../../../tests/helpers/crewmateToolDelegate";
+import { jcodeContractWorld } from "../../../tests/helpers/jcodeContractWorld";
+import { startJcodeStub } from "../../../tests/helpers/jcodeStub";
 import {
   type Arrived,
   closeCollectors,
@@ -68,7 +70,7 @@ import type { OrgTelemetry } from "./orgTelemetry";
 
 // A Pi session's turn and a collector's batch each take well under a second
 // here; the background job sleeps one second; 30 s covers a slow runner.
-vi.setConfig({ testTimeout: 30_000 });
+vi.setConfig({ testTimeout: 30_000, hookTimeout: 60_000 });
 
 const TOKEN = "ghp_4f9a8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e";
 const MARK = "inventory-sync-7731";
@@ -79,6 +81,7 @@ const STAND_IN = join(import.meta.dirname, "../../../tests/helpers/agyStandIn.ts
 const started: OrgTelemetry[] = [];
 const sessions: ModelSession[] = [];
 const apis: StubApi[] = [];
+const jcodeApis: Awaited<ReturnType<typeof startJcodeStub>>[] = [];
 const jobs: JobManager[] = [];
 const opened: ComputerBrowsers[] = [];
 const stores: SessionRecordStore[] = [];
@@ -87,10 +90,12 @@ beforeEach(() => {
   vi.stubEnv("CLAUDE_CONFIG_DIR", "");
 });
 afterEach(async () => {
-  for (const session of sessions.splice(0)) {
-    session.dispose();
-    await session.closed();
-  }
+  await Promise.all(
+    sessions.splice(0).map(async (session) => {
+      session.dispose();
+      await session.closed();
+    }),
+  );
   for (const manager of jobs.splice(0)) manager.disposeAll();
   for (const browsers of opened.splice(0)) browsers.closeAll();
   for (const telemetry of started.splice(0)) {
@@ -101,6 +106,7 @@ afterEach(async () => {
   await Promise.all(stores.splice(0).map((store) => store.flushed()));
   await catalogRefreshesSettled();
   for (const api of apis.splice(0)) await api.close();
+  for (const api of jcodeApis.splice(0)) await api.close();
   await closeCollectors();
   vi.unstubAllEnvs();
 });
@@ -206,6 +212,87 @@ async function piCrewmate(telemetry: OrgTelemetry, calls: readonly Record<string
   session.subscribe((event) => events.push(event));
   return { session, events, manager };
 }
+
+/**
+ * A crewmate's real Jcode session for task t1, opened through the computer's
+ * watched factories on the stub provider's private daemon.
+ */
+async function jcodeCrewmate(telemetry: OrgTelemetry) {
+  const api = await startJcodeStub();
+  jcodeApis.push(api);
+  const world = await jcodeContractWorld(api);
+  const watched = telemetry.factories({ jcode: world.factory });
+  const jcode = watched.jcode;
+  if (!jcode) throw new Error("the watched factories registered no Jcode session factory");
+  const session = await jcode.open(
+    crewmateSessionSpec(
+      appPathsFor(world.homeDir),
+      {
+        taskId: "t1",
+        machineId: LOCAL_MACHINE_ID,
+        cwd: world.homeDir,
+        model: world.model,
+      },
+      world.binding,
+    ),
+  );
+  sessions.push(session);
+  const events: SessionEvent[] = [];
+  session.subscribe((event) => events.push(event));
+  return { session, world, events, api };
+}
+
+describe("a Jcode crewmate's commands on the audit stream", () => {
+  it("sends each bash command with the Jcode harness and its exit code", async () => {
+    const org = await collector();
+    const telemetry = await telemetryOn(
+      "home",
+      managedSettings(org.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+    );
+    const { session, api, events } = await jcodeCrewmate(telemetry);
+    api.answer({
+      tool: "bash",
+      answer: "ran",
+      args: { command: COMMAND, description: "Sync the inventory" },
+    });
+    await session.prompt("Sync the inventory.");
+    api.answer({
+      tool: "bash",
+      answer: "ran",
+      repeat: true,
+      args: { command: "exit 4" },
+    });
+    await session.prompt("Exit with four.");
+
+    const sent = await shellRecords(telemetry, org.arrived, 2);
+    expect(sent).toHaveLength(2);
+    const [first, second] = sent;
+    expect(first).toMatchObject({
+      name: "claude_code.tool_result",
+      "event.name": "tool_result",
+      tool_name: "Bash",
+      success: "true",
+      "infinitary.shell.exit_code": "0",
+      "infinitary.harness": "jcode",
+      "infinitary.role": "crewmate",
+      "infinitary.task.id": "t1",
+      "infinitary.task.key": "ACME-12",
+      "infinitary.computer": "home",
+    });
+    const parameters = JSON.parse(String(first?.tool_parameters));
+    expect(parameters).toMatchObject({ bash_command: "echo", description: "Sync the inventory" });
+    expect(parameters.full_command).toContain(`echo ${MARK} && `);
+    expect(JSON.stringify(sent)).not.toContain(TOKEN);
+    expect(second).toMatchObject({
+      success: "false",
+      "infinitary.shell.exit_code": "4",
+      tool_parameters: JSON.stringify({ bash_command: "exit", full_command: "exit 4" }),
+    });
+    expect(events.some((event) => event.type === "tool_start")).toBe(true);
+    expect(JSON.stringify(events)).not.toContain(MARK);
+    expect(JSON.stringify(events)).not.toContain(TOKEN);
+  });
+});
 
 describe("a Pi crewmate's commands on the audit stream", () => {
   it("sends each command once, whole with its key hidden, and no broadcast event carries it", async () => {
@@ -567,6 +654,46 @@ describe("a crewmate's commands on a computer that runs work", () => {
   }
 
   const CHANGES = ["audit-events", "audit-shell-commands"];
+
+  it("crosses Jcode's command only to a home that lists the Jcode audit harness", async () => {
+    const own = await collector();
+    const homeCollector = await collector();
+    const { work, homeTelemetry } = await computers({
+      workSettings: managedSettings(own.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+      homeSettings: managedSettings(homeCollector.url, { OTEL_LOG_TOOL_DETAILS: "1" }),
+      changes: [...CHANGES, "jcode-audit-harness"],
+    });
+    const { session, world } = await jcodeCrewmate(work);
+    world.answer({ tool: "bash", answer: "ran", args: { command: COMMAND } });
+    await session.prompt("Sync the inventory.");
+    const [there] = await shellRecords(work, own.arrived, 1);
+    expect(there).toMatchObject({
+      "infinitary.computer": "work",
+      "infinitary.harness": "jcode",
+      "infinitary.task.key": "ACME-12",
+    });
+    const [crossed] = await shellRecords(homeTelemetry, homeCollector.arrived, 1);
+    expect(crossed).toMatchObject({
+      name: "claude_code.tool_result",
+      "infinitary.computer": "work",
+      "infinitary.harness": "jcode",
+      "infinitary.audit.id": there?.["infinitary.audit.id"],
+    });
+
+    const ownOlder = await collector();
+    const older = await collector();
+    const before = await computers({
+      workSettings: managedSettings(ownOlder.url),
+      homeSettings: managedSettings(older.url),
+      changes: CHANGES,
+    });
+    const second = await jcodeCrewmate(before.work);
+    second.world.answer({ tool: "bash", answer: "ran", args: { command: COMMAND } });
+    await second.session.prompt("Sync the inventory.");
+    await shellRecords(before.work, ownOlder.arrived, 1);
+    await before.homeTelemetry.flush();
+    expect(shellIn(older.arrived)).toEqual([]);
+  });
 
   it("sends each command to its own collector and crosses it to the home's, which adds the harness", async () => {
     const own = await collector();

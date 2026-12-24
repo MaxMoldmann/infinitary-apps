@@ -203,7 +203,8 @@ describe(".github/actions/electron-download", () => {
     for (const step of [record, cache, git]) {
       for (const environment of ["github-hosted", "self-hosted"]) {
         const runner = { environment, os: "macOS" };
-        const runs = step.if === undefined || workflowValue(step.if, { runner });
+        const steps = { electron: { outputs: {} } };
+        const runs = step.if === undefined || workflowValue(step.if, { runner, steps });
         expect(runs, `${step.id ?? "actions/cache"} on ${environment}`).toBe(true);
       }
     }

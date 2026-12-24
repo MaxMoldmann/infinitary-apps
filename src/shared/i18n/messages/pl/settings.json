@@ -1464,6 +1464,7 @@
   "settingsIntegrationsTitle": "Integracje",
   "settingsIntegrationsUnreachable": "poza zasięgiem",
   "settingsIntegrationsUseOnUnread": "Nie udało się odczytać. Wybierz ponownie",
+  "settingsJcodeNoWindows": "Jcode nie zgłosiło okien użycia dla tego konta, więc Infinitary go nie mierzy.",
   "settingsKeepHomeBoth": "Komputery {home} i {other} zgłaszają, że działa na nich twój pierwszy oficer z tym samym numerem.",
   "settingsKeepHomeFailed": "Twojemu pierwszemu oficerowi nie udało się zostawić jednego z nich. Spróbuj ponownie.",
   "settingsKeepHomeHere": "Zostaw ten",

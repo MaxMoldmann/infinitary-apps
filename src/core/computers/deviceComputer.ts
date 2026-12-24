@@ -1,5 +1,6 @@
 import { standingCutOff } from "@shared/accounts";
 import type { ComputerReach } from "@shared/devices";
+import * as m from "@shared/i18n/messages.generated";
 import type { ComputerSignIns } from "@shared/signIns";
 import { listsChange } from "../connection/contractChanges";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
@@ -78,15 +79,17 @@ export function deviceComputer(options: DeviceComputerOptions, deviceId: string)
         await setThere(signIns, deviceId, change);
       },
       checkReader: (command) => signIns.checkAllowanceReader(deviceId, command),
-      add: (providerId, type, addOptions) =>
-        signIns.start(
+      add: async (providerId, type, addOptions) => {
+        if (addOptions.backend) throw new Error(m.accountsJcodeElsewhere());
+        return signIns.start(
           deviceId,
           providerId,
           type,
           undefined,
           addOptions.enterpriseHost,
           addOptions.connectedAtHome,
-        ),
+        );
+      },
       signIn: (accountId, signInOptions) =>
         signIns.signInAccount(deviceId, accountId, signInOptions.another),
       answer: (promptId, value, _bridge, signInId) => {

@@ -1,4 +1,6 @@
+import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
+import { OPENROUTER_PROVIDER_ID } from "@shared/budgetProviders";
 import { settingFrom } from "@shared/envSettings";
 import { checksModelsFree, type ModelCheck, type ModelCheckList } from "@shared/modelCheck";
 import { backendForProvider, CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID } from "@shared/providers";
@@ -7,11 +9,13 @@ import {
   antigravityAvailableModels,
 } from "../antigravity/antigravityModels";
 import { claudeAvailableModels } from "../claude/claudeModels";
+import { type JcodeAccountBackend, jcodeCatalogReader } from "../jcode/jcodeAccountBackend";
 import type { AppPaths } from "../paths";
 import { AccountVault, type AccountVaultOptions } from "../pi/accountVault";
 import { PI_CATALOG_WINDOW_MS } from "../pi/modelRuntime";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import type { QuotaHttp } from "../quota/http";
+import type { ProviderOutcome } from "../quota/outcome";
 import { claudeListReader } from "./clientLists";
 import {
   CODEX_CHATGPT_UNSUPPORTED,
@@ -22,6 +26,7 @@ import {
 } from "./piAccountLists";
 import {
   type CatalogAccount,
+  type CatalogReader,
   type CatalogReadSettled,
   type ServedModel,
   ServedModels,
@@ -36,6 +41,21 @@ import {
  * the account's own list behind the safety rail, judged where the models
  * the captain kept are (`rail`). When each list is read stays the caller's.
  */
+/**
+ * A provider's list is read by the harness its account lives in: an account in
+ * a Jcode home is read through Jcode, never through another client's login.
+ */
+function byBackend(
+  vault: AccountVault,
+  own: CatalogReader,
+  jcode: CatalogReader | undefined,
+): CatalogReader {
+  return async (account) =>
+    vault.backendIdOf(account.accountId) === "jcode"
+      ? (jcode?.(account) ?? { status: "skipped" })
+      : own(account);
+}
+
 export type AccountStoreOptions = Omit<
   AccountVaultOptions,
   "modelsForAccount" | "piModelFilter"
@@ -127,6 +147,12 @@ export type AccountStore = {
    */
   readAccount: (accountId: string) => Promise<void>;
   /**
+   * An account in a Jcode home reads its allowance through its own Jcode
+   * (`docs/quota.md`, "Read through Jcode"); absent where no Jcode backend
+   * is admitted, and `undefined` for an account that does not live in one.
+   */
+  jcodeUsage?: (accountId: string, now: number) => Promise<ProviderOutcome> | undefined;
+  /**
    * One account's read on the person's Check for new models, answering how
    * it ended (docs/model-lists.md, "Checking one account now"): the read
    * `readAccount` starts, except that a Pi account's catalog is asked of
@@ -169,22 +195,36 @@ export function createAccountStore(
   let served: ServedModels | undefined;
   // Held here too, so one account's catalog can be asked for alone.
   const pi = vaultOptions.pi ?? new PiAccountBackend();
+  const jcode = vaultOptions.backends?.find(
+    (backend): backend is JcodeAccountBackend => backend.id === "jcode",
+  );
   const vault = AccountVault.create(paths, {
     ...vaultOptions,
     pi,
     modelsForAccount: ({ accountId, providerId }) => {
       const read = served?.read(accountId);
-      const models: { provider: string; id: string; name?: string }[] = read
-        ? read.models.map((model) => ({
-            provider: providerId,
-            id: model.id,
-            ...(model.name ? { name: model.name } : {}),
-          }))
-        : providerId === CLAUDE_PROVIDER_ID
-          ? claudeAvailableModels()
-          : providerId === ANTIGRAVITY_PROVIDER_ID
-            ? antigravityAvailableModels()
-            : [];
+      // A Jcode Claude or Grok account's models are the serving part's to
+      // give; the shipped Claude or Pi list is another client's, never its.
+      if (providerId !== OPENROUTER_PROVIDER_ID && vault.backendIdOf(accountId) === "jcode")
+        return [];
+      const models: { provider: string; id: string; name?: string }[] =
+        read && (read.models.length > 0 || providerId !== OPENROUTER_PROVIDER_ID)
+          ? read.models.map((model) => ({
+              provider: providerId,
+              id: model.id,
+              ...(model.name ? { name: model.name } : {}),
+            }))
+          : providerId === CLAUDE_PROVIDER_ID
+            ? claudeAvailableModels()
+            : providerId === ANTIGRAVITY_PROVIDER_ID
+              ? antigravityAvailableModels()
+              : providerId === OPENROUTER_PROVIDER_ID
+                ? getBuiltinModels(OPENROUTER_PROVIDER_ID).map(({ id, name }) => ({
+                    provider: OPENROUTER_PROVIDER_ID,
+                    id,
+                    name,
+                  }))
+                : [];
       if (providerId !== ANTIGRAVITY_PROVIDER_ID || !antigravityOffers) return models;
       // Each model's own thinking menu, as the program last named it on this sign-in.
       return models.map((model) => ({
@@ -210,15 +250,25 @@ export function createAccountStore(
     return value ? { url: value } : {};
   };
   const resolveAuth = (id: string) => vault.resolveForQuota(id);
+  const homeOfJcode = (accountId: string): string | undefined => {
+    if (vault.backendIdOf(accountId) !== "jcode") return undefined;
+    const binding = vault.binding(accountId);
+    return binding.via === "jcode-home" ? binding.home : undefined;
+  };
+  const jcodeReader = jcode ? jcodeCatalogReader(jcode, homeOfJcode) : undefined;
   served = new ServedModels({
     readers: {
-      [CLAUDE_PROVIDER_ID]: claudeListReader({
-        configDir: ({ accountId }) => {
-          const binding = vault.binding(accountId);
-          return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
-        },
-        ...claudeList,
-      }),
+      [CLAUDE_PROVIDER_ID]: byBackend(
+        vault,
+        claudeListReader({
+          configDir: ({ accountId }) => {
+            const binding = vault.binding(accountId);
+            return binding.via === "own-folder" ? binding.configDir : claudeConfigDir();
+          },
+          ...claudeList,
+        }),
+        jcodeReader,
+      ),
       ...(antigravityOffers ? { [ANTIGRAVITY_PROVIDER_ID]: antigravityOffers.reader() } : {}),
       [CODEX_PROVIDER_ID]: codexListReader({
         resolveAuth,
@@ -226,7 +276,12 @@ export function createAccountStore(
         offline,
         ...devEndpoint("CODEX_MODELS_URL"),
       }),
-      xai: grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+      xai: byBackend(
+        vault,
+        grokListReader({ resolveAuth, http, offline, ...devEndpoint("GROK_MODELS_URL") }),
+        jcodeReader,
+      ),
+      ...(jcodeReader ? { openrouter: jcodeReader } : {}),
     },
     accounts: () =>
       vault
@@ -240,7 +295,7 @@ export function createAccountStore(
       ? {}
       : {
           accept: (account: CatalogAccount, models: readonly ServedModel[]) =>
-            backendForProvider(account.providerId) !== "pi"
+            vault.backendIdOf(account.accountId) !== "pi"
               ? { ok: true as const }
               : railVerdict({
                   answer: models,
@@ -262,22 +317,36 @@ export function createAccountStore(
   // tries are the served reads' own (`ServedModels.lastTried`).
   const piTried = new Map<string, number>();
   const isPi = (providerId: string) => backendForProvider(providerId) === "pi";
+  const isPiAccount = (accountId: string) => vault.backendIdOf(accountId) === "pi";
   const refreshCatalogs = async (): Promise<void> => {
     const enabled = vault.list().filter((account) => account.enabled);
-    for (const account of enabled) if (isPi(account.providerId)) piTried.set(account.id, now());
+    for (const account of enabled) if (isPiAccount(account.id)) piTried.set(account.id, now());
     const clients = enabled
-      .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
+      .filter(
+        (account) =>
+          account.providerId === CLAUDE_PROVIDER_ID && vault.backendIdOf(account.id) !== "jcode",
+      )
+      .map((account) => ownLists.refresh(account.id));
+    const jcodeLists = enabled
+      .filter(
+        (account) =>
+          vault.backendIdOf(account.id) === "jcode" && ownLists.reads(account.providerId),
+      )
       .map((account) => ownLists.refresh(account.id));
     await Promise.all([
       vault.refreshPiCatalogs().then(() =>
         Promise.all(
           vault
             .list()
-            .filter((account) => isPi(account.providerId) && ownLists.reads(account.providerId))
+            .filter(
+              (account) =>
+                isPiAccount(account.id) && account.enabled && ownLists.reads(account.providerId),
+            )
             .map((account) => ownLists.refresh(account.id)),
         ),
       ),
       ...clients,
+      ...jcodeLists,
     ]);
   };
   // Settles as the account's own list did; a Pi account with no list of its
@@ -292,7 +361,7 @@ export function createAccountStore(
   ): Promise<CatalogReadSettled | undefined> => {
     const account = vault.list().find((entry) => entry.id === accountId && entry.enabled);
     if (!account) return undefined;
-    if (!isPi(account.providerId)) return ownLists.refresh(accountId);
+    if (!isPiAccount(accountId)) return ownLists.refresh(accountId);
     piTried.set(accountId, now());
     const landed = await pi.refreshCatalog(
       { accountId, providerId: account.providerId },
@@ -337,7 +406,7 @@ export function createAccountStore(
     const settled = await readAccount(accountId, true).catch(() => "failed" as const);
     if (settled === "deferred") return { outcome: "busy" };
     if (settled !== "failed") {
-      if (isPi(account.providerId))
+      if (isPiAccount(account.id))
         return { outcome: "checked", list: await checkedList(accountId, account.providerId) };
       const clientVersion =
         account.providerId === CLAUDE_PROVIDER_ID
@@ -391,5 +460,14 @@ export function createAccountStore(
     readAccount: (accountId) => readAccount(accountId).then(() => undefined),
     checkAccount,
     readStale,
+    ...(jcode
+      ? {
+          jcodeUsage: (accountId: string, now: number) => {
+            const home = homeOfJcode(accountId);
+            const providerId = vault.get(accountId)?.providerId;
+            return home && providerId ? jcode.usageOf(home, providerId, now) : undefined;
+          },
+        }
+      : {}),
   };
 }

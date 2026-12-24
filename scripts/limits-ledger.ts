@@ -1487,4 +1487,22 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "messages past it wait on the crew job's port for the next look, five seconds later",
     ),
   },
+  "src/core/jcode/jcodeBashTool.ts": {
+    OUTPUT_CAP: physical(
+      "tail kept and a note says earlier output was truncated; the command writes its full output to a file when it needs more",
+    ),
+  },
+  // Jcode's runtime sockets live under its home, and Unix-domain socket paths
+  // are capped by the operating system, so a long account home runs through a
+  // short per-user temporary symlink to that same home.
+  "src/core/jcode/jcodeLogin.ts": {
+    MAX_OUTPUT: physical(
+      "a login child's output is read for an address and a code; the newest tail is kept, so the text a person must act on is never dropped",
+    ),
+  },
+  "src/core/jcode/jcodeInstance.ts": {
+    UNIX_SOCKET_PATH_MAX: physical(
+      "the daemon starts under a short per-user temporary symlink to the same 0700 home; state stays in the real home",
+    ),
+  },
 };

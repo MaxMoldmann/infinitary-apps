@@ -347,11 +347,12 @@ export class TaskEventStore {
   /**
    * The report sorter reads only the report it just kept and its predecessor. Posture
    * reads it for every live task on each crew event, so it reuses one compiled read (INF-683).
+   * The first mate's seat report rows share the kind and stay out of crewmate turn reports.
    */
   lastReports(taskId: string): TaskEvent[] {
     const rows = prepared(
       this.db,
-      "SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 2",
+      "SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate' ORDER BY at DESC, id DESC LIMIT 2",
     ).all(taskId) as Row[];
     return rows.reverse().map(fromRow);
   }
@@ -368,7 +369,8 @@ export class TaskEventStore {
         this.db,
         // i18n-exempt: a SQL statement, read by the database and never by a person
         `SELECT at, CASE WHEN json_valid(data_json) THEN data_json -> '$.workWait' END AS workWait
-       FROM task_events WHERE task_id = ? AND kind = 'report' ORDER BY at DESC, id DESC LIMIT 1`,
+       FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate'
+       ORDER BY at DESC, id DESC LIMIT 1`,
       ).get(taskId),
     ) as { at: number; workWait: string | null } | undefined;
   }
@@ -688,6 +690,19 @@ export class TaskEventStore {
     return row ? fromRow(row) : undefined;
   }
 
+  /** Like latestWithObject for a report, skipping the first mate's seat report rows. */
+  latestReportWithObject(taskId: string, key: string): TaskEvent | undefined {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: a SQL statement, read by the database and never by a person
+        `SELECT * FROM task_events WHERE task_id = ? AND kind = 'report' AND actor <> 'firstmate'
+         AND CASE WHEN json_valid(data_json) THEN json_type(data_json, '$.' || ?) END = 'object'
+         ORDER BY at DESC, id DESC LIMIT 1`,
+      )
+      .get(taskId, key) as Row | undefined;
+    return row ? fromRow(row) : undefined;
+  }
+
   /**
    * Whether one of the task's notes holds `value` under `key` in its data.
    * It seeks the task's notes by kind and tests their data in SQLite, so
@@ -950,7 +965,10 @@ export class TaskEventStore {
     return row?.at ?? undefined;
   }
 
-  /** The first event of either kind on the task at or after a moment. */
+  /**
+   * The first event of either kind on the task at or after a moment; a first
+   * mate's seat report row is not a crewmate turn end.
+   */
   firstAtSince(
     taskId: string,
     kinds: readonly [TaskEventKind, TaskEventKind],
@@ -959,12 +977,13 @@ export class TaskEventStore {
     const row = prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      "SELECT MIN(at) AS at FROM task_events WHERE task_id = ? AND kind IN (?, ?) AND at >= ?",
+      "SELECT MIN(at) AS at FROM task_events WHERE task_id = ? AND kind IN (?, ?) AND at >= ? AND NOT (kind = 'report' AND actor = 'firstmate')",
     ).get(taskId, ...kinds, since) as { at: number | null } | undefined;
     return row?.at ?? undefined;
   }
 
   /** `latestAt` of each of these tasks in one read; a task with none is absent. */
+  /** A report is a crewmate's unless the first mate wrote it, so its seat reports stay out, as `lastReports` leaves them out. */
   latestAtEach(taskIds: readonly string[], kind: TaskEventKind): Map<string, number> {
     const byTask = new Map<string, number>();
     if (taskIds.length === 0) return byTask;
@@ -975,6 +994,7 @@ export class TaskEventStore {
       // i18n-exempt: a SQL statement, read by the database and never by a person
       `SELECT task_id, MAX(at) AS at FROM task_events
        WHERE task_id IN (SELECT value FROM json_each(?)) AND kind = ${literal}
+         AND NOT (kind = 'report' AND actor = 'firstmate')
        GROUP BY task_id`,
     ).all(JSON.stringify(taskIds)) as { task_id: string; at: number | null }[];
     for (const row of rows) if (row.at !== null) byTask.set(row.task_id, row.at);
