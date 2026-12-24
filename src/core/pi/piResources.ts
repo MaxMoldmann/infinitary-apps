@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { ApprovalMode } from "@shared/approvalMode";
+import { DEFAULT_BRANCH_PUSH_GATE } from "@shared/captainAllowances";
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
 import { HERE, HOME } from "@shared/deviceNames";
 import { FILES_COMMAND } from "@shared/files";
@@ -388,6 +389,12 @@ function applicableCore(full: string, procedure?: CrewmateProcedureFacts): strin
 export const ASK_COVERS_STEPS =
   "The captain's own words naming an effect, never a goal standing in for them, are their yes to every step that effect needs, including steps the project's own instructions say to ask them before: ask again only for what goes beyond it, and for keychain or signing access, payments, writes outside the project and browser handoffs, which keep their consent rules.";
 
+/** The one way past "never push to a default branch", which the refusal of such a push names too. */
+// i18n-exempt: served to a model
+export function crewmateDefaultPushLine(): string {
+  return `One exception to the rule above covers a push to a default branch, never a merge or a working branch: when the captain asks for a direct push, put up a decision card with ${appTool("emit_card")} allows {action, covers, gate: "${DEFAULT_BRANCH_PUSH_GATE}"}, naming the action whose click is their yes; after they click it, this task alone may push the default branch, and without that click the push is refused.`;
+}
+
 /**
  * How the crewmate prompt ends its sentence on the repository's instructions:
  * under `disableRepositorySkills` it says no project skill is listed. The
@@ -532,6 +539,7 @@ The user sees cards and their threads, never a chat of your own. Follow ${appToo
     CREWMATE_CARD_AUTHORING,
     cardReply(),
     CREWMATE_HANDOFF,
+    crewmateDefaultPushLine(),
     ...(backend ? [crewmateBackendNote(backend, commandTool)] : []),
     ...(approval && approval !== "full" ? [crewApprovalNote(approval)] : []),
     ...(evidenceDir ? [crewmateEvidenceNote(evidenceDir)] : []),

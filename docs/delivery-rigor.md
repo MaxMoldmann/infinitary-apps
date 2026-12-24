@@ -1263,6 +1263,7 @@ A yes carries to the same work, the captain's pick on INF-3170: the task itself,
 A yes given on a plan also reaches each part that plan's approval filed, the captain's pick on INF-15656's finding 2 ("Also the parts its approved plan files"): the part reads it labeled with the plan, whose approved plan filed it, and its crewmate still judges whether an ask falls inside the yes's words, so anything more asks (`allowedLineage`).
 Only the parts the approval recorded count (the plan's filed chain): a plan saved and deferred or abandoned, a build that only names the plan as its basis, and a yes given on one part, which never reaches the plan or its other parts, carry nothing.
 A follow-up a merge or a part files is new work and asks again.
+One yes carries nowhere: a push of the default branch (`allows.gate` `default-branch-push`, `docs/forge.md`, "Crew git through the app") stays with its own task, is served to no other, and the host words both the card's strip and what it covers.
 
 A close keeps the yeses, so the work that carries the task on still reads them.
 The first mate sees each yes in its task line (`allowed`, the card and what it covers) and in the task's by-key read, with the captain's words.

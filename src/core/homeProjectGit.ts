@@ -6,6 +6,7 @@ import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndp
 import type { ForgeSignIns } from "./forge/signIns";
 import type { HostAppInfo } from "./host";
 import type { AppPaths } from "./paths";
+import { defaultBranchPushAllowed } from "./tasks/alreadyAllowed";
 import type { TaskService } from "./tasks/taskService";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 
@@ -65,6 +66,7 @@ export function attachHomeProjectGit(
             ? [repo.workingBranch]
             : [],
         ),
+    allowDefaultBranch: (taskId) => defaultBranchPushAllowed(tasks.get(taskId)),
     // A task's project, its fork included, else the project at this
     // repository: its requests use that project's account alone.
     accountFor: (owner, forgeHost, repository) => {

@@ -400,7 +400,10 @@ No crewmate holds a code host's sign-in: every child the app starts, a crewmate'
   4. Git LFS batch replies: a link on the host itself comes back as an endpoint link, its headers kept by the endpoint and replaced by the shell's own key, since GitLab's batch reply carries a project LFS token there, or the request's own Authorization header (`lfs.ts`).
      A reply whose headers or LFS reply would carry the sign-in is refused, and no log line or error names it.
 - **The push rule** (`refRule.ts`): a crewmate's push may create, update, force or delete only branches its task owns - its recorded branch, a branch it opened a change from through the app, or one it created through the endpoint in that repository - and may create a branch that does not exist yet.
-  It never moves the default branch (read from the host before the push), a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
+  One task may also move the default branch after the captain's own click: its crewmate's card declares `allows.gate` `default-branch-push` (`DEFAULT_BRANCH_PUSH_GATE`), the host draws what the click turns on, and the yes holds while that task is open, force pushes and deletion included as far as the host's own branch rules allow.
+  A retry, a reviewer and any other task stay refused, and the captain takes the yes back through the first mate.
+  A computer that runs work asks the home at each such push (`inf:work:default-branch`), and no answer refuses it.
+  It never moves a project's working branch, a tag, or a ref outside `refs/heads/`, and a key that only fetches pushes nothing, uploads no Git LFS object and makes or removes no Git LFS lock.
   A push moves nothing unless every ref it names may: git prints `! [remote rejected]` for each refused ref with the way that passes - the merge card for the default and working branches, a write the person approves for a tag, a new branch or the app's open change for someone else's - and "another ref in this push was refused" for the rest.
   Each endpoint keeps the branches each task created through it (`git-endpoint/created.json`).
   A move of a started task carries that list to the endpoint where the task lands, in its pack's manifest (`created`, `src/core/workspace/workMove.ts`),

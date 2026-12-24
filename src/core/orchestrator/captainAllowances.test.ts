@@ -35,12 +35,15 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { GitRouteHandle } from "../forge/gitEndpoint/openGitRoute";
+import { attachHomeProjectGit } from "../homeProjectGit";
 import { crewmateCardPicturesDir } from "../paths";
 import { ActionGate } from "../policy/actionGateService";
 import { gateAction } from "../policy/actionKinds";
 import { actionKey } from "../policy/actionOrder";
 import { alreadyAllowed } from "../tasks/alreadyAllowed";
 import { seedTask } from "../tasks/seedTask";
+import type { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 
 fakeCrewTimersEachTest();
@@ -730,6 +733,95 @@ describe("a yes for a call the action gate stopped", () => {
     const other = gateAction("claude", "Bash", { command: "npm test" }, undefined);
     await gateOf(h).decide(h.taskId, "local", other);
     expect(await refusal(actionKey(call))).toContain("has not stopped that call on this task");
+  });
+});
+
+// The captain's words: "it needs to be easy to tell a crew mate to allow it",
+// and their pick on the plan card: one click, for that one task.
+describe("a yes to push the default branch", () => {
+  const CREW_WORDS = "A small tidy-up of the repository";
+
+  async function askedPush(crewmates: FakeCrewmate[] = []) {
+    const h = await startedTask(crewmates);
+    let allows: ((taskId: string) => boolean | Promise<boolean>) | undefined;
+    attachHomeProjectGit(
+      {
+        attach: (reads) => {
+          allows = (taskId) => reads.allowDefaultBranch?.(taskId, "github.com", "o/r") ?? false;
+        },
+      } as GitRouteHandle,
+      h.tasks,
+      {} as RepoRegistry,
+    );
+    await h.specs[0]?.onCard?.({
+      title: "Push this change straight to main?",
+      body: "<p>The change is ready on the task's branch.</p>",
+      actions: [
+        { id: "yes", label: "Allow", default: true },
+        { id: "no", label: "Not now" },
+      ],
+      allows: { action: "yes", covers: CREW_WORDS, gate: "default-branch-push" },
+    });
+    await endTurn(h.crewmate, h.taskId, "The push waits on your click.");
+    const card = h.supervisor.cards.snapshot().find((entry) => entry.taskId === h.taskId);
+    if (!card || !allows) throw new Error("the card did not go up");
+    return { ...h, card, allows };
+  }
+
+  it("draws what the click turns on in the app's words, never the crewmate's", async () => {
+    const h = await askedPush();
+    expect(h.card.body).toContain("push the default branch directly from this task alone");
+    expect(h.card.body).toContain("force pushes included");
+    expect(h.card.body).not.toContain(CREW_WORDS);
+  });
+
+  it("opens the push only on the captain's own click", async () => {
+    const h = await askedPush();
+    expect(await h.allows(h.taskId)).toBe(false);
+    h.supervisor.cardActions.act(h.card.id, "yes", "frame");
+    await tick();
+    expect(await h.allows(h.taskId)).toBe(false);
+
+    const declined = await askedPush();
+    declined.supervisor.cardActions.act(declined.card.id, "no", "chrome");
+    await tick();
+    expect(await declined.allows(declined.taskId)).toBe(false);
+
+    const clicked = await askedPush();
+    clicked.supervisor.cardActions.act(clicked.card.id, "yes", "chrome");
+    await tick();
+    expect(await clicked.allows(clicked.taskId)).toBe(true);
+  });
+
+  it("gives it to no retry of the work, which is not even told of it", async () => {
+    const retry = fakeCrewmate();
+    const h = await askedPush([retry]);
+    h.supervisor.cardActions.act(h.card.id, "yes", "chrome");
+    await tick();
+    h.crewmate.finishPrompt();
+    await tick();
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Fix the sign-in check again",
+      intent: intentOf("fix the sign-in check"),
+      shape: { escalate_from: h.key },
+    });
+    await vi.waitFor(() => expect(retry.promptCalls.length).toBeGreaterThan(0));
+    expect(await h.allows(taskId)).toBe(false);
+    expect(retry.promptCalls[0]).not.toContain(ALREADY_ALLOWED_HEADING);
+  });
+
+  it("ends when the captain takes it back or the task closes", async () => {
+    const taken = await askedPush();
+    taken.supervisor.cardActions.act(taken.card.id, "yes", "chrome");
+    await tick();
+    taken.supervisor.overrides.withdrawAllowance(taken.taskId, taken.card.id);
+    expect(await taken.allows(taken.taskId)).toBe(false);
+
+    const closed = await askedPush();
+    closed.supervisor.cardActions.act(closed.card.id, "yes", "chrome");
+    await tick();
+    closed.tasks.close(closed.taskId, { status: "dropped", reason: "cancelled", actor: "captain" });
+    expect(await closed.allows(closed.taskId)).toBe(false);
   });
 });
 

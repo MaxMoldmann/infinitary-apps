@@ -1,4 +1,5 @@
 import { GATE_CALL_MAX } from "@shared/actionGate";
+import { DEFAULT_BRANCH_PUSH_GATE } from "@shared/captainAllowances";
 import { cardSizeRefusal } from "@shared/cardSize";
 import { requestWriteEffectOf } from "@shared/cards";
 import { servedNumber } from "@shared/i18n/format";
@@ -11,7 +12,7 @@ import { CardRefusedError, type DeclaredCardInput, type EmittedAction } from "..
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { escapeCardText } from "./cardText";
-import { allowsStrip, gateStrip } from "./requestStrips";
+import { allowsStrip, defaultBranchPushStrip, gateStrip } from "./requestStrips";
 
 /**
  * A crewmate card's yeses the host keeps: a marked yes (`allows`) and a
@@ -48,14 +49,15 @@ export function allowsRefusal(input: DeclaredCardInput): void {
  * The stopped call a card's `allows.gate` names (docs/action-gate.md, "The
  * captain's yes"): the task's newest stop of that key the captain's yes can
  * lift. A key the gate never stopped on the task is refused, so a yes
- * covers only a call the card shows.
+ * covers only a call the card shows; `DEFAULT_BRANCH_PUSH_GATE` names no
+ * call and passes.
  */
 export function allowedStop(
   timeline: () => readonly Pick<TaskEvent, "data">[],
   gate: string | undefined,
 ): { tool: string; input: string } | undefined {
   const key = gate?.trim();
-  if (!key) return undefined;
+  if (!key || key === DEFAULT_BRANCH_PUSH_GATE) return undefined;
   const call = stoppedCall(timeline(), key);
   if (call === "too-long")
     throw new Error(
@@ -99,11 +101,14 @@ export function allowsStop(
 /** What the captain's yes keeps: the exact stopped call it lets run once, or what it covers. */
 export function yesStrip(
   actions: readonly { id: string; label?: string }[],
-  allows: { action: string; covers: string },
+  allows: { action: string; covers: string; gate?: string },
   stopped: { tool: string; input: string } | undefined,
 ): string {
   const label = actions.find((action) => action.id === allows.action)?.label ?? allows.action;
-  return stopped ? gateStrip(label, stopped) : allowsStrip(label, allows.covers);
+  if (stopped) return gateStrip(label, stopped);
+  return allows.gate?.trim() === DEFAULT_BRANCH_PUSH_GATE
+    ? defaultBranchPushStrip(label)
+    : allowsStrip(label, allows.covers);
 }
 
 /** The host's standing yes's action id, which no declared action may take. */

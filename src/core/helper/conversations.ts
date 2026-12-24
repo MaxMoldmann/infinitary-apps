@@ -42,6 +42,7 @@ import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
+import { homeAllowsDefaultBranch } from "./homeDefaultBranch";
 import type { OwnAccounts } from "./ownAccounts";
 import { PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
@@ -356,6 +357,8 @@ export async function startConversations(options: {
     },
     workingBranches: (forgeHost, repository) => copies.workingBranchesOf(forgeHost, repository),
     accountFor: (owner, forgeHost, repository) => copies.accountFor(owner, forgeHost, repository),
+    allowDefaultBranch: (task) =>
+      homeAllowsDefaultBranch(options.homeChanges?.(), options.ask, task),
   });
   copies.sweep();
   const tasks = options.tasks;
