@@ -311153,7 +311153,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة`;
       case "cs":
-        return `nepodařilo se ji aktualizovat – git odmítl rebase z jiného důvodu než kvůli konfliktu`;
+        return `nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu`;
       case "de":
         return `konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe`;
       case "es":
@@ -311881,7 +311881,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة`;
       case "cs":
-        return `složka úkolu je na jiné větvi – nejdřív ji přepněte zpět na větev úkolu`;
+        return `složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu`;
       case "de":
         return `der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe`;
       case "es":
@@ -311916,7 +311916,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا`;
       case "cs":
-        return `složka úkolu má úpravy, které ještě nejsou v commitu – nejdřív je commitněte nebo odložte`;
+        return `složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou`;
       case "de":
         return `der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite`;
       case "es":

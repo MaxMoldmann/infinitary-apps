@@ -9011,6 +9011,7 @@
 "settleProblemUnknown" = "něco se pokazilo – zkuste to znovu";
 "settleProjectAddressChanged" = "Adresa projektu se změnila. Zobrazte novou kartu sloučení.";
 "settleQueuedFor" = "ve frontě %1$@";
+"settleRebaseRefused" = "nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu";
 "settleReviewAuthorEarlierRest" = "Záznam Infinitary uživatele @%1$@ uvádí verzi %3$@, ne nabízenou verzi %2$@. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.";
 "settleReviewAuthorRecordRest" = "Záznam Infinitary uživatele @%1$@ u verze %5$@ uvádí: posouzení prošlo, ověření naživo %4$@, %2$@ z %3$@ naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.";
 "settleReviewBlocked" = "blokováno";
@@ -9030,6 +9031,8 @@
 "settleReviewUncovered" = "Neplatí pro nabízenou verzi %1$@.";
 "settleRunRest" = "Vyžádaný běh %3$@ na %2$@, který aplikace sleduje; načteno %1$@";
 "settleRunningFor" = "běží %1$@";
+"settleTaskWorktreeOtherBranch" = "složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu";
+"settleTaskWorktreeUncommitted" = "složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou";
 "settleVerdictBaselineBlocked" = "Rozbité i na hlavní větvi";
 "settleVerdictFailsOnMain" = "Selhává i na hlavní větvi";
 "settleVerdictMainLine" = "Nejnovější běh této kontroly na hlavní větvi také selhal, na %2$@, načteno %1$@, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.";

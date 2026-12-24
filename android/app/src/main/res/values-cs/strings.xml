@@ -10952,6 +10952,7 @@
     <string name="settleProblemUnknown">něco se pokazilo – zkuste to znovu</string>
     <string name="settleProjectAddressChanged">Adresa projektu se změnila. Zobrazte novou kartu sloučení.</string>
     <string name="settleQueuedFor">ve frontě %1$s</string>
+    <string name="settleRebaseRefused">nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu</string>
     <string name="settleReviewAuthorEarlierRest">Záznam Infinitary uživatele @%1$s uvádí verzi %3$s, ne nabízenou verzi %2$s. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.</string>
     <string name="settleReviewAuthorRecordRest">Záznam Infinitary uživatele @%1$s u verze %5$s uvádí: posouzení prošlo, ověření naživo %4$s, %2$s z %3$s naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.</string>
     <string name="settleReviewBlocked">blokováno</string>
@@ -10971,6 +10972,8 @@
     <string name="settleReviewUncovered">Neplatí pro nabízenou verzi %1$s.</string>
     <string name="settleRunRest">Vyžádaný běh %3$s na %2$s, který aplikace sleduje; načteno %1$s</string>
     <string name="settleRunningFor">běží %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu</string>
+    <string name="settleTaskWorktreeUncommitted">složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou</string>
     <string name="settleVerdictBaselineBlocked">Rozbité i na hlavní větvi</string>
     <string name="settleVerdictFailsOnMain">Selhává i na hlavní větvi</string>
     <string name="settleVerdictMainLine">Nejnovější běh této kontroly na hlavní větvi také selhal, na %2$s, načteno %1$s, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.</string>
