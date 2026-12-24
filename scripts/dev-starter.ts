@@ -27,6 +27,7 @@ import {
   writeStarterSession,
 } from "../src/core/update/devStarter.ts";
 import { type LocalPatchState, queueDigest, queueSummary, readQueueState } from "../src/core/update/localPatches.ts";
+import { DEV_SERVER_PORT } from "./dev-port.ts";
 import { type QueueDeps, restoreQueueState, runShell, snapshotQueueState, updateQueue } from "./local-patches.ts";
 
 /** What changes which packages `pnpm install` puts in place. */
@@ -52,6 +53,8 @@ export type DevStarterDeps = {
    * without naming the starter's folder, so it has no update mode.
    */
   start: (updates: boolean, root?: string) => Promise<number>;
+  /** True while another program listens on the renderer dev server's port. */
+  portBusy: () => Promise<boolean>;
   /** A line for the person at the terminal. */
   say: (line: string) => void;
   /** True once the person stopped the starter, so nothing starts again. */
@@ -292,6 +295,14 @@ export async function runDevStarter(deps: DevStarterDeps): Promise<number> {
     for (let first = true; ; first = false) {
       // A stop during an update starts nothing again.
       if (!first && deps.stopping()) return code;
+      // A session already running holds the port; starting a second would end
+      // inside Vite's own port error, so the person hears which one this is.
+      if (await deps.portBusy()) {
+        deps.say(
+          `Port ${DEV_SERVER_PORT} is already in use, so another pnpm dev is probably running. Stop that one, then run pnpm dev again.`,
+        );
+        return 1;
+      }
       let commit: string;
       try {
         commit = (await deps.git(["rev-parse", "HEAD"])).trim();

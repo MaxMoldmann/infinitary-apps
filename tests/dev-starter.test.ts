@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it, vi } from "vitest";
+import { DEV_SERVER_PORT } from "../scripts/dev-port.ts";
 import { type DevStarterDeps, runDevStarter } from "../scripts/dev-starter.ts";
 import { continueQueue, execGit, saveQueue } from "../scripts/local-patches.ts";
 import {
@@ -66,7 +67,7 @@ type App = (session: string, seen: StarterSession) => number | Promise<number>;
 async function starter(
   copy: string,
   apps: App[],
-  steps: { install?: number[]; prepare?: number[]; stopAt?: "install" } = {},
+  steps: { install?: number[]; prepare?: number[]; stopAt?: "install"; portBusy?: boolean } = {},
 ) {
   const session = scratchDir("infinitary-dev-session-");
   const seen: StarterSession[] = [];
@@ -121,6 +122,7 @@ async function starter(
       if (!app) throw new Error("the starter started the app more often than the test expects");
       return await app(session, read);
     },
+    portBusy: async () => steps.portBusy ?? false,
     say: (line) => said.push(line),
     stopping: () => stopping,
   };
@@ -365,6 +367,17 @@ describe("pnpm dev's starter", () => {
     expect(ended.seen[2]?.last).toMatchObject({ outcome: "went-back", step: "build" });
     expect(ended.head).toBe(own);
     expect(readQueueState(copy)?.good).toEqual(before);
+  });
+
+  it("stops before starting the app when the dev server's port is already held, naming another session", async () => {
+    const { copy } = copyBehind(false);
+    const ended = await starter(copy, [closes], { portBusy: true });
+    expect(ended).toMatchObject({ code: 1, ran: [], seen: [] });
+    expect(ended.said).toEqual([
+      expect.stringContaining(
+        `Port ${DEV_SERVER_PORT} is already in use, so another pnpm dev is probably running. Stop that one, then run pnpm dev again.`,
+      ),
+    ]);
   });
 
   it("starts an app that crashes after it started again on the new commit, without going back", async () => {
