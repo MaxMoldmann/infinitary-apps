@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dev-port-in-use-message",
+      "reason": "A second pnpm dev on a copy now stops before it starts the app and names another session on the dev port, instead of failing inside Vite's port-in-use error; how the project itself is developed, and nothing a person using the app sees changes."
+    }
+  ]
+}

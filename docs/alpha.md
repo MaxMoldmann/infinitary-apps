@@ -232,6 +232,7 @@ A copy run by `pnpm dev` updates from where the project lives instead of from a 
 The starter makes a private folder for each run and names it to the app in `INFINITARY_DEV_STARTER` (`src/core/update/devStarter.ts`); the app's children never inherit it (`hostEnv`).
 Before each start it writes the session there: the copy's commit, whether a tracked file differs from it, the lockfile's digest, the local patch queue's digest and count where the copy carries one, and how its last update ended.
 The app marks the folder once its main process runs, and an app the starter started keeps running when its last window closes, as the installed app does.
+Before each start the starter checks the renderer's dev server port (`scripts/dev-port.ts`): a port another program holds ends it with a line naming another `pnpm dev`, and nothing starts.
 
 Daily `pnpm dev` runs from a clone of the person's own, never from the project's folder the app manages: after each merge the app fast-forwards that folder (`docs/task-record.md`), which would move the code under the running app, and the app would then read itself up to date and never offer Update and restart.
 

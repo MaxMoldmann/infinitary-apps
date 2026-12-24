@@ -9,6 +9,7 @@ import {
   buildLoadSupervisor,
 } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
+import { DEV_SERVER_PORT } from "./scripts/dev-port";
 import { frameLibPlugin } from "./scripts/frame-lib";
 import { writeCompiledMessages } from "./scripts/generate-messages";
 import { minifyMainPlugin } from "./scripts/minify-main";
@@ -158,11 +159,12 @@ export default defineConfig({
   },
   renderer: {
     root: resolve(__dirname, "src/renderer"),
-    // Pinned dev port so firstmate-3000 doesn't collide with other
-    // electron-vite apps (5173, 5273, 5373, 5473). strictPort fails loudly
-    // instead of silently loading the wrong app's renderer.
+    // Pinned in scripts/dev-port.ts, which pnpm dev checks before starting,
+    // so firstmate-3000 doesn't collide with other electron-vite apps (5173,
+    // 5273, 5373, 5473). strictPort fails loudly instead of silently loading
+    // the wrong app's renderer.
     server: {
-      port: 5573,
+      port: DEV_SERVER_PORT,
       strictPort: true,
     },
     build: {
