@@ -12,10 +12,12 @@
  */
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
+import { connect } from "node:net";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DEV_STARTER_VARIABLE } from "../src/core/update/devStarter.ts";
+import { DEV_SERVER_PORT } from "./dev-port.ts";
 import { runDevStarter } from "./dev-starter.ts";
 import { gitIn } from "./dev-git.ts";
 import { LOCKFILE_INSTALL } from "./local-patches.ts";
@@ -73,6 +75,25 @@ for (const signal of ["SIGTERM", "SIGHUP"] as const)
   });
 
 
+/** True when something accepts connections on `host`:`port`. */
+function listening(host: string, port: number): Promise<boolean> {
+  return new Promise((done) => {
+    const socket = connect({ host, port });
+    const finish = (busy: boolean) => {
+      socket.destroy();
+      done(busy);
+    };
+    socket.setTimeout(1000, () => finish(false));
+    socket.once("connect", () => finish(true));
+    socket.once("error", () => finish(false));
+  });
+}
+
+/** True while another dev session's server holds the port, on either loopback address. */
+async function portBusy(): Promise<boolean> {
+  return (await listening("127.0.0.1", DEV_SERVER_PORT)) || (await listening("::1", DEV_SERVER_PORT));
+}
+
 let code = 1;
 try {
   code = await runDevStarter({
@@ -83,6 +104,7 @@ try {
     lockfile: () => run(pnpm[0], [...pnpm[1], ...LOCKFILE_INSTALL]),
     prepare: () => run(pnpm[0], [...pnpm[1], "run", "predev"]),
     prepareAt: (at) => run(pnpm[0], [...pnpm[1], "run", "predev"], process.env, at),
+    portBusy,
     start: (updates, at = root) =>
       run(
         process.execPath,
