@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "vietnamese-plural-forms-check",
+      "reason": "Internal: the message check gives the same answer for Vietnamese plurals on older and newer Unicode releases; nothing a person sees changes."
+    }
+  ]
+}
