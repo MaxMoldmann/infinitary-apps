@@ -37,7 +37,7 @@ export const DEFAULT_BRANCH_PUSH_GATE = "default-branch-push";
 /** What that yes covers, in the host's words: the crewmate's never stand for it. */
 export const DEFAULT_BRANCH_PUSH_COVERS =
   // i18n-exempt: the record's words, served to the model and drawn beside the host's other plain strips
-  "push the default branch directly from this task alone, force pushes included, without the merge card";
+  "push the default branch directly from this task alone, force pushes and deleting it included, without the merge card";
 
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */
 export type AllowanceOffer = {
