@@ -1567,9 +1567,10 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
       const main = await git(task.repoDir, ["rev-parse", "main"]);
       const head = await git(task.cwd, ["rev-parse", "HEAD"]);
 
-      await expect(workspace.landTaskWork(task)).rejects.toThrow(
-        /^Rebasing fm\/task-away3333 onto main hit a conflict; resolve it manually\. CONFLICT in README\.md$/,
-      );
+      await expect(workspace.landTaskWork(task)).rejects.toMatchObject({
+        message: expect.stringContaining('Local merge conflict with main in ["README.md"]'),
+        clash: { into: "main", target: main, head, files: ["README.md"] },
+      });
       expect(await git(task.cwd, ["rev-parse", "HEAD"])).toBe(head);
       expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
       await folderUnchanged(task.repoDir, chapter);
