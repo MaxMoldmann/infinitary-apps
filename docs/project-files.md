@@ -260,4 +260,8 @@ that task's own merge card names the rest.
 
 The first mate's prompt for a file rule's run names the repository, the file and the commit it was declared at.
 `automation.list` gives each file rule its `source` and any waiting change (`pending`), and `files` lists each repository's faults.
-The scope, rigor and working branch the first mate reads for a repository are those in effect; `project-settings`'s current value adds `fileSettings`, what the file sets and any waiting change.
+The scope,
+rigor,
+working branch and merge way the first mate reads for a repository are those in effect;
+`project-settings`'s current value adds `fileSettings`,
+what the file sets and any waiting change.
