@@ -193,6 +193,7 @@
   "settleReviewUncovered": "Nie obejmuje {head}, czyli proponowanej wersji.",
   "settleRunRest": "Zlecony przebieg {run} na {head}, który aplikacja obserwuje; odczyt {age}",
   "settleRunningFor": "w toku od {duration}",
+  "settleTaskWorktreeOtherBranch": "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania",
   "settleVerdictBaselineBlocked": "Zepsute także na gałęzi głównej",
   "settleVerdictFailsOnMain": "Nie przechodzi także na gałęzi głównej",
   "settleVerdictMainLine": "Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na {head}, odczyt {age}, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.",
