@@ -532,6 +532,11 @@ export function hermeticEnv(input: {
     // the live pi.dev model catalog (docs/architecture.md §16.3); e2e must
     // stay hermetic, so the suite runs the static-fallback path instead.
     PI_OFFLINE: "1",
+    // A checkout admits the Jcode runtime by default, and no runner holds a
+    // Jcode binary, so a journey runs the Pi and Claude-client paths with
+    // stand-ins. A spec that tests Jcode names this switch in `env` with its
+    // own stub binary (docs/jcode-client.md, "Admission").
+    INFINITARY_JCODE: "0",
     // Every made-up sign-in's turns and allowance reads go to a port nothing
     // listens on (9, discard), never to the provider (`closedProviders.ts`).
     ...CLOSED_PROVIDERS_ENV,

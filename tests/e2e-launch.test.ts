@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { jcodeAdmitted } from "../src/core/jcode/jcodeInstance";
 import { QUOTA_PROVIDERS } from "../src/core/quota/auth";
 import { createQuotaFetcher } from "../src/core/quota/fetchQuota";
 import { createQuotaHttp, QuotaTransportError } from "../src/core/quota/http";
@@ -79,6 +80,15 @@ describe("the hermetic environment", () => {
       copilotUsageUrl("https://api.acme.ghe.com");
 
     expect(new URL(asked).origin).toBe("http://127.0.0.1:9");
+  });
+
+  // A checkout admits the Jcode runtime by default, and no runner holds a
+  // Jcode binary, so every hermetic start must keep it off.
+  it("starts the built app with the Jcode runtime off", () => {
+    const dir = scratchDir("infinitary-e2e-launch-env-");
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+    expect(jcodeAdmitted(false, env)).toBe(false);
   });
 
   it("sends phone pushes to the dead loopback relay instead of Infinitary's relay", () => {

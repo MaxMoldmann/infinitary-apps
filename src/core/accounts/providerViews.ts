@@ -2,6 +2,7 @@ import type { ProviderView } from "@shared/providers";
 import { isComingSoonProvider, keepsOneAccount, PROVIDER_CATALOG } from "@shared/providers";
 import { comingSoonUnavailable } from "../models/piAccountLists";
 import type { AccountVault } from "../pi/accountVault";
+import { owningBackendOf } from "../pi/backendOwnership";
 import type { AccountBackend } from "./accountBackend";
 
 /**
@@ -59,12 +60,10 @@ export function buildProviderViews(sources: ProviderViewSources): ProviderView[]
       });
       continue;
     }
-    const backend =
-      entry.backend === "pi"
-        ? [...sources.backends.values()].find(
-            (candidate) => candidate.id !== "pi" && candidate.claimsProvider?.(entry.id) === true,
-          )
-        : sources.backends.get(entry.backend);
+    // The same owner the vault routes with, so a claimed provider's row and
+    // its sessions never disagree about which backend holds it.
+    const owner = owningBackendOf(sources.backends, entry.id);
+    const backend = owner?.id === "pi" ? undefined : owner;
     if (!backend) {
       if (entry.backend === "pi") {
         const view = piViews.get(entry.id);
