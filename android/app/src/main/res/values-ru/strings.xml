@@ -4047,6 +4047,7 @@
     <string name="mergeRepairValidationEarlier">Предыдущая проверка: %1$s</string>
     <string name="mergeRepairValidationLabel">Проверка исправления</string>
     <string name="mergeRepairValidationLine">Участник команды проверил %2$s; независимое ревью относится к %3$s, а прежняя запись о проверке — к %1$s.</string>
+    <string name="mergeReplaysWords">Каждый коммит применяется заново, поэтому заголовок и описание изменения не попадут в историю.</string>
     <string name="mergeReviewChangesRunbook">%1$s попросил внести изменения в пул-реквест. Ваш экипаж ждёт вашего слова. Чтобы он сам отвечал на комментарии ревью, включите «Комментарии к пул-реквестам» в разделе Настройки → Руководства.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Ревьюер попросил внести изменения в пул-реквест. Ваш экипаж ждёт вашего слова. Чтобы он сам отвечал на комментарии ревью, включите «Комментарии к пул-реквестам» в разделе Настройки → Руководства.</string>
     <string name="mergeRuleCodeQuality">результаты проверки качества кода</string>
@@ -5740,6 +5741,8 @@
     <string name="projectFilesMergeScopeRemoved">Слияние вернёт области этого репозитория значение, сохранённое в приложении.</string>
     <string name="projectFilesMergeSettings">Слияние изменит файл настроек проекта.</string>
     <string name="projectFilesMergeTimes">Слияние изменит название или время правила %1$s.</string>
+    <string name="projectFilesMergeWay">Слияние установит для этого репозитория способ записи слияния: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Слияние вернёт способу записи слияния этого репозитория значение, сохранённое в приложении.</string>
     <string name="projectFilesMergeWorkingBranch">Слияние установит для этого репозитория рабочую ветку %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Слияние вернёт рабочей ветке этого репозитория значение, сохранённое в приложении.</string>
     <string name="projectFilesPending">Файл изменился на коммите %1$s в изменении, которое вы не сливали. Автоматизация выполняет одобренный вами текст, пока вы не примените это изменение.</string>
@@ -9735,6 +9738,11 @@
     <string name="settingsProjectsIntegrationsNone">Нет. Работа проекта обращается только к подключениям с вариантом «Все проекты».</string>
     <string name="settingsProjectsIntro">Добавьте проект здесь или попросите об этом старпома. Откройте проект, чтобы изменить, как он работает. В строке проекта указано только то, что настроено иначе, чем у нового: изменения нового проекта предлагаются пул-реквестами там, где он размещён, ждут вашего слова перед слиянием, проверяются с тщательностью «Стандартно», а сам проект работает на автоматически выбранном компьютере.</string>
     <string name="settingsProjectsLabel">Проекты</string>
+    <string name="settingsProjectsMergeWay">Как записывается слияние</string>
+    <string name="settingsProjectsMergeWayDescription">Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При повторном применении каждого коммита они не сохраняются.</string>
+    <string name="settingsProjectsMergeWayMerge">Коммит слияния</string>
+    <string name="settingsProjectsMergeWayRebase">Повтор каждого коммита</string>
+    <string name="settingsProjectsMergeWaySquash">Один коммит на задачу</string>
     <string name="settingsProjectsMoveChoose">Выберите проект</string>
     <string name="settingsProjectsMoveConfirm">Переместить</string>
     <string name="settingsProjectsMoveFailed">Не удалось переместить этот репозиторий.</string>

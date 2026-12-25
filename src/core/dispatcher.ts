@@ -570,9 +570,12 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
         const batched = changes.delivery === "queue-pr" && current?.delivery !== "queue-pr";
         if (batched && changes.origin === undefined)
           await services.batches.refuseSquashOnly(repoId);
-        return await saveFollowingFolder(services, repoId, changes, () =>
+        const configured = await saveFollowingFolder(services, repoId, changes, () =>
           configureWithAccount(services, before, repoId, changes),
         );
+        // An open merge card says how its merge is written (`mergeReplaysWords`).
+        if (changes.mergeWay !== undefined) services.supervisor.cards.refreshSettleFacts();
+        return configured;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
         services.broadcastEvent({
@@ -585,6 +588,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:apply-file-settings": async (repoId, commit) => {
       await services.projectFiles.applySettings(repoId, commit);
+      services.supervisor.cards.refreshSettleFacts();
       const repo = services.repos.get(repoId);
       if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
       return repo;

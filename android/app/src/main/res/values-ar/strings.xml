@@ -4305,6 +4305,7 @@
     <string name="mergeRepairValidationEarlier">الدليل السابق: %1$s</string>
     <string name="mergeRepairValidationLabel">التحقق من الإصلاح</string>
     <string name="mergeRepairValidationLine">تحقّق عضو الطاقم من %2$s؛ وراجعت جهة مستقلة %3$s، وسجل التحقق السابق يخص %1$s.</string>
+    <string name="mergeReplaysWords">يُعاد تطبيق كل إيداع، لذلك لا يُكتب عنوان التغيير ووصفه في السجل.</string>
     <string name="mergeReviewChangesRunbook">طلب %1$s تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeReviewChangesRunbookUnnamed">طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.</string>
     <string name="mergeRuleCodeQuality">نتائج جودة الشيفرة</string>
@@ -6092,6 +6093,8 @@
     <string name="projectFilesMergeScopeRemoved">الدمج يعيد نطاق هذا المستودع إلى النطاق المحفوظ في التطبيق.</string>
     <string name="projectFilesMergeSettings">الدمج يغيّر ملف إعدادات المشروع.</string>
     <string name="projectFilesMergeTimes">الدمج يغيّر اسم القاعدة %1$s أو أوقاتها.</string>
+    <string name="projectFilesMergeWay">الدمج يضبط طريقة كتابة الدمج في هذا المستودع: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">الدمج يعيد طريقة كتابة الدمج في هذا المستودع إلى الخيار المحفوظ في التطبيق.</string>
     <string name="projectFilesMergeWorkingBranch">الدمج يضبط فرع العمل لهذا المستودع على %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.</string>
     <string name="projectFilesPending">تغيّر الملف عند الإيداع %1$s في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.</string>
@@ -10327,6 +10330,11 @@
     <string name="settingsProjectsIntegrationsNone">لا شيء. لا يصل عمله إلا إلى الاتصالات المضبوطة على كل المشاريع.</string>
     <string name="settingsProjectsIntro">أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.</string>
     <string name="settingsProjectsLabel">المشاريع</string>
+    <string name="settingsProjectsMergeWay">طريقة كتابة الدمج</string>
+    <string name="settingsProjectsMergeWayDescription">كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تطبيق كل إيداع فلا تحفظهما.</string>
+    <string name="settingsProjectsMergeWayMerge">إيداع دمج</string>
+    <string name="settingsProjectsMergeWayRebase">إعادة تطبيق كل إيداع</string>
+    <string name="settingsProjectsMergeWaySquash">إيداع واحد لكل مهمة</string>
     <string name="settingsProjectsMoveChoose">اختر مشروعًا</string>
     <string name="settingsProjectsMoveConfirm">نقل</string>
     <string name="settingsProjectsMoveFailed">تعذّر نقل هذا المستودع.</string>

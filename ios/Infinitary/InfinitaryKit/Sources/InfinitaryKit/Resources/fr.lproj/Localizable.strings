@@ -3270,6 +3270,7 @@
 "mergeRepairValidationEarlier" = "Preuve antérieure : %1$@";
 "mergeRepairValidationLabel" = "Validation de la réparation";
 "mergeRepairValidationLine" = "Le membre d’équipage a vérifié %2$@ ; la revue indépendante a examiné %3$@ et le relevé de validation précédent concerne %1$@.";
+"mergeReplaysWords" = "Chaque commit est rejoué : le titre et la description du changement ne sont pas écrits dans l’historique.";
 "mergeReviewChangesRunbook" = "%1$@ a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeReviewChangesRunbookUnnamed" = "Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.";
 "mergeRuleCodeQuality" = "résultats de la qualité du code";
@@ -4681,6 +4682,8 @@
 "projectFilesMergeScopeRemoved" = "La fusion rend à ce dépôt le périmètre enregistré dans l’app.";
 "projectFilesMergeSettings" = "La fusion modifie le fichier de réglages du projet.";
 "projectFilesMergeTimes" = "La fusion modifie le nom ou les horaires de la règle %1$@.";
+"projectFilesMergeWay" = "La fusion règle l’écriture d’une fusion dans ce dépôt : %1$@.";
+"projectFilesMergeWayRemoved" = "La fusion rend à l’écriture d’une fusion de ce dépôt le choix enregistré dans l’app.";
 "projectFilesMergeWorkingBranch" = "La fusion règle la branche de travail de ce dépôt sur %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "La fusion rend à ce dépôt la branche de travail enregistrée dans l’app.";
 "projectFilesPending" = "Le fichier a changé au commit %1$@, dans une modification que vous n'avez pas fusionnée. L'automatisation utilise le texte que vous avez approuvé jusqu'à ce que vous appliquiez cette modification.";
@@ -7956,6 +7959,11 @@
 "settingsProjectsIntegrationsNone" = "Aucune. Son travail n’atteint que les connexions sur Tous les projets.";
 "settingsProjectsIntro" = "Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.";
 "settingsProjectsLabel" = "Projets";
+"settingsProjectsMergeWay" = "Comment une fusion est écrite";
+"settingsProjectsMergeWayDescription" = "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Rejouer chaque commit les laisse de côté.";
+"settingsProjectsMergeWayMerge" = "Un commit de fusion";
+"settingsProjectsMergeWayRebase" = "Chaque commit rejoué";
+"settingsProjectsMergeWaySquash" = "Un commit par tâche";
 "settingsProjectsMoveChoose" = "Choisir un projet";
 "settingsProjectsMoveConfirm" = "Déplacer";
 "settingsProjectsMoveFailed" = "Impossible de déplacer ce dépôt.";

@@ -3789,6 +3789,7 @@
     <string name="mergeRepairValidationEarlier">Earlier proof: %1$s</string>
     <string name="mergeRepairValidationLabel">Repair validation</string>
     <string name="mergeRepairValidationLine">The builder checked %2$s; independent review read %3$s, and the earlier validation record is for %1$s.</string>
+    <string name="mergeReplaysWords">Each commit is replayed, so the change\'s title and description are not written into the history.</string>
     <string name="mergeReviewChangesRunbook">%1$s asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeReviewChangesRunbookUnnamed">A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.</string>
     <string name="mergeRuleCodeQuality">code quality results</string>
@@ -5388,6 +5389,8 @@
     <string name="projectFilesMergeScopeRemoved">Merging returns this repository\'s scope to the one saved in the app.</string>
     <string name="projectFilesMergeSettings">Merging changes the project\'s settings file.</string>
     <string name="projectFilesMergeTimes">Merging changes the %1$s rule\'s name or times.</string>
+    <string name="projectFilesMergeWay">Merging sets how this repository writes a merge: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Merging returns how this repository writes a merge to the choice saved in the app.</string>
     <string name="projectFilesMergeWorkingBranch">Merging sets this repository\'s working branch to %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Merging returns this repository\'s working branch to the one saved in the app.</string>
     <string name="projectFilesPending">The file changed at %1$s in a change you did not merge. The automation runs the text you approved until you apply this change.</string>
@@ -9143,6 +9146,11 @@
     <string name="settingsProjectsIntegrationsNone">None. Its work reaches only connections on All projects.</string>
     <string name="settingsProjectsIntro">Add a project here or ask your first mate, and open one to change how it works. A row says only what is set differently from a new project, which is offered as pull requests where it lives, waits for your word before merging, takes Default rigor and runs on a computer chosen automatically.</string>
     <string name="settingsProjectsLabel">Projects</string>
+    <string name="settingsProjectsMergeWay">How a merge is written</string>
+    <string name="settingsProjectsMergeWayDescription">How a finished task\'s work is written when it merges on your computer. A merge commit keeps the change\'s title and description in the history. Replaying each commit leaves them out.</string>
+    <string name="settingsProjectsMergeWayMerge">A merge commit</string>
+    <string name="settingsProjectsMergeWayRebase">Each commit replayed</string>
+    <string name="settingsProjectsMergeWaySquash">One commit per task</string>
     <string name="settingsProjectsMoveChoose">Choose a project</string>
     <string name="settingsProjectsMoveConfirm">Move</string>
     <string name="settingsProjectsMoveFailed">Could not move this repository.</string>

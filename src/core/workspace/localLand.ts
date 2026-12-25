@@ -8,7 +8,9 @@ import { git } from "./git";
 /**
  * What a local land wrote: the commit the branch it went into stands at
  * now, and the one it stood at before. The land brought in every commit
- * `git rev-list from..sha` names (docs/project-files.md, "Which text runs").
+ * `git rev-list from..sha` names, which for a fast-forward is more than
+ * `sha` alone and for a merge commit equals what its first parent leaves
+ * out (docs/project-files.md, "Which text runs").
  */
 export type LocalLanding = { sha: string; from: string };
 
@@ -69,23 +71,57 @@ async function localMergeTree(
   }
 }
 
-/**
- * Lands `head` on the branch `into` of `repoDir` while the folder has
- * another branch checked out (INF-7250's finding 4), never touching the
- * folder's files: the branch moves only from `target`, the commit read
- * (`update-ref` with its old value), never forced, which the caller's rebase
- * of `head` onto `target` has made a fast-forward (`rebaseOnto`). It has
- * refused first when a folder holds `into` (`checkedOutAt`). `check` runs
- * before the write, as the in-folder landing runs it.
- */
-export async function landBesideFolder(input: {
+type MergeInput = {
   repoDir: string;
   branch: string;
   into: string;
   target: string;
   head: string;
-  check: () => void;
-}): Promise<{ mode: "fast-forward"; landed: LocalLanding }> {
+  message: string;
+};
+
+export async function mergeInFolder(input: MergeInput): Promise<void> {
+  const { repoDir, branch, into, target, head, message } = input;
+  try {
+    await git(repoDir, ["merge", "--no-ff", "-m", message, head]);
+  } catch (caught) {
+    // Older Git cannot preflight, and the branch can move after a read.
+    // Aborting removes the unmerged entries that distinguish a conflict from a hook refusal.
+    const files = await paths(repoDir, ["diff", "--name-only", "--diff-filter=U", "-z"]).catch(
+      () => [],
+    );
+    await git(repoDir, ["merge", "--abort"]).catch(() => {});
+    if (files.length) throw new LocalMergeConflict({ into, target, head, files });
+    const said = caught instanceof Error ? caught.message : String(caught);
+    throw new Error(
+      `Merging ${branch} into ${into} hit a conflict; resolve it manually. ${firstGitError(said)}`,
+    );
+  }
+}
+
+// Keep the refusal short even when Git lists every conflicting hunk.
+function firstGitError(message: string): string {
+  const line = message
+    .split("\n")
+    .map((entry) => entry.trim())
+    .find((entry) => entry.startsWith("CONFLICT") || entry.startsWith("error:"));
+  return line ?? "";
+}
+
+/**
+ * Lands `head` on the branch `into` of `repoDir` while the folder has
+ * another branch checked out (INF-7250's finding 4), never touching the
+ * folder's files: a fast-forward or a merge commit written with
+ * `merge-tree` and `commit-tree`, and the branch moves only from `target`,
+ * the commit read (`update-ref` with its old value), never forced. `check`
+ * runs before each write, as the in-folder merge runs it. A conflict throws
+ * the same words the in-folder merge does and moves nothing.
+ */
+export async function landBesideFolder(
+  input: MergeInput & {
+    check: () => void;
+  },
+): Promise<{ mode: "fast-forward" | "merge"; landed: LocalLanding }> {
   const { repoDir, branch, into, target, head } = input;
   // Moving a branch a working copy has checked out would leave that copy's
   // files behind its branch.
@@ -96,14 +132,30 @@ export async function landBesideFolder(input: {
     );
   const ref = `refs/heads/${into}`;
   // i18n-exempt: the reflog's line, read only through git.
-  const reason = `infinitary: land ${branch}`;
+  const reason = `infinitary: merge ${branch}`;
   input.check();
-  await git(repoDir, ["update-ref", "-m", reason, ref, head, target]);
-  return { mode: "fast-forward", landed: { sha: head, from: target } };
+  if (await isAncestor(repoDir, target, head)) {
+    await git(repoDir, ["update-ref", "-m", reason, ref, head, target]);
+    return { mode: "fast-forward", landed: { sha: head, from: target } };
+  }
+  input.check();
+  const tree = await localMergeTree(repoDir, into, target, head);
+  const commit = await git(repoDir, [
+    "commit-tree",
+    tree,
+    "-p",
+    target,
+    "-p",
+    head,
+    "-m",
+    input.message,
+  ]);
+  await git(repoDir, ["update-ref", "-m", reason, ref, commit, target]);
+  return { mode: "merge", landed: { sha: commit, from: target } };
 }
 
 /**
- * The branch a local landing goes into (`landTaskWork`): the working branch when
+ * The branch a local merge lands in (`landTaskWork`): the working branch when
  * one is set, else the host default when it is a local branch here, else the
  * checked-out branch; empty on a detached HEAD with neither.
  */
@@ -123,8 +175,8 @@ export async function landingBranch(
 }
 
 /**
- * The head of `branch` once it is in `into`, landed there by hand or by a
- * local landing; undefined while it is not, or when either cannot be read.
+ * The head of `branch` once it is in `into`, merged there by hand or by a
+ * local merge; undefined while it is not, or when either cannot be read.
  */
 export async function headLandedIn(
   repoDir: string,
@@ -138,13 +190,13 @@ export async function headLandedIn(
 }
 
 /**
- * Refuses a landing into the folder's own checked-out branch while the folder
- * holds work the landing could lose: an edit to a tracked file, or an
+ * Refuses a merge into the folder's own checked-out branch while the folder
+ * holds work the merge could lose: an edit to a tracked file, or an
  * untracked file where the branch adds a file - the same path, or a folder
  * and a file under one name (#1135). Every other untracked file stays where
- * it is, as git's own fast-forward leaves it; an ignored one git may replace,
- * so it never refuses. The words keep the tracked-edit refusal's opening,
- * which the feed's plain line reads, and name the clashing files.
+ * it is, as git's own merge leaves it; an ignored one git may replace, so it
+ * never refuses. The words keep the tracked-edit refusal's opening, which
+ * the feed's plain line reads, and name the clashing files.
  */
 export async function requireFolderTakesMerge(
   repoDir: string,
@@ -165,7 +217,7 @@ export async function requireFolderTakesMerge(
     head,
   ]);
   // A folder that ignores case, as macOS's does by default, cannot hold two
-  // names that differ only in case, so git refuses the landing over either.
+  // names that differ only in case, so git refuses the merge over either.
   const folded =
     (await git(repoDir, ["config", "--bool", "core.ignorecase"]).catch(() => "")) === "true";
   const key = (path: string) => (folded ? path.toLowerCase() : path);
@@ -189,7 +241,7 @@ async function paths(repoDir: string, args: string[]): Promise<string[]> {
  * The folder of a working copy of `repo` that has `branch` checked out, or
  * undefined when none does. The project's own folder counts too: it reaches
  * here only on another branch, so holding `branch` now means the person
- * switched it during the landing.
+ * switched it during the merge.
  */
 export async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
   const list = await git(repo, ["worktree", "list", "--porcelain"]).catch(() => "");
@@ -227,19 +279,69 @@ export async function rebaseOnto(input: {
   if (await isAncestor(repoDir, target, head)) return head;
   const holder = await checkedOutAt(repoDir, branch);
   if (!holder) return replayInScratchWorktree(input);
-  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
-  if (current !== branch)
-    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
-  const dirty = await git(holder, ["status", "--porcelain"]);
-  if (dirty) {
-    throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
-  }
+  await requireTaskFolderClean(holder, branch);
   try {
     await git(holder, ["rebase", target]);
   } catch (failure) {
     throw await conflictAt(holder, input, failure);
   }
   return git(holder, ["rev-parse", "HEAD"]);
+}
+
+/**
+ * Refuses before a rewrite of `branch` moves the files of the worktree
+ * holding it: one on another branch, or with work not committed.
+ */
+async function requireTaskFolderClean(holder: string, branch: string): Promise<void> {
+  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
+  if (current !== branch)
+    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
+  if (await git(holder, ["status", "--porcelain"])) throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
+}
+
+/**
+ * The one commit a squash lands: `head`'s work on `target` under `message`,
+ * or undefined when `target` holds that work already, so a land resumed after
+ * the target moved writes nothing. It moves no branch. A conflict throws
+ * `LocalMergeConflict`.
+ */
+export async function squashOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+  message: string;
+}): Promise<string | undefined> {
+  const { repoDir, branch, into, target, head, message } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) await requireTaskFolderClean(holder, branch);
+  const tree = (await isAncestor(repoDir, target, head))
+    ? await git(repoDir, ["rev-parse", `${head}^{tree}`])
+    : await localMergeTree(repoDir, into, target, head);
+  if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
+  return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
+}
+
+/**
+ * Points the task's branch at the commit that now holds its work, so that
+ * work reads as landed; the worktree holding it follows.
+ */
+export async function moveTaskBranch(input: {
+  repoDir: string;
+  branch: string;
+  from: string;
+  to: string;
+}): Promise<void> {
+  const { repoDir, branch, from, to } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) {
+    await git(holder, ["reset", "--keep", "--quiet", to]);
+    return;
+  }
+  // i18n-exempt: the reflog's line, read only through git.
+  const reason = `infinitary: squash ${branch}`;
+  await git(repoDir, ["update-ref", "-m", reason, `refs/heads/${branch}`, to, from]);
 }
 
 async function replayInScratchWorktree(input: {

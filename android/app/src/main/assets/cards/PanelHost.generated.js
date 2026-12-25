@@ -121652,6 +121652,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `The builder checked ${repair}; independent review read ${review}, and the earlier validation record is for ${proof}.`;
   }
+  function mergeReplaysWords() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُعاد تطبيق كل إيداع، لذلك لا يُكتب عنوان التغيير ووصفه في السجل.`;
+      case "cs":
+        return `Každý commit se přehraje, takže název a popis změny se do historie nezapíšou.`;
+      case "de":
+        return `Jeder Commit wird einzeln neu aufgesetzt, daher stehen Titel und Beschreibung der Änderung nicht im Verlauf.`;
+      case "es":
+        return `Cada confirmación se vuelve a aplicar, así que el título y la descripción del cambio no quedan en el historial.`;
+      case "fr":
+        return `Chaque commit est rejoué : le titre et la description du changement ne sont pas écrits dans l’historique.`;
+      case "ja":
+        return `コミットを1つずつ適用し直すため、変更のタイトルと説明は履歴に書き込まれません。`;
+      case "ko":
+        return `커밋을 하나씩 다시 적용하므로 변경의 제목과 설명은 기록에 남지 않습니다.`;
+      case "pl":
+        return `Każdy commit jest odtwarzany, więc tytuł i opis zmiany nie trafiają do historii.`;
+      case "pt-BR":
+        return `Cada commit é reaplicado, então o título e a descrição da mudança não são gravados no histórico.`;
+      case "ru":
+        return `Каждый коммит применяется заново, поэтому заголовок и описание изменения не попадут в историю.`;
+      case "vi":
+        return `Từng commit được áp dụng lại, nên tiêu đề và mô tả của thay đổi không được ghi vào lịch sử.`;
+      case "zh-Hans":
+        return `提交会逐个重放，因此变更的标题和说明不会写入历史。`;
+      case "zh-Hant":
+        return `提交會逐一重播，因此變更的標題和說明不會寫入歷史。`;
+      case "en-XA":
+        return `[Éáçĥ çöɱɱîţ îš ŕéþļáýéð, šö ţĥé çĥáñĝé'š ţîţļé áñð ðéšçŕîþţîöñ áŕé ñöţ ŵŕîţţéñ îñţö ţĥé ĥîšţöŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each commit is replayed, so the change's title and description are not written into the history.‬`;
+    }
+    return `Each commit is replayed, so the change's title and description are not written into the history.`;
+  }
   function mergeReviewChangesRunbook(input2) {
     const who = input2.who;
     switch (currentLanguage()) {
@@ -138397,6 +138432,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Merging changes the ‬${rule}‮ rule's name or times.‬`;
     }
     return `Merging changes the ${rule} rule's name or times.`;
+  }
+  function projectFilesMergeWay(input2) {
+    const way = input2.way;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يضبط طريقة كتابة الدمج في هذا المستودع: ${way}.`;
+      case "cs":
+        return `Sloučení nastaví způsob zápisu sloučení v tomto repozitáři: ${way}.`;
+      case "de":
+        return `Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: ${way}.`;
+      case "es":
+        return `Al fusionar, la forma de escribir una fusión en este repositorio queda así: ${way}.`;
+      case "fr":
+        return `La fusion règle l’écriture d’une fusion dans ce dépôt : ${way}.`;
+      case "ja":
+        return `マージすると、このリポジトリのマージの書き方が「${way}」になります。`;
+      case "ko":
+        return `병합하면 이 저장소의 병합 기록 방식이 설정됩니다: ${way}.`;
+      case "pl":
+        return `Scalenie ustawia sposób zapisu scalenia w tym repozytorium: ${way}.`;
+      case "pt-BR":
+        return `A mesclagem define como este repositório grava uma mesclagem: ${way}.`;
+      case "ru":
+        return `Слияние установит для этого репозитория способ записи слияния: ${way}.`;
+      case "vi":
+        return `Gộp sẽ đặt cách ghi lần gộp của kho lưu trữ này: ${way}.`;
+      case "zh-Hans":
+        return `合并后，此仓库的合并写法设为“${way}”。`;
+      case "zh-Hant":
+        return `合併後，此存放庫的合併寫法設為「${way}」。`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ šéţš ĥöŵ ţĥîš ŕéþöšîţöŕý ŵŕîţéš á ɱéŕĝé: ${way}. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merging sets how this repository writes a merge: ‬${way}‮.‬`;
+    }
+    return `Merging sets how this repository writes a merge: ${way}.`;
+  }
+  function projectFilesMergeWayRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الدمج يعيد طريقة كتابة الدمج في هذا المستودع إلى الخيار المحفوظ في التطبيق.`;
+      case "cs":
+        return `Sloučení vrátí způsob zápisu sloučení v tomto repozitáři na volbu uloženou v aplikaci.`;
+      case "de":
+        return `Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.`;
+      case "es":
+        return `Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.`;
+      case "fr":
+        return `La fusion rend à l’écriture d’une fusion de ce dépôt le choix enregistré dans l’app.`;
+      case "ja":
+        return `マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。`;
+      case "ko":
+        return `병합하면 이 저장소의 병합 기록 방식이 앱에 저장된 선택으로 돌아갑니다.`;
+      case "pl":
+        return `Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.`;
+      case "pt-BR":
+        return `A mesclagem devolve o modo de gravar uma mesclagem deste repositório à opção salva no app.`;
+      case "ru":
+        return `Слияние вернёт способу записи слияния этого репозитория значение, сохранённое в приложении.`;
+      case "vi":
+        return `Gộp sẽ đưa cách ghi lần gộp của kho lưu trữ này về lựa chọn đã lưu trong ứng dụng.`;
+      case "zh-Hans":
+        return `合并后，此仓库的合并写法恢复为应用中保存的选项。`;
+      case "zh-Hant":
+        return `合併後，此存放庫的合併寫法恢復為應用程式中儲存的選項。`;
+      case "en-XA":
+        return `[Ṁéŕĝîñĝ ŕéţûŕñš ĥöŵ ţĥîš ŕéþöšîţöŕý ŵŕîţéš á ɱéŕĝé ţö ţĥé çĥöîçé šáṽéð îñ ţĥé áþþ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Merging returns how this repository writes a merge to the choice saved in the app.‬`;
+    }
+    return `Merging returns how this repository writes a merge to the choice saved in the app.`;
   }
   function projectFilesMergeWorkingBranch(input2) {
     const branch = input2.branch;
@@ -270586,6 +270692,181 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Projects`;
   }
+  function settingsProjectsMergeWay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طريقة كتابة الدمج`;
+      case "cs":
+        return `Jak se zapíše sloučení`;
+      case "de":
+        return `Wie eine Zusammenführung geschrieben wird`;
+      case "es":
+        return `Cómo se escribe una fusión`;
+      case "fr":
+        return `Comment une fusion est écrite`;
+      case "ja":
+        return `マージの書き方`;
+      case "ko":
+        return `병합 기록 방식`;
+      case "pl":
+        return `Jak zapisuje się scalenie`;
+      case "pt-BR":
+        return `Como uma mesclagem é gravada`;
+      case "ru":
+        return `Как записывается слияние`;
+      case "vi":
+        return `Cách ghi một lần gộp`;
+      case "zh-Hans":
+        return `合并的写法`;
+      case "zh-Hant":
+        return `合併的寫法`;
+      case "en-XA":
+        return `[Ĥöŵ á ɱéŕĝé îš ŵŕîţţéñ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How a merge is written‬`;
+    }
+    return `How a merge is written`;
+  }
+  function settingsProjectsMergeWayDescription() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تطبيق كل إيداع فلا تحفظهما.`;
+      case "cs":
+        return `Jak se zapíše práce dokončeného úkolu, když se sloučí ve vašem počítači. Merge commit uchová v historii název a popis změny. Přehrání jednotlivých commitů je vynechá.`;
+      case "de":
+        return `Wie die Arbeit einer fertigen Aufgabe geschrieben wird, wenn sie auf deinem Computer zusammengeführt wird. Ein Merge-Commit behält Titel und Beschreibung der Änderung im Verlauf. Werden die Commits einzeln neu aufgesetzt, fehlen sie.`;
+      case "es":
+        return `Cómo se escribe el trabajo de una tarea terminada cuando se fusiona en tu ordenador. Una confirmación de fusión conserva en el historial el título y la descripción del cambio. Reaplicar cada confirmación los deja fuera.`;
+      case "fr":
+        return `Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Rejouer chaque commit les laisse de côté.`;
+      case "ja":
+        return `完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。コミットを1つずつ適用し直すと、どちらも残りません。`;
+      case "ko":
+        return `완료된 작업을 내 컴퓨터에서 병합할 때 기록하는 방식입니다. 병합 커밋은 변경의 제목과 설명을 기록에 남깁니다. 커밋을 하나씩 다시 적용하면 남지 않습니다.`;
+      case "pl":
+        return `Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.`;
+      case "pt-BR":
+        return `Como o trabalho de uma tarefa concluída é gravado quando é mesclado no seu computador. Um commit de mesclagem mantém no histórico o título e a descrição da mudança. Reaplicar cada commit os deixa de fora.`;
+      case "ru":
+        return `Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При повторном применении каждого коммита они не сохраняются.`;
+      case "vi":
+        return `Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Áp dụng lại từng commit thì không giữ chúng.`;
+      case "zh-Hans":
+        return `已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。逐个重放提交则不会保留。`;
+      case "zh-Hant":
+        return `已完成任務的工作在你的電腦上合併時如何寫入。合併提交會在歷史中保留變更的標題和說明。逐一重播提交則不會保留。`;
+      case "en-XA":
+        return `[Ĥöŵ á ƒîñîšĥéð ţášķ'š ŵöŕķ îš ŵŕîţţéñ ŵĥéñ îţ ɱéŕĝéš öñ ýöûŕ çöɱþûţéŕ. Å ɱéŕĝé çöɱɱîţ ķééþš ţĥé çĥáñĝé'š ţîţļé áñð ðéšçŕîþţîöñ îñ ţĥé ĥîšţöŕý. Ŕéþļáýîñĝ éáçĥ çöɱɱîţ ļéáṽéš ţĥéɱ öûţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Replaying each commit leaves them out.‬`;
+    }
+    return `How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Replaying each commit leaves them out.`;
+  }
+  function settingsProjectsMergeWayMerge() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيداع دمج`;
+      case "cs":
+        return `Merge commit`;
+      case "de":
+        return `Ein Merge-Commit`;
+      case "es":
+        return `Una confirmación de fusión`;
+      case "fr":
+        return `Un commit de fusion`;
+      case "ja":
+        return `マージコミット`;
+      case "ko":
+        return `병합 커밋`;
+      case "pl":
+        return `Commit scalający`;
+      case "pt-BR":
+        return `Um commit de mesclagem`;
+      case "ru":
+        return `Коммит слияния`;
+      case "vi":
+        return `Một commit gộp`;
+      case "zh-Hans":
+        return `合并提交`;
+      case "zh-Hant":
+        return `合併提交`;
+      case "en-XA":
+        return `[Å ɱéŕĝé çöɱɱîţ ~~~~~]`;
+      case "ar-XB":
+        return `‮A merge commit‬`;
+    }
+    return `A merge commit`;
+  }
+  function settingsProjectsMergeWayRebase() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إعادة تطبيق كل إيداع`;
+      case "cs":
+        return `Přehrát každý commit`;
+      case "de":
+        return `Jeden Commit neu aufsetzen`;
+      case "es":
+        return `Reaplicar cada confirmación`;
+      case "fr":
+        return `Chaque commit rejoué`;
+      case "ja":
+        return `コミットを1つずつ適用`;
+      case "ko":
+        return `커밋을 하나씩 다시 적용`;
+      case "pl":
+        return `Każdy commit odtworzony`;
+      case "pt-BR":
+        return `Cada commit reaplicado`;
+      case "ru":
+        return `Повтор каждого коммита`;
+      case "vi":
+        return `Áp dụng lại từng commit`;
+      case "zh-Hans":
+        return `逐个重放提交`;
+      case "zh-Hant":
+        return `逐一重播提交`;
+      case "en-XA":
+        return `[Éáçĥ çöɱɱîţ ŕéþļáýéð ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each commit replayed‬`;
+    }
+    return `Each commit replayed`;
+  }
+  function settingsProjectsMergeWaySquash() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إيداع واحد لكل مهمة`;
+      case "cs":
+        return `Jeden commit na úkol`;
+      case "de":
+        return `Ein Commit pro Aufgabe`;
+      case "es":
+        return `Una confirmación por tarea`;
+      case "fr":
+        return `Un commit par tâche`;
+      case "ja":
+        return `タスクごとに1コミット`;
+      case "ko":
+        return `작업마다 커밋 하나`;
+      case "pl":
+        return `Jeden commit na zadanie`;
+      case "pt-BR":
+        return `Um commit por tarefa`;
+      case "ru":
+        return `Один коммит на задачу`;
+      case "vi":
+        return `Mỗi tác vụ một commit`;
+      case "zh-Hans":
+        return `每个任务一个提交`;
+      case "zh-Hant":
+        return `每個任務一個提交`;
+      case "en-XA":
+        return `[Öñé çöɱɱîţ þéŕ ţášķ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮One commit per task‬`;
+    }
+    return `One commit per task`;
+  }
   function settingsProjectsMoveChoose() {
     switch (currentLanguage()) {
       case "ar":
@@ -312131,7 +312412,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة`;
       case "cs":
-        return `nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu`;
+        return `nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu`;
       case "de":
         return `konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe`;
       case "es":
@@ -312859,7 +313140,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة`;
       case "cs":
-        return `složka úkolu je na jiné větvi - nejprve ji přepněte zpět na větev úkolu`;
+        return `složka úkolu je na jiné větvi – nejdřív ji přepněte zpět na větev úkolu`;
       case "de":
         return `der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe`;
       case "es":
@@ -312894,7 +313175,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         return `في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا`;
       case "cs":
-        return `složka úkolu obsahuje necommitnuté úpravy - nejprve je commitněte nebo odložte stranou`;
+        return `složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou`;
       case "de":
         return `der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite`;
       case "es":
@@ -355765,6 +356046,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     mergeRepairValidationEarlier,
     mergeRepairValidationLabel,
     mergeRepairValidationLine,
+    mergeReplaysWords,
     mergeReviewChangesRunbook,
     mergeReviewChangesRunbookUnnamed,
     mergeRuleCodeQuality,
@@ -356225,6 +356507,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     projectFilesMergeScopeRemoved,
     projectFilesMergeSettings,
     projectFilesMergeTimes,
+    projectFilesMergeWay,
+    projectFilesMergeWayRemoved,
     projectFilesMergeWorkingBranch,
     projectFilesMergeWorkingBranchRemoved,
     projectFilesPending,
@@ -359620,6 +359904,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsProjectsIntegrationsNone,
     settingsProjectsIntro,
     settingsProjectsLabel,
+    settingsProjectsMergeWay,
+    settingsProjectsMergeWayDescription,
+    settingsProjectsMergeWayMerge,
+    settingsProjectsMergeWayRebase,
+    settingsProjectsMergeWaySquash,
     settingsProjectsMoveChoose,
     settingsProjectsMoveConfirm,
     settingsProjectsMoveFailed,
@@ -364739,6 +365028,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "mergeRepairValidationEarlier": ["result"],
     "mergeRepairValidationLabel": [],
     "mergeRepairValidationLine": ["proof", "repair", "review"],
+    "mergeReplaysWords": [],
     "mergeReviewChangesRunbook": ["who"],
     "mergeReviewChangesRunbookUnnamed": [],
     "mergeRuleCodeQuality": [],
@@ -365199,6 +365489,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "projectFilesMergeScopeRemoved": [],
     "projectFilesMergeSettings": [],
     "projectFilesMergeTimes": ["rule"],
+    "projectFilesMergeWay": ["way"],
+    "projectFilesMergeWayRemoved": [],
     "projectFilesMergeWorkingBranch": ["branch"],
     "projectFilesMergeWorkingBranchRemoved": [],
     "projectFilesPending": ["commit"],
@@ -368594,6 +368886,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsProjectsIntegrationsNone": [],
     "settingsProjectsIntro": [],
     "settingsProjectsLabel": [],
+    "settingsProjectsMergeWay": [],
+    "settingsProjectsMergeWayDescription": [],
+    "settingsProjectsMergeWayMerge": [],
+    "settingsProjectsMergeWayRebase": [],
+    "settingsProjectsMergeWaySquash": [],
     "settingsProjectsMoveChoose": [],
     "settingsProjectsMoveConfirm": [],
     "settingsProjectsMoveFailed": [],
@@ -384110,6 +384407,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     limit: costLimitSchema,
     source: _enum(["task", "project", "app"])
   });
+  const mergeWaySchema = _enum(["merge", "squash", "rebase"]);
   const loadDemandSchema = object({
     cpu: number().finite().positive(),
     memoryBytes: number().int().positive().max(Number.MAX_SAFE_INTEGER)
@@ -387045,19 +387343,22 @@ ${FRAME_KEYBOARD_SCRIPT}
     rigor: rigorSchema.optional(),
     requireChecks: boolean().optional(),
     workingBranch: workingBranchSchema.optional(),
+    mergeWay: mergeWaySchema.optional(),
     ownPlaceCommands: array(string().trim().min(1)).optional()
   });
   const PROJECT_FILE_SETTING_KEYS = [
     "scope",
     "rigor",
     "requireChecks",
-    "workingBranch"
+    "workingBranch",
+    "mergeWay"
   ];
   const projectFileSettingsSchema = strictObject({
     scope: string().optional(),
     rigor: rigorSchema.optional(),
     requireChecks: boolean().optional(),
-    workingBranch: string().optional()
+    workingBranch: string().optional(),
+    mergeWay: mergeWaySchema.optional()
   });
   strictObject({
     commit: commitSchema,
@@ -387081,7 +387382,8 @@ ${FRAME_KEYBOARD_SCRIPT}
       rigor: rigorSchema.nullable(),
       requireChecks: boolean(),
       /** Absent from an older home, which kept no working branch. */
-      workingBranch: string().nullable().optional()
+      workingBranch: string().nullable().optional(),
+      mergeWay: mergeWaySchema.nullable().optional()
     }),
     pending: object({ commit: string(), settings: projectFileSettingsSchema }).optional()
   });
@@ -387205,6 +387507,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * an empty setting keeps the host's default branch.
      */
     workingBranch: workingBranchSchema.nullable().optional(),
+    /** Settings → Projects' How a merge is written; null returns to a merge commit. */
+    mergeWay: mergeWaySchema.nullable().optional(),
     /**
      * The project page's Account, shown once its host holds two accounts
      * (docs/forge.md, "Several accounts on one host"): the host's permanent
@@ -387216,7 +387520,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     forgeAccount: string().min(1).max(100).nullable().optional()
   }).strict().refine((patch) => Object.values(patch).some((value) => value !== void 0), {
     // i18n-exempt: a tool answer served to the first mate
-    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, forgeAccount, or several"
+    message: "pass delivery, autonomy, decisionCards, rigor, costLimit, scope, name, path, origin, requireChecks, batchGap, contributorDisclosure, reviewGate, workingBranch, mergeWay, forgeAccount, or several"
   });
   const noChecksRecordSchema = object({
     at: number(),
@@ -387322,6 +387626,8 @@ ${FRAME_KEYBOARD_SCRIPT}
      * offered onto; absent, the host's default branch.
      */
     workingBranch: workingBranchSchema.optional(),
+    /** How a merge is written here; absent, a merge commit. */
+    mergeWay: mergeWaySchema.optional(),
     /**
      * Whether a runbook that is on at the home offers batched pull requests,
      * so the project may newly choose them (`deliveryChoices`); absent from an
