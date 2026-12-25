@@ -3,7 +3,7 @@ import { access } from "node:fs/promises";
 import { isDeepStrictEqual } from "node:util";
 import { ACTIONS, type ActionActor, type ActionName, isProjectChange } from "@shared/actions";
 import { batchBranchName } from "@shared/batchBranchName";
-import { BATCH_GAP_WORDS } from "@shared/batches";
+import { BATCH_GAP_WORDS, type MergeWay } from "@shared/batches";
 import { type Card, FIRSTMATE_CARD_META } from "@shared/cards";
 import { CONTRIBUTION_WORDS } from "@shared/contributions";
 import { DEFAULT_CONTRIBUTOR_DISCLOSURE } from "@shared/contributorDisclosure";
@@ -450,6 +450,7 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
     batchBranchRules: m.settingsProjectsBatchBranchRules(),
     contributorDisclosure: m.settingsProjectsDisclosure(),
     workingBranch: m.settingsProjectsWorkingBranch(),
+    mergeWay: m.settingsProjectsMergeWay(),
   };
   // Each detail as the project has it now; the project keeps Require pull
   // request checks as its record that it runs none.
@@ -503,6 +504,12 @@ function changeRows(offer: Offer, devices: readonly DeviceView[]): string {
           : String(value);
     if (key === "workingBranch")
       return value == null || value === "" ? m.settingsProjectsWorkingBranchEmpty() : String(value);
+    if (key === "mergeWay")
+      return {
+        merge: m.settingsProjectsMergeWayMerge,
+        squash: m.settingsProjectsMergeWaySquash,
+        rebase: m.settingsProjectsMergeWayRebase,
+      }[(value ?? "merge") as MergeWay]();
     if (key === "runsOn")
       return value === AUTOMATIC_COMPUTER
         ? AUTOMATIC_WORD
