@@ -224,5 +224,8 @@
   "settleVerdictMissing": "Zatím nediagnostikováno",
   "settleVerdictOwnRegression": "Způsobeno touto změnou",
   "settleVerdictSuspectedFlake": "Podezření na občasné selhání",
-  "settleVerdictUnknown": "Příčina nezjištěna"
+  "settleVerdictUnknown": "Příčina nezjištěna",
+  "settleRebaseRefused": "nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu",
+  "settleTaskWorktreeOtherBranch": "složka úkolu je na jiné větvi – nejdřív ji přepněte zpět na větev úkolu",
+  "settleTaskWorktreeUncommitted": "složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou"
 }

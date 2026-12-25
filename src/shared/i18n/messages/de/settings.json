@@ -3528,5 +3528,10 @@
   "settingsWebsiteSignInsSavedToday": "heute angemeldet",
   "settingsWebsiteSignInsSavedYesterday": "gestern angemeldet",
   "settingsWebsiteSignInsStorage": "Sie bleiben im Browserprofil dieses Computers, nicht im geschützten Speicher.",
-  "settingsWebsiteSignInsUnreachable": "{computer} konnte gerade nicht nach seinen Websites gefragt werden."
+  "settingsWebsiteSignInsUnreachable": "{computer} konnte gerade nicht nach seinen Websites gefragt werden.",
+  "settingsProjectsMergeWay": "Wie eine Zusammenführung geschrieben wird",
+  "settingsProjectsMergeWayDescription": "Wie die Arbeit einer fertigen Aufgabe geschrieben wird, wenn sie auf deinem Computer zusammengeführt wird. Ein Merge-Commit behält Titel und Beschreibung der Änderung im Verlauf. Werden die Commits einzeln neu aufgesetzt, fehlen sie.",
+  "settingsProjectsMergeWayMerge": "Ein Merge-Commit",
+  "settingsProjectsMergeWayRebase": "Jeden Commit neu aufsetzen",
+  "settingsProjectsMergeWaySquash": "Ein Commit pro Aufgabe"
 }

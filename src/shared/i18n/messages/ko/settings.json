@@ -3442,5 +3442,10 @@
   "settingsWebsiteSignInsSavedToday": "오늘 로그인함",
   "settingsWebsiteSignInsSavedYesterday": "어제 로그인함",
   "settingsWebsiteSignInsStorage": "이 로그인은 보호된 저장소가 아니라 그 컴퓨터의 브라우저 프로필에 보관됩니다.",
-  "settingsWebsiteSignInsUnreachable": "지금은 {computer}에 사이트 목록을 물어볼 수 없었어요."
+  "settingsWebsiteSignInsUnreachable": "지금은 {computer}에 사이트 목록을 물어볼 수 없었어요.",
+  "settingsProjectsMergeWay": "병합 기록 방식",
+  "settingsProjectsMergeWayDescription": "완료된 작업을 내 컴퓨터에서 병합할 때 기록하는 방식입니다. 병합 커밋은 변경의 제목과 설명을 기록에 남깁니다. 커밋을 하나씩 다시 적용하면 남지 않습니다.",
+  "settingsProjectsMergeWayMerge": "병합 커밋",
+  "settingsProjectsMergeWayRebase": "커밋을 하나씩 다시 적용",
+  "settingsProjectsMergeWaySquash": "작업마다 커밋 하나"
 }

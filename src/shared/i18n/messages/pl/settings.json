@@ -3688,5 +3688,10 @@
   "settingsWebsiteSignInsSavedToday": "zalogowano dziś",
   "settingsWebsiteSignInsSavedYesterday": "zalogowano wczoraj",
   "settingsWebsiteSignInsStorage": "Pozostają w profilu przeglądarki tego komputera, a nie w chronionym magazynie.",
-  "settingsWebsiteSignInsUnreachable": "Nie udało się teraz zapytać komputera {computer} o jego strony."
+  "settingsWebsiteSignInsUnreachable": "Nie udało się teraz zapytać komputera {computer} o jego strony.",
+  "settingsProjectsMergeWay": "Jak zapisuje się scalenie",
+  "settingsProjectsMergeWayDescription": "Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.",
+  "settingsProjectsMergeWayMerge": "Commit scalający",
+  "settingsProjectsMergeWayRebase": "Każdy commit odtworzony",
+  "settingsProjectsMergeWaySquash": "Jeden commit na zadanie"
 }
