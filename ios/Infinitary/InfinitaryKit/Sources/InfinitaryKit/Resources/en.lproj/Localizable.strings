@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Earlier proof: %1$@";
 "mergeRepairValidationLabel" = "Repair validation";
 "mergeRepairValidationLine" = "The builder checked %2$@; independent review read %3$@, and the earlier validation record is for %1$@.";
+"mergeReplaysWords" = "Each commit is replayed, so the change's title and description are not written into the history.";
 "mergeReviewChangesRunbook" = "%1$@ asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.";
 "mergeReviewChangesRunbookUnnamed" = "A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.";
 "mergeRuleCodeQuality" = "code quality results";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "Merging returns this repository's scope to the one saved in the app.";
 "projectFilesMergeSettings" = "Merging changes the project's settings file.";
 "projectFilesMergeTimes" = "Merging changes the %1$@ rule's name or times.";
+"projectFilesMergeWay" = "Merging sets how this repository writes a merge: %1$@.";
+"projectFilesMergeWayRemoved" = "Merging returns how this repository writes a merge to the choice saved in the app.";
 "projectFilesMergeWorkingBranch" = "Merging sets this repository's working branch to %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Merging returns this repository's working branch to the one saved in the app.";
 "projectFilesPending" = "The file changed at %1$@ in a change you did not merge. The automation runs the text you approved until you apply this change.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Projects";
 "settingsProjectsMergeNotes" = "Show a note when work merges on its own";
 "settingsProjectsMergeNotesDescription" = "On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.";
+"settingsProjectsMergeWay" = "How a merge is written";
+"settingsProjectsMergeWayDescription" = "How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Replaying each commit leaves them out.";
+"settingsProjectsMergeWayMerge" = "A merge commit";
+"settingsProjectsMergeWayRebase" = "Each commit replayed";
+"settingsProjectsMergeWaySquash" = "One commit per task";
 "settingsProjectsMoveChoose" = "Choose a project";
 "settingsProjectsMoveConfirm" = "Move";
 "settingsProjectsMoveFailed" = "Could not move this repository.";

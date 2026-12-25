@@ -3671,6 +3671,7 @@ mergeRefusedUnpushed
 mergeRepairValidationEarlier	result	
 mergeRepairValidationLabel		
 mergeRepairValidationLine	proof,repair,review	
+mergeReplaysWords		
 mergeReviewChangesRunbook	who	
 mergeReviewChangesRunbookUnnamed		
 mergeRuleCodeQuality		
@@ -5143,6 +5144,8 @@ projectFilesMergeScope
 projectFilesMergeScopeRemoved		
 projectFilesMergeSettings		
 projectFilesMergeTimes	rule	
+projectFilesMergeWay	way	
+projectFilesMergeWayRemoved		
 projectFilesMergeWorkingBranch	branch	
 projectFilesMergeWorkingBranchRemoved		
 projectFilesPending	commit	
@@ -8663,6 +8666,11 @@ settingsProjectsIntro
 settingsProjectsLabel		
 settingsProjectsMergeNotes		
 settingsProjectsMergeNotesDescription		
+settingsProjectsMergeWay		
+settingsProjectsMergeWayDescription		
+settingsProjectsMergeWayMerge		
+settingsProjectsMergeWayRebase		
+settingsProjectsMergeWaySquash		
 settingsProjectsMoveChoose		
 settingsProjectsMoveConfirm		
 settingsProjectsMoveFailed		

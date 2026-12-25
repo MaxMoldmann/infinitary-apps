@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Kiểm chứng trước đó: %1$@";
 "mergeRepairValidationLabel" = "Xác thực bản sửa";
 "mergeRepairValidationLine" = "Thành viên phi hành đoàn đã kiểm tra %2$@; đánh giá độc lập xem xét %3$@ và hồ sơ kiểm chứng trước đó thuộc về %1$@.";
+"mergeReplaysWords" = "Từng commit được áp dụng lại, nên tiêu đề và mô tả của thay đổi không được ghi vào lịch sử.";
 "mergeReviewChangesRunbook" = "%1$@ đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeReviewChangesRunbookUnnamed" = "Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeRuleCodeQuality" = "kết quả chất lượng mã";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "Gộp sẽ đưa phạm vi của kho lưu trữ này về giá trị đã lưu trong ứng dụng.";
 "projectFilesMergeSettings" = "Gộp sẽ thay đổi tệp cài đặt của dự án.";
 "projectFilesMergeTimes" = "Gộp sẽ thay đổi tên hoặc thời gian của quy tắc %1$@.";
+"projectFilesMergeWay" = "Gộp sẽ đặt cách ghi lần gộp của kho lưu trữ này: %1$@.";
+"projectFilesMergeWayRemoved" = "Gộp sẽ đưa cách ghi lần gộp của kho lưu trữ này về lựa chọn đã lưu trong ứng dụng.";
 "projectFilesMergeWorkingBranch" = "Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.";
 "projectFilesPending" = "Tệp đã thay đổi tại %1$@ trong một thay đổi bạn chưa gộp. Tự động hóa vẫn chạy nội dung bạn đã phê duyệt cho đến khi bạn áp dụng thay đổi này.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Dự án";
 "settingsProjectsMergeNotes" = "Hiện ghi chú khi công việc tự động gộp";
 "settingsProjectsMergeNotesDescription" = "Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.";
+"settingsProjectsMergeWay" = "Cách ghi một lần gộp";
+"settingsProjectsMergeWayDescription" = "Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Áp dụng lại từng commit thì không giữ chúng.";
+"settingsProjectsMergeWayMerge" = "Một commit gộp";
+"settingsProjectsMergeWayRebase" = "Áp dụng lại từng commit";
+"settingsProjectsMergeWaySquash" = "Mỗi tác vụ một commit";
 "settingsProjectsMoveChoose" = "Chọn một dự án";
 "settingsProjectsMoveConfirm" = "Di chuyển";
 "settingsProjectsMoveFailed" = "Không thể di chuyển kho lưu trữ này.";

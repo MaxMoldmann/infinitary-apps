@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Prova anterior: %1$@";
 "mergeRepairValidationLabel" = "Validação do reparo";
 "mergeRepairValidationLine" = "O tripulante verificou %2$@; a revisão independente analisou %3$@ e o registro de validação anterior corresponde a %1$@.";
+"mergeReplaysWords" = "Cada commit é reaplicado, então o título e a descrição da mudança não são gravados no histórico.";
 "mergeReviewChangesRunbook" = "%1$@ pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeReviewChangesRunbookUnnamed" = "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.";
 "mergeRuleCodeQuality" = "resultados da qualidade do código";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "A mesclagem devolve o escopo deste repositório ao salvo no app.";
 "projectFilesMergeSettings" = "Mesclar altera o arquivo de ajustes do projeto.";
 "projectFilesMergeTimes" = "Mesclar altera o nome ou os horários da regra %1$@.";
+"projectFilesMergeWay" = "A mesclagem define como este repositório grava uma mesclagem: %1$@.";
+"projectFilesMergeWayRemoved" = "A mesclagem devolve o modo de gravar uma mesclagem deste repositório à opção salva no app.";
 "projectFilesMergeWorkingBranch" = "A mesclagem define o branch de trabalho deste repositório como %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.";
 "projectFilesPending" = "O arquivo mudou no commit %1$@, em uma alteração que você não mesclou. A automação usa o texto que você aprovou até você aplicar esta alteração.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Projetos";
 "settingsProjectsMergeNotes" = "Mostrar uma nota quando o trabalho é mesclado por conta própria";
 "settingsProjectsMergeNotesDescription" = "Ativado: o trabalho mesclado por conta própria deixa uma nota sobre o que mudou. Desativado: não deixa nenhuma, e a mesclagem aparece em Atividade e na tarefa. O que falha ou precisa de você chega como cartão nos dois casos.";
+"settingsProjectsMergeWay" = "Como uma mesclagem é gravada";
+"settingsProjectsMergeWayDescription" = "Como o trabalho de uma tarefa concluída é gravado quando é mesclado no seu computador. Um commit de mesclagem mantém no histórico o título e a descrição da mudança. Reaplicar cada commit os deixa de fora.";
+"settingsProjectsMergeWayMerge" = "Um commit de mesclagem";
+"settingsProjectsMergeWayRebase" = "Cada commit reaplicado";
+"settingsProjectsMergeWaySquash" = "Um commit por tarefa";
 "settingsProjectsMoveChoose" = "Escolha um projeto";
 "settingsProjectsMoveConfirm" = "Mover";
 "settingsProjectsMoveFailed" = "Não foi possível mover este repositório.";

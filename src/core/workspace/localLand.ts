@@ -478,7 +478,7 @@ async function paths(repoDir: string, args: string[]): Promise<string[]> {
  * here only on another branch, so holding `branch` now means the person
  * switched it during the merge.
  */
-async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
+export async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
   const list = await git(repo, ["worktree", "list", "--porcelain"]).catch(() => "");
   const held = `refs/heads/${branch}`;
   for (const entry of list.split("\n\n")) {
@@ -521,19 +521,69 @@ export async function rebaseOnto(input: {
   if (await isAncestor(repoDir, target, head)) return head;
   const holder = await checkedOutAt(repoDir, branch);
   if (!holder) return replayInScratchWorktree(input);
-  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
-  if (current !== branch)
-    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
-  const dirty = await git(holder, ["status", "--porcelain"]);
-  if (dirty) {
-    throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
-  }
+  await requireTaskFolderClean(holder, branch);
   try {
     await git(holder, ["rebase", target]);
   } catch (failure) {
     throw await conflictAt(holder, input, failure);
   }
   return git(holder, ["rev-parse", "HEAD"]);
+}
+
+/**
+ * Refuses before a rewrite of `branch` moves the files of the worktree
+ * holding it: one on another branch, or with work not committed.
+ */
+async function requireTaskFolderClean(holder: string, branch: string): Promise<void> {
+  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
+  if (current !== branch)
+    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
+  if (await git(holder, ["status", "--porcelain"])) throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
+}
+
+/**
+ * The one commit a squash lands: `head`'s work on `target` under `message`,
+ * or undefined when `target` holds that work already, so a land resumed after
+ * the target moved writes nothing. It moves no branch. A conflict throws
+ * `LocalMergeConflict`.
+ */
+export async function squashOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+  message: string;
+}): Promise<string | undefined> {
+  const { repoDir, branch, into, target, head, message } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) await requireTaskFolderClean(holder, branch);
+  const tree = (await isAncestor(repoDir, target, head))
+    ? await git(repoDir, ["rev-parse", `${head}^{tree}`])
+    : await localMergeTree(repoDir, into, target, head);
+  if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
+  return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
+}
+
+/**
+ * Points the task's branch at the commit that now holds its work, so that
+ * work reads as landed; the worktree holding it follows.
+ */
+export async function moveTaskBranch(input: {
+  repoDir: string;
+  branch: string;
+  from: string;
+  to: string;
+}): Promise<void> {
+  const { repoDir, branch, from, to } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) {
+    await git(holder, ["reset", "--keep", "--quiet", to]);
+    return;
+  }
+  // i18n-exempt: the reflog's line, read only through git.
+  const reason = `infinitary: squash ${branch}`;
+  await git(repoDir, ["update-ref", "-m", reason, `refs/heads/${branch}`, to, from]);
 }
 
 async function replayInScratchWorktree(input: {

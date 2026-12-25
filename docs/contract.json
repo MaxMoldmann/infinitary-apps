@@ -7563,6 +7563,14 @@
               "minLength": 1,
               "maxLength": 250
             },
+            "mergeWay": {
+              "type": "string",
+              "enum": [
+                "merge",
+                "squash",
+                "rebase"
+              ]
+            },
             "batchesOffered": {
               "type": "boolean"
             },
@@ -7591,6 +7599,14 @@
                     },
                     "workingBranch": {
                       "type": "string"
+                    },
+                    "mergeWay": {
+                      "type": "string",
+                      "enum": [
+                        "merge",
+                        "squash",
+                        "rebase"
+                      ]
                     }
                   }
                 },
@@ -7634,6 +7650,21 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "mergeWay": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "merge",
+                            "squash",
+                            "rebase"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -7667,6 +7698,14 @@
                         },
                         "workingBranch": {
                           "type": "string"
+                        },
+                        "mergeWay": {
+                          "type": "string",
+                          "enum": [
+                            "merge",
+                            "squash",
+                            "rebase"
+                          ]
                         }
                       }
                     }
@@ -11098,6 +11137,14 @@
                 "minLength": 1,
                 "maxLength": 250
               },
+              "mergeWay": {
+                "type": "string",
+                "enum": [
+                  "merge",
+                  "squash",
+                  "rebase"
+                ]
+              },
               "batchesOffered": {
                 "type": "boolean"
               },
@@ -11126,6 +11173,14 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "mergeWay": {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
                       }
                     }
                   },
@@ -11169,6 +11224,21 @@
                             "type": "null"
                           }
                         ]
+                      },
+                      "mergeWay": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "merge",
+                              "squash",
+                              "rebase"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
                       }
                     },
                     "required": [
@@ -11202,6 +11272,14 @@
                           },
                           "workingBranch": {
                             "type": "string"
+                          },
+                          "mergeWay": {
+                            "type": "string",
+                            "enum": [
+                              "merge",
+                              "squash",
+                              "rebase"
+                            ]
                           }
                         }
                       }
@@ -11738,6 +11816,21 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 250
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "mergeWay": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "merge",
+                      "squash",
+                      "rebase"
+                    ]
                   },
                   {
                     "type": "null"
@@ -15013,6 +15106,14 @@
             "minLength": 1,
             "maxLength": 250
           },
+          "mergeWay": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
           "batchesOffered": {
             "type": "boolean"
           },
@@ -15041,6 +15142,14 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "mergeWay": {
+                    "type": "string",
+                    "enum": [
+                      "merge",
+                      "squash",
+                      "rebase"
+                    ]
                   }
                 }
               },
@@ -15084,6 +15193,21 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mergeWay": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -15117,6 +15241,14 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "mergeWay": {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
                       }
                     }
                   }
@@ -18416,6 +18548,14 @@
             "minLength": 1,
             "maxLength": 250
           },
+          "mergeWay": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
           "batchesOffered": {
             "type": "boolean"
           },
@@ -18444,6 +18584,14 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "mergeWay": {
+                    "type": "string",
+                    "enum": [
+                      "merge",
+                      "squash",
+                      "rebase"
+                    ]
                   }
                 }
               },
@@ -18487,6 +18635,21 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mergeWay": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -18520,6 +18683,14 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "mergeWay": {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
                       }
                     }
                   }
@@ -34813,6 +34984,14 @@
             "minLength": 1,
             "maxLength": 250
           },
+          "mergeWay": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "squash",
+              "rebase"
+            ]
+          },
           "batchesOffered": {
             "type": "boolean"
           },
@@ -34841,6 +35020,14 @@
                   },
                   "workingBranch": {
                     "type": "string"
+                  },
+                  "mergeWay": {
+                    "type": "string",
+                    "enum": [
+                      "merge",
+                      "squash",
+                      "rebase"
+                    ]
                   }
                 }
               },
@@ -34884,6 +35071,21 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "mergeWay": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -34917,6 +35119,14 @@
                       },
                       "workingBranch": {
                         "type": "string"
+                      },
+                      "mergeWay": {
+                        "type": "string",
+                        "enum": [
+                          "merge",
+                          "squash",
+                          "rebase"
+                        ]
                       }
                     }
                   }
@@ -92672,6 +92882,11 @@
                 "type": "string"
               },
               "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "patches": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
@@ -228803,7 +229018,7 @@
                   }
                 },
                 "projectSettings": {
-                  "maxItems": 4,
+                  "maxItems": 5,
                   "type": "array",
                   "items": {
                     "oneOf": [
@@ -228816,7 +229031,8 @@
                               "scope",
                               "rigor",
                               "requireChecks",
-                              "workingBranch"
+                              "workingBranch",
+                              "mergeWay"
                             ]
                           },
                           "change": {
@@ -228850,7 +229066,8 @@
                               "scope",
                               "rigor",
                               "requireChecks",
-                              "workingBranch"
+                              "workingBranch",
+                              "mergeWay"
                             ]
                           },
                           "change": {

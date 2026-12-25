@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Früherer Nachweis: %1$@";
 "mergeRepairValidationLabel" = "Validierung der Korrektur";
 "mergeRepairValidationLine" = "Das Crewmitglied prüfte %2$@; die unabhängige Prüfung betraf %3$@, der frühere Validierungsnachweis %1$@.";
+"mergeReplaysWords" = "Jeder Commit wird einzeln neu aufgesetzt, daher stehen Titel und Beschreibung der Änderung nicht im Verlauf.";
 "mergeReviewChangesRunbook" = "%1$@ hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeReviewChangesRunbookUnnamed" = "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.";
 "mergeRuleCodeQuality" = "Ergebnisse der Codequalität";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "Das Zusammenführen setzt den Umfang dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesMergeSettings" = "Das Zusammenführen ändert die Einstellungsdatei des Projekts.";
 "projectFilesMergeTimes" = "Das Zusammenführen ändert den Namen oder die Zeiten der Regel %1$@.";
+"projectFilesMergeWay" = "Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: %1$@.";
+"projectFilesMergeWayRemoved" = "Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.";
 "projectFilesMergeWorkingBranch" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.";
 "projectFilesPending" = "Die Datei hat sich bei %1$@ durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Projekte";
 "settingsProjectsMergeNotes" = "Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird";
 "settingsProjectsMergeNotesDescription" = "Ein: Arbeit, die von selbst zusammengeführt wird, hinterlässt dir einen Hinweis, was sich geändert hat. Aus: Sie hinterlässt keinen, und die Zusammenführung steht unter Aktivität und bei ihrer Aufgabe. Was fehlschlägt oder dich braucht, kommt immer als Karte.";
+"settingsProjectsMergeWay" = "Wie eine Zusammenführung geschrieben wird";
+"settingsProjectsMergeWayDescription" = "Wie die Arbeit einer fertigen Aufgabe geschrieben wird, wenn sie auf deinem Computer zusammengeführt wird. Ein Merge-Commit behält Titel und Beschreibung der Änderung im Verlauf. Werden die Commits einzeln neu aufgesetzt, fehlen sie.";
+"settingsProjectsMergeWayMerge" = "Ein Merge-Commit";
+"settingsProjectsMergeWayRebase" = "Jeden Commit neu aufsetzen";
+"settingsProjectsMergeWaySquash" = "Ein Commit pro Aufgabe";
 "settingsProjectsMoveChoose" = "Projekt wählen";
 "settingsProjectsMoveConfirm" = "Verschieben";
 "settingsProjectsMoveFailed" = "Dieses Repository konnte nicht verschoben werden.";

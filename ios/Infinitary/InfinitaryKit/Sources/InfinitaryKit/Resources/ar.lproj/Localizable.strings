@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "الدليل السابق: %1$@";
 "mergeRepairValidationLabel" = "التحقق من الإصلاح";
 "mergeRepairValidationLine" = "تحقّق عضو الطاقم من %2$@؛ وراجعت جهة مستقلة %3$@، وسجل التحقق السابق يخص %1$@.";
+"mergeReplaysWords" = "يُعاد تطبيق كل إيداع، لذلك لا يُكتب عنوان التغيير ووصفه في السجل.";
 "mergeReviewChangesRunbook" = "طلب %1$@ تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
 "mergeReviewChangesRunbookUnnamed" = "طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
 "mergeRuleCodeQuality" = "نتائج جودة الشيفرة";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "الدمج يعيد نطاق هذا المستودع إلى النطاق المحفوظ في التطبيق.";
 "projectFilesMergeSettings" = "الدمج يغيّر ملف إعدادات المشروع.";
 "projectFilesMergeTimes" = "الدمج يغيّر اسم القاعدة %1$@ أو أوقاتها.";
+"projectFilesMergeWay" = "الدمج يضبط طريقة كتابة الدمج في هذا المستودع: %1$@.";
+"projectFilesMergeWayRemoved" = "الدمج يعيد طريقة كتابة الدمج في هذا المستودع إلى الخيار المحفوظ في التطبيق.";
 "projectFilesMergeWorkingBranch" = "الدمج يضبط فرع العمل لهذا المستودع على %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.";
 "projectFilesPending" = "تغيّر الملف عند الإيداع %1$@ في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "المشاريع";
 "settingsProjectsMergeNotes" = "إظهار ملاحظة عندما يُدمج العمل تلقائيًا";
 "settingsProjectsMergeNotesDescription" = "عند التفعيل، يترك لك العمل الذي يُدمج تلقائيًا ملاحظة بما تغيّر. عند الإيقاف، لا يترك أي ملاحظة: يظهر الدمج في النشاط وفي مهمته. وفي الحالتين، يصلك كل ما يفشل أو يحتاج إليك كبطاقة.";
+"settingsProjectsMergeWay" = "طريقة كتابة الدمج";
+"settingsProjectsMergeWayDescription" = "كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تطبيق كل إيداع فلا تحفظهما.";
+"settingsProjectsMergeWayMerge" = "إيداع دمج";
+"settingsProjectsMergeWayRebase" = "إعادة تطبيق كل إيداع";
+"settingsProjectsMergeWaySquash" = "إيداع واحد لكل مهمة";
 "settingsProjectsMoveChoose" = "اختر مشروعًا";
 "settingsProjectsMoveConfirm" = "نقل";
 "settingsProjectsMoveFailed" = "تعذّر نقل هذا المستودع.";

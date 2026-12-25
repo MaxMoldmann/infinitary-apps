@@ -180,7 +180,7 @@
   "settleProblemUnknown": "něco se pokazilo – zkuste to znovu",
   "settleProjectAddressChanged": "Adresa projektu se změnila. Zobrazte novou kartu sloučení.",
   "settleQueuedFor": "ve frontě {duration}",
-  "settleRebaseRefused": "nepodařilo se to aktualizovat - git aktualizaci nespustil a důvod je na časové ose úkolu",
+  "settleRebaseRefused": "nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu",
   "settleReviewAuthorEarlierRest": "Záznam Infinitary uživatele @{handle} uvádí verzi {version}, ne nabízenou verzi {offered}. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.",
   "settleReviewAuthorRecordRest": "Záznam Infinitary uživatele @{handle} u verze {version} uvádí: posouzení prošlo, ověření naživo {verdict}, {live} z {total} naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.",
   "settleReviewBlocked": "blokováno",

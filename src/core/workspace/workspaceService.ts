@@ -4,6 +4,7 @@ import { existsSync, readdirSync } from "node:fs";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
+import type { MergeWay } from "@shared/batches";
 import { contributionOriginMatches } from "@shared/contributions";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
@@ -44,13 +45,18 @@ import {
 } from "./git";
 import { batchCountBase, countChangeLines, type LineTotals } from "./lineCount";
 import {
+  checkedOutAt,
+  checkLocalMergeTree,
   headLandedIn,
   type LocalLanding,
   landBesideFolder,
   landInFolder,
   landInTurn,
   landingBranch,
+  moveTaskBranch,
   rebaseOnto,
+  requireFolderTakesMerge,
+  squashOnto,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
@@ -196,6 +202,8 @@ export type WorkspaceServiceOptions = {
    * refuses the start.
    */
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
+  /** How a finished task's work is written where it merges here (`landTaskWork`); absent, a merge commit. */
+  mergeWay?: (repoDir: string) => MergeWay | null | undefined;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -1207,14 +1215,18 @@ export class WorkspaceService {
   /**
    * Lands a finished task's branch into the branch work goes into, whichever
    * branch the folder has checked out. Deliberately forge-agnostic: pure
-   * local git, fast-forward when possible, a merge commit otherwise, and
-   * never a forge API. With that branch checked out the merge runs in the
-   * folder (`landInFolder`); on any other branch the folder is never
-   * touched (`landBesideFolder`). A refusal gives the concrete reason and
-   * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
-   * so every read here, `beforeDispatch` included, runs once this one's turn
-   * comes (`landInTurn`). `onSigning` hears that the person's signing
-   * program is about to be asked, in a project that signs its commits.
+   * local git, and never a forge API. The repository's merge way says what
+   * is written (docs/architecture.md, "A local-only finish"): a fast-forward
+   * or a merge commit, one squashed commit, or the task's commits replayed.
+   * Both rewriting ways move the task's branch, so it reads as landed by
+   * ancestry and a second land writes nothing. With that branch checked out
+   * the merge runs in the folder (`landInFolder`); on any other branch the
+   * folder is never touched (`landBesideFolder`). A refusal gives the concrete
+   * reason and leaves the project as found, or says the folder could not be put
+   * back. Lands of one repository take turns, so every read here,
+   * `beforeDispatch` included, runs once this one's turn comes (`landInTurn`).
+   * `onSigning` hears that the person's signing program is about to be asked,
+   * in a project that signs its commits.
    */
   landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
@@ -1244,6 +1256,7 @@ export class WorkspaceService {
       this.options.workingBranch?.(repoDir, workspace.taskId || undefined),
     );
     if (!into) throw new Error("The repository is on a detached HEAD; check out a branch first.");
+    const way = this.options.mergeWay?.(repoDir) ?? "merge";
     const target = await git(repoDir, ["rev-parse", `refs/heads/${into}^{commit}`]);
     const base = await git(repoDir, ["merge-base", target, head]);
 
@@ -1263,16 +1276,43 @@ export class WorkspaceService {
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
-    // The task's branch is replayed onto the branch it lands in first, so the
-    // landing itself is a fast-forward and no integration merge commit enters
-    // the person's history (docs/architecture.md, "A local-only finish").
-    const replayed = await rebaseOnto({ repoDir, branch, into, target, head });
-    const input = { repoDir, branch, into, target, head: replayed, message, signer, check };
+    // Refused before the task's commits are rewritten, so a refused land leaves
+    // them as they were; `landInFolder` and `landBesideFolder` ask again.
+    if (into === current) {
+      if (base !== target) await checkLocalMergeTree(repoDir, into, target, head);
+      await requireFolderTakesMerge(repoDir, base, head);
+    } else if (way !== "merge") {
+      const holder = await checkedOutAt(repoDir, into);
+      if (holder)
+        throw new Error(
+          `${into} is checked out at ${holder}; switch that folder to another branch first.`,
+        );
+    }
+
+    let landing = head;
+    if (way === "rebase") {
+      check();
+      landing = await rebaseOnto({ repoDir, branch, into, target, head });
+    } else if (way === "squash") {
+      check();
+      const squashed = await squashOnto({ repoDir, branch, into, target, head, message });
+      if (!squashed) {
+        check();
+        await moveTaskBranch({ repoDir, branch, from: head, to: target });
+        return { mode: "fast-forward", into };
+      }
+      landing = squashed;
+    }
+
+    // A replay or a squash leaves `target` the merge base, so those land as a
+    // fast-forward; only the merge way can write a merge commit.
+    const input = { repoDir, branch, into, target, head: landing, message, signer, check };
     const { mode, landed } =
       into === current
-        ? // The rebase leaves `target` the merge base, so this lands as a fast-forward.
-          await landInFolder({ ...input, base: target })
+        ? await landInFolder({ ...input, base: way === "merge" ? base : target })
         : await landBesideFolder(input);
+    // After the target holds it, so a refused land leaves the task's commits as they were.
+    if (way === "squash") await moveTaskBranch({ repoDir, branch, from: head, to: landing });
     return { mode, into, landed };
   }
 

@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Wcześniejsze potwierdzenie: %1$@";
 "mergeRepairValidationLabel" = "Sprawdzenie naprawy";
 "mergeRepairValidationLine" = "Członek załogi sprawdził %2$@; niezależna recenzja dotyczy %3$@, a wcześniejszy zapis sprawdzenia – %1$@.";
+"mergeReplaysWords" = "Każdy commit jest odtwarzany, więc tytuł i opis zmiany nie trafiają do historii.";
 "mergeReviewChangesRunbook" = "%1$@ prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.";
 "mergeReviewChangesRunbookUnnamed" = "Recenzent prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.";
 "mergeRuleCodeQuality" = "wyniki jakości kodu";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "Scalenie przywraca temu repozytorium zakres zapisany w aplikacji.";
 "projectFilesMergeSettings" = "Scalenie zmienia plik ustawień projektu.";
 "projectFilesMergeTimes" = "Scalenie zmienia nazwę lub godziny reguły %1$@.";
+"projectFilesMergeWay" = "Scalenie ustawia sposób zapisu scalenia w tym repozytorium: %1$@.";
+"projectFilesMergeWayRemoved" = "Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.";
 "projectFilesMergeWorkingBranch" = "Scalenie ustawia gałąź roboczą tego repozytorium na %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Scalenie przywraca temu repozytorium gałąź roboczą zapisaną w aplikacji.";
 "projectFilesPending" = "Plik zmienił się w wersji %1$@, w zmianie scalonej bez twojego udziału. Automatyzacja używa zatwierdzonego przez ciebie tekstu, dopóki nie zastosujesz tej zmiany.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Projekty";
 "settingsProjectsMergeNotes" = "Pokazuj notatkę, gdy praca scali się samodzielnie";
 "settingsProjectsMergeNotesDescription" = "Włączone: praca, która scali się samodzielnie, zostawia ci notatkę o tym, co się zmieniło. Wyłączone: nie zostawia żadnej, a scalenie widać w Aktywności i przy jego zadaniu. To, co się nie uda lub wymaga ciebie, zawsze przychodzi jako karta.";
+"settingsProjectsMergeWay" = "Jak zapisuje się scalenie";
+"settingsProjectsMergeWayDescription" = "Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.";
+"settingsProjectsMergeWayMerge" = "Commit scalający";
+"settingsProjectsMergeWayRebase" = "Każdy commit odtworzony";
+"settingsProjectsMergeWaySquash" = "Jeden commit na zadanie";
 "settingsProjectsMoveChoose" = "Wybierz projekt";
 "settingsProjectsMoveConfirm" = "Przenieś";
 "settingsProjectsMoveFailed" = "Nie udało się przenieść tego repozytorium.";

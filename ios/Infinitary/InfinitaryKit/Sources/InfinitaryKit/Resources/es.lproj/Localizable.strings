@@ -3540,6 +3540,7 @@
 "mergeRepairValidationEarlier" = "Prueba anterior: %1$@";
 "mergeRepairValidationLabel" = "Validación de la reparación";
 "mergeRepairValidationLine" = "El miembro de la tripulación comprobó %2$@; la revisión independiente examinó %3$@ y el registro anterior de validación corresponde a %1$@.";
+"mergeReplaysWords" = "Cada confirmación se vuelve a aplicar, así que el título y la descripción del cambio no quedan en el historial.";
 "mergeReviewChangesRunbook" = "%1$@ pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeReviewChangesRunbookUnnamed" = "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeRuleCodeQuality" = "resultados de la calidad del código";
@@ -4966,6 +4967,8 @@
 "projectFilesMergeScopeRemoved" = "Al fusionar, el alcance de este repositorio vuelve al guardado en la app.";
 "projectFilesMergeSettings" = "Fusionar cambia el archivo de ajustes del proyecto.";
 "projectFilesMergeTimes" = "Fusionar cambia el nombre o los horarios de la regla %1$@.";
+"projectFilesMergeWay" = "Al fusionar, la forma de escribir una fusión en este repositorio queda así: %1$@.";
+"projectFilesMergeWayRemoved" = "Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.";
 "projectFilesMergeWorkingBranch" = "Al fusionar, la rama de trabajo de este repositorio pasa a %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.";
 "projectFilesPending" = "El archivo cambió en %1$@ con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.";
@@ -8365,6 +8368,11 @@
 "settingsProjectsLabel" = "Proyectos";
 "settingsProjectsMergeNotes" = "Mostrar una nota cuando el trabajo se fusiona por su cuenta";
 "settingsProjectsMergeNotesDescription" = "Activado: el trabajo que se fusiona por su cuenta te deja una nota con lo que cambió. Desactivado: no deja ninguna, y la fusión aparece en Actividad y en su tarea. Lo que falla o te necesita llega como tarjeta en ambos casos.";
+"settingsProjectsMergeWay" = "Cómo se escribe una fusión";
+"settingsProjectsMergeWayDescription" = "Cómo se escribe el trabajo de una tarea terminada cuando se fusiona en tu ordenador. Una confirmación de fusión conserva en el historial el título y la descripción del cambio. Reaplicar cada confirmación los deja fuera.";
+"settingsProjectsMergeWayMerge" = "Una confirmación de fusión";
+"settingsProjectsMergeWayRebase" = "Reaplicar cada confirmación";
+"settingsProjectsMergeWaySquash" = "Una confirmación por tarea";
 "settingsProjectsMoveChoose" = "Elige un proyecto";
 "settingsProjectsMoveConfirm" = "Mover";
 "settingsProjectsMoveFailed" = "No se pudo mover este repositorio.";
