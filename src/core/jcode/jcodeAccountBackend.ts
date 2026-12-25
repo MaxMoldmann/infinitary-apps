@@ -32,17 +32,17 @@ import {
   waitForOutput,
 } from "./jcodeLogin";
 import {
-  JCODE_CLAIMED_PROVIDER_ID,
+  JCODE_OPENROUTER_PROVIDER_ID,
   type JcodeProviderRow,
-  jcodeAlsoOffers,
   jcodeIdFor,
   jcodeIdsOf,
   jcodeRowFor,
+  jcodeServes,
 } from "./jcodeProviders";
 import { type JcodeUsageRun, jcodeUsageOutcome, runJcodeUsage } from "./jcodeUsage";
 
-/** The provider Jcode replaces Pi's sign-in for outright (`docs/jcode-client.md`). */
-export const JCODE_PROVIDER_ID = JCODE_CLAIMED_PROVIDER_ID;
+/** OpenRouter, Jcode's first provider: what a reader means when it names none. */
+export const JCODE_PROVIDER_ID = JCODE_OPENROUTER_PROVIDER_ID;
 
 const AUTH_STATUS_TIMEOUT_MS = 20_000;
 
@@ -367,7 +367,7 @@ export class JcodeAccountBackend implements AccountBackend {
   }
 
   claimsProvider(providerId: string): boolean {
-    return this.admitted() && providerId === JCODE_PROVIDER_ID && !this.fellBack(providerId);
+    return this.admitted() && jcodeServes(providerId) && !this.fellBack(providerId);
   }
 
   /** Providers whose Jcode crew sessions failed this run; a restart tries Jcode again. */
@@ -381,15 +381,16 @@ export class JcodeAccountBackend implements AccountBackend {
     return this.fallenBack.has(providerId);
   }
 
-  /** Whether Jcode is a second way in beside the provider's own sign-in (Claude and Grok). */
+  /**
+   * Whether Jcode remains a way in beside the provider's own sign-in. Only a
+   * provider this run fell back from is offered: every other provider Jcode
+   * serves is claimed outright, and one it does not serve is not offered at
+   * all.
+   */
   offersProvider(providerId: string): boolean {
     // A claimed provider fallen back from is still served beside Pi, so its
     // Jcode accounts, the first mate's among them, stay.
-    return (
-      this.admitted() &&
-      (jcodeAlsoOffers(providerId) ||
-        (providerId === JCODE_PROVIDER_ID && this.fellBack(providerId)))
-    );
+    return this.admitted() && jcodeServes(providerId) && this.fellBack(providerId);
   }
 
   authTypes(providerId: string): ("oauth" | "api_key")[] {

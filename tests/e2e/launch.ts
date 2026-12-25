@@ -542,6 +542,11 @@ export function hermeticEnv(input: {
     // fence), is closed by the one owner (tests/helpers/closedRun.ts); a spec that
     // serves an answer names its own setting in `env`, which wins.
     ...closedRunEnv({ dir: userDataDir }),
+    // A checkout admits the Jcode runtime by default, and no runner holds a
+    // Jcode binary, so a journey runs the Pi and Claude-client paths with
+    // stand-ins. A spec that tests Jcode names this switch in `env` with its
+    // own stub binary (docs/jcode-client.md, "Admission").
+    INFINITARY_JCODE: "0",
     // A journey's call waits on the window and the first mate, so a quiet
     // close at the real 30 s could land between its steps; an hour never does.
     INFINITARY_LIVE_VOICE_QUIET_MS: "3600000",

@@ -822,6 +822,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | rev-20 | The Jcode runtime ships (2026-12-17, the captain's choice "Run Jcode in packaged builds" on the INA-13 card; amends rev-19): every packaged build admits Jcode, and the dev switch remains only for an unpackaged checkout. Settings offers OpenRouter on the Jcode path with a pasted API key (its browser sign-in is gone), crewmate routing and the first mate seat use that account, and any older Pi OpenRouter row stays on disk but hidden while Jcode claims OpenRouter; every other provider's accounts, catalogue, quota reads and routing stay on Pi. The per-platform binary (Jcode GitHub release v1.11.4, commit `6ea8aeb72`, verified against the release's `SHA256SUMS`) ships as an extra resource outside `app.asar` under `Contents/Resources/jcode/<platform>-<arch>/jcode[.exe]` and is signed by the app's own signing material, local or release; its MIT license is in `NOTICE` and `LICENSE` and ships as `licenses/jcode-LICENSE.md`. A packaged build resolves its bundled path and never falls back to a search-path binary; an unpackaged checkout resolves its named binary, then `vendor/jcode`, then the SDK package. Windows ships the runtime untested. The question's one-shot session stays out of scope (`docs/jcode-client.md`). |
 | rev-21 | The packaged Jcode build is removed (2026-12-20, the captain's words "Remove the packaged build since it doesn't seem to be necessary when I can use the local jcode install"; amends rev-20): no packaged build admits Jcode, and the runtime is the local install a checkout names with `INFINITARY_JCODE_BINARY`, else `vendor/jcode`, else the SDK package, behind the dev switch `INFINITARY_JCODE=1`. The bundled per-platform binary, its download script, its signing and license copy, and the packaged resolver are gone; the OpenRouter, crewmate and seat paths of rev-20 stay, now for a checkout only. |
 | rev-22 | The bundled Jcode package is not a fallback (2026-12-22; amends rev-21): a checkout resolves an absolute `INFINITARY_JCODE_BINARY`, else an executable under `vendor/jcode`. There is no fallback to the SDK platform package. A start with neither source does not launch. |
+| rev-23 | Jcode is the runtime every agent runs on (2026-12-25, the captain's words "change the jcode patch so that everything claude, first mate, workers, agents always run on jcode. only if i set INFINITARY_JCODE=0 then this patch behavior is disabled and infinitary works normal"; amends rev-19's dev switch and rev-21): an unpackaged checkout admits Jcode unless it sets `INFINITARY_JCODE=0`, which is the one way back to the app without the runtime; a packaged build never runs it. Every provider the runtime serves (OpenRouter, Claude, Grok Build) is claimed outright, so its provider row connects through Jcode's own sign-in and the first mate, its crewmates and any account recorded on Pi or on the Claude client run on Jcode. A provider whose Jcode session fails still moves to another sign-in this computer holds until the next start ("Falling back to Pi"). |
 
 ## 16. The account broker (captain-approved expansion, 2026-08-17)
 
@@ -855,26 +856,15 @@ Phases 0-8 were implemented: Pi, then Claude Max, then Cursor; Cursor was remove
   The rebind is contract-tested against real Pi (`firstmateSession.rebind.contract.test.ts`).
 - **Backend admission** (`admits` in `src/core/session/session.ts`): every session factory declares a `ControlProfile`; the first mate seat needs native steer; followup-queue backends serve crewmates only; `steer: none` is not representable.
   Pi and Claude serve every role, and Antigravity serves crewmates only, neither the seat nor the one-shot roles (`startHomeSessionFactories` in `src/core/session/homeSessionFactories.ts`).
-  A checkout with `INFINITARY_JCODE=1` registers a fourth factory whose profile has native steer; a packaged build registers none (`docs/jcode-client.md`).
+  A checkout registers a fourth factory whose profile has native steer unless it sets `INFINITARY_JCODE=0`; a packaged build registers none (`docs/jcode-client.md`).
   It serves a crewmate's coding rolling session and the first mate's seat, not a question's one-shot session.
-  Unlike Antigravity,
-  it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row,
-  account-only routing and model mapping,
-  on this Mac or a paired computer that runs work;
-  Claude and Grok accounts the person signs in through Jcode run there too,
-  with their models and allowance read through Jcode (`docs/jcode-client.md`,
-  "Serving Claude and Grok");
-  every other provider stays on Pi.
+  Unlike Antigravity, it also brings one OpenRouter account (its 0700 home signs Jcode in) with its provider row, account-only routing and model mapping, on this Mac or a paired computer that runs work; Claude and Grok accounts the person signs in through Jcode run there too, with their models and allowance read through Jcode (`docs/jcode-client.md`, "Serving Claude and Grok"); those three providers' rows are Jcode's while it is admitted, and every other provider stays on Pi.
   The runtime is a local install that a checkout names; no packaged build carries or runs it (`docs/jcode-client.md`, "The runtime's location").
 - **Product surface**: the Subscriptions tab shows provider groups of labeled accounts with per-account meters - and never the word "harness" (e2e-asserted).
 
 ### 16.1 The Claude Max backend (phase 7)
 
-Claude,
-[Antigravity](antigravity-client.md) and [Jcode](jcode-client.md) are the non-Pi backends;
-Jcode runs only in a checkout with its dev switch (rev-21) and serves its OpenRouter account,
-any Claude or Grok account signed in through it (since 2026-12-18),
-and the roles above (rev-19 to rev-22).
+Claude, [Antigravity](antigravity-client.md) and [Jcode](jcode-client.md) are the non-Pi backends; Jcode runs only in a checkout that has not switched it off (rev-21) and serves its OpenRouter account, any Claude or Grok account signed in through it (since 2026-12-18), and the roles above (rev-19 to rev-22).
 A Claude subscription is reachable only through Claude's own client - its OAuth is refused for third-party clients - so Infinitary runs that client rather than reimplementing it, and hides the fact completely.
 
 - **Two seams, not one abstraction per vendor.**

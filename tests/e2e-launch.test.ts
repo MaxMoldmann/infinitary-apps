@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import { jcodeAdmitted } from "../src/core/jcode/jcodeInstance";
 import { readStandIns } from "../src/core/standIns";
 import { PHONE_PUSH_RELAY } from "../src/shared/phonePush";
 import { builtAppDir, hermeticEnv } from "./e2e/launch";
@@ -52,6 +53,15 @@ describe("e2e Electron launch guard", () => {
  * (tests/helpers/networkFence.test.ts).
  */
 describe("the hermetic environment", () => {
+  // A checkout admits the Jcode runtime by default, and no runner holds a
+  // Jcode binary, so every hermetic start must keep it off.
+  it("starts the built app with the Jcode runtime off", () => {
+    const dir = scratchDir("infinitary-e2e-launch-env-");
+    const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
+
+    expect(jcodeAdmitted(false, env)).toBe(false);
+  });
+
   it("sends phone pushes to the dead loopback relay instead of Infinitary's relay", () => {
     const dir = temporaryCheckout();
     const env = hermeticEnv({ userDataDir: dir, homeDir: dir, loopbackPort: "40123" });
