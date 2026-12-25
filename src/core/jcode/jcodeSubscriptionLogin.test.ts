@@ -15,11 +15,11 @@ import { SessionBinder } from "../session/binding";
 import { JcodeAccountBackend, jcodeHealthFromAuthStatus } from "./jcodeAccountBackend";
 import {
   JCODE_PROVIDER_ROWS,
-  jcodeAlsoOffers,
   jcodeIdFor,
   jcodeIdsOf,
   jcodePrefixFor,
   jcodeRowFor,
+  jcodeServes,
 } from "./jcodeProviders";
 
 /*
@@ -164,11 +164,11 @@ describe("the Jcode provider table", () => {
     expect(jcodeIdsOf(claude)).toEqual(["claude", "anthropic-api"]);
   });
 
-  it("offers Jcode beside the sign-in of Claude and Grok and replaces only OpenRouter's", () => {
-    expect(jcodeAlsoOffers(CLAUDE_PROVIDER_ID)).toBe(true);
-    expect(jcodeAlsoOffers(GROK_PROVIDER_ID)).toBe(true);
-    expect(jcodeAlsoOffers("openrouter")).toBe(false);
-    expect(jcodeAlsoOffers("openai-codex")).toBe(false);
+  it("serves Claude, Grok and OpenRouter, and leaves every other provider to Pi", () => {
+    expect(jcodeServes(CLAUDE_PROVIDER_ID)).toBe(true);
+    expect(jcodeServes(GROK_PROVIDER_ID)).toBe(true);
+    expect(jcodeServes("openrouter")).toBe(true);
+    expect(jcodeServes("openai-codex")).toBe(false);
   });
 });
 
@@ -343,7 +343,7 @@ describe("two backends on one provider", () => {
     ...(alsoOn ? { alsoOn } : {}),
   });
 
-  it("marks Claude and Grok rows with a Jcode choice and no other row", () => {
+  it("gives Claude and Grok their Jcode rows, and marks no other row", () => {
     const jcode = new JcodeAccountBackend({ binary: () => undefined });
     const views = buildProviderViews({
       piProviders: () => [
@@ -357,29 +357,33 @@ describe("two backends on one provider", () => {
       accounts: () => [],
     });
     const by = (id: string) => views.find((view) => view.id === id);
-    expect(by(CLAUDE_PROVIDER_ID)?.alsoOn).toEqual(["jcode"]);
-    expect(by(CLAUDE_PROVIDER_ID)?.authTypes).toEqual(["oauth"]);
-    expect(by(GROK_PROVIDER_ID)?.alsoOn).toEqual(["jcode"]);
+    // Jcode holds both subscriptions now: its own sign-in is the row, so the
+    // Claude client standing beside it draws no choice and no second path.
+    expect(by(CLAUDE_PROVIDER_ID)?.alsoOn).toBeUndefined();
+    expect(by(CLAUDE_PROVIDER_ID)?.authTypes).toEqual(["oauth", "api_key"]);
+    expect(by(GROK_PROVIDER_ID)?.alsoOn).toBeUndefined();
+    expect(by(GROK_PROVIDER_ID)?.authTypes).toEqual(["oauth", "api_key"]);
     expect(by("openai-codex")?.alsoOn).toBeUndefined();
   });
 
-  it("leaves a native Claude account unchanged beside a new Jcode one and refuses a foreign backend", async () => {
-    const dir = scratchDir("jcode-two-backends-");
+  it("records a Claude account on Jcode and refuses a request naming the Claude client's backend", async () => {
+    const dir = scratchDir("jcode-claude-owner-");
     const stub = stubCli(dir);
     const vault = newVault(
       dir,
       nativeClaude({ label: "work@example.com" }),
       new JcodeAccountBackend({ binary: () => stub.binary }),
     );
-    const native = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    const viaJcode = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), {
-      backend: "jcode",
-    });
-    expect(native.backend).toBeUndefined();
-    expect(vault.backendIdOf(native.id)).toBe("claude");
+    const viaJcode = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
     expect(vault.backendIdOf(viaJcode.id)).toBe("jcode");
-    expect(vault.list(CLAUDE_PROVIDER_ID).map((row) => row.id)).toEqual([native.id, viaJcode.id]);
-    expect(vault.backendIdsForProvider(CLAUDE_PROVIDER_ID)).toEqual(["claude", "jcode"]);
+    // The owner, not only the row: a Claude session binds to the backend the
+    // vault names here, so a catalog entry naming the Claude client must not
+    // keep serving Claude beside Jcode's claim.
+    expect(vault.backendIdForProvider(CLAUDE_PROVIDER_ID)).toBe("jcode");
+    expect(vault.backendIdsForProvider(CLAUDE_PROVIDER_ID)).toEqual(["jcode"]);
+    await expect(
+      vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""), { backend: "claude" }),
+    ).rejects.toThrow();
     await expect(
       vault.add("openai-codex", "oauth", bridgeOf(""), { backend: "jcode" }),
     ).rejects.toThrow();
@@ -392,10 +396,6 @@ describe("two backends on one provider", () => {
       providerBackend: (id) => vault.backendIdForProvider(id),
       providerBackends: (id) => vault.backendIdsForProvider(id),
     });
-    expect(await binder.bindAccount(native.id, CLAUDE_PROVIDER_ID)).toEqual({
-      backend: "claude",
-      accountId: native.id,
-    });
     expect(await binder.bindAccount(viaJcode.id, CLAUDE_PROVIDER_ID)).toEqual({
       backend: "jcode",
       accountId: viaJcode.id,
@@ -403,33 +403,24 @@ describe("two backends on one provider", () => {
     await expect(binder.bindAccount(viaJcode.id, "openai-codex")).rejects.toThrow(/cannot serve/);
   });
 
-  it("refuses connecting one Claude subscription twice across backends, sweeping the new home", async () => {
+  it("allows a Claude account on a different subscription and refuses none when the CLI names nobody", async () => {
     const dir = scratchDir("jcode-duplicate-");
-    const same = stubCli(dir, { email: "Work@Example.com" });
+    const held = stubCli(dir, { email: "Work@Example.com" });
     const other = stubCli(dir, { email: "other@example.com" });
     const nameless = stubCli(dir);
-    const native = nativeClaude({ label: "work@example.com" });
-    const vault = newVault(dir, native, new JcodeAccountBackend({ binary: () => same.binary }));
-    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    await expect(
-      vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), { backend: "jcode" }),
-    ).rejects.toThrow(m.accountsClaudeAlreadyConnected());
-    await vault.swept();
-    expect(vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
-
-    const second = newVault(dir, native, new JcodeAccountBackend({ binary: () => other.binary }));
-    await second.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    const added = await second.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), {
-      backend: "jcode",
-    });
-    expect(second.list(CLAUDE_PROVIDER_ID)).toHaveLength(2);
+    let current = held.binary;
+    const vault = newVault(dir, new JcodeAccountBackend({ binary: () => current }));
+    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
+    current = other.binary;
+    const added = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
     expect(added.label).toBe("other@example.com");
+    expect(vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(2);
 
     // A CLI that names nobody gives nothing to compare, so nothing is refused.
-    const third = newVault(dir, native, new JcodeAccountBackend({ binary: () => nameless.binary }));
-    await third.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    await third.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), { backend: "jcode" });
-    expect(third.list(CLAUDE_PROVIDER_ID)).toHaveLength(2);
+    const silent = newVault(dir, new JcodeAccountBackend({ binary: () => nameless.binary }));
+    await silent.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
+    await silent.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
+    expect(silent.list(CLAUDE_PROVIDER_ID)).toHaveLength(2);
   });
 });
 
@@ -446,66 +437,18 @@ describe("one subscription never backs two accounts, across or within a backend"
     expect(vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
   });
 
-  it("signs a native Claude login out when it is refused as a duplicate", async () => {
-    const dir = scratchDir("jcode-native-leftover-");
-    const stub = stubCli(dir, { email: "work@example.com" });
-    let loggedOut = 0;
-    const native: AccountBackend = {
-      ...nativeClaude({ label: "work@example.com" }),
-      logout: async () => {
-        loggedOut += 1;
-        return undefined;
-      },
-    };
-    const vault = newVault(dir, native, new JcodeAccountBackend({ binary: () => stub.binary }));
-    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), { backend: "jcode" });
-    await expect(vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""))).rejects.toThrow(
-      m.accountsClaudeAlreadyConnected(),
-    );
-    expect(loggedOut).toBe(1);
-    expect(vault.list(CLAUDE_PROVIDER_ID)).toHaveLength(1);
-  });
-
-  it("refuses a re-sign-in that lands on a subscription the other backend holds", async () => {
-    const dir = scratchDir("jcode-resign-");
-    const stub = stubCli(dir, { email: "work@example.com" });
-    let identity = { label: "personal@example.com" };
-    let loggedOut = 0;
-    const native: AccountBackend = {
-      ...nativeClaude(identity),
-      logout: async () => {
-        loggedOut += 1;
-        return undefined;
-      },
-      health: async () => ({ state: "healthy", authType: "oauth", identity }),
-      status: async () => ({ connected: true, authType: "oauth", identity }),
-    };
-    const vault = newVault(dir, native, new JcodeAccountBackend({ binary: () => stub.binary }));
-    const account = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), { backend: "jcode" });
-    await expect(vault.signIn(account.id, bridgeOf(""))).resolves.toBeUndefined();
-    identity = { label: "work@example.com" };
-    await expect(vault.signIn(account.id, bridgeOf(""))).rejects.toThrow(
-      m.accountsClaudeAlreadyConnected(),
-    );
-    // The refused row's re-signed login is signed out (the captain's choice: it signs in afresh).
-    expect(loggedOut).toBe(1);
-  });
-
-  it("clears a Jcode home whose re-sign-in landed on a subscription another account holds", async () => {
+  it("clears a Jcode home whose re-sign-in landed on a subscription another Jcode account holds", async () => {
     const dir = scratchDir("jcode-resign-clear-");
-    const first = stubCli(dir, { email: "other@example.com" });
-    const second = stubCli(dir, { email: "work@example.com" });
-    let current = first.binary;
-    const native = nativeClaude({ label: "work@example.com" });
-    const vault = newVault(dir, native, new JcodeAccountBackend({ binary: () => current }));
-    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
-    const account = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), {
-      backend: "jcode",
-    });
+    const held = stubCli(dir, { email: "work@example.com" });
+    const mine = stubCli(dir, { email: "other@example.com" });
+    let current = held.binary;
+    const vault = newVault(dir, new JcodeAccountBackend({ binary: () => current }));
+    await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
+    current = mine.binary;
+    const account = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
     const home = (vault.binding(account.id) as { home: string }).home;
     expect(existsSync(join(home, "stub-status.json"))).toBe(true);
-    current = second.binary;
+    current = held.binary;
     await expect(vault.signIn(account.id, bridgeOf("good-code"))).rejects.toThrow(
       m.accountsClaudeAlreadyConnected(),
     );
@@ -537,12 +480,8 @@ describe("a Jcode account's login never reads another client's store", () => {
       nativeClaude({ label: "x" }),
       new JcodeAccountBackend({ binary: () => stub.binary }),
     );
-    const viaJcode = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"), {
-      backend: "jcode",
-    });
-    const native = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf(""));
+    const viaJcode = await vault.add(CLAUDE_PROVIDER_ID, "oauth", bridgeOf("good-code"));
     expect(claudeFolderOf(vault, viaJcode.id, () => "/terminal")).toBeUndefined();
-    expect(claudeFolderOf(vault, native.id, () => "/terminal")).toBeDefined();
   });
 
   it("prefixes a key account's models with its key provider", () => {
@@ -557,7 +496,7 @@ describe("a Jcode account's login never reads another client's store", () => {
 });
 
 describe("the Claude row when Claude Code is missing", () => {
-  it("still offers the Jcode choices", () => {
+  it("takes Jcode's own sign-in, so the missing client no longer words the row", () => {
     const missing: AccountBackend = {
       ...nativeClaude({ label: "x" }),
       authTypes: () => [],
@@ -572,7 +511,8 @@ describe("the Claude row when Claude Code is missing", () => {
       accounts: () => [],
     });
     const row = views.find((view) => view.id === CLAUDE_PROVIDER_ID);
-    expect(row?.alsoOn).toEqual(["jcode"]);
-    expect(row?.authTypes).toEqual([]);
+    expect(row?.alsoOn).toBeUndefined();
+    expect(row?.authTypes).toEqual(["oauth", "api_key"]);
+    expect(row?.unavailable).toBeUndefined();
   });
 });

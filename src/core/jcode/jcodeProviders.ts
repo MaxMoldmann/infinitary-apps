@@ -97,8 +97,21 @@ export const JCODE_PROVIDER_ROWS: readonly JcodeProviderRow[] = [
   },
 ];
 
-/** The provider whose Jcode path replaces its older sign-in outright (`claimsProvider`). */
-export const JCODE_CLAIMED_PROVIDER_ID = "openrouter";
+/**
+ * OpenRouter: Jcode's first provider, and the one a reader means when it
+ * names no provider.
+ */
+export const JCODE_OPENROUTER_PROVIDER_ID = "openrouter";
+
+/**
+ * Whether Jcode serves a provider at all: a row in the table above. Every
+ * provider it serves is Jcode's while it is admitted, so the same table
+ * decides what the runtime claims and what it leaves to Pi
+ * (`docs/jcode-client.md`, "Admission").
+ */
+export function jcodeServes(appId: string): boolean {
+  return jcodeRowFor(appId) !== undefined;
+}
 
 /** The env entries that cap a provider's output for its daemon: none for a provider with no dial. */
 export function jcodeOutputCapEnv(
@@ -132,15 +145,6 @@ export function jcodeServedRef(
   return names.includes(served.provider.toLowerCase())
     ? { provider: row.appId, id: served.id }
     : served;
-}
-
-/**
- * The providers that keep today's sign-in and add Jcode beside it: a row
- * with a subscription sign-in of its own (`oauth` or `device_code`).
- */
-export function jcodeAlsoOffers(appId: string): boolean {
-  const row = jcodeRowFor(appId);
-  return row !== undefined && row.authKind !== "api_key";
 }
 
 /** The Jcode provider id a sign-in of this kind uses: the subscription's, or the key's own. */

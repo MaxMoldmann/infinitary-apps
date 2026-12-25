@@ -2,32 +2,19 @@
 
 Jcode is the second agent runtime the Jcode plan admits, behind its own fence in `src/core/jcode/`.
 The captain approved that plan on the INA-7 card (2026-12-07); `docs/architecture.md` §14 records the decision.
-Seven steps are built,
-and a checkout runs them behind the dev switch:
-a crewmate's rolling session,
-an OpenRouter account whose home Jcode signs in,
-both of them on a paired computer that runs work,
-the first mate's seat on the same account,
-the recorded exchange between the seat and its crewmates,
-a Claude or Grok sign-in through Jcode beside today's,
-on this computer only,
-and the models and allowance those accounts serve.
-The runtime is the person's local install; no packaged build carries or admits it.
+Seven steps are built, and a checkout runs them by default: a crewmate's rolling session, an OpenRouter account whose home Jcode signs in, both of them on a paired computer that runs work, the first mate's seat on the same account, the recorded exchange between the seat and its crewmates, a Claude or Grok sign-in through Jcode, on this computer only, and the models and allowance those accounts serve.
+The runtime is the person's local install; no packaged build carries or admits it, and a checkout that sets `INFINITARY_JCODE=0` runs as the app ran before Jcode joined it.
 The question's one-shot session remains out of scope.
 
 ## Admission
 
-Jcode is admitted only in a checkout that sets `INFINITARY_JCODE=1` (`jcodeAdmitted(packaged, env)` in `src/core/jcode/jcodeInstance.ts`); a packaged build does not run it.
-`startHomeSessionFactories` registers its factory (`src/core/session/homeSessionFactories.ts`),
-and the account build registers `JcodeAccountBackend`:
-Settings offers OpenRouter with a pasted API key,
-crewmate routing sends OpenRouter work only to an account that backend holds,
-and the flagship's seat admits that account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
-OpenRouter's older Pi sign-in is hidden while the Jcode backend claims OpenRouter: its provider row shows the API-key path, and an account row recorded on Pi stays on disk but out of the live rows.
-Claude and Grok rows also offer Jcode's own sign-in ("Signing in with Jcode" below); every other provider's accounts, catalogue, quota reads and routing stay on Pi.
+Every unpackaged checkout admits Jcode unless it sets `INFINITARY_JCODE=0` (`jcodeAdmitted(packaged, env)` in `src/core/jcode/jcodeInstance.ts`); a packaged build never runs it.
+`startHomeSessionFactories` registers its factory (`src/core/session/homeSessionFactories.ts`), and the account build registers `JcodeAccountBackend`: Settings offers OpenRouter with a pasted API key and Claude or Grok with Jcode's own sign-in ("Signing in with Jcode" below), crewmate routing sends a served provider's work only to an account that backend holds, and the flagship's seat admits such an account on its `jcode-home` binding (`SEAT_BINDINGS.jcode`) and binds the seat to the Jcode backend.
+Each of those three providers is claimed outright while the backend is admitted: the claim owns the provider over the backend its catalog entry names (`owningBackendOf`), so the vault, the provider rows and session routing all name Jcode, the row shows its own way in, and an account row recorded on Pi or on the Claude client stays on disk but out of the live rows.
+Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
 
-A checkout admits the backend only with `INFINITARY_JCODE=1` in its environment (the dev switch);
-without it the session factory refuses every open and the account build hides the Jcode rows as the Pi OpenRouter path did before.
+`INFINITARY_JCODE=0` in a checkout's environment is the one way back: the session factory refuses every open, and the account build claims nothing and hides the Jcode rows as the Pi OpenRouter path was hidden before, so the Pi sign-ins and the Claude client's rows are live again.
+Every hermetic e2e start takes that same value (`hermeticEnv`, `tests/e2e/launch.ts`), since no runner holds a Jcode binary: a journey runs the Pi and Claude-client paths with stand-ins, and a spec that tests the runtime names the switch with its own stub binary.
 
 ## Falling back to Pi
 
@@ -38,11 +25,8 @@ the older Pi OpenRouter key,
 a Pi xAI account or a Claude client account.
 `AccountVault.fallBackFromJcode` owns the choice.
 It does nothing when no other account is free of a cut-off, for a one-active provider, a spent allowance, a full conversation or an oversized request.
-For the rest of the run `JcodeAccountBackend` no longer claims that provider,
-only offers it,
-so the Pi row is live again,
-crew routing withholds the Jcode account (`jcode_fell_back`),
-and the failed task goes on at once in a new conversation on the other sign-in.
+For the rest of the run `JcodeAccountBackend` no longer claims that provider, only offers it, so the Pi row is live again, crew routing withholds the Jcode account (`jcode_fell_back`), and the failed task goes on at once in a new conversation on the other sign-in.
+This is the one way work leaves Jcode while the runtime is admitted: every other session of a served provider opens on Jcode.
 A Jcode session that cannot open notes the same, and the next try takes Pi.
 The first mate keeps its own Jcode account; a restart of the app tries Jcode again.
 A computer that runs work keeps its own sign-ins and does not fall back.
@@ -64,19 +48,15 @@ Every place that connects, health-reads, binds or routes a Jcode account reads a
 | `anthropic-claude` | `claude` | OAuth | `claude` | `anthropic-api` |
 | `xai` | `grok-build` | device code | `grok-build` | `xai` |
 
-OpenRouter is claimed outright: while the backend is admitted, its provider row shows the key path alone (`claimsProvider`).
-Claude and Grok are offered beside today's sign-in (`offersProvider`): their rows keep the Claude client's sign-in and Pi's, and add a Jcode choice (`ProviderView.alsoOn`).
-One provider then has two backends at once,
-and `AccountVault` keeps every account whose recorded backend the provider offers (`backendIdsForProvider`),
-`SessionBinder` accepts an account of either,
-and the seat follows the account's own backend (`SEAT_BINDINGS`),
-so an account recorded before this change keeps the backend and seat it had.
+Every row of that table is claimed outright (`claimsProvider`, `jcodeServes`): while the backend is admitted, each of those providers' rows shows Jcode's own way in, and the accounts they hold, the first mate's among them, are the live ones.
+`offersProvider` answers for one state only: a provider this run fell back from ("Falling back to Pi" below) is served beside its older sign-in again, so the Jcode accounts stay live and the Pi or Claude client row takes the work.
+An account recorded before it is not moved or signed in again: it stays on disk, out of the live rows, and is live again under `INFINITARY_JCODE=0`.
 
 ## Signing in with Jcode
 
-The connect step of a Claude or Grok row asks how to connect when Jcode is offered: today's sign-in, **Sign in with Jcode**, or **Use an API key with Jcode**.
-The choice reaches `AccountVault.add` as the backend, and a new account records `backend: "jcode"` and binds `{ via: "jcode-home", home }`; an account recorded before it is not moved or re-signed in.
-The choice is offered on this computer only: a computer that runs work keeps today's sign-in, and a request that names one with a Jcode choice is refused.
+The connect step of a Claude or Grok row is Jcode's own sign-in: **Sign in with Jcode**, or **Use an API key with Jcode** where the provider has one.
+The row's backend reaches `AccountVault.add`, and the new account records `backend: "jcode"` and binds `{ via: "jcode-home", home }`.
+Jcode's sign-in is offered on this computer only: a computer that runs work keeps today's sign-in, and a request that names one with a Jcode choice is refused.
 
 `JcodeAccountBackend` drives both flows as Jcode's own CLI in the account's 0700 home, through the existing prompts and notices of `AuthInteractionBridge` and no new prompt kind:
 
@@ -124,10 +104,8 @@ A Jcode session names its model with the prefix of the provider the account sign
 `anthropic-api:<id>` or `xai:<id>` for a key),
 because Jcode otherwise resolves a bare id through every provider it knows.
 The Claude client's and Pi's model and quota readers skip these accounts; "Serving Claude and Grok" says what reads them.
-The daemon of an account home starts with `HOME` set to that home,
-so a provider login file Jcode reads from `$HOME` (Grok's) is the account's own;
-each session's bash gets the person's `HOME` back from the wrapper.
-A row whose own client is missing still offers the Jcode choices, since they need no other client.
+The daemon of an account home starts with `HOME` set to that home, so a provider login file Jcode reads from `$HOME` (Grok's) is the account's own; each session's bash gets the person's `HOME` back from the wrapper.
+A row whose own client is missing still offers Jcode's sign-in, since it needs no other client, and while Jcode claims the provider that row is Jcode's own.
 
 ## Serving Claude and Grok
 
@@ -202,14 +180,9 @@ Health and status come only from `jcode auth status --json` run with that home:
 and a process or parse failure is unknown rather than a sign-out.
 A pasted key has no renewal; signing in again rewrites it through the harness.
 
-`buildProviderViews` replaces Pi's OpenRouter row with this path's `api_key` row while the backend claims OpenRouter, and hides any older Pi OpenRouter account row.
-`AccountVault` records the owning backend on the row (`backend: "jcode"`),
-delegates login,
-health,
-sign-in again and removal to it,
-and `SessionBinder` refuses an account the claiming backend does not hold.
-A saved row whose recorded backend is not the provider's current owner stays out of the live rows,
-so a checkout without the dev switch hides the Jcode account and shows the older Pi OpenRouter rows until the backend returns.
+`buildProviderViews` gives a claimed provider this path's row while the backend claims it, whatever the catalog's own backend for that provider is, and hides any older account row of another backend.
+`AccountVault` records the owning backend on the row (`backend: "jcode"`), delegates login, health, sign-in again and removal to it, and `SessionBinder` refuses an account the claiming backend does not hold.
+A saved row whose recorded backend is not the provider's current owner stays out of the live rows, so a checkout that sets `INFINITARY_JCODE=0` hides every Jcode account and shows the older Pi sign-ins and the Claude client's rows until the backend returns.
 The seat and its crewmates on one account share that account's single home and daemon, so Jcode's swarm and file-touch state see them all; the app still never reads a credential file's contents.
 A conversation resumes from that home, while the seat and crewmates on the same account share its daemon, each with its own connection, conversation and per-session shell environment.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes),
@@ -279,25 +252,10 @@ and the Settings purge deletes the task's and seat's native session files and me
 
 ## The private instance
 
-`launchInstance()` starts the daemon under the home below,
-and each session dials that instance's own socket with `JcodeClient.connect({ socketPath })`:
-the person's own running Jcode is never dialled,
-since attaching to it would share their sessions.
-One connection carries one attached session and its custom-tool callbacks,
-which an attach or create on it clears,
-so the seat and its crewmates share the daemon while each session has a connection of its own.
-The instance gets one home:
-under the app's data at `userData/dev/jcode`,
-0700,
-for the dev switch,
-or a bound account's home under that account's store;
-the seat and its crewmates on that home share it,
-and no per-task home is made.
-A daemon fixes its environment at launch,
-so each session's shell environment - its task's commit name,
-AXI channel and command search path - is written to the home's private `session-env/<session id>.env` and sourced by a `/bin/bash` wrapper on the daemon's search path (`writeJcodeSessionEnv`,
-`prepareJcodeHome`);
-one task's shell never leaks into another's.
+`launchInstance()` starts the daemon under the home below, and each session dials that instance's own socket with `JcodeClient.connect({ socketPath })`: the person's own running Jcode is never dialled, since attaching to it would share their sessions.
+One connection carries one attached session and its custom-tool callbacks, which an attach or create on it clears, so the seat and its crewmates share the daemon while each session has a connection of its own.
+The instance gets one home: under the app's data at `userData/dev/jcode`, 0700, for a session with no account, or a bound account's home under that account's store; the seat and its crewmates on that home share it, and no per-task home is made.
+A daemon fixes its environment at launch, so each session's shell environment - its task's commit name, AXI channel and command search path - is written to the home's private `session-env/<session id>.env` and sourced by a `/bin/bash` wrapper on the daemon's search path (`writeJcodeSessionEnv`, `prepareJcodeHome`); one task's shell never leaks into another's.
 The wrapper covers Jcode's `bash` tool on macOS and Linux.
 On Windows Jcode's own `bash` runs `cmd.exe` and never reads the wrapper,
 so a coding session there replaces it with the app's Git Bash custom tool (`jcodeBashTool.ts`,

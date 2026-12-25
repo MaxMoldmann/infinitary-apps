@@ -1242,7 +1242,7 @@ export function createJcodeSessionFactory(deps: JcodeSessionDeps): SessionFactor
     controlProfile: JCODE_CONTROL_PROFILE,
     async open(spec: SessionSpec): Promise<ModelSession> {
       if (!enabled()) {
-        throw new Error("The Jcode backend runs only in a checkout with INFINITARY_JCODE=1.");
+        throw new Error("This checkout switched Jcode off with INFINITARY_JCODE=0.");
       }
       if (spec.binding.backend !== "jcode") {
         throw new Error(`A Jcode session cannot serve a ${spec.binding.backend} binding.`);

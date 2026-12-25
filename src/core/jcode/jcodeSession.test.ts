@@ -262,11 +262,11 @@ function factory(admitted: boolean) {
   return createJcodeSessionFactory({ home: HOME, enabled: () => admitted });
 }
 
-describe("the dev switch", () => {
-  it("admits the backend on the one value for it, and on nothing else", () => {
+describe("the switch", () => {
+  it("admits the backend unless the environment turns it off, and only that says off", () => {
+    expect(jcodeEnabled({})).toBe(true);
     expect(jcodeEnabled({ [JCODE_SWITCH_ENV]: "1" })).toBe(true);
     expect(jcodeEnabled({ [JCODE_SWITCH_ENV]: "0" })).toBe(false);
-    expect(jcodeEnabled({})).toBe(false);
   });
 
   it("refuses an open with the words that say what to set", async () => {

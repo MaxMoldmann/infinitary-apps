@@ -22,13 +22,9 @@ Settings writes the same `repos` row `app_change project-settings` writes (`inf:
 
 ## Standing product principle (captain, 2026-09-24)
 
-Supported subscriptions are only those that run through Pi;
-Claude and Grok may also run through Jcode's own login,
-and Claude through its own client,
-Antigravity through its program and Cursor through Grok Build (crew only) stay as the other exceptions.
-The captain approved Jcode for Claude and Grok on the plan card for running Jcode with Claude accounts (2026-12-18),
-for the first mate and crewmates,
-which changes the Jcode plan's choice of 2026-12-07 to keep quota-sensed providers on Pi.
+Supported subscriptions are only those that run through Pi; Claude and Grok may also run through Jcode's own login, and Claude through its own client, Antigravity through its program and Cursor through Grok Build (crew only) stay as the other exceptions.
+The captain approved Jcode for Claude and Grok on the plan card for running Jcode with Claude accounts (2026-12-18), for the first mate and crewmates, which changes the Jcode plan's choice of 2026-12-07 to keep quota-sensed providers on Pi.
+The captain asked (2026-12-25) that Claude, the first mate, workers and agents always run on Jcode, and that `INFINITARY_JCODE=0` alone turn that off and run the app as it ran before (`docs/architecture.md` §14, rev-23).
 A Jcode account is a new account row with its own 0700 Jcode home, signed in by Jcode's own CLI; Claude and Grok accounts recorded before it stay on their own paths and conversations.
 Anthropic's published policy bars a third-party app from offering Claude.ai login or routing subscription credentials,
 so the risk of a Jcode Claude sign-in sits on each person's Claude account;

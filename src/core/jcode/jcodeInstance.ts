@@ -27,14 +27,20 @@ import { jcodeAllOutputCaps } from "./jcodeProviders";
  * dials the socket inside our own home, never the default one that would
  * attach to their running Jcode. The plan the captain
  * approved on the INA-7 card (2026-12-07) admits it as a second agent
- * runtime, behind the dev switch below (`docs/jcode-client.md`).
+ * runtime, and the captain's later words (2026-12-25) make it the runtime
+ * every agent runs on: the switch below is the one way back, in an
+ * unpackaged checkout (`docs/jcode-client.md`).
  *
  * The runtime is a local install: `INFINITARY_JCODE_BINARY` names it, else the
  * `vendor/jcode` tree, else the person's installed `jcode` on their PATH. The
  * SDK's platform package is not installed and never a fallback.
  */
 
-/** The environment variable an unpackaged checkout sets to admit the Jcode runtime. */
+/**
+ * The environment variable that turns the Jcode runtime off in an unpackaged
+ * checkout: `0` runs the app without it, exactly as it ran before the runtime
+ * joined it. Every other value, an unset one included, runs Jcode.
+ */
 export const JCODE_SWITCH_ENV = "INFINITARY_JCODE";
 
 /** Where a checkout names the installed Jcode binary by an absolute path. */
@@ -58,12 +64,16 @@ function isExecutable(filePath: string, platform: NodeJS.Platform): boolean {
   }
 }
 
-/** The dev switch for an unpackaged checkout: one value, read at the factories' start. */
+/**
+ * The switch for an unpackaged checkout: one value, read at the factories'
+ * start. Only the exact `0` turns the runtime off, so a copy that sets
+ * nothing runs Jcode, and one that means to keep it off says so.
+ */
 export function jcodeEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
-  return env[JCODE_SWITCH_ENV] === "1";
+  return env[JCODE_SWITCH_ENV] !== "0";
 }
 
-/** Whether this build admits Jcode: never a packaged build (rev-21), a checkout with the dev switch. */
+/** Whether this build admits Jcode: never a packaged build (rev-21), a checkout whose switch is not `0`. */
 export function jcodeAdmitted(packaged: boolean, env: NodeJS.ProcessEnv = process.env): boolean {
   return !packaged && jcodeEnabled(env);
 }
@@ -72,7 +82,7 @@ export function jcodeAdmitted(packaged: boolean, env: NodeJS.ProcessEnv = proces
  * The home a crewmate's dev instance keeps its sessions in, under the app's
  * own `userData`: 0700, and one folder for every role session's conversation
  * lives inside Jcode's own store there. Step 2 gives an account its own home
- * instead; this one belongs to the dev switch alone.
+ * instead; this one belongs to a session that carries none.
  */
 export function jcodeDevHome(userData: string): string {
   return join(userData, "dev", "jcode");
