@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-shells-in-load-line",
+      "reason": "Jcode runs only in a source checkout, so packaged builds do not expose it; a Jcode crewmate's heavy runs now take a place in the computer's load line instead of being refused."
+    }
+  ]
+}

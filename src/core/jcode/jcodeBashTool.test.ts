@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { NO_GIT_BASH } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
+import { processRoots } from "../placed/processRoots";
 import { jcodeWindowsBashTool } from "./jcodeBashTool";
 
 const BASH = process.platform === "win32" ? windowsBash() : "/bin/bash";
@@ -14,6 +15,7 @@ describe.runIf(BASH)("the app's Git Bash tool for a Windows Jcode session", () =
     writeFileSync(join(cwd, "marker.txt"), "working-folder-marker", "utf8");
     const tool = jcodeWindowsBashTool({
       cwd,
+      owner: "task-1",
       shell: {
         env: { GIT_AUTHOR_NAME: "Exchange Mate", INFINITARY_AXI_TEST: "task-channel" },
         path: ["/task/bin", "/other"],
@@ -32,7 +34,7 @@ describe.runIf(BASH)("the app's Git Bash tool for a Windows Jcode session", () =
 
   it("kills the running command tree and resolves at once when the callback's signal aborts", async () => {
     const cwd = scratchDir("jcode-win-bash-abort-");
-    const tool = jcodeWindowsBashTool({ cwd, findBash: () => BASH });
+    const tool = jcodeWindowsBashTool({ cwd, owner: "task-1", findBash: () => BASH });
     const controller = new AbortController();
     const pending = tool.run({ command: "echo $$ > child.pid; sleep 2" }, controller.signal);
     const readPid = () => {
@@ -44,6 +46,8 @@ describe.runIf(BASH)("the app's Git Bash tool for a Windows Jcode session", () =
     };
     await vi.waitFor(() => expect(readPid()).not.toBe(""));
     const pid = Number(readPid());
+    // The load line reads whose a program is from here.
+    expect(processRoots.read().get(pid)).toBe("task-1");
     controller.abort();
     let settleTimer: ReturnType<typeof setTimeout> | undefined;
     const result = await Promise.race([
@@ -70,6 +74,7 @@ describe("a Windows Jcode session whose Bash call is already cancelled", () => {
     controller.abort();
     const tool = jcodeWindowsBashTool({
       cwd: scratchDir("jcode-win-bash-cancelled-"),
+      owner: "task-1",
       findBash: () => {
         looked = true;
         return "/bin/bash";
@@ -85,6 +90,7 @@ describe("a Windows Jcode session with no Git Bash", () => {
   it("answers with the app's refusal and starts no command", async () => {
     const tool = jcodeWindowsBashTool({
       cwd: scratchDir("jcode-win-bash-none-"),
+      owner: "task-1",
       findBash: () => undefined,
     });
     const result = await tool.run({ command: "echo should-not-run" });
