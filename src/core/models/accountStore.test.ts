@@ -217,7 +217,7 @@ describe("a Claude account signed in through Jcode", () => {
     const jcodeBackend: AccountBackend = {
       ...claudeCredential,
       id: "jcode",
-      offersProvider: (providerId) => providerId === CLAUDE_PROVIDER_ID,
+      claimsProvider: (providerId) => providerId === CLAUDE_PROVIDER_ID,
       binding: () => ({ via: "jcode-home", home: join(dir, "jcode-home") }),
     };
     const store = createAccountStore(
@@ -254,7 +254,7 @@ describe("a Claude account signed in through Jcode", () => {
     const jcodeBackend = {
       ...claudeCredential,
       id: "jcode",
-      offersProvider: (providerId: string) =>
+      claimsProvider: (providerId: string) =>
         providerId === CLAUDE_PROVIDER_ID || providerId === GROK_PROVIDER_ID,
       binding: () => ({ via: "jcode-home", home: join(dir, "jcode-home") }),
       modelsOf: async (_home: string, providerId: string) => catalog[providerId] ?? [],

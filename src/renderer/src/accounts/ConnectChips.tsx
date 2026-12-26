@@ -325,10 +325,8 @@ export function ProviderChips({
         : undefined;
     // A provider off for now keeps the computer's own words: there is
     // nothing to install.
-    // Jcode's own sign-in needs no Claude Code, so a row it also signs in
-    // stays pressable when the other client is missing.
     const reason =
-      provider.authTypes.length === 0 && !offersJcode(provider)
+      provider.authTypes.length === 0
         ? unavailable &&
           !unavailable.comingSoon &&
           provider.id === ANTIGRAVITY_PROVIDER_ID &&
@@ -471,17 +469,10 @@ export function connectMethods(
  * choice between two ways in, or the words a provider's terms need said
  * first (Antigravity, INF-3776). Otherwise its one way in starts at once.
  */
-export function asksFirst(provider: Pick<ProviderView, "id" | "authTypes" | "alsoOn">): boolean {
+export function asksFirst(provider: Pick<ProviderView, "id" | "authTypes">): boolean {
   return (
-    connectMethods(provider).length > 1 ||
-    catalogEntry(provider.id)?.signInWarning !== undefined ||
-    offersJcode(provider)
+    connectMethods(provider).length > 1 || catalogEntry(provider.id)?.signInWarning !== undefined
   );
-}
-
-/** Whether Jcode signs this provider in beside its own sign-in, here (`ProviderView.alsoOn`). */
-export function offersJcode(provider: Pick<ProviderView, "alsoOn">): boolean {
-  return provider.alsoOn?.includes("jcode") === true;
 }
 
 /**
@@ -535,26 +526,6 @@ export function AuthMethodChoice({
           <Button variant="secondary" size="sm" onClick={() => onPick("api_key")}>
             {API_KEY_LABEL}
           </Button>
-        )}
-        {offersJcode(provider) && (
-          <>
-            <Button
-              variant="secondary"
-              size="sm"
-              data-connect-jcode="oauth"
-              onClick={() => onPick("oauth", "jcode")}
-            >
-              {m.accountsConnectJcodeSignIn()}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              data-connect-jcode="api_key"
-              onClick={() => onPick("api_key", "jcode")}
-            >
-              {m.accountsConnectJcodeKey()}
-            </Button>
-          </>
         )}
         <Button variant="ghost" size="sm" onClick={onCancel}>
           {m.accountsConnectCancel()}

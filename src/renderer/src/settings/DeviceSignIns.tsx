@@ -379,11 +379,7 @@ function ComputerGroup({
   const flowOf = (step: SignInView) => drawn.find((entry) => entry.step.key === step.key)?.flow;
   const busy = own.find((entry) => !entry.ended);
   const accounts = device.signIns?.accounts ?? [];
-  // A computer that runs work signs in with its own program only: the
-  // Jcode choice is this computer's (`jcode-subscription-sign-in.md`).
-  const providers = (device.signIns?.providers ?? []).map(
-    ({ alsoOn: _alsoOn, ...provider }) => provider,
-  );
+  const providers = device.signIns?.providers ?? [];
   const placeWords = { who: place.who, on: place.where };
   const customClient = deviceCustomClient(device.deviceId);
   const quotaRow = (account: AccountView) =>
