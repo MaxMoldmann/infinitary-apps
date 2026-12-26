@@ -46,7 +46,7 @@ import {
   numberLabel,
   reviewOf,
 } from "./changeContext";
-import type { StartingCommit } from "./changePresentations";
+import type { DescriptionRecord, StartingCommit } from "./changePresentations";
 import type { DraftReadiness } from "./draftReadiness";
 import { mergedAheadWords, mergedStory } from "./mergedStory";
 import { asSentence, openLimitWords, refusedOpenWords } from "./openRefusalWords";
@@ -203,7 +203,7 @@ export class ChangePublication {
           (await located.forge.changeFor(branch))
         )
           return said(
-            `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}.`,
+            `This pull request predates saved stories and will not be rewritten into one. To replace its description, pass body to ${appTool("open_change")}, which ends it with the app's review record where the project's checks read one and the records cover the version.`,
           );
         const merged =
           branch === located.record.branch
@@ -791,8 +791,11 @@ export class ChangePublication {
         return "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
       if (input.recovery?.squash && (!usesStory || !existing || input.around || input.record))
         return "Reconcile a squash only on its existing published story; send no description edits or review record with it.";
-      if (!usesStory && (input.around !== undefined || input.record))
-        return "This pull request does not carry a saved story, so around and record have nothing to work on; pass body to replace its description.";
+      if (!usesStory && input.around !== undefined)
+        return "This pull request does not carry a saved story, so around has nothing to work on; pass body to replace its description.";
+      // i18n-exempt: a tool refusal served to the crewmate
+      if (!usesStory && input.record !== undefined && (!existing || input.body === undefined))
+        return "This pull request does not carry a saved story, so the review record has nothing to end: pass body to replace an open pull request's description.";
       if (
         input.around &&
         presentationLines(input.around.from) === presentationLines(input.around.to)
@@ -800,6 +803,13 @@ export class ChangePublication {
         return "Nothing was sent: around.to is the same as around.from.";
       if (!usesStory && !existing && input.body === undefined)
         return "The pull request description is missing.";
+      // INF-291: a change with no saved story carries the crewmate's own words. INF-7476 and
+      // INF-1793: the app ends them with its review record where the project's checks read one or
+      // the crewmate asks, so a pull request opened before saved stories reaches that check too.
+      const words: DescriptionWords =
+        !usesStory && existing && input.body !== undefined && hasChangeRequests(forge.kind)
+          ? await this.descriptionWords(taskId, forge, existing, input)
+          : { body: input.body, record: "none" };
       const beginPublication = (head: string) => {
         if (!validationHead || (prerequisite && existing)) return;
         const latest = this.options.tasks.get(taskId);
@@ -981,13 +991,19 @@ export class ChangePublication {
           .filter(Boolean)
           .join(" ");
       } else if (existing) {
-        ({ change, said: described } = await this.redescribe(forge, branch, existing, input));
+        ({ change, said: described } = await this.redescribe(
+          forge,
+          branch,
+          existing,
+          input,
+          words,
+        ));
       } else {
         beginPublication(validationHead ?? "");
         change = await forge.openChange({
           branch,
           title: input.title,
-          body: input.body ?? "",
+          body: words.body ?? "",
           base:
             input.base?.trim() ||
             (await this.context.workBranch(located.repo, forge, located.record)),
@@ -998,6 +1014,10 @@ export class ChangePublication {
         });
         if (!hasChangeRequests(forge.kind)) described = keepsNoDescription(forge);
       }
+      // What the answer says of the record, so a crewmate never reads one into words that
+      // carry none: an added record is always said, a missing one only when asked for.
+      const recordNote = descriptionRecordWords(words, input.record === true);
+      if (recordNote) described = [described, recordNote].filter(Boolean).join(" ");
       if (
         prerequisite &&
         ["started", "unknown"].includes(
@@ -1365,6 +1385,29 @@ export class ChangePublication {
   }
 
   /**
+   * The words a crewmate passes with `body` for a description that carries no
+   * saved story (INF-291): the app ends them with its review record where the
+   * project's checks read one (INF-7476) or the crewmate asks (INF-1793), so a
+   * pull request opened before saved stories reaches that check too.
+   */
+  private async descriptionWords(
+    taskId: string,
+    forge: Forge,
+    existing: ForgeChange,
+    input: OpenChangeInput,
+  ): Promise<DescriptionWords> {
+    const head = existing.headSha;
+    if (!head || !this.options.presentations) return { body: input.body, record: "none", head };
+    const placed = await this.options.presentations.descriptionBody(
+      taskId,
+      forge,
+      input.body ?? "",
+      { head, attests: this.context.attestsAt(taskId)(head), asked: input.record === true },
+    );
+    return { ...placed, head };
+  }
+
+  /**
    * An open change whose description is the crewmate's own words, not a
    * saved story (INF-291): a body replaces it whole through the forge's
    * conditional write, and the answer says what the host shows when read
@@ -1376,8 +1419,9 @@ export class ChangePublication {
     branch: string,
     existing: ForgeChange,
     input: OpenChangeInput,
+    words: DescriptionWords = { body: input.body, record: "none" },
   ): Promise<{ change: ForgeChange; said: string }> {
-    const { body } = input;
+    const { body } = words;
     // A title is never renamed here; say so rather than drop it quietly.
     const titled =
       existing.title !== undefined && existing.title !== input.title
@@ -1536,6 +1580,35 @@ function lowerFirst(words: string): string {
 /** What open_change says of a body on a host whose pushed branch carries no description. */
 function keepsNoDescription(forge: Forge): string {
   return `${forge.place ?? "The project's host"} keeps no description for a pushed branch, so body was not published.`;
+}
+
+/**
+ * The description a change with no saved story takes, and the app's review
+ * record the answer says it ends with, if any (`ChangePresentations.descriptionBody`).
+ */
+type DescriptionWords = { body?: string; record: DescriptionRecord; head?: string };
+
+/**
+ * What open_change says of the review record at the end of a description that
+ * carries no saved story: one it wrote, and one a crewmate asked for and did
+ * not get, by why not.
+ */
+// i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+const DESCRIPTION_RECORD_WORDS = {
+  added: (version: string) => `It ends with the app's review record for ${version}.`,
+  anotherHost: "No review record was added: the app writes one on github.com alone.",
+  uncovered: (version: string) =>
+    `No review record was added: no passed review and accepted live proof cover ${version}.`,
+} as const;
+
+/** What open_change says of the record: an added one always, a missing one only when asked. */
+function descriptionRecordWords(words: DescriptionWords, asked: boolean): string {
+  const version = (words.head ?? "").slice(0, 7);
+  if (words.record === "added") return DESCRIPTION_RECORD_WORDS.added(version);
+  if (!asked || words.record === "none") return "";
+  return words.record === "anotherHost"
+    ? DESCRIPTION_RECORD_WORDS.anotherHost
+    : DESCRIPTION_RECORD_WORDS.uncovered(version);
 }
 
 /** Two descriptions alike as a host keeps them: line endings and trailing space aside. */

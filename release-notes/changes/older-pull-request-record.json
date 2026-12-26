@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "older-pull-request-record",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A pull request you already had open can carry Infinitary's Careful record",
+      "body": "A pull request opened before Infinitary kept a saved story for a change could not receive the review record that a project's check reads, so a required check kept failing with nothing the crew could do about it. When a crewmate now replaces the description of such a pull request, Infinitary ends it with the same record a saved story carries, for the version the review and live proof cover, and the check can pass. A later push moves the pull request past that record until a crewmate writes the next one.",
+      "noPicture": "The record shows in the pull request's description on GitHub, not on a screen of the app.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

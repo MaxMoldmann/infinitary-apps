@@ -112,6 +112,13 @@ const localStoryWords = (revision: number) =>
 export type StartingCommit = "descends" | "missing" | "unrelated" | "unread";
 type ReadStartingCommit = (taskId: string, base: string, head: string) => Promise<StartingCommit>;
 
+/**
+ * Whether the words a crewmate passed with `body` ended with the app's review
+ * record, and where none was written, why: the app writes it on github.com
+ * alone, and only while the records cover the version.
+ */
+export type DescriptionRecord = "added" | "anotherHost" | "uncovered" | "none";
+
 /** Serialization, retained receipts and the all-files-first barrier; never merge authority. */
 // i18n-exempt: refusal served only to the crewmate
 export const parseStory = (input: unknown): ChangePresentation =>
@@ -388,6 +395,34 @@ export class ChangePresentations {
   /** Also used for refusals before preparation starts, including transferred staging copies. */
   async discardStaged(taskId: string, staged: StagedChangePresentation): Promise<void> {
     await this.cleanupMedia(taskId, staged.assets);
+  }
+
+  /**
+   * The app's own review record at the end of the words a crewmate passes with
+   * `body` for a description that carries no saved story (docs/forge.md,
+   * "No-mistakes' attestation"): the same record a story's own region ends
+   * with, under the same rules - on github.com, where the project's checks read
+   * it or the crewmate asks - and only while a passed review and accepted live
+   * proof cover the version. Words carrying another writer's record are made
+   * inert first, so the check reads only the app's own.
+   */
+  async descriptionBody(
+    taskId: string,
+    forge: Forge,
+    words: string,
+    at: { head: string; attests: boolean; asked: boolean },
+  ): Promise<{ body: string; record: DescriptionRecord }> {
+    if (forge.host !== "github.com") return { body: words, record: "anotherHost" };
+    if (!at.attests) return { body: words, record: "uncovered" };
+    const readsRecord = forge.checksReadRecord
+      ? await forge.checksReadRecord().catch(() => false)
+      : false;
+    if (!at.asked && !readsRecord) return { body: words, record: "none" };
+    const record = pipelineAttestationSection(at.head, this.proof.validationAt(taskId, at.head));
+    return {
+      body: [neutralizePipelineAttestation(words).trim(), record].filter(Boolean).join("\n\n"),
+      record: "added",
+    };
   }
 
   /** Does not replace an old PR or leave a new PR with only some of its planned evidence. */

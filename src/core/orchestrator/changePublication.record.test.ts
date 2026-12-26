@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { type ForgeChange, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { original, saved } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { NO_MISTAKES_ATTESTATION_PREFIX, NO_MISTAKES_SIGNATURE } from "../forge";
@@ -65,4 +67,74 @@ describe("the review record at the end of a published story", () => {
       });
     },
   );
+});
+
+// The record at the end of a description that carries no saved story: the pull request a task met
+// already open, whose description INF-291 has the crewmate's own words replace, and which
+// therefore carried no record at all (docs/forge.md, "No-mistakes' attestation"). The project's
+// own check reads it (`scripts/careful-review-check.mjs`, "The Careful review check").
+describe("the review record at the end of a description with no saved story", () => {
+  const WORDS = "## Why\n\nThe keyboard page named the wrong key.";
+  /** The version the open pull request is at, which the review and live proof cover. */
+  const HEAD = "9f96b866a1b2c3d4e5f60718293a4b5c6d7e8f90";
+  /** A version the records do not cover. */
+  const NEXT = "1e2d3c4b5a69788796a5b4c3d2e1f00918273645";
+
+  /** The task's branch already has an open pull request, and no story was saved for it. */
+  async function legacyRequest() {
+    const at = setup();
+    await insertDirectPrTask(at.tasks, at.repos);
+    at.forge.change = { ...(at.forge.change as ForgeChange), headSha: HEAD };
+    seedDelivery(at.tasks, "ab12cd34", {
+      reviewVerdict: "pass",
+      reviewSha: HEAD,
+      liveValidation: noSurfaceProof(HEAD),
+    });
+    return at;
+  }
+
+  it("ends the words the crewmate passes with the app's record where the project's checks read it", async () => {
+    const { service, forge } = await legacyRequest();
+    forge.checksReadRecord = async () => true;
+    const said = await service.publication.open("ab12cd34", { title: "fix: ship it", body: WORDS });
+    const body = forge.change?.body ?? "";
+    expect(body.startsWith(WORDS)).toBe(true);
+    expect(said).toContain("It ends with the app's review record for 9f96b86.");
+    // The project's own Careful review check passes the description the app wrote.
+    expect(readRecord(body, HEAD)).toMatchObject({ ok: true, live: { verdict: "no-surface" } });
+  });
+
+  it("writes it for a crewmate's record ask where the project's checks name none", async () => {
+    const { service, forge } = await legacyRequest();
+    forge.checksReadRecord = async () => false;
+    const said = await service.publication.open("ab12cd34", {
+      title: "fix: ship it",
+      body: WORDS,
+      record: true,
+    });
+    expect(said).toContain("It ends with the app's review record for 9f96b86.");
+    expect(readRecord(forge.change?.body ?? "", HEAD).ok).toBe(true);
+  });
+
+  it("leaves the words as they are where no check reads a record and the crewmate asks for none", async () => {
+    const { service, forge } = await legacyRequest();
+    forge.checksReadRecord = async () => false;
+    const said = await service.publication.open("ab12cd34", { title: "fix: ship it", body: WORDS });
+    expect(forge.change?.body).toBe(WORDS);
+    expect(said).not.toContain("review record");
+  });
+
+  it("says no record was added where the records do not cover the request's version", async () => {
+    const { service, forge } = await legacyRequest();
+    forge.change = { ...(forge.change as ForgeChange), headSha: NEXT };
+    const said = await service.publication.open("ab12cd34", {
+      title: "fix: ship it",
+      body: WORDS,
+      record: true,
+    });
+    expect(forge.change?.body).toBe(WORDS);
+    expect(said).toContain(
+      "No review record was added: no passed review and accepted live proof cover 1e2d3c4.",
+    );
+  });
 });

@@ -252,7 +252,7 @@ export function openChangeToolFor(mode?: AppToolWordsMode) {
       record: Type.Optional(
         Type.Literal(true, {
           description:
-            "On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
+            "On GitHub, add the review record to the end of the saved story, or of the description you pass with body for a pull request that predates saved stories, when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
         }),
       ),
     }),

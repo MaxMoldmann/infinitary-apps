@@ -344,9 +344,11 @@ export const openChangeInputSchema = z.object({
   recovery: presentationRecoverySchema.optional(),
   around: storyAroundSchema.optional(),
   /**
-   * Write the review record at the end of the story where a failed check
-   * the project's own check files do not name reads it (docs/forge.md,
-   * "No-mistakes' attestation"); the records must still cover the version.
+   * Write the review record at the end of the story, or of the description
+   * passed with body for a pull request that predates saved stories, where a
+   * failed check the project's own check files do not name reads it
+   * (docs/forge.md, "No-mistakes' attestation"); the records must still cover
+   * the version.
    */
   record: z.literal(true).optional(),
 });
