@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-unit-test-failures",
+      "reason": "Test-only repairs: test runs no longer inherit a Jcode session's settings, two load-line tests follow the one-run allowance during a memory warning, and the development port file is listed as shipping nothing."
+    }
+  ]
+}

@@ -15,7 +15,9 @@
  * app, and an inherited `GIT_CONFIG_PARAMETERS` stays ahead of the app's
  * own credential-helper resets, so a test reading which hosts the app
  * resets would read the shell's as well (#1148). An older app's shell
- * carries its askpass helper and sign-in folder instead. A test that wants
+ * carries its askpass helper and sign-in folder instead. A Jcode crewmate's
+ * shell carries `JCODE_*`, which would point a test's own Jcode at that
+ * session's home, sockets and provider. A test that wants
  * one names it in the environment it builds.
  */
 const COMMIT_NAME_VARIABLES = new Set([
@@ -39,6 +41,7 @@ function fromRunnerSession(name: string): boolean {
     name === "AI_AGENT" ||
     name.startsWith("CLAUDE") ||
     name.startsWith("ANTHROPIC_") ||
+    name.startsWith("JCODE_") ||
     COMMIT_NAME_VARIABLES.has(name) ||
     APP_GIT_VARIABLES.has(name)
   );
