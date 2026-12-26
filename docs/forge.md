@@ -2766,8 +2766,14 @@ This is the review record, and the host writes it only where the project's check
 The checks read it when a check file on the destination's default branch names `require-no-mistakes`, `git push no-mistakes` or `no-mistakes-pipeline-attestation`: every workflow under `.github/workflows` at the branch's newest version, and each workflow a rule on that branch requires, in its own project (`checksReadRecord`, `src/core/forge/providers/github/recordChecks.ts`).
 The answer is kept per project and default-branch version, so a newer version of the branch reads again; a read the sign-in is refused names nothing, and a rule added without a new version is seen at the branch's next version.
 A check whose file names none of them can still ask for the record in its failure: the crewmate then passes `record: true` to `open_change`, kept as the story's `pipelineRecord`, and every later publication of that story writes it.
-A description that carries no saved story ends the same way: `open_change` with `body` for an open request that predates saved stories writes the app's record at the end of the words it sends, where the project's checks read it or the crewmate passed `record: true` (`ChangePresentations.descriptionBody`).
-Those words are made inert first, so the check reads only the app's record, and where the crewmate asked and no record was written the answer says which of the two was missing: the host writes records on github.com alone, and the records must cover the version.
+A description that carries no saved story ends the same way:
+`open_change` with `body` for an open request that predates saved stories writes the app's record at the end of the words it sends,
+where the project's checks read it or the crewmate passed `record: true` (`ChangePresentations.descriptionBody`).
+Those words are made inert first,
+so the check reads only the app's record,
+and where the crewmate asked and no record was written the answer says which of the two was missing:
+the host writes records on github.com alone,
+and the records must cover the version.
 Either way it is written only while the records cover the version, as below.
 For a story prepared with accepted live validation, the stamp also carries `live_validation {verdict, live, total}`: live counts only passed live observations without unproven claims, and total includes supplementary scenarios.
 The attestation names the story's version, which is the pull request's commit, and marks review, test and document completed, with a `producer` field the check ignores.
@@ -2958,7 +2964,8 @@ Evidence: `providers/gitlab/attachments.test.ts` (the multipart upload, media pr
 
 Existing PRs are not rewritten into this format.
 An open pull or merge request that predates saved stories takes `body` again on a later `open_change` (INF-291), on every host, and `prepare_change` points there.
-The app ends those words with its own review record where the destination's checks read one and the records cover the version, so a pull request opened before saved stories still passes the check that reads a record ("No-mistakes' attestation").
+The app ends those words with its own review record where the destination's checks read one and the records cover the version,
+so a pull request opened before saved stories still passes the check that reads a record ("No-mistakes' attestation").
 One opened from outside the app after the branch's story was saved is not a legacy one: `open_change` with that story's revision adds the story's `projectText` and then the story below the description it already carries, and from then on it is the story's pull request (`changePublication.outsidePull.test.ts`).
 The forge rereads it, replaces the whole description only while it is still open at the version and words just read, and `ChangePublication` reads it back, so the answer says what the host now shows rather than only that the change exists.
 An identical body sends nothing, no body leaves the description unchanged, and the title is never renamed; each answer says which.

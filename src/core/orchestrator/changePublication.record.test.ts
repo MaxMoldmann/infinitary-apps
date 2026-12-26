@@ -1,7 +1,8 @@
+import type { ForgeChange } from "@core/forge";
 import { describe, expect, it, vi } from "vitest";
 import { readRecord } from "../../../scripts/careful-review-check.mjs";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
-import { type ForgeChange, insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
+import { insertDirectPrTask, setup } from "../../../tests/helpers/prCiHarness";
 import { original, saved } from "../../../tests/helpers/savedStory";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { NO_MISTAKES_ATTESTATION_PREFIX, NO_MISTAKES_SIGNATURE } from "../forge";
