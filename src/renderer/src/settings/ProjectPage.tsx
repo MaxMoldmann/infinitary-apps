@@ -89,6 +89,9 @@ export type ProjectPageActions = {
   onChoose: (repoId: string) => void;
   onAdding: (adding: boolean) => void;
   onPatch: (repoId: string, changes: RepoPolicyPatch) => void;
+  /** The app's words for a working branch it refused, by repository. */
+  branchRefusals: Readonly<Record<string, string>>;
+  onClearBranchRefusal: (repoId: string) => void;
   onRunsOn: (repoId: string, deviceId: string | null) => void;
   onAdded: (repo: RepoView, said: string, intoProject: boolean) => void;
   onRemoved: (repoId: string) => void;
@@ -586,7 +589,14 @@ function RepositorySettings({
     <>
       {!personal && <FileSettingsWaiting repo={repo} />}
       {!personal && <ForgeAccountField repo={repo} onPatch={onPatch} />}
-      {!personal && <WorkingBranchField repo={repo} onPatch={onPatch} />}
+      {!personal && (
+        <WorkingBranchField
+          repo={repo}
+          onPatch={onPatch}
+          refusal={actions.branchRefusals[repo.id] ?? null}
+          onClearRefusal={() => actions.onClearBranchRefusal(repo.id)}
+        />
+      )}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the
@@ -1158,9 +1168,13 @@ function BatchGapPicker({
 function WorkingBranchField({
   repo,
   onPatch,
+  refusal,
+  onClearRefusal,
 }: {
   repo: RepoView;
   onPatch: (changes: RepoPolicyPatch) => void;
+  refusal: string | null;
+  onClearRefusal: () => void;
 }) {
   const saved = repo.workingBranch ?? "";
   const branchFromFile = fromFile(repo, "workingBranch");
@@ -1179,53 +1193,50 @@ function WorkingBranchField({
     onPatch({ workingBranch: next === "" ? null : next });
   };
   return (
-    <>
-      <PolicyRow
-        title={m.settingsProjectsWorkingBranch()}
-        description={
-          branchFromFile ? (
+    <PolicyRow
+      title={m.settingsProjectsWorkingBranch()}
+      description={
+        <>
+          {branchFromFile ? (
             <FileSettingLine repo={repo} setting="workingBranch" />
           ) : (
             m.settingsProjectsWorkingBranchDescription()
-          )
-        }
-        wrapsBesideControl
-        control={
-          branchFromFile ? (
-            <FileSettingValue>{saved}</FileSettingValue>
-          ) : (
-            <form
-              style={{ display: "flex", gap: "var(--space-2)" }}
-              onSubmit={(event) => {
-                event.preventDefault();
-                save();
+          )}
+          <SettingError error={invalid ? m.settingsProjectsWorkingBranchInvalid() : refusal} />
+        </>
+      }
+      wrapsBesideControl
+      control={
+        branchFromFile ? (
+          <FileSettingValue>{saved}</FileSettingValue>
+        ) : (
+          <form
+            style={{ display: "flex", gap: "var(--space-2)" }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              save();
+            }}
+          >
+            <Input
+              aria-label={m.settingsProjectsWorkingBranch()}
+              data-working-branch=""
+              value={draft}
+              placeholder={m.settingsProjectsWorkingBranchEmpty()}
+              maxLength={250}
+              onChange={(event) => {
+                setDraft(event.target.value);
+                setInvalid(false);
+                onClearRefusal();
               }}
-            >
-              <Input
-                aria-label={m.settingsProjectsWorkingBranch()}
-                data-working-branch=""
-                value={draft}
-                placeholder={m.settingsProjectsWorkingBranchEmpty()}
-                maxLength={250}
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  setInvalid(false);
-                }}
-                style={{ width: 220 }}
-              />
-              <Button size="sm" variant="secondary" disabled={!changed} onClick={save}>
-                {m.settingsProjectsFolderSave()}
-              </Button>
-            </form>
-          )
-        }
-      />
-      {invalid && (
-        <p role="alert" style={{ color: "var(--danger)", fontSize: "var(--text-sm)", margin: 0 }}>
-          {m.settingsProjectsWorkingBranchInvalid()}
-        </p>
-      )}
-    </>
+              style={{ width: 220 }}
+            />
+            <Button size="sm" variant="secondary" disabled={!changed} onClick={save}>
+              {m.settingsProjectsFolderSave()}
+            </Button>
+          </form>
+        )
+      }
+    />
   );
 }
 

@@ -9,6 +9,7 @@ import { useCutWords } from "../design/core/overflowTitle";
 import { isView } from "../devices/viewWords";
 import { AddProject } from "./AddProject";
 import { FOLDER_THERE_WORDS } from "./addProjectWords";
+import { messageOf } from "./automationParts";
 import { ProjectPage, type ProjectPageActions } from "./ProjectPage";
 import { type GroupProject, type ProjectEntry, projectEntries } from "./projectGroups";
 import { PROJECT_ROW_WORDS, projectRowWords } from "./projectsWords";
@@ -153,6 +154,9 @@ export function ProjectsTab() {
   // Eligible projects expose Automatic even before another computer is added.
   const computers = useWorkComputers();
   const [runsOnError, setRunsOnError] = useState<string | null>(null);
+  // Why each repository's last working branch was not kept, in the app's words.
+  const [branchRefusals, setBranchRefusals] = useState<Record<string, string>>({});
+  const clearBranchRefusal = (id: string) => setBranchRefusals(({ [id]: _, ...rest }) => rest);
   const folder = useProjectsFolder();
   const folderPath = folder.value?.path ?? null;
 
@@ -198,8 +202,10 @@ export function ProjectsTab() {
           setRepos((current) => current.map((repo) => (repo.id === updated.id ? updated : repo)));
           return updated;
         },
-        () => {
+        (refusal: unknown) => {
           void window.infinitary.repos.list().then(setRepos);
+          if (patch.workingBranch !== undefined)
+            setBranchRefusals((current) => ({ ...current, [repoId]: messageOf(refusal) }));
         },
       ),
     ).finally(() => {
@@ -208,6 +214,7 @@ export function ProjectsTab() {
   };
 
   const patch = (id: string, changes: RepoPolicyPatch) => {
+    if (changes.workingBranch !== undefined) clearBranchRefusal(id);
     setRepos((current) =>
       current.map((repo) => (repo.id === id ? applyPatch(repo, changes) : repo)),
     );
@@ -228,6 +235,7 @@ export function ProjectsTab() {
     setAdding(false);
     setNotice(null);
     setRunsOnError(null);
+    setBranchRefusals({});
   };
 
   // A project or repository just added. Its project is read first, so the
@@ -368,6 +376,8 @@ export function ProjectsTab() {
         setNotice(null);
       },
       onPatch: patch,
+      branchRefusals,
+      onClearBranchRefusal: clearBranchRefusal,
       onRunsOn: chooseRunsOn,
       onAdded: added,
       onRemoved: (repoId) => {

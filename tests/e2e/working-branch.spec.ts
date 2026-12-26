@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { openDatabase } from "../../src/core/storage/db";
+import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedRepo } from "./githubStub";
 import { launchApp } from "./launch";
@@ -114,13 +115,27 @@ test("a project's working branch is saved by keys and a space is refused", async
     await expect.poll(saved).toBe("forge-line");
 
     // A name neither place holds is refused: the row goes back to the branch
-    // that saved, and the record keeps it.
+    // that saved, the record keeps it, and the row says why in the app's words.
     await field.fill("release");
     await pressKey(field, "Enter");
     await expect(field).toHaveValue("forge-line");
+    await expect(row.getByRole("alert")).toHaveText(
+      m.projectsWorkingBranchMissing({ branch: "release" }),
+    );
     expect(await saved()).toBe("forge-line");
+    if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR) {
+      await heroShot(app, page, {
+        region: policyRow("Working branch"),
+        anchors: [repositories, label("Changes"), policyRow("Where changes go")],
+        name: "working-branch-refusal-words",
+        ready: async () => {
+          await repositories.scrollIntoViewIfNeeded();
+        },
+      });
+    }
 
     await field.fill("has space");
+    await expect(row.getByRole("alert")).toHaveCount(0);
     await expect(field).toHaveValue("has space");
     await expect(save).toBeEnabled();
     await pressKey(field, "Enter");

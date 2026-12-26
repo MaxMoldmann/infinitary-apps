@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "working-branch-refusal-words",
+      "kind": "fix",
+      "area": "projects",
+      "title": "See why a working branch was not saved",
+      "body": "In Settings → Projects, when Working branch refuses a name, the row now says why: it names the branch and the push that puts it there. Before, the field went back to the saved name without a word.",
+      "picture": {
+        "dark": "working-branch-refusal-words-dark.webp",
+        "light": "working-branch-refusal-words-light.webp",
+        "alt": "Settings, Projects: the Working branch row saying that release is not a branch where this project lives, and to push one of that name there."
+      },
+      "noDocsSite": "The projects page already says a name must be a branch where the project lives; this only shows the refusal in the row.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

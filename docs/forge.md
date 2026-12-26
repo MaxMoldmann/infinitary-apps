@@ -61,7 +61,7 @@ Empty keeps the host's default branch: a task starts from it, a pull request wit
 A name that is not a branch where the project lives refuses the save and the start:
 a branch the folder itself holds is one,
 so a line kept only on this computer can be named,
-and a name neither place holds is refused in words naming it and the push that would put it there.
+and a name neither place holds is refused in words naming it and the push that would put it there, which Settings shows in the row.
 A red check's evidence and a baseline wait's wake read that check's runs on the working branch.
 Nothing falls back to the default branch.
 A failed fetch of a branch this machine has already seen uses that last-seen commit and says so.
