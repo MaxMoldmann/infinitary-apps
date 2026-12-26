@@ -190,12 +190,15 @@ Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
 
 ### Keys saved before Jcode
 
-Jcode reads only its own store, so each start copies the API keys saved on Pi for a provider Jcode claims (`src/core/pi/keyCarryOver.ts`).
-Each gets a Jcode account beside the Pi row, with the row's name and settings.
-The Pi row and its key stay, so `INFINITARY_JCODE=0` runs on them as before.
+Jcode reads only its own store, so each start copies what is saved for a provider Jcode claims (`src/core/pi/keyCarryOver.ts`).
+Each gets a Jcode account beside the saved row, with the row's name and settings.
+The saved row stays, so `INFINITARY_JCODE=0` runs on them as before.
 A key saved again under that switch reaches the same Jcode account, and a Jcode account the person removed stays removed.
 An OpenRouter key is saved through the harness's `set_api_key`; a Grok or Claude key goes on standard input to `jcode login --no-validate`, since the harness refuses those (v1.11.7).
-Subscription sign-ins are not copied: two stores rotating one refresh token sign each other out, so each is signed in through Jcode once.
+A Claude sign-in in an account's own folder is copied once through `jcode auth import` (v1.11.7), renewed by Claude's client first when expired.
+The terminal's own `~/.claude` login is never copied.
+Once either copy rotates its refresh token, the other may need signing in again.
+Jcode's import takes no Grok sign-in, so that one is signed in through Jcode once.
 
 ## On a computer that runs work
 

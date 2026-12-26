@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { homedir, userInfo } from "node:os";
 import { join } from "node:path";
 import { KEYCHAIN_READ_INCOMPLETE_CODE, type KeychainValueFailure } from "@shared/quota";
+import type { SavedSignIn } from "../accounts/accountBackend";
 import type { CredentialStamp } from "../accounts/credentialHealth";
 import {
   absentKeychain,
@@ -563,6 +564,58 @@ async function readKeychain(options: KeychainReadOptions): Promise<KeychainRead>
   }
   rememberCredential(configDir, auth, storeIdentity);
   return { kind: "auth", auth, modifiedAt: keychainModifiedAt };
+}
+
+/**
+ * The whole login, refresh token included, for the one copy to Jcode
+ * (`pi/keyCarryOver.ts`). Never interactive and never cached: a background
+ * start raises no dialog, and the secret does not stay in memory.
+ */
+export async function readClaudeSignInForCopy(
+  configDir: string,
+  options: { keychain?: HostKeychain; env?: NodeJS.ProcessEnv } = {},
+): Promise<SavedSignIn | undefined> {
+  const keychain = options.keychain ?? absentKeychain;
+  const env = options.env ?? process.env;
+  const texts: string[] = [];
+  const file = await readFile(join(configDir, ".credentials.json"), "utf8").catch(() => undefined);
+  if (file !== undefined) texts.push(file);
+  const service = keychainServiceFor(configDir, env);
+  const { presence, account } = await findClaudeKeychainItem(keychain, env, service);
+  if (presence.kind === "found" && !presence.locked) {
+    const secret = await keychain.readGenericPassword({
+      service,
+      ...(account !== undefined ? { account } : {}),
+    });
+    if (secret.kind === "value") texts.push(secret.value.trim());
+  }
+  // The file and the item can differ; the later expiry is the live one.
+  return texts
+    .map(parseSignIn)
+    .filter((login) => login !== undefined)
+    .sort((a, b) => b.expires - a.expires)[0];
+}
+
+function parseSignIn(raw: string): SavedSignIn | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  const oauth = (parsed as { claudeAiOauth?: Record<string, unknown> } | null)?.claudeAiOauth;
+  if (!oauth || typeof oauth !== "object") return undefined;
+  const { accessToken, refreshToken, expiresAt, scopes, subscriptionType } = oauth;
+  if (typeof accessToken !== "string" || !accessToken) return undefined;
+  if (typeof refreshToken !== "string" || !refreshToken) return undefined;
+  if (typeof expiresAt !== "number") return undefined;
+  return {
+    access: accessToken,
+    refresh: refreshToken,
+    expires: expiresAt,
+    scopes: Array.isArray(scopes) ? scopes.filter((one) => typeof one === "string") : [],
+    ...(typeof subscriptionType === "string" ? { subscriptionType } : {}),
+  };
 }
 
 /** Whether this account's Keychain VALUE read is currently locked after a refusal. */

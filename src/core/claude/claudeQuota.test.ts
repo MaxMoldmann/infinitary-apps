@@ -18,6 +18,7 @@ import {
   isKeychainLocked,
   keychainAccountName,
   keychainServiceFor,
+  readClaudeSignInForCopy,
   readClaudeStore,
 } from "./claudeQuota";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
@@ -1255,5 +1256,47 @@ describe("claudeCredentialStamp", () => {
         env: { HOME: scratchDir("infinitary-claude-nohome-") },
       }).then(claudeCredentialStamp),
     ).toEqual({});
+  });
+});
+
+// The captain's ask: reuse the Claude sign-in on Jcode (`pi/keyCarryOver.ts`).
+describe("reading a Claude sign-in to copy", () => {
+  const login = (accessToken: string, expiresAt: number, refresh = true) =>
+    JSON.stringify({
+      claudeAiOauth: {
+        accessToken,
+        ...(refresh ? { refreshToken: `${accessToken}-refresh` } : {}),
+        expiresAt,
+        scopes: ["user:inference", "user:profile"],
+        subscriptionType: "max",
+      },
+    });
+
+  it("takes the login that expires later of the file and the Keychain item", async () => {
+    const dir = storeDir();
+    writeFileSync(join(dir, ".credentials.json"), login("sk-ant-oat01-file", 1_900_000_000_000));
+    const keychain = fakeKeychain({
+      read: { kind: "value", value: login("sk-ant-oat01-item", 1_900_000_600_000) },
+    });
+
+    expect(await readClaudeSignInForCopy(dir, { keychain, env: {} })).toEqual({
+      access: "sk-ant-oat01-item",
+      refresh: "sk-ant-oat01-item-refresh",
+      expires: 1_900_000_600_000,
+      scopes: ["user:inference", "user:profile"],
+      subscriptionType: "max",
+    });
+    // A background copy raises no dialog.
+    expect(keychain.reads.some((query) => query.interactive)).toBe(false);
+  });
+
+  it("offers nothing for a login without a refresh token", async () => {
+    const dir = storeDir();
+    writeFileSync(
+      join(dir, ".credentials.json"),
+      login("sk-ant-oat01-x", 1_900_000_000_000, false),
+    );
+
+    expect(await readClaudeSignInForCopy(dir, { env: {} })).toBeUndefined();
   });
 });

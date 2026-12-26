@@ -171,6 +171,42 @@ describe("JcodeAccountBackend sign-in and home", () => {
     expect(readFileSync(argv, "utf8")).not.toContain(key);
   });
 
+  it("hands a Claude sign-in to jcode auth import on stdin, never on its command line", async () => {
+    const dir = scratchDir("jcode-account-claude-copy-");
+    const argv = join(dir, "argv");
+    const stdin = join(dir, "stdin");
+    const binary = cli(dir, `printf '%s\\n' "$@" > '${argv}'\ncat > '${stdin}'`);
+    const backend = new JcodeAccountBackend({ env: { INFINITARY_JCODE_BINARY: binary } });
+
+    await backend.carrySignIn(
+      { providerId: "anthropic-claude", accountId: "acct_1", dir: join(dir, "home") },
+      {
+        access: "sk-ant-oat01-access",
+        refresh: "sk-ant-ort01-refresh",
+        expires: 1_900_000_000_000,
+        scopes: ["user:inference"],
+        subscriptionType: "max",
+      },
+    );
+
+    // Jcode's transfer envelope, which refuses a field it does not know (v1.11.7).
+    expect(JSON.parse(readFileSync(stdin, "utf8"))).toEqual({
+      version: 1,
+      provider: "claude",
+      credential: {
+        access: "sk-ant-oat01-access",
+        refresh: "sk-ant-ort01-refresh",
+        expires: 1_900_000_000_000,
+        scopes: ["user:inference"],
+        subscription_type: "max",
+      },
+    });
+    expect(readFileSync(argv, "utf8").split("\n")).toEqual(
+      expect.arrayContaining(["auth", "import", "--provider", "claude", "--stdin"]),
+    );
+    expect(readFileSync(argv, "utf8")).not.toContain("sk-ant");
+  });
+
   it("refuses a non-api-key method, an empty key, a refused prompt and a refused harness, sweeping the store", async () => {
     const dir = scratchDir("jcode-account-refused-");
     let setCalls = 0;
