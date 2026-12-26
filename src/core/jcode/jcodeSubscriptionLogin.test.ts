@@ -333,14 +333,13 @@ describe("Jcode health for the subscription and key answers", () => {
 });
 
 describe("two backends on one provider", () => {
-  const claudeRow = (alsoOn?: ProviderView["alsoOn"]): ProviderView => ({
+  const claudeRow = (): ProviderView => ({
     id: CLAUDE_PROVIDER_ID,
     name: "Claude",
     tier: "subscription",
     authTypes: ["oauth"],
     connected: false,
     billedPerToken: false,
-    ...(alsoOn ? { alsoOn } : {}),
   });
 
   it("gives Claude and Grok their Jcode rows, and marks no other row", () => {
@@ -359,11 +358,9 @@ describe("two backends on one provider", () => {
     const by = (id: string) => views.find((view) => view.id === id);
     // Jcode holds both subscriptions now: its own sign-in is the row, so the
     // Claude client standing beside it draws no choice and no second path.
-    expect(by(CLAUDE_PROVIDER_ID)?.alsoOn).toBeUndefined();
     expect(by(CLAUDE_PROVIDER_ID)?.authTypes).toEqual(["oauth", "api_key"]);
-    expect(by(GROK_PROVIDER_ID)?.alsoOn).toBeUndefined();
     expect(by(GROK_PROVIDER_ID)?.authTypes).toEqual(["oauth", "api_key"]);
-    expect(by("openai-codex")?.alsoOn).toBeUndefined();
+    expect(by("openai-codex")?.authTypes).toEqual(["oauth"]);
   });
 
   it("records a Claude account on Jcode and refuses a request naming the Claude client's backend", async () => {
@@ -511,7 +508,6 @@ describe("the Claude row when Claude Code is missing", () => {
       accounts: () => [],
     });
     const row = views.find((view) => view.id === CLAUDE_PROVIDER_ID);
-    expect(row?.alsoOn).toBeUndefined();
     expect(row?.authTypes).toEqual(["oauth", "api_key"]);
     expect(row?.unavailable).toBeUndefined();
   });

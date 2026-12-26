@@ -432,8 +432,6 @@ export type SetupExtras = {
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
   bind?: CrewSupervisorOptions["bind"];
-  /** The vault's fall back from a Jcode account (docs/jcode-client.md, "Falling back to Pi"). */
-  fallBackFromJcode?: CrewSupervisorOptions["fallBackFromJcode"];
   /** The backends besides Pi the fake crewmate opens for (`crewSessions`). */
   alsoServes?: readonly ("claude" | "antigravity" | "jcode")[];
   /** Each runtime's commands switch on this build (`appToolCommandsOn`). */
@@ -730,7 +728,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     jobEnds: crewJobEnds(db, extras.now, () => supervisor),
     ...crewSessions(paths, open, specs, extras.alsoServes),
     ...(extras.bind ? { bind: extras.bind } : {}),
-    ...(extras.fallBackFromJcode ? { fallBackFromJcode: extras.fallBackFromJcode } : {}),
     ...(extras.appToolCommands ? { appToolCommands: extras.appToolCommands } : {}),
     workspace: realWorkspace ?? workspace,
     repos,

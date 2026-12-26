@@ -338,12 +338,13 @@ function nameOf(providerId: string): string {
 
 /**
  * The Jcode account backend: one isolated Jcode home per account. It holds
- * OpenRouter outright (a pasted key, `claimsProvider`) and offers Claude and
- * Grok beside their own sign-ins (`offersProvider`): Jcode's own sign-in runs
- * in the account's home, or a pasted key answers instead. Credential health
- * is read only from `jcode auth status --json`. The app never reads a
- * credential file in the Jcode store, never runs `auth import` and never
- * brings another client's login in (`docs/jcode-client.md`).
+ * every provider it serves outright, Claude and Grok included
+ * (`claimsProvider`): Jcode's own sign-in runs in the account's home, or a
+ * pasted key answers instead, and no other backend serves that provider
+ * while the switch admits Jcode. Credential health is read only from
+ * `jcode auth status --json`. The app never reads a credential file in the
+ * Jcode store, never runs `auth import` and never brings another client's
+ * login in (`docs/jcode-client.md`).
  */
 export class JcodeAccountBackend implements AccountBackend {
   readonly id = "jcode" as const;
@@ -367,30 +368,7 @@ export class JcodeAccountBackend implements AccountBackend {
   }
 
   claimsProvider(providerId: string): boolean {
-    return this.admitted() && jcodeServes(providerId) && !this.fellBack(providerId);
-  }
-
-  /** Providers whose Jcode crew sessions failed this run; a restart tries Jcode again. */
-  private readonly fallenBack = new Set<string>();
-
-  fallBack(providerId: string): void {
-    this.fallenBack.add(providerId);
-  }
-
-  fellBack(providerId: string): boolean {
-    return this.fallenBack.has(providerId);
-  }
-
-  /**
-   * Whether Jcode remains a way in beside the provider's own sign-in. Only a
-   * provider this run fell back from is offered: every other provider Jcode
-   * serves is claimed outright, and one it does not serve is not offered at
-   * all.
-   */
-  offersProvider(providerId: string): boolean {
-    // A claimed provider fallen back from is still served beside Pi, so its
-    // Jcode accounts, the first mate's among them, stay.
-    return this.admitted() && jcodeServes(providerId) && this.fellBack(providerId);
+    return this.admitted() && jcodeServes(providerId);
   }
 
   authTypes(providerId: string): ("oauth" | "api_key")[] {

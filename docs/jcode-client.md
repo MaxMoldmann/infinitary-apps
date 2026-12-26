@@ -16,20 +16,12 @@ Every other provider's accounts, catalogue, quota reads and routing stay on Pi.
 `INFINITARY_JCODE=0` in a checkout's environment is the one way back: the session factory refuses every open, and the account build claims nothing and hides the Jcode rows as the Pi OpenRouter path was hidden before, so the Pi sign-ins and the Claude client's rows are live again.
 Every hermetic e2e start takes that same value (`hermeticEnv`, `tests/e2e/launch.ts`), since no runner holds a Jcode binary: a journey runs the Pi and Claude-client paths with stand-ins, and a spec that tests the runtime names the switch with its own stub binary.
 
-## Falling back to Pi
+## A failed turn
 
-A crewmate's Jcode turn that its provider fails (a refused login,
-a model id the provider does not know,
-a broken request) moves that provider's crew work to another sign-in this computer holds:
-the older Pi OpenRouter key,
-a Pi xAI account or a Claude client account.
-`AccountVault.fallBackFromJcode` owns the choice.
-It does nothing when no other account is free of a cut-off, for a one-active provider, a spent allowance, a full conversation or an oversized request.
-For the rest of the run `JcodeAccountBackend` no longer claims that provider, only offers it, so the Pi row is live again, crew routing withholds the Jcode account (`jcode_fell_back`), and the failed task goes on at once in a new conversation on the other sign-in.
-This is the one way work leaves Jcode while the runtime is admitted: every other session of a served provider opens on Jcode.
-A Jcode session that cannot open notes the same, and the next try takes Pi.
-The first mate keeps its own Jcode account; a restart of the app tries Jcode again.
-A computer that runs work keeps its own sign-ins and does not fall back.
+A crewmate's Jcode turn that its provider fails (a refused login, a model id the provider does not know, a broken request) is a failed turn like any other: the account's ladder holds it and a retry goes again on the same account, a sign-in failure is the person's to fix, and its refusal is told once per account and words.
+Nothing moves a failed turn to another sign-in while the runtime is admitted, and no other backend serves a provider Jcode claims, so the older Pi or Claude client account stays on disk and out of the live rows.
+A Jcode session that cannot open fails the same way.
+The first mate keeps its own Jcode account, and a restart of the app opens fresh on Jcode.
 
 ## Providers
 
@@ -49,7 +41,6 @@ Every place that connects, health-reads, binds or routes a Jcode account reads a
 | `xai` | `grok-build` | device code | `grok-build` | `xai` |
 
 Every row of that table is claimed outright (`claimsProvider`, `jcodeServes`): while the backend is admitted, each of those providers' rows shows Jcode's own way in, and the accounts they hold, the first mate's among them, are the live ones.
-`offersProvider` answers for one state only: a provider this run fell back from ("Falling back to Pi" below) is served beside its older sign-in again, so the Jcode accounts stay live and the Pi or Claude client row takes the work.
 An account recorded before it is not moved or signed in again: it stays on disk, out of the live rows, and is live again under `INFINITARY_JCODE=0`.
 
 ## Signing in with Jcode
