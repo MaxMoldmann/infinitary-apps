@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "grok-jcode-sign-in-exit-code",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A Grok sign-in finished in the browser now adds the account",
+      "body": "Finishing a Grok sign-in in your browser, where the page says you can close the window, now adds the account instead of reporting that the sign-in did not finish. The sign-in is judged by Jcode's own status read, as designed, rather than by the sign-in command's exit code, so a command that exits non-zero after saving the credential no longer fails a sign-in that completed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}
