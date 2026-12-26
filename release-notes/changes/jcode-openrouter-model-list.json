@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-openrouter-model-list",
+      "reason": "Jcode exists only in a local copy and in no release; there a new OpenRouter sign-in now lists the whole catalog instead of only Claude and GPT models."
+    }
+  ]
+}
