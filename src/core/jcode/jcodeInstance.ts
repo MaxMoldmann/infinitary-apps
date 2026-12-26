@@ -16,6 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
+import { CREW_SHELL_PROGRAM } from "../axi/names";
 import { hostEnv } from "../hostEnv";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
 import { hostPlatform } from "../platform";
@@ -232,6 +233,15 @@ if [ -n "$JCODE_SESSION_ID" ] && [ -n "$JCODE_HOME" ]; then
   if [ -f "$env_file" ]; then
     . "$env_file"
   fi
+fi
+# The daemon starts this shell, not the app, so the shell tells the app its
+# process group, or the load line refuses the task's own heavy runs. Once per
+# session: a nested bash leads no group the app could keep.
+if [ -n "$JCODE_SESSION_ID" ] && [ "$INFINITARY_SHELL_KEPT" != "$JCODE_SESSION_ID" ] &&
+  command -v ${CREW_SHELL_PROGRAM} >/dev/null 2>&1; then
+  INFINITARY_SHELL_KEPT="$JCODE_SESSION_ID"
+  export INFINITARY_SHELL_KEPT
+  ${CREW_SHELL_PROGRAM} : </dev/null >/dev/null 2>&1
 fi
 exec /bin/bash "$@"
 `;

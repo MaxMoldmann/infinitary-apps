@@ -260,10 +260,12 @@ One connection carries one attached session and its custom-tool callbacks, which
 The instance gets one home: under the app's data at `userData/dev/jcode`, 0700, for a session with no account, or a bound account's home under that account's store; the seat and its crewmates on that home share it, and no per-task home is made.
 A daemon fixes its environment at launch, so each session's shell environment - its task's commit name, AXI channel and command search path - is written to the home's private `session-env/<session id>.env` and sourced by a `/bin/bash` wrapper on the daemon's search path (`writeJcodeSessionEnv`, `prepareJcodeHome`); one task's shell never leaks into another's.
 The wrapper covers Jcode's `bash` tool on macOS and Linux.
+The daemon starts that shell, not the app, so the wrapper also names its process group to the task's channel (`infinitary-crew-shell`), which is what lets the load line admit the command's heavy runs; a nested `bash` does not name itself again.
 On Windows Jcode's own `bash` runs `cmd.exe` and never reads the wrapper,
 so a coding session there replaces it with the app's Git Bash custom tool (`jcodeBashTool.ts`,
 under the same `bash` name):
 it runs each command from the session's working folder in that session's own task shell environment.
+The app starts that shell itself and records it as the task's (`processRoots`), as it does a Pi crewmate's.
 Jcode's custom-tool callback deadline is 60 seconds, so that tool stops a command after 55 seconds and answers exit 124; it is synchronous and has no background mode.
 A computer without Git for Windows gets the app's refusal telling the crewmate to install Git for Windows.
 A fenced reader and the seat still get no shell tool.

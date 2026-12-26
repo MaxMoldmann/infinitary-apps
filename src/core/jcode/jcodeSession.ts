@@ -924,6 +924,7 @@ export class JcodeSession implements ModelSession {
           ...this.spec.tools,
           jcodeWindowsBashTool({
             cwd: this.spec.cwd,
+            owner: this.spec.owner,
             ...(this.spec.shell ? { shell: this.spec.shell } : {}),
             ...(this.deps.gitBash ? { findBash: this.deps.gitBash } : {}),
           }),

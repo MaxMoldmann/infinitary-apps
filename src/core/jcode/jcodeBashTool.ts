@@ -3,6 +3,7 @@ import { Type } from "typebox";
 import { hostEnv, withTaskShell } from "../hostEnv";
 import { killGroup, NO_GIT_BASH } from "../jobs/jobManager";
 import { windowsBash } from "../pi/windowsBash";
+import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import type { TaskShell } from "../session/session";
 import { type BoundTool, boundTool } from "../session/tools";
@@ -27,6 +28,8 @@ const OUTPUT_CAP = 30_000;
  */
 export function jcodeWindowsBashTool(input: {
   cwd: string;
+  /** Whose task the command runs for: the load line admits its heavy runs. */
+  owner: string;
   shell?: TaskShell;
   findBash?: () => string | undefined;
 }): BoundTool {
@@ -80,6 +83,9 @@ export function jcodeWindowsBashTool(input: {
           resolve({ text: `exit 127\n${message}` });
           return;
         }
+        // As a Pi crewmate's command is (`jobManager`): the app started it, so
+        // the programs under it are the task's.
+        if (child.pid) child.once("exit", processRoots.add(child.pid, input.owner));
         const onAbort = () => {
           killGroup({ child, windows }, "SIGKILL");
           child.stdout?.destroy();
