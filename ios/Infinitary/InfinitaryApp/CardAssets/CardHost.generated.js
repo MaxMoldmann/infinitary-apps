@@ -337722,6 +337722,7 @@ svg { ${pinned} }
     { name: "--hot-glow", dark: "rgba(255, 148, 66, 0.35)", light: "rgba(217, 122, 31, 0.28)" },
     { name: "--warn", dark: "#ffa257", light: "#d97a1f" },
     { name: "--warn-dim", dark: "rgba(255, 162, 87, 0.14)", light: "rgba(217, 122, 31, 0.12)" },
+    { name: "--card-age-band", dark: "#443a00", light: "#ecd88b" },
     { name: "--danger", dark: "#ff6b52", light: "#cf4a2e" },
     { name: "--danger-dim", dark: "rgba(255, 107, 82, 0.12)", light: "rgba(207, 74, 46, 0.1)" },
     { name: "--captain", dark: "#b99aff", light: "#7254c9" },
