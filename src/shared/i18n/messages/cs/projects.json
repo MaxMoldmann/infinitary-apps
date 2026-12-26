@@ -165,6 +165,6 @@
     "other": "{count} projektů"
   },
   "projectsTagTitle": "Zobrazuje se jen pro {projects}",
-  "projectsWorkingBranchMissing": "Větev {branch} tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce.",
+  "projectsWorkingBranchMissing": "Větev {branch} tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce. Pushněte větev tohoto jména tam, nebo ji vytvořte ve složce, a pak ji zadejte znovu.",
   "projectsWorkingBranchUpdate": "Než z větve {branch} bude moct začít nová práce, je třeba aktualizovat {name}."
 }

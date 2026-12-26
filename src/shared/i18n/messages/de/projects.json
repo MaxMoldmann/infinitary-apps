@@ -133,6 +133,6 @@
     "other": "{count} Projekte"
   },
   "projectsTagTitle": "Nur in {projects} angezeigt",
-  "projectsWorkingBranchMissing": "{branch} ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.",
+  "projectsWorkingBranchMissing": "{branch} ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen. Pushe einen Branch dieses Namens dorthin oder lege ihn im Ordner an und nenne ihn dann erneut.",
   "projectsWorkingBranchUpdate": "{name} muss aktualisiert werden, bevor neue Arbeit von {branch} starten kann."
 }

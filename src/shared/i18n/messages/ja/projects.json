@@ -117,6 +117,6 @@
     "other": "{count} 件のプロジェクト"
   },
   "projectsTagTitle": "{projects} でのみ表示",
-  "projectsWorkingBranchMissing": "{branch} はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。",
+  "projectsWorkingBranchMissing": "{branch} はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。その名前のブランチをそこにプッシュするか、フォルダで作成してから、もう一度名前を入力してください。",
   "projectsWorkingBranchUpdate": "新しい作業を {branch} から始める前に、{name} を更新する必要があります。"
 }

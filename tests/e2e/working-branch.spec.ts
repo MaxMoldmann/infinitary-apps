@@ -35,6 +35,16 @@ test("a project's working branch is saved by keys and a space is refused", async
   });
   seedHostedOrigins(db, userDataDir);
   db.close();
+  // seedHostedOrigins mirrors the address onto the folder itself, so it cannot tell a branch the
+  // address has from one only the folder has. The address becomes a bare copy taken now, which
+  // holds staging and not the line this task is about, made in the folder later.
+  const mirror = `${repoDir}-on-github.git`;
+  const git = (...args: string[]) =>
+    execFileSync("git", ["-C", repoDir, ...args], { stdio: "pipe" });
+  git("clone", "--quiet", "--bare", ".", mirror);
+  git("config", "--unset-all", `url.${repoDir}.insteadOf`);
+  git("config", `url.${mirror}.insteadOf`, "https://github.com/o/meterlab.git");
+  git("fetch", "--quiet", "origin");
   const launched = await launchApp({ withMockProvider: true, userDataDir });
   try {
     const { page, app } = launched;
@@ -93,12 +103,27 @@ test("a project's working branch is saved by keys and a space is refused", async
     await expect.poll(saved).toBe("staging");
     await expect(save).toBeDisabled();
 
+    // A line kept only on this computer (INA-41): the host's copy was made
+    // before this branch, so the address holds no such branch, and the save
+    // takes it all the same.
+    execFileSync("git", ["-C", repoDir, "branch", "forge-line"], { stdio: "pipe" });
+    await field.fill("forge-line");
+    await pressKey(field, "Enter");
+    await expect.poll(saved).toBe("forge-line");
+
+    // A name neither place holds is refused: the row goes back to the branch
+    // that saved, and the record keeps it.
+    await field.fill("release");
+    await pressKey(field, "Enter");
+    await expect(field).toHaveValue("forge-line");
+    expect(await saved()).toBe("forge-line");
+
     await field.fill("has space");
     await expect(field).toHaveValue("has space");
     await expect(save).toBeEnabled();
     await pressKey(field, "Enter");
     await expect(row.getByRole("alert")).toContainText("branch name");
-    await expect.poll(saved).toBe("staging");
+    await expect.poll(saved).toBe("forge-line");
 
     await field.fill("");
     await pressKey(field, "Enter");

@@ -2,7 +2,7 @@ import { BATCH_BRANCH_PREFIX } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import { isWorkingBranchName } from "@shared/workingBranch";
 import type { IntoChecker } from "../pi/crewTools";
-import { branchWhereProjectLives } from "../workspace/branchWhereProjectLives";
+import { whereBranchLives } from "../workspace/branchWhereProjectLives";
 import { defaultBranchName } from "../workspace/changeReading";
 
 // i18n-exempt: served to the first mate's tool, never shown to a person
@@ -53,11 +53,11 @@ export async function checkTaskInto(input: {
       // i18n-exempt: served to the first mate's tool, never shown to a person
       refused: `into "${into}" is this task's own branch, where its change is made; name the branch its change goes into.`,
     };
-  const found = await branchWhereProjectLives(repo.path, into).catch(() => false);
+  const found = await whereBranchLives(repo.path, into).catch(() => undefined);
   if (!found)
     return {
       // i18n-exempt: served to the first mate's tool, never shown to a person
-      refused: `into "${into}" is not a branch where ${repo.name} lives. Name a branch that is there, or leave into out to use the project's own.`,
+      refused: `into "${into}" is not a branch where ${repo.name} lives: neither its address nor its folder holds one. Push a branch of that name there, or leave into out to use the project's own.`,
     };
   const project =
     repo.workingBranch?.trim() ||

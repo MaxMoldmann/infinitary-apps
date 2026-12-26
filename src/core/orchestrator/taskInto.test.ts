@@ -53,6 +53,21 @@ describe("checkTaskInto", () => {
     expect(answer).toEqual({ refused: expect.stringContaining('into "release" is not a branch') });
   });
 
+  // The captain's ask (INA-41): a line kept only on this computer is one a task
+  // may be sent into, so the folder's own ref is enough where the project has an
+  // origin; a name neither place holds is refused with the push it needs.
+  it("keeps a branch only the folder holds, and names the push for one neither holds", async () => {
+    const repo = project("staging");
+    git(repo.path, "branch", "forge-line");
+    await expect(checkTaskInto({ into: "forge-line", repo })).resolves.toEqual({
+      into: "forge-line",
+    });
+    const answer = await checkTaskInto({ into: "release", repo });
+    expect(answer).toEqual({
+      refused: expect.stringContaining("Push a branch of that name there"),
+    });
+  });
+
   it("refuses a branch under infinitary-batch/, even where the project lives", async () => {
     const repo = project();
     git(repo.path, "push", "origin", "HEAD:refs/heads/infinitary-batch/x");

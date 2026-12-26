@@ -149,6 +149,6 @@
     "other": "{count} projets"
   },
   "projectsTagTitle": "Affiché seulement dans {projects}",
-  "projectsWorkingBranchMissing": "{branch} n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.",
+  "projectsWorkingBranchMissing": "{branch} n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir. Poussez une branche de ce nom là-bas, ou créez-la dans le dossier, puis nommez-la à nouveau.",
   "projectsWorkingBranchUpdate": "{name} doit être mis à jour avant qu’un nouveau travail puisse partir de {branch}."
 }
