@@ -284,20 +284,14 @@ export function startHomeQuota(options: {
   // An OpenRouter account in a Jcode home has its row from `jcode usage --json`
   // (Credits and Key limit); its spending budget stays beside that reading, as
   // one more window of the same row, never a second row (docs/quota.md,
-  // "Read through Jcode"). Budgets are read once per pass: every row of a
-  // pass carries the same `now`.
-  let budgetPass: { now: number; rows: Map<string, QuotaProviderView> } | undefined;
-  const budgetsAt = (now: number) => {
-    if (budgetPass?.now !== now) budgetPass = { now, rows: budgetRows(now) };
-    return budgetPass.rows;
-  };
+  // "Read through Jcode").
   const readThroughJcode = (accountId: string | undefined, providerId: string): boolean =>
     accountId !== undefined &&
     providerId === JCODE_OPENROUTER_QUOTA_ID &&
     vault.backendIdOf(accountId) === "jcode";
   const withBudget = (view: QuotaProviderView, now: number): QuotaProviderView => {
     if (!readThroughJcode(view.accountId, view.provider)) return view;
-    const budget = view.accountId ? budgetsAt(now).get(view.accountId) : undefined;
+    const budget = view.accountId ? budgetRows(now).get(view.accountId) : undefined;
     if (!budget) return view;
     return {
       ...view,
@@ -388,7 +382,7 @@ export function startHomeQuota(options: {
         // Session-pushed readings still merge for any provider the HTTP
         // sensor does not cover.
         pushed: (now) => {
-          const budgets = budgetsAt(now);
+          const budgets = budgetRows(now);
           return [
             ...vault
               .list()

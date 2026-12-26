@@ -63,6 +63,8 @@ it("binds a paired computer's own Jcode account and holds its conversation only 
     clock: false,
     onAllowance: () => {},
     claude: { available: () => false },
+    // As the helper process wires it (`helper/cli.ts`): the computer's installed jcode.
+    binaryLocation: { installed: true },
     jcode: {
       enabled: () => true,
       binary: () => authCli(root),
@@ -218,6 +220,8 @@ it("binds no Jcode account of another provider when the task names one", async (
     clock: false,
     onAllowance: () => {},
     claude: { available: () => false },
+    // As the helper process wires it (`helper/cli.ts`): the computer's installed jcode.
+    binaryLocation: { installed: true },
     jcode: {
       enabled: () => true,
       binary: () => authCli(root),
@@ -243,6 +247,8 @@ async function startJcodeRetentionHost() {
     clock: false,
     onAllowance: () => {},
     claude: { available: () => false },
+    // As the helper process wires it (`helper/cli.ts`): the computer's installed jcode.
+    binaryLocation: { installed: true },
     jcode: {
       enabled: () => true,
       binary: () => authCli(root),

@@ -114,17 +114,19 @@ function home(computers: ReturnType<typeof computer>[] = []) {
         legacyCalls: () => [],
       },
       claudeLoginFolders: () => [],
-      settings: { getFirstmateClaudeSession: () => null },
+      settings: { getFirstmateClaudeSession: () => null, getFirstmateJcodeSession: () => null },
       firstmate: {
         conversationBusy: () => false,
         releaseConversation: async () => true,
         conversationHeld: () => false,
+        releaseJcodeIdle: async () => {},
       },
       supervisor: {
         sessions: {
           conversationBusy: () => false,
           releaseConversation: async () => true,
           conversationHeld: () => false,
+          releaseJcodeIdle: async () => {},
         },
       },
       placed: { deleteOutside: async () => "gone" },
