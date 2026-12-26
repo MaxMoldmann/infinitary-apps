@@ -139,6 +139,39 @@ describe("buildAuthInteraction", () => {
     expect(capture.notices[1]?.deviceCodeOption).toBeUndefined();
   });
 
+  it("forwards a device_code notice with its expiry, as Grok's sign-in sends it", () => {
+    const capture = bridge();
+    const interaction = buildAuthInteraction("xai", "acct_1", capture);
+    interaction.notify({
+      type: "device_code",
+      userCode: "ABCD-EFGH",
+      verificationUri: "https://auth.x.ai/oauth2/device?user_code=ABCD-EFGH",
+      expiresInSeconds: 1800,
+    });
+    expect(capture.notices[0]).toMatchObject({
+      kind: "device_code",
+      providerId: "xai",
+      accountId: "acct_1",
+      userCode: "ABCD-EFGH",
+      url: "https://auth.x.ai/oauth2/device?user_code=ABCD-EFGH",
+    });
+    expect(
+      capture.notices[0]?.kind === "device_code" ? capture.notices[0].expiresAt : undefined,
+    ).toBeGreaterThan(Date.now() + 1_700_000);
+  });
+
+  it("forwards a device_code notice without an expiry when the provider gives none", () => {
+    const capture = bridge();
+    const interaction = buildAuthInteraction("xai", "acct_1", capture);
+    interaction.notify({
+      type: "device_code",
+      userCode: "ABCD-EFGH",
+      verificationUri: "https://auth.x.ai/oauth2/device",
+    });
+    expect(capture.notices[0]).toMatchObject({ kind: "device_code", userCode: "ABCD-EFGH" });
+    expect(capture.notices[0]?.expiresAt).toBeUndefined();
+  });
+
   it("cancels a raced prompt when its signal aborts", async () => {
     const hung: AuthInteractionBridge = {
       prompt: () => new Promise(() => {}),

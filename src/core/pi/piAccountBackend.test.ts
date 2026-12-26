@@ -311,6 +311,25 @@ describe("PiAccountBackend code sign-in (INF-842)", () => {
     expect(asked).toEqual([]);
   });
 
+  it("lets a device code without an expiry last past the app's own limit, as Grok's does", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    fakes.login = async (providerId, _type, interaction) => {
+      interaction.notify({
+        type: "device_code",
+        userCode: "ABCD-EFGH",
+        verificationUri: "https://auth.x.ai/oauth2/device",
+      });
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      const { authPath } = fakes.lastCreate as { authPath: string };
+      writeFileSync(authPath, JSON.stringify({ [providerId]: { type: "oauth" } }));
+    };
+    const capture = bridge();
+    const adding = vault(OUT_OF_PLAY_MS, 200).add("xai", "oauth", capture);
+    await vi.waitFor(() => expect(capture.notices).toHaveLength(1));
+    await vi.advanceTimersByTimeAsync(400);
+    await expect(adding).resolves.toMatchObject({ providerId: "xai" });
+  });
+
   it("lets the code last as long as GitHub says, past the app's own limit", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     fakes.login = copilotLogin([]);
