@@ -566,11 +566,6 @@ export type CrewSupervisorOptions = {
    */
   noteCutOff?: (accountId: string, cutOff: CutOff) => void;
   /**
-   * A crewmate's Jcode session could not use its provider: whether another
-   * sign-in takes the work over now (`AccountVault.fallBackFromJcode`).
-   */
-  fallBackFromJcode?: (accountId: string) => boolean;
-  /**
    * Holds an account as refused where it lives, by its key (`accountKeyOn`),
    * or ends that refusal on the captain's word: the first mate read a
    * crewmate's report as its provider's refusal (docs/inbox.md, "A refusal

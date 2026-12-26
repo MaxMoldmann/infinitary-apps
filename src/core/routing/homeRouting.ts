@@ -17,7 +17,6 @@ import type { QuotaService } from "../quota/quotaService";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { AccountSelector, AccountSelectorOptions } from "./accountRouter";
-import { JCODE_FELL_BACK } from "./accountRouter";
 import { computerBoardModels, computerServedSpeed } from "./computerPool";
 import { ModelSlots } from "./modelSlots";
 import type { PlacedWorkScores } from "./placedWork";
@@ -227,7 +226,6 @@ export function startHomeRouting(options: {
   });
   const selectors = new AccountSelectors({
     home: () => homeFacts,
-    homeWithheld: (accountId) => (vault.jcodeFellBack(accountId) ? JCODE_FELL_BACK : undefined),
     said: (deviceId) => computerSignIns.lastSaid?.(deviceId) ?? null,
     projectOf,
     decisions: ledger,

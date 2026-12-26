@@ -143,26 +143,13 @@ export interface AccountBackend {
    */
   authTypes(providerId: string): ("oauth" | "api_key")[];
   /**
-   * Whether this backend owns new accounts and routing for a provider whose
-   * catalog entry names another backend, such as Jcode on OpenRouter
-   * (`docs/jcode-client.md`). Absent means no claim beyond the catalog.
+   * Whether this backend owns new accounts and routing for a provider,
+   * whatever backend its catalog entry names: Jcode's claim on Claude, Grok
+   * and OpenRouter (`docs/jcode-client.md`). A claim is total while it lasts,
+   * so nothing serves the provider beside the claimant. Absent means no claim
+   * beyond the catalog.
    */
   claimsProvider?(providerId: string): boolean;
-  /**
-   * Whether this backend signs new accounts in beside the provider's own
-   * backend, which keeps its accounts and its sign-in (Jcode on Claude and
-   * Grok, `docs/jcode-client.md`). The person picks it in the connect step;
-   * absent means no second way in.
-   */
-  offersProvider?(providerId: string): boolean;
-  /**
-   * This backend's sessions could not use a provider: for the rest of this
-   * run it claims it no more, and only offers it beside the provider's own
-   * backend (Jcode, `docs/jcode-client.md`, "Falling back to Pi").
-   */
-  fallBack?(providerId: string): void;
-  /** Whether `fallBack` was called for this provider this run. */
-  fellBack?(providerId: string): boolean;
   /**
    * Why `authTypes` is empty right now, when the backend can say and the
    * provider should still be listed (disabled, with the words): the client

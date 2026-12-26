@@ -327048,10 +327048,10 @@ ${startersHtml()}`;
     oneAccount: literal(true).optional(),
     /**
      * Another backend that signs this provider's accounts in beside its own
-     * sign-in: `jcode` on Claude and Grok, where the person picks Jcode's own
-     * sign-in or key in the connect step (`jcode-subscription-sign-in.md`).
-     * A computer built before it sends none, so its chip offers today's
-     * sign-in alone.
+     * sign-in (`jcode-subscription-sign-in.md`). A checkout that runs Jcode
+     * claims every provider it serves outright, so its rows carry none; the
+     * field stays in the contract, which a minor change may only add to, and
+     * this build reads it nowhere: such a row is drawn with its one way in.
      */
     alsoOn: array(literal("jcode")).optional()
   });

@@ -60,13 +60,7 @@ import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
-import {
-  fallBackFromJcode,
-  fellBackFromJcode,
-  offeredBackendsOf,
-  owningBackendOf,
-  rowIsServed,
-} from "./backendOwnership";
+import { owningBackendOf, rowIsServed, servingBackendsOf } from "./backendOwnership";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
@@ -260,31 +254,18 @@ export class AccountVault {
     return account ? this.backendIdFor(account) : undefined;
   }
 
-  /** Whether another sign-in here takes a Jcode account's crew work over (`fallBackFromJcode`). */
-  fallBackFromJcode(accountId: string): boolean {
-    return fallBackFromJcode(this.backends, this.registry.accounts, accountId, (id) =>
-      this.cutOff(id),
-    );
-  }
-
-  /** Whether this Jcode account takes no crew work after a fall back to Pi. */
-  jcodeFellBack(accountId: string): boolean {
-    const account = this.get(accountId);
-    return account !== undefined && fellBackFromJcode(this.backends, account);
-  }
-
   /** Which backend owns new accounts and routing for this provider right now. */
   backendIdForProvider(providerId: string): BackendId {
     return this.owningBackend(providerId)?.id ?? backendForProvider(providerId);
   }
 
   /**
-   * Every backend whose accounts may serve this provider: its owner, plus a
-   * backend that offers it beside the owner's sign-in (Jcode on Claude and Grok).
-   * Existing accounts stay on the backend their row records.
+   * Every backend whose accounts may serve this provider: its owner alone,
+   * since nothing serves beside an owner (Jcode on Claude, Grok and
+   * OpenRouter). Existing accounts stay on the backend their row records.
    */
   backendIdsForProvider(providerId: string): BackendId[] {
-    return this.offeredBackends(providerId).map((backend) => backend.id);
+    return this.servingBackends(providerId).map((backend) => backend.id);
   }
 
   /** Account views for the renderer: metadata plus live connected status. */
@@ -362,7 +343,7 @@ export class AccountVault {
     if (options.enterpriseHost !== undefined && !enterpriseHost)
       throw new Error(CODE_STEP_WORDS.badEnterprise);
     const chosen = options.backend
-      ? this.requireOfferedBackend(providerId, options.backend)
+      ? this.requireServingBackend(providerId, options.backend)
       : this.requireBackend(providerId);
     // Jcode's sign-in runs in the account's own home, never the machine-wide
     // login a provider's own program keeps, so neither rule below applies to it.
@@ -1656,12 +1637,12 @@ export class AccountVault {
     return owningBackendOf(this.backends, providerId);
   }
 
-  private offeredBackends(providerId: string): AccountBackend[] {
-    return offeredBackendsOf(this.backends, providerId);
+  private servingBackends(providerId: string): AccountBackend[] {
+    return servingBackendsOf(this.backends, providerId);
   }
 
-  private requireOfferedBackend(providerId: string, id: BackendId): AccountBackend {
-    const backend = this.offeredBackends(providerId).find((candidate) => candidate.id === id);
+  private requireServingBackend(providerId: string, id: BackendId): AccountBackend {
+    const backend = this.servingBackends(providerId).find((candidate) => candidate.id === id);
     if (!backend) throw new Error("This provider is not available to connect that way.");
     return backend;
   }

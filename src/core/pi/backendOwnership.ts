@@ -1,4 +1,4 @@
-import { backendForProvider, isOneActiveProvider } from "@shared/providers";
+import { backendForProvider } from "@shared/providers";
 import type { AccountBackend } from "../accounts/accountBackend";
 import type { AccountRecord } from "./accountRecord";
 
@@ -22,64 +22,27 @@ export function owningBackendOf(
 }
 
 /**
- * The owner, then any backend that offers the provider beside it. A
- * backend that claims the provider outright is its owner, so it is not
- * listed twice.
+ * Every backend that serves the provider: its owner, and nothing else. A
+ * claim is total while it lasts, so no sign-in beside the owner takes the
+ * provider's work over (docs/jcode-client.md).
  */
-export function offeredBackendsOf(
+export function servingBackendsOf(
   backends: ReadonlyMap<string, AccountBackend>,
   providerId: string,
 ): AccountBackend[] {
   const owner = owningBackendOf(backends, providerId);
-  const offered = [...backends.values()].filter(
-    (backend) => backend !== owner && backend.offersProvider?.(providerId) === true,
-  );
-  return [...(owner ? [owner] : []), ...offered];
+  return owner ? [owner] : [];
 }
 
-/** Whether a registry row's own backend is one that offers its provider now. */
+/** Whether a registry row's own backend is one that serves its provider now. */
 export function rowIsServed(
   backends: ReadonlyMap<string, AccountBackend>,
   account: AccountRecord,
 ): boolean {
   const mine = account.backend ?? backendForProvider(account.providerId);
-  return (
-    offeredBackendsOf(backends, account.providerId).some((backend) => backend.id === mine) ||
-    (!owningBackendOf(backends, account.providerId) &&
-      mine === backendForProvider(account.providerId))
-  );
-}
-
-/**
- * A crewmate's Jcode session could not use its provider: hand that provider's
- * crew work to another sign-in held here (docs/jcode-client.md, "Falling back
- * to Pi"). False, changing nothing, when none could serve it.
- */
-export function fallBackFromJcode(
-  backends: ReadonlyMap<string, AccountBackend>,
-  accounts: readonly AccountRecord[],
-  accountId: string,
-  cutOff: (accountId: string) => unknown,
-): boolean {
-  const account = accounts.find((row) => row.id === accountId);
-  // A one-active provider serves its pinned account alone; moving the pin is the person's.
-  if (account?.backend !== "jcode" || isOneActiveProvider(account.providerId)) return false;
-  const other = accounts.some(
-    (row) =>
-      row.providerId === account.providerId &&
-      row.enabled &&
-      row.backend !== "jcode" &&
-      cutOff(row.id) === undefined,
-  );
-  if (other) backends.get("jcode")?.fallBack?.(account.providerId);
-  return other;
-}
-
-export function fellBackFromJcode(
-  backends: ReadonlyMap<string, AccountBackend>,
-  account: AccountRecord,
-): boolean {
-  return (
-    account.backend === "jcode" && backends.get("jcode")?.fellBack?.(account.providerId) === true
-  );
+  const owner = owningBackendOf(backends, account.providerId);
+  // With no backend registered for the provider, the catalog's own backend
+  // is what serves a row recorded on it.
+  if (!owner) return mine === backendForProvider(account.providerId);
+  return owner.id === mine;
 }
