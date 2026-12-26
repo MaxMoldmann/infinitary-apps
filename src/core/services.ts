@@ -245,6 +245,8 @@ async function buildServices(
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
+  // Not awaited: it launches a Jcode daemon, and a start never waits on one.
+  void vault.carryKeysToJcode().then((carried) => (carried > 0 ? readStale(0) : undefined));
   await loginPath;
   startTimings.mark("shell-path");
   const claudeLoginFolders = () => claudeLoginFoldersOf(vault);

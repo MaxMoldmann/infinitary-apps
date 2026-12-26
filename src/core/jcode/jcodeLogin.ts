@@ -61,13 +61,17 @@ export function startJcode(
   args: readonly string[],
   home: string,
   onOutput?: (text: string) => void,
+  input?: string,
 ): JcodeChildHandle {
   const child = spawn(binary, [...args], {
     cwd: home,
     env: jcodeChildEnv(home),
-    stdio: ["ignore", "pipe", "pipe"],
+    stdio: [input === undefined ? "ignore" : "pipe", "pipe", "pipe"],
     windowsHide: true,
   });
+  // A child that exits before reading would otherwise raise EPIPE here.
+  child.stdin?.on("error", () => {});
+  child.stdin?.end(input);
   let stdout = "";
   let killed = false;
   const take = (chunk: Buffer) => {
@@ -100,6 +104,27 @@ export function startJcode(
 
 const ADDRESS = /https?:\/\/[^\s"'<>)\]]+/;
 const CODE = /\b[A-Z0-9]{3,}(?:-[A-Z0-9]{3,})+\b/;
+
+/**
+ * Save a pasted key through `jcode login`, on stdin so it never shows in the
+ * process list. The harness's `set_api_key` refuses these providers (measured
+ * on v1.11.7). `--no-validate` skips a live model call that retries for
+ * minutes before it gives up.
+ */
+export async function saveKeyWithCli(
+  binary: string,
+  home: string,
+  provider: string,
+  key: string,
+): Promise<void> {
+  const args = ["--no-update", "login", "--provider", provider, "--no-validate", "--no-browser"];
+  const handle = startJcode(binary, args, home, undefined, `${key}\n`);
+  const timer = setTimeout(handle.kill, CODE_EXCHANGE_WAIT_MS);
+  const { code } = await handle.done;
+  clearTimeout(timer);
+  // The output is not quoted: the CLI may echo what was typed.
+  if (code !== 0) throw new Error(`jcode login did not save the ${provider} key.`);
+}
 
 /** The first web address a sign-in printed, or undefined. */
 export function addressIn(text: string): string | undefined {

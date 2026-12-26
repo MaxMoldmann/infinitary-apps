@@ -88,6 +88,10 @@ export type AccountRecord = {
    * parse is none. Absent is none, as on an older row.
    */
   budget?: AccountBudget;
+  /** On a Pi row: the SHA-256 of the key `keyCarryOver.ts` last copied to Jcode. */
+  carriedKey?: string;
+  /** On a Jcode row: the Pi account whose key it was given. */
+  carriedFrom?: string;
 };
 
 /** A saved allowance wait (`AccountRecord.quotaWait`). */

@@ -178,6 +178,8 @@ export interface AccountBackend {
    */
   renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome>;
   status(account: AccountRef): Promise<AccountStatus>;
+  /** Put a key the person saved on another backend into this account's store. */
+  carryKey?(account: AccountRef, key: string): Promise<void>;
   /** Locations for direct injection at spawn. Never a secret. */
   binding(account: AccountRef): AccountBinding;
   /**

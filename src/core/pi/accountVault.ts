@@ -63,6 +63,7 @@ import type { AccountVaultOptions } from "./accountVaultOptions";
 import { owningBackendOf, rowIsServed, servingBackendsOf } from "./backendOwnership";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
+import { carryKeys } from "./keyCarryOver";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
@@ -218,6 +219,18 @@ export class AccountVault {
             await this.runtimeFor(account.id).catch(() => undefined);
         }),
     );
+  }
+
+  /** Keys saved before Jcode claimed their provider (`keyCarryOver.ts`). */
+  carryKeysToJcode(): Promise<number> {
+    return carryKeys({
+      registry: () => this.registry,
+      save: () => this.saveRegistry(),
+      owner: (providerId) => this.owningBackend(providerId),
+      savedKey: (account) => this.pi.storedApiKey(this.refFor(account)),
+      refFor: (account) => this.refFor(account),
+      removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
+    });
   }
 
   list(providerId?: string): AccountRecord[] {
