@@ -374,6 +374,19 @@ export class PiAccountBackend implements AccountBackend {
     }
   }
 
+  /**
+   * The key pasted into this account's store, for `keyCarryOver.ts` alone.
+   * The stored-credential check keeps an environment variable's key out.
+   */
+  async storedApiKey(account: AccountRef): Promise<string | undefined> {
+    const runtime = await this.runtimeFor(account);
+    const stored = await runtime.listCredentials();
+    if (!stored.some((one) => one.providerId === account.providerId && one.type === "api_key"))
+      return undefined;
+    const key = (await runtime.getAuth(account.providerId))?.auth.apiKey;
+    return typeof key === "string" && key !== "" ? key : undefined;
+  }
+
   async health(account: AccountRef): Promise<CredentialHealth> {
     if (isCustomApiProvider(account.providerId)) {
       try {

@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "jcode-always-on",
-      "reason": "A copy run from source now runs every agent session on Jcode, Claude and Grok among them, and only INFINITARY_JCODE=0 turns that off; packaged builds never admit Jcode, so an installed app shows no change."
+      "reason": "A copy run from source now runs every agent session on Jcode, Claude and Grok among them, and only INFINITARY_JCODE=0 turns that off; it copies saved API keys to Jcode at start; packaged builds never admit Jcode, so an installed app shows no change."
     }
   ]
 }

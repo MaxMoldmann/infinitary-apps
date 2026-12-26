@@ -28,6 +28,7 @@ import {
   JCODE_DEVICE_WAIT_MS,
   type JcodeChildHandle,
   jcodeChildEnv,
+  saveKeyWithCli,
   startJcode,
   waitForOutput,
 } from "./jcodeLogin";
@@ -184,6 +185,12 @@ async function defaultSetApiKey(
   env?: NodeJS.ProcessEnv,
   binaryLocation?: JcodeBinaryLocation,
 ): Promise<void> {
+  if (provider !== JCODE_OPENROUTER_PROVIDER_ID) {
+    const binary = defaultBinary(env, binaryLocation);
+    if (!binary) throw new Error(m.accountsJcodeNoClient());
+    await saveKeyWithCli(binary, home, provider, key);
+    return;
+  }
   const instance = await acquireJcodeInstance({
     home,
     workingDir: home,
@@ -408,6 +415,16 @@ export class JcodeAccountBackend implements AccountBackend {
       return;
     }
     await this.subscriptionLogin(request, row);
+  }
+
+  async carryKey(account: AccountRef, key: string): Promise<void> {
+    const row = jcodeRowFor(account.providerId);
+    if (!row || !this.authTypes(account.providerId).includes("api_key")) {
+      throw new Error("This provider does not sign in that way.");
+    }
+    mkdirSync(account.dir, { recursive: true, mode: 0o700 });
+    chmodSync(account.dir, 0o700);
+    await this.setKey(account.dir, jcodeIdFor(row, "api_key"), key);
   }
 
   private cancelledWords(row: JcodeProviderRow): string {

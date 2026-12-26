@@ -365,6 +365,11 @@ const ROW_CHANGES: {
   quotaWait: { to: { until: 1798050000000, login: "5b0c9e7712ad43f8" }, signIn: false },
   allowanceReader: { to: "usage --percent-left", signIn: false },
   budget: { to: { usd: 40, period: "week" }, signIn: false },
+  carriedKey: {
+    to: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    signIn: false,
+  },
+  carriedFrom: { to: "acct_2b7e1516", signIn: false },
 };
 
 // INF-17490: a paired run is voided only by a change to its own account's sign-in, never by another
@@ -427,7 +432,7 @@ it("reads the same sign-in until the compared account's own sign-in changes", ()
         check([...picked, changes[next]!], next + 1);
   };
   check([], 0);
-  expect(combinations).toBe(1 + 44 + 946 + 13244);
+  expect(combinations).toBe(1 + 48 + 1128 + 17296);
 });
 
 // Claude Code 2.1.346 loads each of these from any folder above the working copy (the AGENTS.md ones

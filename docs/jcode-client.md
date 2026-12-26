@@ -188,6 +188,15 @@ A session that switches to one of those ids names the provider (`openrouter:<id>
 because Jcode otherwise resolves a bare id through every provider it knows and can pick one the account has no credential for.
 Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
 
+### Keys saved before Jcode
+
+Jcode reads only its own store, so each start copies the API keys saved on Pi for a provider Jcode claims (`src/core/pi/keyCarryOver.ts`).
+Each gets a Jcode account beside the Pi row, with the row's name and settings.
+The Pi row and its key stay, so `INFINITARY_JCODE=0` runs on them as before.
+A key saved again under that switch reaches the same Jcode account, and a Jcode account the person removed stays removed.
+An OpenRouter key is saved through the harness's `set_api_key`; a Grok or Claude key goes on standard input to `jcode login --no-validate`, since the harness refuses those (v1.11.7).
+Subscription sign-ins are not copied: two stores rotating one refresh token sign each other out, so each is signed in through Jcode once.
+
 ## On a computer that runs work
 
 A paired computer that runs work offers its own Jcode OpenRouter sign-in under its own Add account controls when both computers list `jcode-on-computers`.

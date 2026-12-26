@@ -152,6 +152,25 @@ describe("JcodeAccountBackend sign-in and home", () => {
     expect(row).toMatchObject({ providerId: "openrouter", connected: true, kind: "api_key" });
   });
 
+  // The harness refuses an xAI key (jcode v1.11.7), and a key on the command
+  // line would show in the process list.
+  it("saves a Grok key through jcode login on stdin, never on its command line", async () => {
+    const dir = scratchDir("jcode-account-grok-key-");
+    const argv = join(dir, "argv");
+    const stdin = join(dir, "stdin");
+    const binary = cli(dir, `printf '%s\\n' "$@" > '${argv}'\ncat > '${stdin}'`);
+    const backend = new JcodeAccountBackend({ env: { INFINITARY_JCODE_BINARY: binary } });
+    const key = `xai-${"9d8c7b6a".repeat(10)}`;
+
+    await backend.carryKey({ providerId: "xai", accountId: "acct_1", dir: join(dir, "home") }, key);
+
+    expect(readFileSync(stdin, "utf8")).toBe(`${key}\n`);
+    expect(readFileSync(argv, "utf8").split("\n")).toEqual(
+      expect.arrayContaining(["login", "--provider", "xai", "--no-validate"]),
+    );
+    expect(readFileSync(argv, "utf8")).not.toContain(key);
+  });
+
   it("refuses a non-api-key method, an empty key, a refused prompt and a refused harness, sweeping the store", async () => {
     const dir = scratchDir("jcode-account-refused-");
     let setCalls = 0;

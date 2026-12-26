@@ -418,6 +418,9 @@ export async function startComputerAccounts(
   }
   await vault.warm().catch(() => undefined);
   if (vault.list().length > 0) void readAntigravity("startup");
+  void vault
+    .carryKeysToJcode()
+    .then((carried) => (carried > 0 ? readAllowance("sign-in") : undefined));
   return {
     vault,
     ...(jcodeSessions ? { jcodeSessions } : {}),
