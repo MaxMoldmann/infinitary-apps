@@ -35,7 +35,10 @@ let seq = 0;
 type Stub = { binary: string; calls: string; envs: string; pids: string };
 
 /** A Jcode CLI stand-in that logs every call, its environment and the pid of a waiting login. */
-function stubCli(dir: string, options: { email?: string; hang?: boolean; badCode?: boolean } = {}) {
+function stubCli(
+  dir: string,
+  options: { email?: string; hang?: boolean; badCode?: boolean; exitNonZero?: boolean } = {},
+) {
   const calls = join(dir, `calls-${++seq}.log`);
   const envs = join(dir, `envs-${seq}.log`);
   const pids = join(dir, `pids-${seq}.log`);
@@ -63,7 +66,7 @@ if [ "$1" = login ]; then
   echo $$ >> '${pids}'
   ${options.hang ? "exec sleep 30" : "sleep 0.2"}
   printf '%s' '${available("grok-build")}' > "$status_file"
-  exit 0
+  ${options.exitNonZero ? "exit 1" : "exit 0"}
 fi
 exit 2
 `;
@@ -232,6 +235,16 @@ describe("Jcode's own sign-in in the account's home", () => {
     expect(calls.some((call) => call.includes("import"))).toBe(false);
     expect(vault.backendIdOf(account.id)).toBe("jcode");
     expect(vault.binding(account.id)).toMatchObject({ via: "jcode-home" });
+  });
+
+  it("accepts a Grok sign-in the CLI saved but exited non-zero on", async () => {
+    const dir = scratchDir("jcode-grok-nonzero-exit-");
+    const stub = stubCli(dir, { exitNonZero: true });
+    const vault = newVault(dir, new JcodeAccountBackend({ binary: () => stub.binary }));
+    const account = await vault.add(GROK_PROVIDER_ID, "oauth", bridgeOf(""), {
+      backend: "jcode",
+    });
+    expect(vault.backendIdOf(account.id)).toBe("jcode");
   });
 
   it("kills the waiting child and sweeps the home when the sign-in is aborted", async () => {
