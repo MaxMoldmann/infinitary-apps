@@ -91320,11 +91320,6 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
-              "patches": {
-                "type": "integer",
-                "minimum": 0,
-                "maximum": 9007199254740991
-              },
               "held": {
                 "type": "string",
                 "enum": [
@@ -91764,6 +91759,11 @@
                 "type": "string"
               },
               "behind": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "patches": {
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
