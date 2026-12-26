@@ -69,6 +69,7 @@ export const BUILD_SCRIPTS_THAT_SHIP_NOTHING: Readonly<Record<string, string>> =
     "it only applies a patch an install over an earlier one left out, which a release's fresh install never does",
   "scripts/refuse-build-during-e2e.ts": "it only refuses a build while journeys run",
   "scripts/heavy-run-place.ts": "it only runs the build in its place in this computer's load line",
+  "scripts/dev-port.ts": "it names the development server's port, which no release serves from",
   "scripts/prepare-local-codesign.mjs": "it prepares this computer's local signing, never the release's",
   "scripts/page-bundle-fence.ts": "it only refuses a page build that imports the message contract",
   "scripts/phone-android.ts":

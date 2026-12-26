@@ -108,7 +108,7 @@ it("keeps a waiting run through a lost connection, and ends one whose key went m
   const dir = scratchDir("load-lost-");
   const line = new LoadLine({ stateFile: join(dir, "load.json"), now: () => 0 });
   undo.push(() => line.dispose());
-  line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "warning" } }, null);
+  line.observe({ ...reading, memory: { ...reading.memory, memoryPressure: "critical" } }, null);
   const channel = await AxiChannel.open({
     spawner: forkChildProcess(entry),
     binDir: bin,

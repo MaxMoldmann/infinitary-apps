@@ -86,6 +86,8 @@ function bootEnv(userHome: string): Record<string, string> {
   return {
     ...OFFLINE,
     HOME: userHome,
+    // Jcode offers its own Claude sign-in and would serve it from this computer's install.
+    INFINITARY_JCODE: "0",
     INFINITARY_CLAUDE_CLI: join(userHome, "no-claude-code", "claude"),
     INFINITARY_CODEX_CLI: join(userHome, "no-codex-cli", "codex"),
   };
