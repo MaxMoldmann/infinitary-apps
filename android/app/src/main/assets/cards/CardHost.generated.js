@@ -312916,8 +312916,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください`;
       case "ko":
         return `이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요`;
-      case "pl":
-        return `folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok`;
       case "pt-BR":
         return `a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro`;
       case "ru":
