@@ -1,14 +1,15 @@
 import { execFile } from "node:child_process";
-import { chmodSync, mkdirSync } from "node:fs";
+import { chmodSync, mkdirSync, realpathSync } from "node:fs";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import * as m from "@shared/i18n/messages.generated";
-import { catalogEntry } from "@shared/providers";
+import { CLAUDE_PROVIDER_ID, catalogEntry } from "@shared/providers";
 import type {
   AccountBackend,
   AccountBinding,
   AccountLoginRequest,
   AccountStatus,
   LogoutOutcome,
+  SavedSignIn,
 } from "../accounts/accountBackend";
 import { type AccountRef, statusFromHealth } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
@@ -25,6 +26,7 @@ import {
   addressIn,
   CODE_EXCHANGE_WAIT_MS,
   deviceCodeIn,
+  importClaudeSignInWithCli,
   JCODE_DEVICE_WAIT_MS,
   type JcodeChildHandle,
   jcodeChildEnv,
@@ -425,6 +427,20 @@ export class JcodeAccountBackend implements AccountBackend {
     mkdirSync(account.dir, { recursive: true, mode: 0o700 });
     chmodSync(account.dir, 0o700);
     await this.setKey(account.dir, jcodeIdFor(row, "api_key"), key);
+  }
+
+  async carrySignIn(account: AccountRef, signIn: SavedSignIn): Promise<void> {
+    if (!this.admitted() || account.providerId !== CLAUDE_PROVIDER_ID) {
+      throw new Error("This provider does not take a copied sign-in.");
+    }
+    const binary = this.options.binary
+      ? await this.options.binary()
+      : await defaultBinary(this.options.env, this.options.binaryLocation);
+    if (!binary) throw new Error(m.accountsJcodeNoClient());
+    mkdirSync(account.dir, { recursive: true, mode: 0o700 });
+    chmodSync(account.dir, 0o700);
+    // Jcode refuses a credential store it reaches through a symlink.
+    await importClaudeSignInWithCli(binary, realpathSync(account.dir), signIn);
   }
 
   private cancelledWords(row: JcodeProviderRow): string {

@@ -1,4 +1,5 @@
 import { type ChildProcess, spawn } from "node:child_process";
+import type { SavedSignIn } from "../accounts/accountBackend";
 import { hostEnv } from "../hostEnv";
 import { hostPlatform } from "../platform";
 
@@ -124,6 +125,33 @@ export async function saveKeyWithCli(
   clearTimeout(timer);
   // The output is not quoted: the CLI may echo what was typed.
   if (code !== 0) throw new Error(`jcode login did not save the ${provider} key.`);
+}
+
+/**
+ * Hand Jcode a copy of a Claude login through `auth import`, on stdin. The
+ * envelope is Jcode's own transfer format (`auth/transfer.rs`, v1.11.7); it
+ * refuses a home that already holds a Claude store.
+ */
+export async function importClaudeSignInWithCli(
+  binary: string,
+  home: string,
+  signIn: SavedSignIn,
+): Promise<void> {
+  const { subscriptionType, ...credential } = signIn;
+  const envelope = JSON.stringify({
+    version: 1,
+    provider: "claude",
+    credential: {
+      ...credential,
+      ...(subscriptionType ? { subscription_type: subscriptionType } : {}),
+    },
+  });
+  const args = ["--no-update", "auth", "import", "--provider", "claude", "--stdin", "--json"];
+  const handle = startJcode(binary, args, home, undefined, envelope);
+  const timer = setTimeout(handle.kill, CODE_EXCHANGE_WAIT_MS);
+  const { code } = await handle.done;
+  clearTimeout(timer);
+  if (code !== 0) throw new Error("jcode auth import did not take the Claude sign-in.");
 }
 
 /** The first web address a sign-in printed, or undefined. */

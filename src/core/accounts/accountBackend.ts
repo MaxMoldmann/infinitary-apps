@@ -135,6 +135,16 @@ export type AccountLoginRequest = AccountRef & {
   onRelatedRechecked?: (accountId: string) => Promise<void>;
 };
 
+/** An OAuth login as its client saved it; a secret, so never logged or kept. */
+export type SavedSignIn = {
+  access: string;
+  refresh: string;
+  /** Epoch milliseconds. */
+  expires: number;
+  scopes: string[];
+  subscriptionType?: string;
+};
+
 export interface AccountBackend {
   readonly id: BackendId;
   /**
@@ -178,6 +188,12 @@ export interface AccountBackend {
    */
   renew(account: AccountRef, reason: RenewReason): Promise<RenewalOutcome>;
   status(account: AccountRef): Promise<AccountStatus>;
+  /**
+   * The subscription sign-in another backend may take a copy of, and the put
+   * that takes it (`keyCarryOver.ts`).
+   */
+  savedSignIn?(account: AccountRef): Promise<SavedSignIn | undefined>;
+  carrySignIn?(account: AccountRef, signIn: SavedSignIn): Promise<void>;
   /** Put a key the person saved on another backend into this account's store. */
   carryKey?(account: AccountRef, key: string): Promise<void>;
   /** Locations for direct injection at spawn. Never a secret. */

@@ -14,6 +14,7 @@ import {
   type AccountRef,
   type AccountStatus,
   type LogoutOutcome,
+  type SavedSignIn,
   statusFromHealth,
 } from "../accounts/accountBackend";
 import type { CredentialHealth, RenewalOutcome, RenewReason } from "../accounts/credentialHealth";
@@ -43,6 +44,7 @@ import {
   credentialMarker,
   defaultClaudeConfigDir,
   type ReadClaudeStoreOptions,
+  readClaudeSignInForCopy,
   readClaudeStore,
 } from "./claudeQuota";
 import {
@@ -67,7 +69,8 @@ import { askClaudeUsage, renewalStepEnd } from "./claudeUsageRead";
  * config folder of its own in the person's home folder, beside the
  * terminal's `~/.claude` (`ownFolderFor`), and its client runs there through
  * CLAUDE_CONFIG_DIR. Infinitary never mints or refreshes Anthropic OAuth and
- * never copies the terminal's login. The vault keeps a bookkeeping directory
+ * never copies the terminal's login. Jcode
+ * takes one copy of an own folder's login (`savedSignIn`). The vault keeps a bookkeeping directory
  * per account row, which records the account's folder (`CLAUDE_FOLDER_FILE`)
  * and is not itself a credential store. An account connected before
  * accounts had folders has no record and runs in the terminal's own login
@@ -279,6 +282,7 @@ export class ClaudeAuthBackend implements AccountBackend {
   private readonly client: () => Promise<ClaudeClientCheck>;
   private readonly readStore: NonNullable<ClaudeAuthBackendOptions["readStore"]>;
   private readonly configDir: () => string;
+  private readonly readSignIn: (configDir: string) => Promise<SavedSignIn | undefined>;
   private readonly pasteCode: boolean;
   private readonly readAccess: () => Promise<ClaudeAccessRead>;
   private readonly usageRead: NonNullable<ClaudeAuthBackendOptions["usageRead"]>;
@@ -302,6 +306,7 @@ export class ClaudeAuthBackend implements AccountBackend {
       options.readStore ??
       ((dir, readOptions) => readClaudeStore(dir, { ...readOptions, keychain }));
     this.configDir = options.configDir ?? defaultClaudeConfigDir;
+    this.readSignIn = (dir) => readClaudeSignInForCopy(dir, { keychain });
     this.pasteCode = options.pasteCode ?? false;
     this.loginIdleMs = options.loginIdleMs ?? LOGIN_IDLE_MS;
     this.readAccess =
@@ -480,6 +485,21 @@ export class ClaudeAuthBackend implements AccountBackend {
   }
 
   /** The folder an account's login lives in: its own, or the terminal's. */
+  /**
+   * An account's own folder only: the terminal's login is never copied, so a
+   * renewed copy cannot sign the person out of Claude Code.
+   */
+  async savedSignIn(account: AccountRef): Promise<SavedSignIn | undefined> {
+    const folder = readOwnFolder(account.dir);
+    if (folder === undefined) return undefined;
+    const signIn = await this.readSignIn(folder);
+    if (!signIn || signIn.expires > Date.now()) return signIn;
+    // Jcode refuses an expired login, and only the client renews one.
+    await this.renew(account, "vendor_rejected");
+    const renewed = await this.readSignIn(folder);
+    return renewed && renewed.expires > Date.now() ? renewed : undefined;
+  }
+
   private folderOf(account: AccountRef): string {
     return readOwnFolder(account.dir) ?? this.configDir();
   }

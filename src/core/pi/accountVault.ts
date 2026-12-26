@@ -228,6 +228,10 @@ export class AccountVault {
       save: () => this.saveRegistry(),
       owner: (providerId) => this.owningBackend(providerId),
       savedKey: (account) => this.pi.storedApiKey(this.refFor(account)),
+      savedSignIn: async (account) =>
+        this.backends
+          .get(account.backend ?? backendForProvider(account.providerId))
+          ?.savedSignIn?.(this.refFor(account)),
       refFor: (account) => this.refFor(account),
       removeStoreDir: (providerId, accountId) => this.removeStoreDir(providerId, accountId),
     });

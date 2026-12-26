@@ -915,7 +915,7 @@ The app never reads or parses that credential file; `{ via: "jcode-home", home }
 A checkout that has not switched Jcode off with `INFINITARY_JCODE=0` has its Jcode backend claim OpenRouter, Claude and Grok, so older Pi rows (`backend` absent or `"pi"`) and Claude client rows stay on disk and are skipped by live reads while it claims the provider; they reappear in a checkout with `INFINITARY_JCODE=0`, where the backend is absent.
 An older build that does not know the `backend` field reads the same registry, ignores it, and treats a Jcode OpenRouter row as a Pi OpenRouter account with no Pi credential; the row, its Jcode home and its pasted key stay untouched, and its own Pi OpenRouter rows work as before.
 A Jcode account's conversations stay in its own 0700 home (or, under the dev switch, `userData/dev/jcode`), the first mate's conversation id stays in the `firstmate-jcode-session` settings row beside Pi's and Claude's pointers, and a task's copied record stays in its task's sessions folder; retention reads and rewrites Jcode's native session files and recent-title rows as `docs/task-retention.md` says, keeping Jcode's format, and an older build ignores the setting row and the copy.
-`carriedKey` on a Pi row (the SHA-256 of the key copied to Jcode) and `carriedFrom` on a Jcode row (the Pi row it came from) are optional fields (`docs/jcode-client.md`, "Keys saved before Jcode").
+`carriedKey` on a saved row (the SHA-256 of the key copied to Jcode, or `sign-in`) and `carriedFrom` on a Jcode row (the row it came from) are optional fields (`docs/jcode-client.md`, "Keys saved before Jcode").
 An older build ignores both.
 
 ## The rails' saved arrangement
