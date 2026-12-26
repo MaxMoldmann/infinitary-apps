@@ -255,6 +255,9 @@ The app never writes the queue: adding, dropping and resolving one is the person
 A clean starter run names its commit in the build's identity (`readSelfSource`), still mutable, since the copy can change.
 Every other run from source, journeys among them, keeps the simulated update; `INFINITARY_SIMULATE_UPDATE=1` gives a starter run the simulated one too.
 
+`pnpm dev:restart` (macOS, `scripts/dev-restart.ts`) restarts the copy it is run in: it sends the app the quit ⌘Q sends, never a signal or a force kill, waits for that `pnpm dev` to end, then runs `pnpm dev`.
+Run with no terminal, or from inside the app, it does so in a new Terminal window.
+
 ## Casks and update targets
 
 The cask generator and strict tap readers remain active release prerequisites for Homebrew installations.

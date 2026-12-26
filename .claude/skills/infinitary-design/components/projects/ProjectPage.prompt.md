@@ -27,7 +27,9 @@ Every project's page has the same parts in the same order, with one repository o
 
 **The Repositories panel.**
 Its top edge is a strip of tabs, one per repository, drawn like the tabs on a task card: the repository's name in mono at `--text-sm`, `--fg-3`, and the chosen tab in `--fg-1` with a 2px `--accent` line under it, sitting on the strip's hairline.
-After the last tab comes Add a repository, drawn the same way with a plus; it is pressed in while its form is open.
+After the last tab comes Add a repository, drawn the same way with a plus; it keeps 8 px above and below, 12 px of side padding, an 8 px gap between the plus and its label, and its label stays on one line.
+The strip puts 8 px between the last tab and Add a repository, while the tablist keeps its own 4 px gap between repository tabs.
+Add a repository is pressed in while its form is open.
 A strip too long for one line wraps onto a second, so no name is cut short.
 The strip stays at the top of the Settings view while the page scrolls, so the chosen repository is named beside whichever setting is being changed.
 The strip of tabs is one Tab stop, the chosen tab: ← and → move between tabs, wrapping round, Home and End go to the ends, and Enter or Space chooses one; Tab goes on to Add a repository.

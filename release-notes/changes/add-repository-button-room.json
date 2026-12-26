@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "add-repository-button-room",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Add a repository has more room in a project's Repositories strip",
+      "body": "On a project's page in Settings → Projects, the Add a repository button after the last repository tab now has 12 px of side padding, an 8 px gap between its plus and its label, and an 8 px gap after the last repository tab. The button stays on one line, and the repository tabs keep their own spacing.",
+      "picture": {
+        "dark": "add-repository-button-room-dark.webp",
+        "light": "add-repository-button-room-light.webp",
+        "alt": "A project's Repositories strip with wallet and wallet-api tabs, then a roomy Add a repository button with space around its plus and label, above the Changes rows"
+      },
+      "noDocsSite": "The projects page names Add a repository and where it sits, but does not describe the button's spacing.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

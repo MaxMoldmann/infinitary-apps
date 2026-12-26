@@ -253,7 +253,14 @@ function placeholdersOf(message: Message): string[] {
   return [...names].sort();
 }
 
-/** The plural forms a language's messages must each give, from the runtime's own plural rules. */
+/**
+ * Forms only some Unicode releases use, and the runtimes that check, build and
+ * run the app carry different releases: a message may give one or leave it
+ * out, and reads `other` without it. Vietnamese gained `one` in CLDR 49.
+ */
+const RELEASE_DEPENDENT_FORMS: Record<string, string[]> = { vi: ["one"] };
+
+/** The plural forms a language's rules use, from the runtime's own plural rules. */
 function categoriesOf(tag: string): string[] {
   return [...new Intl.PluralRules(tag).resolvedOptions().pluralCategories].sort();
 }
@@ -262,8 +269,9 @@ function checkPluralForms(message: Message, tag: string, where: string, problems
   if (message.kind !== "plural") return;
   const wanted = categoriesOf(tag);
   const given = [...message.forms.keys()].sort();
-  const missing = wanted.filter((category) => !given.includes(category));
-  const unused = given.filter((category) => !wanted.includes(category));
+  const optional = RELEASE_DEPENDENT_FORMS[tag] ?? [];
+  const missing = wanted.filter((category) => !given.includes(category) && !optional.includes(category));
+  const unused = given.filter((category) => !wanted.includes(category) && !optional.includes(category));
   if (missing.length) problems.push(`${where}: ${tag} needs the plural forms ${missing.join(", ")}`);
   if (unused.length) problems.push(`${where}: ${tag} never uses the plural forms ${unused.join(", ")}; remove them`);
 }

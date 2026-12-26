@@ -14,6 +14,7 @@
   "scripts": {
     "dev": "node scripts/dev.ts",
     "local:patches": "node scripts/local-patches.ts",
+    "dev:restart": "node scripts/dev-restart.ts",
     "build": "node scripts/build.ts",
     "build:tailscale": "node scripts/build-tailscale.ts",
     "start": "electron-vite preview",

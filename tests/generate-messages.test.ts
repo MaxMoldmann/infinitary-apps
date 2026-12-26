@@ -107,6 +107,21 @@ describe("the message compiler", () => {
     );
   });
 
+  // Node 26's Unicode release asks Vietnamese for `one`; Electron's and Node
+  // 24's refuse it. Both spellings have to pass on both.
+  it("takes a Vietnamese plural with or without the form only newer Unicode uses", () => {
+    for (const forms of [
+      { other: "{count} dòng" },
+      { one: "{count} dòng", other: "{count} dòng" },
+    ]) {
+      const { problems } = compileCatalogs({
+        en: english,
+        vi: JSON.stringify({ ...catalog, composerLines: { plural: "count", ...forms } }),
+      });
+      expect(problems).toEqual([]);
+    }
+  });
+
   it("refuses a hand-written pseudo-language and a placeholder that is not one", () => {
     const { problems } = compileCatalogs({
       en: JSON.stringify({ ...catalog, fileAdd: "Add {file name}" }),
