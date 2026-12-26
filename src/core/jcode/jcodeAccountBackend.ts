@@ -516,9 +516,11 @@ export class JcodeAccountBackend implements AccountBackend {
     }
     first.kill();
     const second = start(["login", "-p", row.jcodeId, "--auth-code", code.trim()]);
-    const exchanged = await this.finish(second, CODE_EXCHANGE_WAIT_MS, signal);
+    await this.finish(second, CODE_EXCHANGE_WAIT_MS, signal);
     if (signal?.aborted) throw cancelled();
-    if (exchanged !== 0) throw new Error(m.accountsJcodeSignInFailed({ provider: name }));
+    // The exit code does not decide the sign-in: the health read below does.
+    // A CLI that exits non-zero after saving the credential must not fail
+    // a sign-in that `auth status --json` then reads as available.
   }
 
   private async deviceLogin(
@@ -549,9 +551,11 @@ export class JcodeAccountBackend implements AccountBackend {
       userCode: printed.found.userCode,
       expiresAt: Date.now() + JCODE_DEVICE_WAIT_MS,
     });
-    const exited = await this.finish(child, JCODE_DEVICE_WAIT_MS, signal);
+    await this.finish(child, JCODE_DEVICE_WAIT_MS, signal);
     if (signal?.aborted) throw cancelled();
-    if (exited !== 0) throw new Error(m.accountsJcodeSignInFailed({ provider: name }));
+    // The exit code does not decide the sign-in: the health read below does.
+    // A CLI that exits non-zero after saving the credential must not fail
+    // a sign-in that `auth status --json` then reads as available.
   }
 
   /** The child's exit code; a child still running past the wait, or an abort, is stopped. */
