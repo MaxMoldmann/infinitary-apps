@@ -388,7 +388,7 @@ export const ASK_COVERS_STEPS =
 /** The one way past "never push to a default branch", which the refusal of such a push names too. */
 // i18n-exempt: served to a model
 export function crewmateDefaultPushLine(): string {
-  return `One exception to the rule above covers a push to a default branch, never a merge or a working branch: when the captain asks for a direct push, put up a decision card with ${appTool("emit_card")} allows {action, covers, gate: "${DEFAULT_BRANCH_PUSH_GATE}"}, naming the action whose click is their yes; after they click it, this task alone may push the default branch, and without that click the push is refused.`;
+  return `One exception to the rule above covers a push to a default branch, never a merge or any other branch: when the captain asks for a direct push, put up a decision card with ${appTool("emit_card")} allows {action, covers, gate: "${DEFAULT_BRANCH_PUSH_GATE}"}, naming the action whose click is their yes; after they click it, this task alone may push the default branch, and without that click the push is refused.`;
 }
 
 /**
