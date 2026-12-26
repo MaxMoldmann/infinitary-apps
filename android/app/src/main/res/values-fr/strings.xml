@@ -5252,7 +5252,7 @@
         <item quantity="other">%1$s projets</item>
     </plurals>
     <string name="projectsTagTitle">Affiché seulement dans %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.</string>
+    <string name="projectsWorkingBranchMissing">%1$s n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir. Poussez une branche de ce nom là-bas, ou créez-la dans le dossier, puis nommez-la à nouveau.</string>
     <string name="projectsWorkingBranchUpdate">%2$s doit être mis à jour avant qu’un nouveau travail puisse partir de %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">a reçu sa réponse.</string>

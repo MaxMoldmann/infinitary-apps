@@ -58,7 +58,10 @@ Settings → Projects' Working branch names the branch new work starts from, is 
 The project's folder is brought up to date on that branch after a merge.
 A paired computer that does not list `working-branch-prepare` is asked to update before new work in that project starts there.
 Empty keeps the host's default branch: a task starts from it, a pull request with no named base targets it, the commit range is measured from it, and a batch combines onto it.
-A name that is not a branch where the project lives refuses the save, on origin or, for a project kept on this computer, in its folder, and refuses the start.
+A name that is not a branch where the project lives refuses the save and the start:
+a branch the folder itself holds is one,
+so a line kept only on this computer can be named,
+and a name neither place holds is refused in words naming it and the push that would put it there.
 A red check's evidence and a baseline wait's wake read that check's runs on the working branch.
 Nothing falls back to the default branch.
 A failed fetch of a branch this machine has already seen uses that last-seen commit and says so.
@@ -73,7 +76,16 @@ Rules and settings from a repository's own `.infinitary` files are still read fr
 ## A task's own branch
 
 The first mate's `create_task`, `spawn_crewmate` and `update_task`, before the start, take `into`: the branch one task starts from and its change goes into, kept with the task's other asks.
-The call refuses, in words naming why, a branch that is not where the project lives (on origin, or in the folder of a project kept on this computer), one under `infinitary-batch/`, the task's own branch, a task with no project, and any task on the personal workspace; a refused call files and changes nothing.
+The call refuses,
+in words naming why,
+a branch that is not where the project lives (on origin,
+or in the folder itself,
+which is where a line kept only on this computer is named),
+one under `infinitary-batch/`,
+the task's own branch,
+a task with no project,
+and any task on the personal workspace;
+a refused call files and changes nothing.
 A branch that is already the project's own keeps nothing, so the task follows its project.
 Without a checker wired to the tool, `into` is refused rather than kept unchecked, and an unstarted task naming one cannot move to another repository or project until `into` is cleared, nor set `into` in the same update as such a move, since `into` is checked only in the repository the task is in; started work that names one keeps its repository.
 `branch_from` still sets only where the work starts.
@@ -82,7 +94,10 @@ One resolver answers every reader (`branchWorkGoesInto` and `taskWorkBranch` in 
 The start, the brief and the crew prompt's rebase and no-push sentences, the pull request's target, the commit range, the red-check evidence and the write guard all read it.
 The review's changed files, counted lines and change reading, the pre-change effect check and whether a named commit is on the main line measure from it through `WorkspaceService.taskReviewBase` and the task's id.
 The brief names the task's own pull request only where its delivery opens one where the project lives.
-Every change's commit range runs from its merge base with the branch it goes onto, an explicit or stacked `open_change` base included.
+Every change's commit range runs from its merge base with the branch it goes onto,
+an explicit or stacked `open_change` base included;
+a branch the approved address does not hold refuses,
+in words naming that branch and the push that would put it there.
 That base is the tip `ls-remote` reads from the approved address; the tracking ref is fetched only when it differs, and a fetch git refuses because another fetch of the same repository moved that ref meanwhile (a crewmate's own in its linked worktree, which shares `refs/remotes/origin/*`) still counts when the ref now holds that tip (`ChangeContext.defaultRangeBase`).
 An `open_change` or `show_merge_card` that names no base, for a branch whose pull request is already open, measures from that pull request's own base, as its merge does (`ChangePublication.openRequestBase`).
 The host is asked for the pull request the task names for the branch (its current change or its published story's), so when it answers another while that one is still open, the call stops and writes nothing.

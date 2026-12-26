@@ -5433,7 +5433,7 @@
         <item quantity="other">%1$s projektu</item>
     </plurals>
     <string name="projectsTagTitle">Pokazywane tylko w projektach: %1$s</string>
-    <string name="projectsWorkingBranchMissing">Gałęzi %1$s nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć.</string>
+    <string name="projectsWorkingBranchMissing">Gałęzi %1$s nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć. Wypchnij gałąź o tej nazwie tam albo utwórz ją w folderze, a potem wpisz ją ponownie.</string>
     <string name="projectsWorkingBranchUpdate">Komputer %2$s wymaga aktualizacji, zanim nowa praca będzie mogła zacząć się od gałęzi %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">otrzymało odpowiedź.</string>

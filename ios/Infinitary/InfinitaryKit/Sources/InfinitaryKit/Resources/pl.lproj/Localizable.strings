@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ w folderze %1$@?";
 "projectsSetupWorkTitleNew" = "%1$@ w nowym projekcie?";
 "projectsTagTitle" = "Pokazywane tylko w projektach: %1$@";
-"projectsWorkingBranchMissing" = "Gałęzi %1$@ nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć.";
+"projectsWorkingBranchMissing" = "Gałęzi %1$@ nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć. Wypchnij gałąź o tej nazwie tam albo utwórz ją w folderze, a potem wpisz ją ponownie.";
 "projectsWorkingBranchUpdate" = "Komputer %2$@ wymaga aktualizacji, zanim nowa praca będzie mogła zacząć się od gałęzi %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "otrzymało odpowiedź.";

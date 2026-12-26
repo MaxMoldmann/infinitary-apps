@@ -5433,7 +5433,7 @@
         <item quantity="other">%1$s проекта</item>
     </plurals>
     <string name="projectsTagTitle">Показывается только в проектах: %1$s</string>
-    <string name="projectsWorkingBranchMissing">Ветки %1$s нет там, где размещён этот проект, поэтому работа не может начаться с неё.</string>
+    <string name="projectsWorkingBranchMissing">Ветки %1$s нет там, где размещён этот проект, поэтому работа не может начаться с неё. Отправьте ветку с таким именем туда или создайте её в папке, а затем укажите её снова.</string>
     <string name="projectsWorkingBranchUpdate">Компьютер %2$s нужно обновить, прежде чем новая работа сможет начинаться с ветки %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">получила ответ.</string>

@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ في %1$@؟";
 "projectsSetupWorkTitleNew" = "%1$@ في مشروع جديد؟";
 "projectsTagTitle" = "تظهر فقط في %1$@";
-"projectsWorkingBranchMissing" = "%1$@ ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.";
+"projectsWorkingBranchMissing" = "%1$@ ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه. ادفع فرعًا بهذا الاسم إلى هناك، أو أنشئه في المجلد، ثم اذكر الاسم مرة أخرى.";
 "projectsWorkingBranchUpdate" = "يجب تحديث %2$@ قبل أن يبدأ العمل الجديد من %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "تمت الإجابة عنها.";

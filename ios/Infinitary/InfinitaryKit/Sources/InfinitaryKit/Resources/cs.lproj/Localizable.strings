@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ ve složce %1$@?";
 "projectsSetupWorkTitleNew" = "%1$@ v novém projektu?";
 "projectsTagTitle" = "Zobrazuje se jen pro %1$@";
-"projectsWorkingBranchMissing" = "Větev %1$@ tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce.";
+"projectsWorkingBranchMissing" = "Větev %1$@ tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce. Pushněte větev tohoto jména tam, nebo ji vytvořte ve složce, a pak ji zadejte znovu.";
 "projectsWorkingBranchUpdate" = "Než z větve %1$@ bude moct začít nová práce, je třeba aktualizovat %2$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "byl zodpovězen.";

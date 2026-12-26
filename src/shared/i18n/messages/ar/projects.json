@@ -179,6 +179,6 @@
     "other": "{count} مشروع"
   },
   "projectsTagTitle": "تظهر فقط في {projects}",
-  "projectsWorkingBranchMissing": "{branch} ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.",
+  "projectsWorkingBranchMissing": "{branch} ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه. ادفع فرعًا بهذا الاسم إلى هناك، أو أنشئه في المجلد، ثم اذكر الاسم مرة أخرى.",
   "projectsWorkingBranchUpdate": "يجب تحديث {name} قبل أن يبدأ العمل الجديد من {branch}."
 }

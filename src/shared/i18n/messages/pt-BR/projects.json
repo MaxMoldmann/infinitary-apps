@@ -134,6 +134,6 @@
     "other": "{count} projetos"
   },
   "projectsTagTitle": "Mostrado só em {projects}",
-  "projectsWorkingBranchMissing": "{branch} não é um branch onde este projeto vive, então o trabalho não pode começar dele.",
+  "projectsWorkingBranchMissing": "{branch} não é um branch onde este projeto vive, então o trabalho não pode começar dele. Faça push de um branch com esse nome para lá, ou crie-o na pasta, e depois escreva o nome de novo.",
   "projectsWorkingBranchUpdate": "{name} precisa ser atualizado antes que o trabalho novo possa começar de {branch}."
 }

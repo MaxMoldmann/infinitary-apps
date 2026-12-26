@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ em %1$@?";
 "projectsSetupWorkTitleNew" = "%1$@ em um novo projeto?";
 "projectsTagTitle" = "Mostrado só em %1$@";
-"projectsWorkingBranchMissing" = "%1$@ não é um branch onde este projeto vive, então o trabalho não pode começar dele.";
+"projectsWorkingBranchMissing" = "%1$@ não é um branch onde este projeto vive, então o trabalho não pode começar dele. Faça push de um branch com esse nome para lá, ou crie-o na pasta, e depois escreva o nome de novo.";
 "projectsWorkingBranchUpdate" = "%2$@ precisa ser atualizado antes que o trabalho novo possa começar de %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "foi respondida.";

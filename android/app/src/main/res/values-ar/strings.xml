@@ -5795,7 +5795,7 @@
         <item quantity="other">%1$s مشروع</item>
     </plurals>
     <string name="projectsTagTitle">تظهر فقط في %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.</string>
+    <string name="projectsWorkingBranchMissing">%1$s ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه. ادفع فرعًا بهذا الاسم إلى هناك، أو أنشئه في المجلد، ثم اذكر الاسم مرة أخرى.</string>
     <string name="projectsWorkingBranchUpdate">يجب تحديث %2$s قبل أن يبدأ العمل الجديد من %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">تمت الإجابة عنها.</string>

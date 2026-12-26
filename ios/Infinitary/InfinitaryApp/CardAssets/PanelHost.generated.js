@@ -128202,37 +128202,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const branch = input2.branch;
     switch (currentLanguage()) {
       case "ar":
-        return `${branch} ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه.`;
+        return `${branch} ليس فرعًا حيث يعيش هذا المشروع، لذلك لا يمكن أن يبدأ العمل منه. ادفع فرعًا بهذا الاسم إلى هناك، أو أنشئه في المجلد، ثم اذكر الاسم مرة أخرى.`;
       case "cs":
-        return `Větev ${branch} tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce.`;
+        return `Větev ${branch} tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce. Pushněte větev tohoto jména tam, nebo ji vytvořte ve složce, a pak ji zadejte znovu.`;
       case "de":
-        return `${branch} ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.`;
+        return `${branch} ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen. Pushe einen Branch dieses Namens dorthin oder lege ihn im Ordner an und nenne ihn dann erneut.`;
       case "es":
-        return `${branch} no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella.`;
+        return `${branch} no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella. Inserta una rama de ese nombre allí, o créala en la carpeta, y luego vuelve a escribirla.`;
       case "fr":
-        return `${branch} n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.`;
+        return `${branch} n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir. Poussez une branche de ce nom là-bas, ou créez-la dans le dossier, puis nommez-la à nouveau.`;
       case "ja":
-        return `${branch} はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。`;
+        return `${branch} はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。その名前のブランチをそこにプッシュするか、フォルダで作成してから、もう一度名前を入力してください。`;
       case "ko":
-        return `${branch}은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다.`;
+        return `${branch}은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다. 그 이름의 브랜치를 거기로 푸시하거나 폴더에서 만든 뒤 다시 입력하세요.`;
       case "pl":
-        return `Gałęzi ${branch} nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć.`;
+        return `Gałęzi ${branch} nie ma tam, gdzie znajduje się ten projekt, więc praca nie może się od niej zacząć. Wypchnij gałąź o tej nazwie tam albo utwórz ją w folderze, a potem wpisz ją ponownie.`;
       case "pt-BR":
-        return `${branch} não é um branch onde este projeto vive, então o trabalho não pode começar dele.`;
+        return `${branch} não é um branch onde este projeto vive, então o trabalho não pode começar dele. Faça push de um branch com esse nome para lá, ou crie-o na pasta, e depois escreva o nome de novo.`;
       case "ru":
-        return `Ветки ${branch} нет там, где размещён этот проект, поэтому работа не может начаться с неё.`;
+        return `Ветки ${branch} нет там, где размещён этот проект, поэтому работа не может начаться с неё. Отправьте ветку с таким именем туда или создайте её в папке, а затем укажите её снова.`;
       case "vi":
-        return `${branch} không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.`;
+        return `${branch} không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó. Hãy đẩy lên một nhánh cùng tên tới đó, hoặc tạo nhánh đó trong thư mục, rồi nhập lại tên.`;
       case "zh-Hans":
-        return `${branch} 不是该项目所在位置的分支，因此无法从它开始工作。`;
+        return `${branch} 不是该项目所在位置的分支，因此无法从它开始工作。请把一个同名分支推送到那里，或在项目的文件夹中创建它，然后重新填写名称。`;
       case "zh-Hant":
-        return `${branch} 不是此專案所在位置的分支，因此無法從它開始工作。`;
+        return `${branch} 不是此專案所在位置的分支，因此無法從它開始工作。請將一個同名分支推送到那裡，或在專案的資料夾中建立它，然後重新填寫名稱。`;
       case "en-XA":
-        return `[${branch} îš ñöţ á ƀŕáñçĥ ŵĥéŕé ţĥîš þŕöĵéçţ ļîṽéš, šö ŵöŕķ çáññöţ šţáŕţ ƒŕöɱ îţ. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[${branch} îš ñöţ á ƀŕáñçĥ ŵĥéŕé ţĥîš þŕöĵéçţ ļîṽéš, šö ŵöŕķ çáññöţ šţáŕţ ƒŕöɱ îţ. Þûšĥ á ƀŕáñçĥ öƒ ţĥáţ ñáɱé ţĥéŕé, öŕ ɱáķé îţ îñ ţĥé ƒöļðéŕ, ţĥéñ ñáɱé îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${branch}‮ is not a branch where this project lives, so work cannot start from it.‬`;
+        return `${branch}‮ is not a branch where this project lives, so work cannot start from it. Push a branch of that name there, or make it in the folder, then name it again.‬`;
     }
-    return `${branch} is not a branch where this project lives, so work cannot start from it.`;
+    return `${branch} is not a branch where this project lives, so work cannot start from it. Push a branch of that name there, or make it in the folder, then name it again.`;
   }
   function projectsWorkingBranchUpdate(input2) {
     const branch = input2.branch;

@@ -104,6 +104,6 @@
     "other": "{count} 個專案"
   },
   "projectsTagTitle": "僅在 {projects} 中顯示",
-  "projectsWorkingBranchMissing": "{branch} 不是此專案所在位置的分支，因此無法從它開始工作。",
+  "projectsWorkingBranchMissing": "{branch} 不是此專案所在位置的分支，因此無法從它開始工作。請將一個同名分支推送到那裡，或在專案的資料夾中建立它，然後重新填寫名稱。",
   "projectsWorkingBranchUpdate": "必須先更新 {name}，新工作才能從 {branch} 開始。"
 }

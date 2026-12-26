@@ -4890,7 +4890,7 @@
         <item quantity="other">%1$s 件のプロジェクト</item>
     </plurals>
     <string name="projectsTagTitle">%1$s でのみ表示</string>
-    <string name="projectsWorkingBranchMissing">%1$s はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。</string>
+    <string name="projectsWorkingBranchMissing">%1$s はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。その名前のブランチをそこにプッシュするか、フォルダで作成してから、もう一度名前を入力してください。</string>
     <string name="projectsWorkingBranchUpdate">新しい作業を %1$s から始める前に、%2$s を更新する必要があります。</string>
     <string name="recordAbout">%2$s%1$s</string>
     <string name="recordAboutAnswered">回答されました。</string>

@@ -134,6 +134,6 @@
     "other": "{count} proyectos"
   },
   "projectsTagTitle": "Solo se muestra en {projects}",
-  "projectsWorkingBranchMissing": "{branch} no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella.",
+  "projectsWorkingBranchMissing": "{branch} no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella. Inserta una rama de ese nombre allí, o créala en la carpeta, y luego vuelve a escribirla.",
   "projectsWorkingBranchUpdate": "{name} debe actualizarse antes de que el trabajo nuevo pueda empezar desde {branch}."
 }

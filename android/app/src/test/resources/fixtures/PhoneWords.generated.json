@@ -3447,7 +3447,7 @@
   {"said":{"m":"projectsTagCount","a":{"count":2}},"words":"2 projects"},
   {"said":{"m":"projectsTagCount","a":{"count":1234}},"words":"1,234 projects"},
   {"said":{"m":"projectsTagTitle","a":{"projects":"‹projects›"}},"words":"Shown only in ‹projects›"},
-  {"said":{"m":"projectsWorkingBranchMissing","a":{"branch":"‹branch›"}},"words":"‹branch› is not a branch where this project lives, so work cannot start from it."},
+  {"said":{"m":"projectsWorkingBranchMissing","a":{"branch":"‹branch›"}},"words":"‹branch› is not a branch where this project lives, so work cannot start from it. Push a branch of that name there, or make it in the folder, then name it again."},
   {"said":{"m":"projectsWorkingBranchUpdate","a":{"branch":"‹branch›","name":"‹name›"}},"words":"‹name› must be updated before new work can start from ‹branch›."},
   {"said":{"m":"recordAbout","a":{"happened":"‹happened›","subject":"‹subject›"}},"words":"‹subject› ‹happened›"},
   {"said":{"m":"recordAboutAnswered"},"words":"was answered."},

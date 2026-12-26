@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%1$@에서 %2$@ 작업을 시작할까요?";
 "projectsSetupWorkTitleNew" = "새 프로젝트에서 %1$@ 작업을 시작할까요?";
 "projectsTagTitle" = "%1$@에서만 표시";
-"projectsWorkingBranchMissing" = "%1$@은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다.";
+"projectsWorkingBranchMissing" = "%1$@은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다. 그 이름의 브랜치를 거기로 푸시하거나 폴더에서 만든 뒤 다시 입력하세요.";
 "projectsWorkingBranchUpdate" = "새 작업을 %1$@에서 시작하기 전에 %2$@을(를) 업데이트해야 합니다.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "답변을 받았어요.";

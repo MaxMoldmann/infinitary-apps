@@ -5071,7 +5071,7 @@
         <item quantity="other">%1$s Projekte</item>
     </plurals>
     <string name="projectsTagTitle">Nur in %1$s angezeigt</string>
-    <string name="projectsWorkingBranchMissing">%1$s ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.</string>
+    <string name="projectsWorkingBranchMissing">%1$s ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen. Pushe einen Branch dieses Namens dorthin oder lege ihn im Ordner an und nenne ihn dann erneut.</string>
     <string name="projectsWorkingBranchUpdate">%2$s muss aktualisiert werden, bevor neue Arbeit von %1$s starten kann.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">wurde beantwortet.</string>

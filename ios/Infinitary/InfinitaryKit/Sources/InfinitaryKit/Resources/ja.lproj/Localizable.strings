@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%1$@ で「%2$@」を始めますか？";
 "projectsSetupWorkTitleNew" = "新しいプロジェクトで「%1$@」を始めますか？";
 "projectsTagTitle" = "%1$@ でのみ表示";
-"projectsWorkingBranchMissing" = "%1$@ はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。";
+"projectsWorkingBranchMissing" = "%1$@ はこのプロジェクトがある場所のブランチではないため、そこから作業を始められません。その名前のブランチをそこにプッシュするか、フォルダで作成してから、もう一度名前を入力してください。";
 "projectsWorkingBranchUpdate" = "新しい作業を %1$@ から始める前に、%2$@ を更新する必要があります。";
 "recordAbout" = "%2$@%1$@";
 "recordAboutAnswered" = "回答されました。";

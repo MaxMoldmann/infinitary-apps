@@ -4344,7 +4344,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ dans %1$@ ?";
 "projectsSetupWorkTitleNew" = "%1$@ dans un nouveau projet ?";
 "projectsTagTitle" = "Affiché seulement dans %1$@";
-"projectsWorkingBranchMissing" = "%1$@ n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir.";
+"projectsWorkingBranchMissing" = "%1$@ n’est pas une branche là où ce projet vit, donc le travail ne peut pas en partir. Poussez une branche de ce nom là-bas, ou créez-la dans le dossier, puis nommez-la à nouveau.";
 "projectsWorkingBranchUpdate" = "%2$@ doit être mis à jour avant qu’un nouveau travail puisse partir de %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "a reçu sa réponse.";

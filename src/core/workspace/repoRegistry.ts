@@ -65,7 +65,7 @@ import type { AppDatabase } from "../storage/db";
 import { joinableProject, type ProjectRecord, ProjectStore } from "../storage/projectStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import { prepared } from "../storage/statements";
-import { branchWhereProjectLives } from "./branchWhereProjectLives";
+import { whereBranchLives } from "./branchWhereProjectLives";
 import { cloneProject } from "./clone";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
 import { RepoAccounts } from "./repoAccounts";
@@ -972,8 +972,8 @@ export class RepoRegistry {
     }
     const branch = changes.workingBranch?.trim();
     if (branch && branch !== repo.workingBranch?.trim()) {
-      const found = await branchWhereProjectLives(path, branch);
-      if (!found) throw new Error(m.projectsWorkingBranchMissing({ branch }));
+      if (!(await whereBranchLives(path, branch)))
+        throw new Error(m.projectsWorkingBranchMissing({ branch }));
     }
   }
 
