@@ -307,8 +307,7 @@ async function defaultListModels(
   const row = jcodeRowFor(provider);
   if (!row) return [];
   if (row.listsByCli) {
-    // Jcode's own listing carries none of these ids, so the daemon is skipped. A pasted
-    // key signs in under another Jcode id than the subscription, so each id is asked.
+    // A pasted key can sign in under another Jcode id than the subscription, so each id is asked.
     const lists = await Promise.all(
       jcodeIdsOf(row).map((id) => cliListModels(home, id, env, binaryLocation)),
     );

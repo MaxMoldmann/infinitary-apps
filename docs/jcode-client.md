@@ -78,7 +78,11 @@ A Jcode account's models and allowance come from Jcode itself, per provider row,
 `jcodeCatalogReader` serves each Jcode account the ids Jcode lists for its provider (`ServedModels` readers for `anthropic-claude`, `xai` and `openrouter` ask the account's backend first, `byBackend` in `src/core/models/accountStore.ts`).
 `jcodeModelIds` is the per-provider route filter over `listModels` and `getRuntimeInfo`: a row's `routes` (`jcodeProviders.ts`) names the `api_method` values and provider names that place an id with that provider, so a Claude account takes the ids on `claude-oauth` and `claude-api` routes and an OpenRouter account those on `openrouter` routes.
 A route's `@<login>` suffix (`claude-oauth@claude-1`) is dropped before the match, and every id stays opaque, bracket suffixes included (`claude-opus-4-6[1m]`).
-Grok Build's ids are on no route and not in `listModels` (measured on the pinned runtime), so a row marked `listsByCli` reads them from `jcode model list --provider grok-build --json` in the account's home, keeping the routes that report `available`.
+A row marked `listsByCli` is instead read from `jcode model list --provider <id> --json` in the account's home, keeping the routes that report `available`, and no daemon starts for the read.
+Grok Build's row is marked because its ids are on no route and not in `listModels` (measured on the pinned runtime).
+OpenRouter's is marked because a daemon started for one read answers `listModels` before the catalog has downloaded, and stopping it loses the download, leaving only Jcode's built-in Claude and GPT ids.
+The command waits for the download and saves it in the home.
+A saved catalog is served unchanged for 24 hours and downloaded again by the first read after that (measured on Jcode 1.11.7); a read that cannot download then answers with the built-in ids.
 The runtime's route names for a signed-in Grok login were not seen; the filter also matches its provider names, so a read that finds nothing is a failed read, and a Jcode Claude or Grok account has no shipped list to fall back on.
 A session names `claude:<id>` or `grok-build:<id>` in `setModel` (an API key's `anthropic-api:` or `xai:`), as "Signing in with Jcode" says.
 
@@ -122,7 +126,7 @@ The seat and its crewmates on one account share that account's single home and d
 A conversation resumes from that home, while the seat and crewmates on the same account share its daemon, each with its own connection, conversation and per-session shell environment.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
 
-Jcode's `listModels` ids are read per account through the harness and become the account's served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
+The ids `jcode model list` prints for an OpenRouter account become its served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
 A session that switches to one of those ids names the provider (`openrouter:<id>`), because Jcode otherwise resolves a bare id through every provider it knows and can pick one the account has no credential for.
 Burn comes from the turn's `token_usage` events added onto its `turn_end` usage.
 
@@ -201,7 +205,7 @@ Jcode's own `read`, `bash`, `edit` and `write` are not refused while the stop st
 
 The daemon lists every model of every provider it knows, available or not, as bare ids - `claude-opus-5-5`, `openai/gpt-oss-120b`, `accounts/fireworks/models/kimi-k2p5` - and `runtime_info` reports the provider serving the session beside its routes.
 Some ids carry a bracket suffix for a variant, such as `claude-opus-4-6[1m]` and `gpt-5.6-pro[web]`, so the app reads an id as one opaque string and never trims it.
-For a Jcode-held OpenRouter account, the account's own `listModels` read feeds model identity, the listing rule, model slots and burn through its served models; a failed or empty read falls back to the shipped OpenRouter catalog; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
+For a Jcode-held OpenRouter account, the account's own model list read feeds model identity, the listing rule, model slots and burn through its served models; a failed or empty read falls back to the shipped OpenRouter catalog; Pi's catalog, routing and burn serve every other provider (`docs/routing.md`, `docs/model-lists.md`).
 A Claude or Grok account signed in through Jcode has no such read yet: the Claude client's and Pi's readers skip it and no shipped list stands in for it.
 
 ## Refusals that become a failed turn
