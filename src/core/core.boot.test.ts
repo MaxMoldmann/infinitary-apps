@@ -450,6 +450,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         "inf:work:web-search-choice",
         "inf:work:image-choice",
         "inf:work:video-choice",
+        "inf:work:default-branch",
       ]);
       for (const channel of WORK_INVOKE_CHANNELS)
         await expect(

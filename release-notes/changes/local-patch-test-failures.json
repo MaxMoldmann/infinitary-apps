@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-patch-test-failures",
+      "reason": "Brings three earlier changes up to the project's own tests: the card age color joins the listed theme colors, a read-only request leaves the list of excused changes, and one instruction to crew agents is reworded."
+    }
+  ]
+}
