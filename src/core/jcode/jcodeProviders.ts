@@ -37,8 +37,10 @@ export type JcodeProviderRow = {
    */
   routes: { methods: readonly string[]; providers: readonly string[] };
   /**
-   * `listModels` carries none of this provider's ids (Grok Build's), so its
-   * ids come from `jcode model list --provider <id> --json` in the account's home.
+   * The daemon's `listModels` cannot list this provider when an account is read
+   * (none of Grok Build's ids are in it, and it answers for OpenRouter before the
+   * catalog has downloaded), so its ids come from
+   * `jcode model list --provider <id> --json` in the account's home.
    */
   listsByCli?: boolean;
   /**
@@ -68,6 +70,7 @@ export const JCODE_PROVIDER_ROWS: readonly JcodeProviderRow[] = [
     usageSource: "jcode-usage",
     routes: { methods: ["openrouter"], providers: ["openrouter"] },
     outputCapEnv: "JCODE_OPENROUTER_MAX_TOKENS",
+    listsByCli: true,
     usageName: /^openrouter/i,
   },
   {
