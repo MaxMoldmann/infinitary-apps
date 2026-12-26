@@ -182,13 +182,9 @@ export class PiAccountBackend implements AccountBackend {
         },
         notify: (notice) => {
           mark();
-          // A device code's poll ends itself at the provider's expiry or
-          // on its own refusal, so the app's own limit no longer applies
-          // once a code is shown - whether or not the provider's answer
-          // carried an expiry to stamp on the notice. Clearing only when
-          // expiresAt is present let the 5-minute limit abort a flow the
-          // person had already finished on the provider's side (Grok).
-          if (notice.kind === "device_code") clearTimeout(total);
+          // The code lasts as long as the provider said, and Pi's poll
+          // ends at that moment: the app's own limit no longer applies.
+          if (notice.kind === "device_code" && notice.expiresAt !== undefined) clearTimeout(total);
           request.bridge.notify(notice);
         },
         openExternal: request.bridge.openExternal,
