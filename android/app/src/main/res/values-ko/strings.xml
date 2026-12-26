@@ -5328,7 +5328,7 @@
         <item quantity="other">프로젝트 %1$s개</item>
     </plurals>
     <string name="projectsTagTitle">%1$s에서만 표시</string>
-    <string name="projectsWorkingBranchMissing">%1$s은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다.</string>
+    <string name="projectsWorkingBranchMissing">%1$s은(는) 이 프로젝트가 있는 곳의 브랜치가 아니므로 거기서 작업을 시작할 수 없습니다. 그 이름의 브랜치를 거기로 푸시하거나 폴더에서 만든 뒤 다시 입력하세요.</string>
     <string name="projectsWorkingBranchUpdate">새 작업을 %1$s에서 시작하기 전에 %2$s을(를) 업데이트해야 합니다.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">답변을 받았어요.</string>

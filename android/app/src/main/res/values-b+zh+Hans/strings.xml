@@ -5328,7 +5328,7 @@
         <item quantity="other">%1$s 个项目</item>
     </plurals>
     <string name="projectsTagTitle">仅在 %1$s 中显示</string>
-    <string name="projectsWorkingBranchMissing">%1$s 不是该项目所在位置的分支，因此无法从它开始工作。</string>
+    <string name="projectsWorkingBranchMissing">%1$s 不是该项目所在位置的分支，因此无法从它开始工作。请把一个同名分支推送到那里，或在项目的文件夹中创建它，然后重新填写名称。</string>
     <string name="projectsWorkingBranchUpdate">必须先更新 %2$s，新工作才能从 %1$s 开始。</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">已得到回答。</string>

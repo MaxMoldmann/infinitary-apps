@@ -37,29 +37,36 @@ describe("working branch setting", () => {
     expect(registry.get(repo.id)?.workingBranch).toBe("staging");
   });
 
-  // The approved plan: "A branch missing where the project lives refuses the save".
-  it("refuses saving a branch missing where the project lives, in the folder or on origin", async () => {
+  // The captain's ask (INA-41): a line kept only on this computer can be named,
+  // so the folder's own ref is enough even where the project has an origin. A
+  // name neither place holds is refused with the push that would put it there.
+  it("saves a branch the folder or the address holds, and refuses one neither holds", async () => {
     vi.stubEnv("HOME", scratchDir("working-branch-home-"));
     vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
     db = openInMemoryDatabase();
     const registry = new RepoRegistry(db, scratchDir("working-branch-fleet-"));
     const { repo } = await registry.setup({ kind: "init", name: "meter" });
-    const missing =
-      "staging is not a branch where this project lives, so work cannot start from it.";
+    const missing = (branch: string) => `${branch} is not a branch where this project lives`;
     await expect(registry.checkDetails(repo.id, { workingBranch: "staging" })).rejects.toThrow(
-      missing,
+      missing("staging"),
     );
     await git(repo.path, ["branch", "staging"]);
-    await registry.checkDetails(repo.id, { workingBranch: "staging" });
 
     const origin = scratchDir("working-branch-origin-");
     await git(origin, ["init", "--quiet", "--bare"]);
     await git(repo.path, ["remote", "add", "origin", origin]);
-    await expect(registry.checkDetails(repo.id, { workingBranch: "staging" })).rejects.toThrow(
-      missing,
-    );
-    await git(repo.path, ["push", "--quiet", "origin", "staging"]);
+    // Only in the folder, and the address holds no branch of that name.
     await registry.checkDetails(repo.id, { workingBranch: "staging" });
+    // Only at the address, which the folder holds no branch of.
+    await git(repo.path, ["push", "--quiet", "origin", "staging:refs/heads/release"]);
+    await registry.checkDetails(repo.id, { workingBranch: "release" });
+    // Neither place holds it: the refusal names it and the push it needs.
+    await expect(registry.checkDetails(repo.id, { workingBranch: "hotfix" })).rejects.toThrow(
+      missing("hotfix"),
+    );
+    await expect(registry.checkDetails(repo.id, { workingBranch: "hotfix" })).rejects.toThrow(
+      "Push a branch of that name there, or make it in the folder, then name it again.",
+    );
   });
 });

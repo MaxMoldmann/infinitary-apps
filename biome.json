@@ -613,6 +613,7 @@
         "!src/core/orchestrator/mergeReviews.forkUpdate.test.ts",
         "!src/core/orchestrator/mergeReviews.forkUpdate.bounded.test.ts",
         "!src/core/orchestrator/mergeReviews.outside.test.ts",
+        "!src/core/orchestrator/mergeRangeBranchMissing.test.ts",
         "!src/core/orchestrator/mergeRefreshRace.test.ts",
         "!tests/gitlabMergeReview.test.ts",
         "!tests/gitlabFastForwardApproval.git.test.ts",

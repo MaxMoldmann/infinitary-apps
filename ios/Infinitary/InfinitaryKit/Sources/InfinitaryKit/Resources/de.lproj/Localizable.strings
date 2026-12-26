@@ -4740,7 +4740,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ in %1$@?";
 "projectsSetupWorkTitleNew" = "%1$@ in einem neuen Projekt?";
 "projectsTagTitle" = "Nur in %1$@ angezeigt";
-"projectsWorkingBranchMissing" = "%1$@ ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen.";
+"projectsWorkingBranchMissing" = "%1$@ ist kein Branch dort, wo dieses Projekt liegt, daher kann die Arbeit nicht davon ausgehen. Pushe einen Branch dieses Namens dorthin oder lege ihn im Ordner an und nenne ihn dann erneut.";
 "projectsWorkingBranchUpdate" = "%2$@ muss aktualisiert werden, bevor neue Arbeit von %1$@ starten kann.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "wurde beantwortet.";

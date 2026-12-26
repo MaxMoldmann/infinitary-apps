@@ -5913,7 +5913,7 @@
         <item quantity="other">%1$s projektů</item>
     </plurals>
     <string name="projectsTagTitle">Zobrazuje se jen pro %1$s</string>
-    <string name="projectsWorkingBranchMissing">Větev %1$s tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce.</string>
+    <string name="projectsWorkingBranchMissing">Větev %1$s tam, kde tento projekt sídlí, neexistuje, takže z ní nemůže začít práce. Pushněte větev tohoto jména tam, nebo ji vytvořte ve složce, a pak ji zadejte znovu.</string>
     <string name="projectsWorkingBranchUpdate">Než z větve %1$s bude moct začít nová práce, je třeba aktualizovat %2$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">byl zodpovězen.</string>

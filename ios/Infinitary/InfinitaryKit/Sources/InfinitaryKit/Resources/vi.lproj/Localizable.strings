@@ -4740,7 +4740,7 @@
 "projectsSetupWorkTitleFolder" = "%2$@ trong %1$@?";
 "projectsSetupWorkTitleNew" = "%1$@ trong một dự án mới?";
 "projectsTagTitle" = "Chỉ hiện trong %1$@";
-"projectsWorkingBranchMissing" = "%1$@ không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.";
+"projectsWorkingBranchMissing" = "%1$@ không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó. Hãy đẩy lên một nhánh cùng tên tới đó, hoặc tạo nhánh đó trong thư mục, rồi nhập lại tên.";
 "projectsWorkingBranchUpdate" = "Cần cập nhật %2$@ trước khi công việc mới có thể bắt đầu từ %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "đã được trả lời.";

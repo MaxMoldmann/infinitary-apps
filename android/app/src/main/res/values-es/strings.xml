@@ -5718,7 +5718,7 @@
         <item quantity="other">%1$s proyectos</item>
     </plurals>
     <string name="projectsTagTitle">Solo se muestra en %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella.</string>
+    <string name="projectsWorkingBranchMissing">%1$s no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella. Inserta una rama de ese nombre allí, o créala en la carpeta, y luego vuelve a escribirla.</string>
     <string name="projectsWorkingBranchUpdate">%2$s debe actualizarse antes de que el trabajo nuevo pueda empezar desde %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">recibió respuesta.</string>

@@ -5718,7 +5718,7 @@
         <item quantity="other">%1$s projetos</item>
     </plurals>
     <string name="projectsTagTitle">Mostrado só em %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s não é um branch onde este projeto vive, então o trabalho não pode começar dele.</string>
+    <string name="projectsWorkingBranchMissing">%1$s não é um branch onde este projeto vive, então o trabalho não pode começar dele. Faça push de um branch com esse nome para lá, ou crie-o na pasta, e depois escreva o nome de novo.</string>
     <string name="projectsWorkingBranchUpdate">%2$s precisa ser atualizado antes que o trabalho novo possa começar de %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">foi respondida.</string>

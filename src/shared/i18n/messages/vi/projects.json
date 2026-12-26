@@ -117,6 +117,6 @@
     "other": "{count} dự án"
   },
   "projectsTagTitle": "Chỉ hiện trong {projects}",
-  "projectsWorkingBranchMissing": "{branch} không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.",
+  "projectsWorkingBranchMissing": "{branch} không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó. Hãy đẩy lên một nhánh cùng tên tới đó, hoặc tạo nhánh đó trong thư mục, rồi nhập lại tên.",
   "projectsWorkingBranchUpdate": "Cần cập nhật {name} trước khi công việc mới có thể bắt đầu từ {branch}."
 }

@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "working-branch-kept-here",
+      "kind": "fix",
+      "area": "projects",
+      "title": "Name a branch that lives only on your computer",
+      "body": "In Settings → Projects, Working branch now takes a branch your project's folder has even when the address the project came from does not, so a line you keep only on this computer can be named, and a task can be sent into it. A name neither the folder nor the address has is refused, and the refusal now names the branch and the push that puts it there.",
+      "picture": {
+        "dark": "working-branch-kept-here-dark.webp",
+        "light": "working-branch-kept-here-light.webp",
+        "alt": "Settings, Projects: the Working branch row holding forge-line, a branch only the project's folder has, with Save greyed out."
+      },
+      "noDocsSite": "The projects page already says a name must be a branch where the project lives, which now includes the project's own folder, so its words still tell the truth.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

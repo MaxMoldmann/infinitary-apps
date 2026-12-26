@@ -4740,7 +4740,7 @@
 "projectsSetupWorkTitleFolder" = "在 %1$@ 中%2$@？";
 "projectsSetupWorkTitleNew" = "在新專案中%1$@？";
 "projectsTagTitle" = "僅在 %1$@ 中顯示";
-"projectsWorkingBranchMissing" = "%1$@ 不是此專案所在位置的分支，因此無法從它開始工作。";
+"projectsWorkingBranchMissing" = "%1$@ 不是此專案所在位置的分支，因此無法從它開始工作。請將一個同名分支推送到那裡，或在專案的資料夾中建立它，然後重新填寫名稱。";
 "projectsWorkingBranchUpdate" = "必須先更新 %2$@，新工作才能從 %1$@ 開始。";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "已得到回答。";

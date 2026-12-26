@@ -133,6 +133,6 @@
     "other": "{count} projects"
   },
   "projectsTagTitle": "Shown only in {projects}",
-  "projectsWorkingBranchMissing": "{branch} is not a branch where this project lives, so work cannot start from it.",
+  "projectsWorkingBranchMissing": "{branch} is not a branch where this project lives, so work cannot start from it. Push a branch of that name there, or make it in the folder, then name it again.",
   "projectsWorkingBranchUpdate": "{name} must be updated before new work can start from {branch}."
 }

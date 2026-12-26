@@ -4740,7 +4740,7 @@
 "projectsSetupWorkTitleFolder" = "¿%2$@ en %1$@?";
 "projectsSetupWorkTitleNew" = "¿%1$@ en un proyecto nuevo?";
 "projectsTagTitle" = "Solo se muestra en %1$@";
-"projectsWorkingBranchMissing" = "%1$@ no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella.";
+"projectsWorkingBranchMissing" = "%1$@ no es una rama donde vive este proyecto, así que el trabajo no puede empezar desde ella. Inserta una rama de ese nombre allí, o créala en la carpeta, y luego vuelve a escribirla.";
 "projectsWorkingBranchUpdate" = "%2$@ debe actualizarse antes de que el trabajo nuevo pueda empezar desde %1$@.";
 "recordAbout" = "%2$@ %1$@";
 "recordAboutAnswered" = "recibió respuesta.";

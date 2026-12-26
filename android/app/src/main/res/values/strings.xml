@@ -5523,7 +5523,7 @@
         <item quantity="other">%1$s projects</item>
     </plurals>
     <string name="projectsTagTitle">Shown only in %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s is not a branch where this project lives, so work cannot start from it.</string>
+    <string name="projectsWorkingBranchMissing">%1$s is not a branch where this project lives, so work cannot start from it. Push a branch of that name there, or make it in the folder, then name it again.</string>
     <string name="projectsWorkingBranchUpdate">%2$s must be updated before new work can start from %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">was answered.</string>

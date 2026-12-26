@@ -5328,7 +5328,7 @@
         <item quantity="other">%1$s dự án</item>
     </plurals>
     <string name="projectsTagTitle">Chỉ hiện trong %1$s</string>
-    <string name="projectsWorkingBranchMissing">%1$s không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó.</string>
+    <string name="projectsWorkingBranchMissing">%1$s không phải là một nhánh tại nơi lưu trữ dự án này, nên không thể bắt đầu công việc từ nhánh đó. Hãy đẩy lên một nhánh cùng tên tới đó, hoặc tạo nhánh đó trong thư mục, rồi nhập lại tên.</string>
     <string name="projectsWorkingBranchUpdate">Cần cập nhật %2$s trước khi công việc mới có thể bắt đầu từ %1$s.</string>
     <string name="recordAbout">%2$s %1$s</string>
     <string name="recordAboutAnswered">đã được trả lời.</string>

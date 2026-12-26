@@ -734,7 +734,15 @@ export class ChangeContext {
       git(dir, [...config, ...args], {
         env: { GIT_TERMINAL_PROMPT: "0", ...(pin ? { INFINITARY_RANGE_ORIGIN: origin } : {}) },
         timeoutMs: 30_000,
-      }).catch(() => {
+      }).catch((caught: unknown) => {
+        // `--exit-code` answers 2 when the address holds no ref of that name, which for the
+        // branch a change goes onto means it was never pushed there: the words say so and
+        // name the push that puts it there, since a branch kept only on this computer is
+        // one a project may name.
+        if (work && (caught as { code?: unknown }).code === 2)
+          throw new Error(
+            `The project's address has no branch ${work}, which this change goes onto, so its own commits cannot be told from it. Push a branch of that name there, then try again.`,
+          );
         // Transport diagnostics may contain the configured URL and its sign-in.
         throw new Error(
           work
