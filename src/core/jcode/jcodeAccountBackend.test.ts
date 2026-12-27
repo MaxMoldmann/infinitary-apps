@@ -10,7 +10,8 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, relative } from "node:path";
 import { getBuiltinModels } from "@earendil-works/pi-ai/providers/all";
 import { REFRESH_TOKEN_LAPSED } from "@shared/credentialHealth";
 import * as m from "@shared/i18n/messages.generated";
@@ -18,7 +19,7 @@ import { listedIds } from "@shared/modelListing";
 import { backendForProvider } from "@shared/providers";
 import { describe, expect, it, vi } from "vitest";
 import { seedAccountRegistry } from "../../../tests/e2e/accountFixtures";
-import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { removeLater, scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CUT_OFF_SIGNED_OUT } from "../accounts/credentialHealth";
 import { buildProviderViews } from "../accounts/providerViews";
 import { withheldModelsOf } from "../computers/accountChoice";
@@ -637,6 +638,12 @@ describe("Jcode provider row and account-only routing", () => {
   it("uses a short per-user symlink when a home would push Jcode's socket past the limit", () => {
     const home = `/tmp/${"j".repeat(80)}`;
     const alias = jcodeSocketHome(home);
+    // The alias folder outlives the symlink this test removes, so the run's
+    // temp root would end holding it. Remove it only when it sits inside that
+    // root: a temp root too long to hold a socket path sends jcodeSocketHome to
+    // the shared /tmp/jc-<uid>, which is the running app's folder, not the run's.
+    const folder = dirname(alias);
+    if (!relative(tmpdir(), folder).startsWith("..")) removeLater(folder);
     try {
       expect(alias).not.toBe(home);
       expect(alias.length + "/run/jcode-api.sock".length).toBeLessThanOrEqual(99);
