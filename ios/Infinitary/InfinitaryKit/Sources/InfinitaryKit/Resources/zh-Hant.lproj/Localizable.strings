@@ -2208,6 +2208,7 @@
 "devicesJoinConfirmStaysPrivate" = "你的大副留在位於 %1$@ 或你私人網路上的電腦上。要從這裡控制它嗎？";
 "devicesJoinContinue" = "繼續";
 "devicesJoinControl" = "從這裡控制它";
+"devicesJoinControlsOnly" = "它無法接這一個的工作，所以只控制它。";
 "devicesJoinDidNotJoin" = "這台電腦沒有加入";
 "devicesJoinElsewhere" = "你的大副在另一台電腦上";
 "devicesJoinKeepHere" = "如果想讓大副留在這台電腦上，請取消並在這裡設定。";
@@ -2233,7 +2234,7 @@
 "devicesJoinRefusedUnreachable" = "無法連到 %1$@。兩台電腦需要在同一個網路或同一個私人網路上。";
 "devicesJoinRefusedUnreachableThere" = "無法連到這個位址。兩台電腦需要在同一個網路或同一個私人網路上。";
 "devicesJoinRefusedUsed" = "這個連結已經用過了。請在你的另一台電腦上建立一個新連結。";
-"devicesJoinRefusedWorkOnly" = "這個連結只接工作，而這台電腦只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。";
+"devicesJoinRefusedWorkOnly" = "這個連結只接工作，而這台電腦加入是為了控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。";
 "devicesJoinRemovedHere" = "%1$@ 已移除這台電腦。貼上一個新連結就能回來。";
 "devicesJoinRunsWork" = "它也可以接你交給它的工作，使用它自己的登入。";
 "devicesJoinSetUpChip" = "從你大副的電腦上設定";
@@ -2345,6 +2346,7 @@
 "devicesNearbyPortPlaceholder" = "連接埠 22";
 "devicesNearbyRemoteLoginOn" = "那台電腦必須開啟「遠端登入」。";
 "devicesNearbySshOn" = "它的 SSH 伺服器（在 Mac 上是「遠端登入」）必須開啟。";
+"devicesNowRunsWork" = "%1$@ 現在可以接你的大副的工作，並且仍可控制它。";
 "devicesPackageAdminLine" = "那邊沒有任何變化。請能在那邊安裝軟體的人執行這一行： %1$@";
 "devicesPackageAdminUpdate" = "那邊沒有任何變化。請能在那邊安裝軟體的人更新 Infinitary。";
 "devicesPackageByAddress" = "在 Ubuntu 上，安裝它的套件時可能會要求輸入它那邊帳號的密碼。";
@@ -6891,7 +6893,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "以 %1$@ 身分開啟的 Infinitary 屬於 %1$@ 自己。";
 "settingsDevicesAbilityFixedJoinedBefore" = "它在電腦能同時做兩件事之前加入。重新加入即可變更。";
 "settingsDevicesAbilityFixedNoOtherComputer" = "還沒有其他電腦可以執行你的大副。";
-"settingsDevicesAbilityFixedOwnFirstMate" = "它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。";
+"settingsDevicesAbilityFixedOwnFirstMate" = "它無法在自己的大副或為另一個大副接工作之外再接這一個的工作，所以只控制這一個。";
 "settingsDevicesAbilityFixedPhone" = "手機只能控制。";
 "settingsDevicesAbilityFixedPolicy" = "你的組織不允許這樣做。";
 "settingsDevicesAbilityFixedRemoving" = "它正在被移除，所以你的大副不會搬到那裡，也不會在那裡保留副本。";

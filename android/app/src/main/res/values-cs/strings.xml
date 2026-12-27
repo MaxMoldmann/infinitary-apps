@@ -2793,6 +2793,7 @@
     <string name="devicesJoinConfirmStaysPrivate">Váš první důstojník zůstane na počítači na adrese %1$s nebo ve vaší privátní síti. Ovládat ho odsud?</string>
     <string name="devicesJoinContinue">Pokračovat</string>
     <string name="devicesJoinControl">Ovládat odsud</string>
+    <string name="devicesJoinControlsOnly">Nemůže přijímat práci tohoto, takže ho jen ovládá.</string>
     <string name="devicesJoinDidNotJoin">Tento počítač se nepřipojil</string>
     <string name="devicesJoinElsewhere">Domovem vašeho prvního důstojníka je jiný počítač</string>
     <string name="devicesJoinKeepHere">Chcete-li, aby vašeho prvního důstojníka měl místo toho tento počítač, zrušte to a nastavte ho tady.</string>
@@ -2818,7 +2819,7 @@
     <string name="devicesJoinRefusedUnreachable">Nepodařilo se spojit s adresou %1$s. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.</string>
     <string name="devicesJoinRefusedUnreachableThere">Nepodařilo se spojit s touto adresou. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.</string>
     <string name="devicesJoinRefusedUsed">Ten odkaz už byl použit. Vytvořte nový na svém druhém počítači.</string>
-    <string name="devicesJoinRefusedWorkOnly">Ten odkaz slouží jen k přijímání práce a tento počítač jen ovládá vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.</string>
+    <string name="devicesJoinRefusedWorkOnly">Ten odkaz slouží jen k přijímání práce a tento počítač se připojuje, aby ovládal vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.</string>
     <string name="devicesJoinRemovedHere">Počítač %1$s odebral tento počítač. Chcete-li se vrátit, vložte nový odkaz.</string>
     <string name="devicesJoinRunsWork">Může také přijímat práci, kterou mu svěříte, s vlastními přihlášeními.</string>
     <string name="devicesJoinSetUpChip">Nastavit z počítače prvního důstojníka</string>
@@ -2948,6 +2949,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Musí tam být zapnuté „Vzdálené přihlášení“.</string>
     <string name="devicesNearbySshOn">Musí na něm být zapnutý server SSH, na Macu „Vzdálené přihlášení“.</string>
+    <string name="devicesNowRunsWork">%1$s teď může přijímat práci pro vašeho prvního důstojníka a dál ho může ovládat.</string>
     <string name="devicesPackageAdminLine">Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby spustil tento řádek: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby Infinitary aktualizoval.</string>
     <string name="devicesPackageByAddress">V Ubuntu si instalace jeho balíčku může vyžádat heslo k jeho účtu na tom počítači.</string>
@@ -8454,7 +8456,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Aplikace Infinitary otevřená jako %1$s patří účtu %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Připojen dřív, než počítače uměly obojí. Chcete-li to změnit, přidejte ho znovu.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Vašeho prvního důstojníka zatím nemůže spouštět žádný jiný počítač.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Spouští vlastního prvního důstojníka nebo přijímá práci pro jiného, takže tohoto jen ovládá.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Vedle vlastního prvního důstojníka nebo práce pro jiného nemohl přijímat práci tohoto, takže ho jen ovládá.</string>
     <string name="settingsDevicesAbilityFixedPhone">Telefon jen ovládá.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Vaše organizace to nepovoluje.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Odebírá se, takže se tam váš první důstojník nikdy nepřesune ani tam nebude mít kopii.</string>

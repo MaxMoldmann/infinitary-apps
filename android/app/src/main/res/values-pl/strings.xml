@@ -2793,6 +2793,7 @@
     <string name="devicesJoinConfirmStaysPrivate">Twój pierwszy oficer zostaje na komputerze pod adresem %1$s lub w twojej sieci prywatnej. Sterować nim stąd?</string>
     <string name="devicesJoinContinue">Dalej</string>
     <string name="devicesJoinControl">Steruj nim stąd</string>
+    <string name="devicesJoinControlsOnly">Nie może przyjmować pracy tego, więc tylko nim steruje.</string>
     <string name="devicesJoinDidNotJoin">Ten komputer – nie połączono</string>
     <string name="devicesJoinElsewhere">Twój pierwszy oficer jest gdzie indziej – ma go inny komputer</string>
     <string name="devicesJoinKeepHere">Aby zamiast tego twój pierwszy oficer został na tym komputerze, anuluj i skonfiguruj go tutaj.</string>
@@ -2818,7 +2819,7 @@
     <string name="devicesJoinRefusedUnreachable">Nie udało się połączyć z adresem %1$s. Oba komputery muszą być w tej samej sieci lub w tej samej sieci prywatnej.</string>
     <string name="devicesJoinRefusedUnreachableThere">Nie udało się połączyć z tym adresem. Oba komputery muszą być w tej samej sieci lub w tej samej sieci prywatnej.</string>
     <string name="devicesJoinRefusedUsed">Ten link został już użyty. Utwórz nowy na swoim drugim komputerze.</string>
-    <string name="devicesJoinRefusedWorkOnly">Ten link pozwala tylko przyjmować pracę, a ten komputer tylko steruje twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.</string>
+    <string name="devicesJoinRefusedWorkOnly">Ten link pozwala tylko przyjmować pracę, a ten komputer dołącza, żeby sterować twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.</string>
     <string name="devicesJoinRemovedHere">Komputer %1$s usunął ten komputer. Wklej nowy link, aby wrócić.</string>
     <string name="devicesJoinRunsWork">Może też przyjmować pracę, którą mu przydzielisz, z własnymi logowaniami.</string>
     <string name="devicesJoinSetUpChip">Skonfiguruj z komputera pierwszego oficera</string>
@@ -2948,6 +2949,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">„Zdalne logowanie” musi być tam włączone.</string>
     <string name="devicesNearbySshOn">Jego serwer SSH, a na Macu „Zdalne logowanie”, musi być włączony.</string>
+    <string name="devicesNowRunsWork">Komputer %1$s może teraz przyjmować pracę dla twojego pierwszego oficera i nadal nim sterować.</string>
     <string name="devicesPackageAdminLine">Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o uruchomienie tego wiersza: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o zaktualizowanie Infinitary.</string>
     <string name="devicesPackageByAddress">W Ubuntu instalacja pakietu może wymagać podania hasła do konta na tamtym komputerze.</string>
@@ -8454,7 +8456,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary otwarte jako %1$s należy do użytkownika %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Połączono, zanim komputery mogły robić jedno i drugie. Dodaj go ponownie, aby to zmienić.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Żaden inny komputer nie mógł jeszcze uruchamiać twojego pierwszego oficera.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Działa na nim własny pierwszy oficer albo przyjmuje pracę dla innego, więc tym tylko steruje.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Nie mógł przyjmować pracy tego obok własnego pierwszego oficera albo pracy dla innego, więc tylko nim steruje.</string>
     <string name="settingsDevicesAbilityFixedPhone">Telefon tylko steruje.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Twoja organizacja na to nie pozwala.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Jest właśnie usuwany, więc twój pierwszy oficer nigdy się tam nie przeniesie ani nie zachowa tam kopii.</string>

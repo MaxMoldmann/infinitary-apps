@@ -2310,6 +2310,7 @@ public enum PhoneMessages {
     public static func `devicesJoinConfirmStaysPrivate`(`address`: String) -> String { PhoneWords.format("devicesJoinConfirmStaysPrivate", [`address`]) }
     public static func `devicesJoinContinue`() -> String { PhoneWords.format("devicesJoinContinue", []) }
     public static func `devicesJoinControl`() -> String { PhoneWords.format("devicesJoinControl", []) }
+    public static func `devicesJoinControlsOnly`() -> String { PhoneWords.format("devicesJoinControlsOnly", []) }
     public static func `devicesJoinDidNotJoin`() -> String { PhoneWords.format("devicesJoinDidNotJoin", []) }
     public static func `devicesJoinElsewhere`() -> String { PhoneWords.format("devicesJoinElsewhere", []) }
     public static func `devicesJoinKeepHere`() -> String { PhoneWords.format("devicesJoinKeepHere", []) }
@@ -2450,6 +2451,7 @@ public enum PhoneMessages {
     public static func `devicesNearbyPortPlaceholder`() -> String { PhoneWords.format("devicesNearbyPortPlaceholder", []) }
     public static func `devicesNearbyRemoteLoginOn`() -> String { PhoneWords.format("devicesNearbyRemoteLoginOn", []) }
     public static func `devicesNearbySshOn`() -> String { PhoneWords.format("devicesNearbySshOn", []) }
+    public static func `devicesNowRunsWork`(`device`: String) -> String { PhoneWords.format("devicesNowRunsWork", [`device`]) }
     public static func `devicesPackageAdminLine`(`line`: String) -> String { PhoneWords.format("devicesPackageAdminLine", [`line`]) }
     public static func `devicesPackageAdminUpdate`() -> String { PhoneWords.format("devicesPackageAdminUpdate", []) }
     public static func `devicesPackageByAddress`() -> String { PhoneWords.format("devicesPackageByAddress", []) }
@@ -13199,6 +13201,7 @@ extension PhoneWords {
         "devicesJoinConfirmStaysPrivate": ["address"],
         "devicesJoinContinue": [],
         "devicesJoinControl": [],
+        "devicesJoinControlsOnly": [],
         "devicesJoinDidNotJoin": [],
         "devicesJoinElsewhere": [],
         "devicesJoinKeepHere": [],
@@ -13339,6 +13342,7 @@ extension PhoneWords {
         "devicesNearbyPortPlaceholder": [],
         "devicesNearbyRemoteLoginOn": [],
         "devicesNearbySshOn": [],
+        "devicesNowRunsWork": ["device"],
         "devicesPackageAdminLine": ["line"],
         "devicesPackageAdminUpdate": [],
         "devicesPackageByAddress": [],

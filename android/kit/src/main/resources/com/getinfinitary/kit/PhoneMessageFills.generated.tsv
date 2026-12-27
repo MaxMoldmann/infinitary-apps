@@ -2304,6 +2304,7 @@ devicesJoinConfirmStays	address
 devicesJoinConfirmStaysPrivate	address	
 devicesJoinContinue		
 devicesJoinControl		
+devicesJoinControlsOnly		
 devicesJoinDidNotJoin		
 devicesJoinElsewhere		
 devicesJoinKeepHere		
@@ -2444,6 +2445,7 @@ devicesNearbyPort
 devicesNearbyPortPlaceholder		
 devicesNearbyRemoteLoginOn		
 devicesNearbySshOn		
+devicesNowRunsWork	device	
 devicesPackageAdminLine	line	
 devicesPackageAdminUpdate		
 devicesPackageByAddress		

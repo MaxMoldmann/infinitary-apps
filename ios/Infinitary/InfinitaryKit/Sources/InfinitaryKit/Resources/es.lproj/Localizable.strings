@@ -2208,6 +2208,7 @@
 "devicesJoinConfirmStaysPrivate" = "Tu primer oficial se queda en la computadora en %1$@, o en tu red privada. ¿Controlarlo desde aquí?";
 "devicesJoinContinue" = "Continuar";
 "devicesJoinControl" = "Controlarlo desde aquí";
+"devicesJoinControlsOnly" = "No puede aceptar el trabajo de este, así que solo lo controla.";
 "devicesJoinDidNotJoin" = "Esta computadora no se unió";
 "devicesJoinElsewhere" = "Tu primer oficial está en otra computadora";
 "devicesJoinKeepHere" = "Para mantener a tu primer oficial en esta computadora, cancela y configúralo aquí.";
@@ -2233,7 +2234,7 @@
 "devicesJoinRefusedUnreachable" = "No se pudo conectar con %1$@. Ambas computadoras necesitan la misma red, o la misma red privada.";
 "devicesJoinRefusedUnreachableThere" = "No se pudo conectar con esa dirección. Ambas computadoras necesitan la misma red, o la misma red privada.";
 "devicesJoinRefusedUsed" = "Ese enlace ya se usó. Crea uno nuevo en tu otra computadora.";
-"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y esta computadora solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
+"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y esta computadora se une para controlar a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
 "devicesJoinRemovedHere" = "%1$@ quitó esta computadora. Pega un enlace nuevo para volver.";
 "devicesJoinRunsWork" = "También puede aceptar el trabajo que le des, con sus propios inicios de sesión.";
 "devicesJoinSetUpChip" = "Configurar desde la computadora de tu primer oficial";
@@ -2345,6 +2346,7 @@
 "devicesNearbyPortPlaceholder" = "Puerto 22";
 "devicesNearbyRemoteLoginOn" = "Allí debe estar activada la Sesión remota.";
 "devicesNearbySshOn" = "Debe estar activado su servidor SSH, o la Sesión remota en una Mac.";
+"devicesNowRunsWork" = "%1$@ ya puede aceptar trabajo para tu primer oficial y sigue pudiendo controlarlo.";
 "devicesPackageAdminLine" = "No cambió nada allí. Pide a alguien que pueda instalar software allí que ejecute esta línea: %1$@";
 "devicesPackageAdminUpdate" = "No cambió nada allí. Pide a alguien que pueda instalar software allí que actualice Infinitary.";
 "devicesPackageByAddress" = "En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.";
@@ -6891,7 +6893,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary abierto como %1$@ es de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Todavía ninguna otra computadora podría ejecutar a tu primer oficial.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "No pudo aceptar el trabajo de este junto a su propio primer oficial o al trabajo para otro, así que solo lo controla.";
 "settingsDevicesAbilityFixedPhone" = "Un teléfono solo controla.";
 "settingsDevicesAbilityFixedPolicy" = "Tu organización no lo permite.";
 "settingsDevicesAbilityFixedRemoving" = "Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.";

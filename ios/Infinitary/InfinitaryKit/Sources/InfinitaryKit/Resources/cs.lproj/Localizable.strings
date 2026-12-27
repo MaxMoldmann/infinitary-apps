@@ -2208,6 +2208,7 @@
 "devicesJoinConfirmStaysPrivate" = "Váš první důstojník zůstane na počítači na adrese %1$@ nebo ve vaší privátní síti. Ovládat ho odsud?";
 "devicesJoinContinue" = "Pokračovat";
 "devicesJoinControl" = "Ovládat odsud";
+"devicesJoinControlsOnly" = "Nemůže přijímat práci tohoto, takže ho jen ovládá.";
 "devicesJoinDidNotJoin" = "Tento počítač se nepřipojil";
 "devicesJoinElsewhere" = "Domovem vašeho prvního důstojníka je jiný počítač";
 "devicesJoinKeepHere" = "Chcete-li, aby vašeho prvního důstojníka měl místo toho tento počítač, zrušte to a nastavte ho tady.";
@@ -2233,7 +2234,7 @@
 "devicesJoinRefusedUnreachable" = "Nepodařilo se spojit s adresou %1$@. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.";
 "devicesJoinRefusedUnreachableThere" = "Nepodařilo se spojit s touto adresou. Oba počítače musí být ve stejné síti nebo ve stejné privátní síti.";
 "devicesJoinRefusedUsed" = "Ten odkaz už byl použit. Vytvořte nový na svém druhém počítači.";
-"devicesJoinRefusedWorkOnly" = "Ten odkaz slouží jen k přijímání práce a tento počítač jen ovládá vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.";
+"devicesJoinRefusedWorkOnly" = "Ten odkaz slouží jen k přijímání práce a tento počítač se připojuje, aby ovládal vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.";
 "devicesJoinRemovedHere" = "Počítač %1$@ odebral tento počítač. Chcete-li se vrátit, vložte nový odkaz.";
 "devicesJoinRunsWork" = "Může také přijímat práci, kterou mu svěříte, s vlastními přihlášeními.";
 "devicesJoinSetUpChip" = "Nastavit z počítače prvního důstojníka";
@@ -2345,6 +2346,7 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "Musí tam být zapnuté „Vzdálené přihlášení“.";
 "devicesNearbySshOn" = "Musí na něm být zapnutý server SSH, na Macu „Vzdálené přihlášení“.";
+"devicesNowRunsWork" = "%1$@ teď může přijímat práci pro vašeho prvního důstojníka a dál ho může ovládat.";
 "devicesPackageAdminLine" = "Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby spustil tento řádek: %1$@";
 "devicesPackageAdminUpdate" = "Nic se tam nezměnilo. Požádejte někoho, kdo tam smí instalovat software, aby Infinitary aktualizoval.";
 "devicesPackageByAddress" = "V Ubuntu si instalace jeho balíčku může vyžádat heslo k jeho účtu na tom počítači.";
@@ -6891,7 +6893,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Aplikace Infinitary otevřená jako %1$@ patří účtu %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Připojen dřív, než počítače uměly obojí. Chcete-li to změnit, přidejte ho znovu.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Vašeho prvního důstojníka zatím nemůže spouštět žádný jiný počítač.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Spouští vlastního prvního důstojníka nebo přijímá práci pro jiného, takže tohoto jen ovládá.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "Vedle vlastního prvního důstojníka nebo práce pro jiného nemohl přijímat práci tohoto, takže ho jen ovládá.";
 "settingsDevicesAbilityFixedPhone" = "Telefon jen ovládá.";
 "settingsDevicesAbilityFixedPolicy" = "Vaše organizace to nepovoluje.";
 "settingsDevicesAbilityFixedRemoving" = "Odebírá se, takže se tam váš první důstojník nikdy nepřesune ani tam nebude mít kopii.";
