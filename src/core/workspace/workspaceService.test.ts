@@ -1811,7 +1811,7 @@ describe("landTaskWork by the project's merge way", () => {
     await git(repo, ["commit", "--allow-empty", "-m", "chore: mainline moved"]);
     const editor = join(repo, "sequence-editor.sh");
     writeFileSync(editor, '#!/bin/sh\nprintf "break\\n" > "$1"\n', { mode: 0o755 });
-    await git(repo, ["rebase", "-i", "HEAD~1"], { env: { GIT_SEQUENCE_EDITOR: editor } });
+    await git(repo, ["rebase", "-i", "HEAD~1"], { env: { GIT_SEQUENCE_EDITOR: `"${editor}"` } });
 
     expect(await rebaseInProgress(repo)).toBe(true);
     await git(repo, ["rebase", "--abort"]);
