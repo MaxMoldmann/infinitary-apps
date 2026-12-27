@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dev-port-comment-old-name",
+      "reason": "Internal: the dev server port's comment now says Infinitary, so the old-name ledger classifies every leftover name in the tree again; nothing a person sees changes."
+    }
+  ]
+}
