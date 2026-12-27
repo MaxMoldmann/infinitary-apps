@@ -44,18 +44,38 @@ const git = (args: string[], cwd?: string) =>
   }).trim();
 
 /**
- * The commit the branch grew from: its merge base with main, or HEAD's own
- * commit in a checkout with no main to compare with, such as the main
- * check's one-commit checkout of a push, where nothing is committed since.
+ * The commit the branch grew from: its merge base with the branch it lands
+ * in, whichever of the local default branch and `origin`'s copy of that name
+ * the branch left later, or HEAD's own commit in a checkout with no such
+ * branch, such as the main check's one-commit checkout of a push, where
+ * nothing is committed since. A project whose work merges locally lands in
+ * the local branch, which may have moved on past `origin`'s copy, so a
+ * branch built on that line measures from there and never from the host's.
  */
 export function baseRef(cwd?: string): string {
-  for (const ref of ["origin/main", "main"]) {
+  let base: string | null = null;
+  for (const ref of ["main", "origin/main"]) {
+    let found: string;
     try {
-      return git(["merge-base", "HEAD", ref], cwd);
+      found = git(["merge-base", "HEAD", ref], cwd);
     } catch {
+      continue;
     }
+    // The base is the newest of them: the one the other is an ancestor of.
+    if (base !== null && !isAncestor(base, found, cwd)) continue;
+    base = found;
   }
-  return git(["rev-parse", "HEAD"], cwd);
+  return base ?? git(["rev-parse", "HEAD"], cwd);
+}
+
+/** Whether `ancestor` is `descendant` or an ancestor of it; git answers 1 when it is neither. */
+function isAncestor(ancestor: string, descendant: string, cwd?: string): boolean {
+  try {
+    git(["merge-base", "--is-ancestor", ancestor, descendant], cwd);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -96,12 +116,13 @@ export function listedVersions(cwd?: string): { versions: string[] } | { unread:
 /**
  * The commit every step measures from, as the branch check's `Find the change's
  * base` step finds it (docs/testing.md, "A pushed branch"): where the branch
- * left main, or the newest batch or practice version the branch holds that
- * holds that commit, so a branch rebuilt on one is judged on its own commits
- * alone. `baseRef` stays the merge base for the other scripts that call it: in
- * a checkout of a batch version itself, the batch branch's ref would make the
- * base the very version checked. GitHub's record of earlier batch versions
- * needs a run's token, so it is not read here.
+ * left the line it lands in (`baseRef`), or the newest batch or practice
+ * version the branch holds that holds that commit, so a branch rebuilt on one
+ * is judged on its own commits alone. `baseRef` stays the merge base for the
+ * other scripts that call it: in a checkout of a batch version itself, the
+ * batch branch's ref would make the base the very version checked. GitHub's
+ * record of earlier batch versions needs a run's token, so it is not read
+ * here.
  */
 export function changeBase(cwd?: string): { base: string; batch?: string; unread?: string } {
   const left = baseRef(cwd);

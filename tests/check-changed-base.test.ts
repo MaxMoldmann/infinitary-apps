@@ -67,7 +67,7 @@ function project() {
   const git = gitIn(work);
   const own = (file: string) =>
     commitIn(work, file, "export const own = 1;\n", "fix: the branch's own change");
-  return { root, git, own, main, batch, practice };
+  return { root, git, own, commit: commitIn.bind(null, work), main, batch, practice };
 }
 
 describe("the base pnpm check:changed measures from", () => {
@@ -113,6 +113,32 @@ describe("the base pnpm check:changed measures from", () => {
     const { root, git, main } = project();
     git("checkout", "-q", "-b", "inf/fresh", "origin/main");
     git("remote", "set-url", "origin", join(root, "gone.git"));
+    expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
+  });
+
+  // A project whose work merges locally keeps its own line here, and lands in
+  // it: the branch left that line, so every step measures from it, never from
+  // `origin`'s older copy, which counted the line's own commits as the
+  // branch's.
+  it("measures a branch built on the line kept here from that line", () => {
+    const { git, own, commit } = project();
+    const local = commit(
+      "src/core/local.ts",
+      "export const local = 1;\n",
+      "fix: the line kept here",
+    );
+    git("checkout", "-q", "-b", "inf/own", "main");
+    own("src/core/own.ts");
+    expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: local });
+  });
+
+  // The host's line is still the base of a branch that grew from it, as a
+  // change that opens a pull request does, while the line here moved on.
+  it("keeps origin's copy as the base of a branch built on it", () => {
+    const { git, own, commit, main } = project();
+    commit("src/core/local.ts", "export const local = 1;\n", "fix: the line kept here");
+    git("checkout", "-q", "-b", "inf/own", "origin/main");
+    own("src/core/own.ts");
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
   });
 });
