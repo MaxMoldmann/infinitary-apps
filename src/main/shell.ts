@@ -718,11 +718,14 @@ export class Shell {
    * beside its own first mate with the work folder free, the first one that
    * lists it as running work, whose work the next check sets up.
    */
-  private workEntry(): string | null {
-    const kept = this.firstMates.kept();
-    const [running] = this.runningWork(kept);
+  private workEntry(
+    kept = this.firstMates.kept(),
+    working = this.runningWork(kept),
+    canRun = () => this.ownCanRunWork(),
+  ): string | null {
+    const [running] = working;
     if (running) return running;
-    if (!this.ownCanRunWork()) return null;
+    if (!canRun()) return null;
     return kept.find((each) => each.record.grant.kind === "mac")?.id ?? null;
   }
 
@@ -823,10 +826,10 @@ export class Shell {
    * control"): its link's offer, only for the first mate this computer runs work for, once
    * its link heard control refused or the work hears control is off there, as Switch hides.
    */
-  private rowTakeOver(id: string): TakeOverOffer | undefined {
+  private rowTakeOver(id: string, entry = () => this.workEntry()): TakeOverOffer | undefined {
     // Taking over beside its own first mate would replace that one, so only the top entry offers it.
     const said = this.links.get(id)?.thisMac();
-    if (id !== PRIMARY || this.workEntry() !== id || said?.role !== "view") return undefined;
+    if (id !== PRIMARY || entry() !== id || said?.role !== "view") return undefined;
     const off = said.controlOff || this.workGrant.controlOffThere(said.deviceId ?? "");
     return off ? said.takeOver : undefined;
   }
@@ -851,6 +854,10 @@ export class Shell {
       });
     const kept = this.firstMates.kept();
     const working = this.runningWork(kept);
+    // Asked once per list: it reads the work folder from disk.
+    let can: boolean | undefined;
+    const canRun = () => (can ??= this.ownCanRunWork());
+    const entry = this.workEntry(kept, working, canRun);
     for (const { id, record } of kept) {
       const cannotControl = this.workGrant.controlOffThere(record.grant.deviceId);
       rows.push({
@@ -860,7 +867,7 @@ export class Shell {
         reach: id === shown ? "shown" : this.reachOf(id, cannotControl),
         runsWork: cannotControl || working.includes(id),
         listedAsWork: !cannotControl && !working.includes(id) && record.grant.kind === "mac",
-        takeOver: id === shown ? undefined : this.rowTakeOver(id),
+        takeOver: id === shown ? undefined : this.rowTakeOver(id, () => entry),
       });
     }
     return {
@@ -871,7 +878,7 @@ export class Shell {
       joinsByAddress:
         this.joins.joinable() || (this.mode?.kind === "view" && this.options.signIn !== undefined),
       keeps: this.keepsNow,
-      ...(this.keepsNow && this.ownCanRunWork() ? { joinRunsWork: true } : {}),
+      ...(this.keepsNow && canRun() ? { joinRunsWork: true } : {}),
     };
   }
 
