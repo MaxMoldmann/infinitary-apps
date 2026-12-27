@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-alias-folder-cleanup",
+      "reason": "Test clean-up only: the Jcode account test now removes the short socket-alias folder it makes, so a unit run whose temporary folder is short ends with an empty root."
+    }
+  ]
+}
