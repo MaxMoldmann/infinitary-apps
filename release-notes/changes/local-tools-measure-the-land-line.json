@@ -1,0 +1,8 @@
+{
+  "exclusions": [
+    {
+      "id": "local-tools-measure-the-land-line",
+      "reason": "Internal: the local rounds, the journey, phone and probe choosers, the journey budget and status readers, the local Mac journey launcher and the served-sentences check now measure from the line the work merges into, not the host's copy of the default branch. How the project is checked changes; nothing a person sees does."
+    }
+  ]
+}

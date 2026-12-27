@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { baseRef } from "./base-ref.ts";
 import { BUDGET_TEST_NAME, BUDGET_TESTS } from "./prompt-budget.ts";
 
 /**
@@ -22,8 +23,9 @@ import { BUDGET_TEST_NAME, BUDGET_TESTS } from "./prompt-budget.ts";
  *
  *   node scripts/served-sentences.ts [--base <rev>] [--head <rev>] [--json]
  *
- * The base defaults to where the working copy left `origin/main`; the head
- * defaults to the working copy itself. The script only lists: the trimmer
+ * The base defaults to the line the working copy's change merges into
+ * (`scripts/base-ref.ts`); the head defaults to the working copy itself. The
+ * script only lists: the trimmer
  * marks each sentence kept, moved or dropped, and the reviewer judges the marks.
  */
 
@@ -358,7 +360,7 @@ function option(args: string[], name: string): string | undefined {
 }
 
 function main(args: string[]): void {
-  const base = option(args, "--base") ?? run("git", ["merge-base", "HEAD", "origin/main"], ROOT).trim();
+  const base = option(args, "--base") ?? baseRef(ROOT);
   const head = option(args, "--head");
   const changes = compareServed(servedAt(base), head ? servedAt(head) : servedInWorkingCopy());
   process.stdout.write(

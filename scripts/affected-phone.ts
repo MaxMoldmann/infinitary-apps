@@ -3,6 +3,7 @@ import { appendFileSync, mkdirSync, readdirSync, readFileSync, writeFileSync } f
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { baseRef, lineAt } from "./base-ref.ts";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
 import { PART_OWNERS, phoneFileOwners } from "./phone-part-owners.ts";
 import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
@@ -993,15 +994,15 @@ export function readableBase(
 
 /**
  * INF-3379 (the captain's "compute the base from the branch's merge point with main and ignore an older base"): a
- * request's base older than the branch's merge point with main would count main's own changes since that base as
- * the branch's edits, so the comparison starts at the merge point instead. A base at or past the merge point, such
- * as a stacked branch's, stands, as does any base when main or the merge point cannot be read.
+ * request's base older than the branch's merge point with the line its change merges into would count that line's own
+ * changes since the base as the branch's edits, so the comparison starts at the merge point instead. A base at or past
+ * the merge point, such as a stacked branch's, stands, as does any base when the line cannot be read.
  */
 export function requestBase(
-  base: string, head: string, git: (args: string[]) => string, main = "origin/main",
+  base: string, head: string, git: (args: string[]) => string, line = "origin/main",
 ): { base: string; ignored?: string } {
   try {
-    const point = git(["merge-base", main, head]).trim();
+    const point = git(["merge-base", line, head]).trim();
     const from = git(["merge-base", base, head]).trim();
     if (!point || !from || from === point) return { base };
     try { git(["merge-base", "--is-ancestor", from, point]); } catch { return { base }; }
@@ -1200,8 +1201,9 @@ export function withPassDiffs(testDiff: string, files: readonly string[], sinceP
 }
 
 function main(): void {
+  const root = fileURLToPath(new URL("..", import.meta.url));
   const { values } = parseArgs({ options: {
-    base: { type: "string", default: "origin/main" },
+    base: { type: "string", default: baseRef(root) },
     head: { type: "string", default: "HEAD" },
     // INF-4071: the version whose affected request last passed; the change's own edits since it choose the parts.
     since: { type: "string" },
@@ -1218,7 +1220,6 @@ function main(): void {
     coverage: { type: "string" },
     device: { type: "string" },
   } });
-  const root = fileURLToPath(new URL("..", import.meta.url));
   const git = (args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
   const virtualMac = Boolean(process.env.PHONE_VIRTUAL_MAC);
   const readable = readableBase(values.base, git);
@@ -1228,8 +1229,11 @@ function main(): void {
     process.exitCode = 1;
     return;
   }
-  const merged = requestBase(readable.base, values.head, git);
-  if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
+  // The line this change merges into where this copy holds it (`scripts/base-ref.ts`), else the
+  // default `requestBase` reads, `origin`'s copy of the default branch, which a check's clone holds.
+  const line = lineAt(values.head, root) ?? "origin/main";
+  const merged = requestBase(readable.base, values.head, git, line);
+  if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with the line it merges into; comparing with ${merged.base} instead.`);
   const earlier = recordedBatchVersions(root);
   const onBatch = batchBase(merged.base, values.head, git, earlier);
   const base = { base: onBatch.base, ignored: merged.ignored };
@@ -1247,7 +1251,7 @@ function main(): void {
     if (sinceCommit && paths) {
       try {
         const edit = (from: string, to: string) => git(["diff", "-U0", "--full-index", "--no-renames", `${from}...${to}`, "--"]);
-        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier);
+        const last = batchBase(requestBase(readable.base, sinceCommit, git, line).base, sinceCommit, git, earlier);
         if (last.batch) console.error(`The earlier version ${sinceCommit} was built on the batch version ${last.batch}; reading its edit from it.`);
         const passEdit = edit(last.base, sinceCommit);
         const nowEdit = edit(base.base, values.head);
@@ -1379,7 +1383,7 @@ function main(): void {
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,
     ["### Native phone gate", "",
-      ...(base.ignored ? [`The requested base ${base.ignored} is behind this branch's merge point with main, so the change is read from ${merged.base}.`, ""] : []),
+      ...(base.ignored ? [`The requested base ${base.ignored} is behind this branch's merge point with the line it merges into, so the change is read from ${merged.base}.`, ""] : []),
       ...(onBatch.batch ? [`This branch is built on the batch version ${onBatch.batch}, so the change is read from it; each of the batch's other changes ran its own phone check.`, ""] : []),
       ...(since ? [`Only the change's own edits since its last pass at ${since.commit}${since.batch ? `, read from the batch version ${since.batch} it was built on,` : ""} count; the earlier pass stays the proof for every other part. Edited since: ${since.files.join(", ") || "nothing"}.`, ""] : []),
       ...(failed ? [`The branch's newest request failed at ${failed.commit}. The change's own edits since then reach ${failed.reached.join(", ") || "no part"}; its passes of the other parts stay their proof and run again only when their part is reached. Kept: ${failed.kept.map(phonePassName).join(", ") || "none"}.`, ""] : []),

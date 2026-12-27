@@ -2,8 +2,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { baseRef } from "../scripts/base-ref.ts";
 import {
-  baseRef,
   biomeStep,
   checkScripts,
   LANE_MEMORY_BYTES,

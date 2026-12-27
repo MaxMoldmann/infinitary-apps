@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { baseRef, lineAt } from "../scripts/base-ref.ts";
 import { changeBase } from "../scripts/check-changed.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -140,5 +141,37 @@ describe("the base pnpm check:changed measures from", () => {
     git("checkout", "-q", "-b", "inf/own", "origin/main");
     own("src/core/own.ts");
     expect(changeBase(git("rev-parse", "--show-toplevel"))).toEqual({ base: main });
+  });
+});
+
+/**
+ * The base every local tool that measures a branch's own files asks for
+ * (`scripts/base-ref.ts`). Each case drives real git, as the gate's do.
+ */
+describe("the line scripts/base-ref.ts measures from", () => {
+  it("reads the line kept here for a version that is not the working copy's HEAD", () => {
+    const { git, own, commit } = project();
+    const work = git("rev-parse", "--show-toplevel");
+    const local = commit(
+      "src/core/local.ts",
+      "export const local = 1;\n",
+      "fix: the line kept here",
+    );
+    git("checkout", "-q", "-b", "inf/own", "main");
+    const version = own("src/core/own.ts");
+    // The working copy is back on the line, measuring a version behind it.
+    git("checkout", "-q", "main");
+    expect(lineAt(version, work)).toBe(local);
+  });
+
+  it("answers the commit itself where the checkout holds no branch of that name", () => {
+    const { git } = project();
+    const work = git("rev-parse", "--show-toplevel");
+    const version = git("rev-parse", "HEAD");
+    git("checkout", "-q", "--detach", version);
+    git("branch", "-D", "main");
+    git("remote", "remove", "origin");
+    expect(lineAt(version, work)).toBeUndefined();
+    expect(baseRef(work)).toBe(version);
   });
 });

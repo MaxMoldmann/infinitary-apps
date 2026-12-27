@@ -1,7 +1,7 @@
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { baseRef } from "./check-changed.ts";
+import { baseRef, lineAt } from "./base-ref.ts";
 import {
   additions,
   drawnBefore,
@@ -44,12 +44,8 @@ export function growthProblems() {
  * the batch's failed run, so the fix may still list that screen's findings (docs/i18n.md, "The checks").
  */
 export function seedsDrawn(base: string, cwd?: string) {
-  const mergeBase = (ref: string) => {
-    const found = spawnSync("git", ["merge-base", base, ref], { cwd, encoding: "utf8" });
-    return found.status === 0 ? found.stdout.trim() : "";
-  };
-  // A pull request's checkout may hold neither ref; its base is then the default branch already.
-  const drawnAt = ["origin/main", "main"].map(mergeBase).find(Boolean) ?? base;
+  // A pull request's checkout may hold neither branch; its base is then the default branch already.
+  const drawnAt = lineAt(base, cwd) ?? base;
   return new Set(
     execFileSync("git", ["ls-tree", "--name-only", drawnAt, "--", `${seedFolder}/`], { cwd, encoding: "utf8" })
       .split("\n")

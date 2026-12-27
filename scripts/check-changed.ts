@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { matchesGlob, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { batchBase } from "./affected-phone.ts";
+import { baseRef } from "./base-ref.ts";
 import { checkCommands } from "./check.ts";
 import { writeCompiledMessages } from "./generate-messages.ts";
 import {
@@ -44,41 +45,6 @@ const git = (args: string[], cwd?: string) =>
   }).trim();
 
 /**
- * The commit the branch grew from: its merge base with the branch it lands
- * in, whichever of the local default branch and `origin`'s copy of that name
- * the branch left later, or HEAD's own commit in a checkout with no such
- * branch, such as the main check's one-commit checkout of a push, where
- * nothing is committed since. A project whose work merges locally lands in
- * the local branch, which may have moved on past `origin`'s copy, so a
- * branch built on that line measures from there and never from the host's.
- */
-export function baseRef(cwd?: string): string {
-  let base: string | null = null;
-  for (const ref of ["main", "origin/main"]) {
-    let found: string;
-    try {
-      found = git(["merge-base", "HEAD", ref], cwd);
-    } catch {
-      continue;
-    }
-    // The base is the newest of them: the one the other is an ancestor of.
-    if (base !== null && !isAncestor(base, found, cwd)) continue;
-    base = found;
-  }
-  return base ?? git(["rev-parse", "HEAD"], cwd);
-}
-
-/** Whether `ancestor` is `descendant` or an ancestor of it; git answers 1 when it is neither. */
-function isAncestor(ancestor: string, descendant: string, cwd?: string): boolean {
-  try {
-    git(["merge-base", "--is-ancestor", ancestor, descendant], cwd);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * How long the listing of origin's batch and practice versions may take. It
  * answers in about a second; a network that never answers must not hold the
  * check.
@@ -118,11 +84,10 @@ export function listedVersions(cwd?: string): { versions: string[] } | { unread:
  * base` step finds it (docs/testing.md, "A pushed branch"): where the branch
  * left the line it lands in (`baseRef`), or the newest batch or practice
  * version the branch holds that holds that commit, so a branch rebuilt on one
- * is judged on its own commits alone. `baseRef` stays the merge base for the
- * other scripts that call it: in a checkout of a batch version itself, the
- * batch branch's ref would make the base the very version checked. GitHub's
- * record of earlier batch versions needs a run's token, so it is not read
- * here.
+ * is judged on its own commits alone. `baseRef` (`scripts/base-ref.ts`) stays the merge base for
+ * the other scripts that call it: in a checkout of a batch version itself, the batch branch's ref
+ * would make the base the very version checked. GitHub's record of earlier batch versions needs a
+ * run's token, so it is not read here.
  */
 export function changeBase(cwd?: string): { base: string; batch?: string; unread?: string } {
   const left = baseRef(cwd);

@@ -4,7 +4,7 @@ import * as fs from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { baseRef } from "./check-changed.ts";
+import { baseRef } from "./base-ref.ts";
 
 /** The code the main process runs; the window's own code and tests are not it. */
 export const MAIN_PROCESS_ROOTS = ["src/main", "src/core", "src/shared"] as const;
