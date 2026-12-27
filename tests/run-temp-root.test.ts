@@ -483,15 +483,22 @@ describe("shared-code process-state guard", () => {
   // later files in its worker hung on a file hash whose read stream never
   // opened (replyFiles.restart and crewSteer.pictures on Linux); the guard
   // fails the file that leaves the spies.
+  // The members the guard can name differ by Node: Node 24, which the checks
+  // run, keeps an own ReadStream.prototype.open, while Node 25 and later open
+  // the stream through _construct and keep none. The case therefore reads the
+  // members this Node's own prototype holds, and the guard must name each.
   it("refuses a file that leaves Vitest spies on node:fs's own objects", () => {
     const run = runFixture(
       scratchDir("infinitary-shared-code-"),
       { INFINITARY_FIXTURE_STATE_LEAK: "fs-spy" },
       sharedConfig,
     );
+    const prototype = process.getBuiltinModule("node:fs").ReadStream.prototype;
+    const members = ["close", ...(Object.hasOwn(prototype, "open") ? ["open"] : [])];
     expect(run.status).toBe(1);
     expect(run.output).toContain("isolatedUnit");
-    expect(run.output).toContain('"fs.ReadStream.prototype.open"');
+    for (const member of members)
+      expect(run.output).toContain(`"fs.ReadStream.prototype.${member}"`);
   }, 120_000);
 
   // A crew computer's shell already holds the value the Claude SDK writes on import
