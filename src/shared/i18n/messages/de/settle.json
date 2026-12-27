@@ -182,6 +182,7 @@
   "settleProblemUnknown": "etwas ist schiefgelaufen – versuche es erneut",
   "settleProjectAddressChanged": "Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.",
   "settleQueuedFor": "seit {duration} eingereiht",
+  "settleRebaseRefused": "konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe",
   "settleReviewAuthorEarlierRest": "Der Infinitary-Nachweis von @{handle} nennt {version}, nicht {offered}, die angebotene Version. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.",
   "settleReviewAuthorRecordRest": "Der Infinitary-Nachweis von @{handle} bei {version} sagt: Review bestanden, Live-Prüfung {verdict}, {live} von {total} live. Die App zeigt Worte aus der Beschreibung des Pull Requests; bestätigen kann sie sie nicht.",
   "settleReviewBlocked": "blockiert",
@@ -202,14 +203,12 @@
   "settleRunRest": "Angeforderter Lauf {run} bei {head}, den die App beobachtet; gelesen {age}",
   "settleRunningFor": "laufend seit {duration}",
   "settleSigning": "Die Zusammenführung wird signiert. Wenn dein Signaturprogramm nach einer Passphrase oder Berührung fragt, antworte auf diesem Computer.",
+  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite",
   "settleVerdictBaselineBlocked": "Auch auf dem Hauptbranch kaputt",
   "settleVerdictFailsOnMain": "Schlägt auch auf dem Hauptbranch fehl",
   "settleVerdictMainLine": "Der neueste Lauf dieser Überprüfung auf dem Hauptbranch ist ebenfalls fehlgeschlagen, bei {head}, gelesen {age}; der Fehler liegt also außerhalb dieser Änderung. Die App beobachtet den Lauf auf dem Hauptbranch.",
   "settleVerdictMissing": "Noch nicht diagnostiziert",
   "settleVerdictOwnRegression": "Durch diese Änderung verursacht",
   "settleVerdictSuspectedFlake": "Vermutlich ein sporadischer Fehler",
-  "settleVerdictUnknown": "Ursache nicht geklärt",
-  "settleTaskWorktreeOtherBranch": "der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe",
-  "settleTaskWorktreeUncommitted": "der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite",
-  "settleRebaseRefused": "konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe"
+  "settleVerdictUnknown": "Ursache nicht geklärt"
 }

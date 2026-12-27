@@ -198,6 +198,7 @@
   "settleProblemUnknown": "něco se pokazilo – zkuste to znovu",
   "settleProjectAddressChanged": "Adresa projektu se změnila. Zobrazte novou kartu sloučení.",
   "settleQueuedFor": "ve frontě {duration}",
+  "settleRebaseRefused": "nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu",
   "settleReviewAuthorEarlierRest": "Záznam Infinitary uživatele @{handle} uvádí verzi {version}, ne nabízenou verzi {offered}. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.",
   "settleReviewAuthorRecordRest": "Záznam Infinitary uživatele @{handle} u verze {version} uvádí: posouzení prošlo, ověření naživo {verdict}, {live} z {total} naživo. Aplikace zobrazuje slova z popisu pull requestu; ověřit je nemůže.",
   "settleReviewBlocked": "blokováno",
@@ -218,14 +219,12 @@
   "settleRunRest": "Vyžádaný běh {run} na {head}, který aplikace sleduje; načteno {age}",
   "settleRunningFor": "běží {duration}",
   "settleSigning": "Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.",
+  "settleTaskWorktreeUncommitted": "složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou",
   "settleVerdictBaselineBlocked": "Rozbité i na hlavní větvi",
   "settleVerdictFailsOnMain": "Selhává i na hlavní větvi",
   "settleVerdictMainLine": "Nejnovější běh této kontroly na hlavní větvi také selhal, na {head}, načteno {age}, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.",
   "settleVerdictMissing": "Zatím nediagnostikováno",
   "settleVerdictOwnRegression": "Způsobeno touto změnou",
   "settleVerdictSuspectedFlake": "Podezření na občasné selhání",
-  "settleVerdictUnknown": "Příčina nezjištěna",
-  "settleRebaseRefused": "nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu",
-  "settleTaskWorktreeOtherBranch": "složka úkolu je na jiné větvi – nejdřív ji přepněte zpět na větev úkolu",
-  "settleTaskWorktreeUncommitted": "složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou"
+  "settleVerdictUnknown": "Příčina nezjištěna"
 }

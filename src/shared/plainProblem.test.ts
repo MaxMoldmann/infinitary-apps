@@ -238,10 +238,6 @@ describe("plainProblem", () => {
         "the task's folder has edits that are not committed yet - commit or set them aside first",
       ],
       [
-        "The task's worktree is on main, not inf/fix-login.",
-        "the task's folder is on another branch - switch it back to the task's branch first",
-      ],
-      [
         "Rebasing inf/fix-login onto main failed: error: cannot lock ref 'refs/heads/inf/fix-login'",
         "could not bring it up to date - git would not start it, and the reason is on the task's timeline",
       ],

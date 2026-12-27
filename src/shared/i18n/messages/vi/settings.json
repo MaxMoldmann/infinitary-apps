@@ -2365,6 +2365,11 @@
   "settingsProjectsLabel": "Dự án",
   "settingsProjectsMergeNotes": "Hiện ghi chú khi công việc tự động gộp",
   "settingsProjectsMergeNotesDescription": "Bật: công việc tự động gộp để lại cho bạn ghi chú về những gì đã thay đổi. Tắt: không để lại ghi chú nào, lần gộp hiện trong Hoạt động và trên tác vụ của nó. Việc bị lỗi hoặc cần đến bạn luôn đến dưới dạng thẻ.",
+  "settingsProjectsMergeWay": "Cách ghi một lần gộp",
+  "settingsProjectsMergeWayDescription": "Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Rebase nhánh thì không giữ chúng.",
+  "settingsProjectsMergeWayMerge": "Gộp nhánh",
+  "settingsProjectsMergeWayRebase": "Rebase nhánh",
+  "settingsProjectsMergeWaySquash": "Mỗi tác vụ một commit",
   "settingsProjectsMoveChoose": "Chọn một dự án",
   "settingsProjectsMoveConfirm": "Di chuyển",
   "settingsProjectsMoveFailed": "Không thể di chuyển kho lưu trữ này.",
@@ -3448,10 +3453,5 @@
   "settingsWebsiteSignInsSavedToday": "đăng nhập hôm nay",
   "settingsWebsiteSignInsSavedYesterday": "đăng nhập hôm qua",
   "settingsWebsiteSignInsStorage": "Chúng nằm trong hồ sơ trình duyệt của máy tính đó, không nằm trong kho lưu trữ được bảo vệ.",
-  "settingsWebsiteSignInsUnreachable": "Hiện không thể hỏi {computer} về danh sách trang của máy.",
-  "settingsProjectsMergeWay": "Cách ghi một lần gộp",
-  "settingsProjectsMergeWayDescription": "Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Rebase nhánh thì không giữ chúng.",
-  "settingsProjectsMergeWayMerge": "Gộp nhánh",
-  "settingsProjectsMergeWayRebase": "Rebase nhánh",
-  "settingsProjectsMergeWaySquash": "Mỗi tác vụ một commit"
+  "settingsWebsiteSignInsUnreachable": "Hiện không thể hỏi {computer} về danh sách trang của máy."
 }

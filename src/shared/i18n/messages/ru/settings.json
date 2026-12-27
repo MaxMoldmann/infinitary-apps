@@ -2542,6 +2542,11 @@
   "settingsProjectsLabel": "Проекты",
   "settingsProjectsMergeNotes": "Показывать заметку, когда работа сливается сама",
   "settingsProjectsMergeNotesDescription": "Включено: работа, которая слилась сама, оставляет вам заметку о том, что изменилось. Выключено: заметки нет, а слияние видно в разделе «Активность» и в его задаче. Всё, что не удалось или требует вас, в любом случае приходит карточкой.",
+  "settingsProjectsMergeWay": "Как записывается слияние",
+  "settingsProjectsMergeWayDescription": "Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При перебазировании веток они не сохраняются.",
+  "settingsProjectsMergeWayMerge": "Слияние веток",
+  "settingsProjectsMergeWayRebase": "Перебазирование веток",
+  "settingsProjectsMergeWaySquash": "Один коммит на задачу",
   "settingsProjectsMoveChoose": "Выберите проект",
   "settingsProjectsMoveConfirm": "Переместить",
   "settingsProjectsMoveFailed": "Не удалось переместить этот репозиторий.",
@@ -3688,10 +3693,5 @@
   "settingsWebsiteSignInsSavedToday": "вход выполнен сегодня",
   "settingsWebsiteSignInsSavedYesterday": "вход выполнен вчера",
   "settingsWebsiteSignInsStorage": "Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.",
-  "settingsWebsiteSignInsUnreachable": "Сейчас не удалось запросить список сайтов у компьютера {computer}.",
-  "settingsProjectsMergeWay": "Как записывается слияние",
-  "settingsProjectsMergeWayDescription": "Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При перебазировании веток они не сохраняются.",
-  "settingsProjectsMergeWayMerge": "Слияние веток",
-  "settingsProjectsMergeWayRebase": "Перебазирование веток",
-  "settingsProjectsMergeWaySquash": "Один коммит на задачу"
+  "settingsWebsiteSignInsUnreachable": "Сейчас не удалось запросить список сайтов у компьютера {computer}."
 }

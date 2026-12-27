@@ -2483,6 +2483,11 @@
   "settingsProjectsLabel": "Projets",
   "settingsProjectsMergeNotes": "Afficher une note quand un travail fusionne seul",
   "settingsProjectsMergeNotesDescription": "Activé : un travail qui fusionne seul vous laisse une note sur ce qui a changé. Désactivé : il n’en laisse aucune, et la fusion apparaît dans Activité et sur sa tâche. Ce qui échoue ou a besoin de vous arrive en carte dans les deux cas.",
+  "settingsProjectsMergeWay": "Comment une fusion est écrite",
+  "settingsProjectsMergeWayDescription": "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Le rebasage de branches les laisse de côté.",
+  "settingsProjectsMergeWayMerge": "Fusion de branches",
+  "settingsProjectsMergeWayRebase": "Rebasage de branches",
+  "settingsProjectsMergeWaySquash": "Un commit par tâche",
   "settingsProjectsMoveChoose": "Choisir un projet",
   "settingsProjectsMoveConfirm": "Déplacer",
   "settingsProjectsMoveFailed": "Impossible de déplacer ce dépôt.",
@@ -3608,10 +3613,5 @@
   "settingsWebsiteSignInsSavedToday": "connecté aujourd’hui",
   "settingsWebsiteSignInsSavedYesterday": "connecté hier",
   "settingsWebsiteSignInsStorage": "Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.",
-  "settingsWebsiteSignInsUnreachable": "Impossible de demander ses sites à {computer} pour l’instant.",
-  "settingsProjectsMergeWay": "Comment une fusion est écrite",
-  "settingsProjectsMergeWayDescription": "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Le rebasage de branches les laisse de côté.",
-  "settingsProjectsMergeWayMerge": "Fusion de branches",
-  "settingsProjectsMergeWayRebase": "Rebasage de branches",
-  "settingsProjectsMergeWaySquash": "Un commit par tâche"
+  "settingsWebsiteSignInsUnreachable": "Impossible de demander ses sites à {computer} pour l’instant."
 }

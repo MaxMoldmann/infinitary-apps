@@ -5,6 +5,8 @@ import { mkdir, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import type { UnremovedMounts } from "@shared/folderMounts";
+import type { MergeWay } from "@shared/batches";
+import { contributionOriginMatches } from "@shared/contributions";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
@@ -54,6 +56,8 @@ import {
   landInFolder,
   landInTurn,
   landingBranch,
+  moveTaskBranch,
+  rewriteFor,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import type { ObjectFormat } from "./objectFormat";
@@ -201,6 +205,8 @@ export type WorkspaceServiceOptions = {
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
+  /** How a finished task's work is written where it merges here (`landTaskWork`); absent, a merge commit. */
+  mergeWay?: (repoDir: string) => MergeWay | null | undefined;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -998,9 +1004,11 @@ export class WorkspaceService {
   /**
    * Lands a finished task's branch into the branch work goes into, whichever
    * branch the folder has checked out. Deliberately forge-agnostic: pure
-   * local git, fast-forward when possible, a merge commit otherwise, and
-   * never a forge API. With that branch checked out the merge runs in the
-   * folder (`landInFolder`); on any other branch the folder is never
+   * local git, and never a forge API. The repository's merge way says what
+   * is written (docs/architecture.md, "A local-only finish"): a fast-forward
+   * or a merge commit, one squashed commit, or the task's commits replayed.
+   * With that branch checked out the merge runs in the folder
+   * (`landInFolder`); on any other branch the folder is never
    * touched (`landBesideFolder`). A refusal gives the concrete reason and
    * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
    * so every read here, `beforeDispatch` included, runs once this one's turn
@@ -1056,8 +1064,26 @@ export class WorkspaceService {
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
     const input = { repoDir, branch, into, target, head, message, signer, check };
-    const { mode, landed } =
-      into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
+    const inFolder = into === current;
+    const way = this.options.mergeWay?.(repoDir) ?? "merge";
+    if (way === "merge") {
+      const { mode, landed } = inFolder
+        ? await landInFolder({ ...input, base })
+        : await landBesideFolder(input);
+      return { mode, into, landed };
+    }
+    const rewritten = await rewriteFor(way, { ...input, base, inFolder });
+    if (!rewritten) {
+      check();
+      await moveTaskBranch({ repoDir, branch, from: head, to: target });
+      return { mode: "fast-forward", into };
+    }
+    // The rewritten head descends from `target`, so both landings fast-forward.
+    const onto = { ...input, head: rewritten };
+    const { mode, landed } = inFolder
+      ? await landInFolder({ ...onto, base: target })
+      : await landBesideFolder(onto);
+    await moveTaskBranch({ repoDir, branch, from: head, to: rewritten });
     return { mode, into, landed };
   }
 

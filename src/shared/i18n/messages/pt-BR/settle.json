@@ -190,6 +190,7 @@
   "settleProblemUnknown": "algo deu errado - tente de novo",
   "settleProjectAddressChanged": "O endereço do projeto mudou. Mostre um novo cartão de mesclagem.",
   "settleQueuedFor": "na fila há {duration}",
+  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa",
   "settleReviewAuthorEarlierRest": "O registro do Infinitary de @{handle} cita {version}, não {offered}, a versão oferecida. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.",
   "settleReviewAuthorRecordRest": "O registro do Infinitary de @{handle} em {version} diz que a revisão foi aprovada e a validação ao vivo deu {verdict}, {live} de {total} ao vivo. O app mostra palavras da descrição da solicitação; ele não pode confirmá-las.",
   "settleReviewBlocked": "bloqueada",
@@ -210,14 +211,12 @@
   "settleRunRest": "Execução {run} solicitada em {head}, que o app acompanha; lida {age}",
   "settleRunningFor": "em execução há {duration}",
   "settleSigning": "Assinando a mesclagem. Se o seu programa de assinatura pedir uma frase secreta ou um toque, responda a ele neste computador.",
+  "settleTaskWorktreeUncommitted": "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro",
   "settleVerdictBaselineBlocked": "Quebrado também no branch principal",
   "settleVerdictFailsOnMain": "Falha também no branch principal",
   "settleVerdictMainLine": "A execução mais recente desta verificação no branch principal também falhou, em {head}, lida {age}, então a falha está fora desta alteração; o app acompanha a execução do branch principal.",
   "settleVerdictMissing": "Ainda sem diagnóstico",
   "settleVerdictOwnRegression": "Causado por esta alteração",
   "settleVerdictSuspectedFlake": "Suspeita de falha intermitente",
-  "settleVerdictUnknown": "Causa não determinada",
-  "settleTaskWorktreeOtherBranch": "a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa",
-  "settleTaskWorktreeUncommitted": "a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro",
-  "settleRebaseRefused": "não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa"
+  "settleVerdictUnknown": "Causa não determinada"
 }

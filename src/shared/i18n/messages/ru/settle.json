@@ -198,6 +198,7 @@
   "settleProblemUnknown": "что-то пошло не так — попробуйте снова",
   "settleProjectAddressChanged": "Адрес проекта изменился. Покажите новую карточку слияния.",
   "settleQueuedFor": "в очереди {duration}",
+  "settleRebaseRefused": "не удалось обновить до последней версии — git не начал, причина в ленте задачи",
   "settleReviewAuthorEarlierRest": "Запись Infinitary от @{handle} называет {version}, а не {offered}, предложенную версию. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.",
   "settleReviewAuthorRecordRest": "Запись Infinitary от @{handle} на {version}: ревью пройдено, проверка вживую {verdict}, {live} из {total} вживую. Приложение показывает слова из описания пул-реквеста и не может их подтвердить.",
   "settleReviewBlocked": "заблокировано",
@@ -218,14 +219,12 @@
   "settleRunRest": "Запрошенный запуск {run} на {head}, за которым следит приложение; прочитано {age}",
   "settleRunningFor": "выполняется {duration}",
   "settleSigning": "Слияние подписывается. Если программа для подписи просит парольную фразу или касание, ответьте ей на этом компьютере.",
+  "settleTaskWorktreeUncommitted": "в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите",
   "settleVerdictBaselineBlocked": "Сломано и на основной ветке",
   "settleVerdictFailsOnMain": "Не проходит и на основной ветке",
   "settleVerdictMainLine": "Последний запуск этой проверки на основной ветке тоже не прошёл, на {head}, прочитано {age}, так что сбой вне этого изменения; приложение следит за запуском на основной ветке.",
   "settleVerdictMissing": "Ещё не диагностировано",
   "settleVerdictOwnRegression": "Вызвано этим изменением",
   "settleVerdictSuspectedFlake": "Похоже на нестабильный сбой",
-  "settleVerdictUnknown": "Причина не установлена",
-  "settleTaskWorktreeOtherBranch": "папка этой задачи находится на другой ветке — сначала верните её на ветку задачи",
-  "settleTaskWorktreeUncommitted": "в папке этой задачи есть незакоммиченные изменения — закоммитьте их или отложите",
-  "settleRebaseRefused": "не удалось обновить до последней версии — git не начал, причина в ленте задачи"
+  "settleVerdictUnknown": "Причина не установлена"
 }

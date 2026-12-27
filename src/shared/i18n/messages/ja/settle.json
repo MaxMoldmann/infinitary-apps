@@ -174,6 +174,7 @@
   "settleProblemUnknown": "問題が発生しました - もう一度お試しください",
   "settleProjectAddressChanged": "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。",
   "settleQueuedFor": "{duration}待機中",
+  "settleRebaseRefused": "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります",
   "settleReviewAuthorEarlierRest": "@{handle} の Infinitary の記録が示すのは {version} で、提示中のバージョン {offered} ではありません。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。",
   "settleReviewAuthorRecordRest": "{version} 時点の @{handle} の Infinitary の記録では、レビューは合格、実地検証は {verdict}、{total} 件中 {live} 件が実地です。アプリはプルリクエストの説明にある言葉を表示しているだけで、確かめることはできません。",
   "settleReviewBlocked": "ブロック",
@@ -194,14 +195,12 @@
   "settleRunRest": "{head} で依頼した実行 {run} をアプリが見守っています。取得：{age}",
   "settleRunningFor": "{duration}実行中",
   "settleSigning": "マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。",
+  "settleTaskWorktreeUncommitted": "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください",
   "settleVerdictBaselineBlocked": "メインブランチでも壊れている",
   "settleVerdictFailsOnMain": "メインブランチでも失敗",
   "settleVerdictMainLine": "メインブランチでのこのチェックの最新の実行も {head} で失敗しました（取得：{age}）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。",
   "settleVerdictMissing": "未診断",
   "settleVerdictOwnRegression": "この変更が原因",
   "settleVerdictSuspectedFlake": "断続的な失敗の疑い",
-  "settleVerdictUnknown": "原因は未確定",
-  "settleTaskWorktreeOtherBranch": "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください",
-  "settleTaskWorktreeUncommitted": "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください",
-  "settleRebaseRefused": "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります"
+  "settleVerdictUnknown": "原因は未確定"
 }

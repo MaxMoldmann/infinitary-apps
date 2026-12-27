@@ -2365,6 +2365,11 @@
   "settingsProjectsLabel": "プロジェクト",
   "settingsProjectsMergeNotes": "作業が自動でマージされたらお知らせを表示",
   "settingsProjectsMergeNotesDescription": "オンにすると、自動でマージされた作業の変更内容をお知らせで伝えます。オフにするとお知らせは出ず、マージはアクティビティとそのタスクに表示されます。失敗したことやあなたが必要なことは、どちらの場合もカードで届きます。",
+  "settingsProjectsMergeWay": "マージの書き方",
+  "settingsProjectsMergeWayDescription": "完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。ブランチのリベースでは、どちらも残りません。",
+  "settingsProjectsMergeWayMerge": "ブランチのマージ",
+  "settingsProjectsMergeWayRebase": "ブランチのリベース",
+  "settingsProjectsMergeWaySquash": "タスクごとに1コミット",
   "settingsProjectsMoveChoose": "プロジェクトを選択",
   "settingsProjectsMoveConfirm": "移動",
   "settingsProjectsMoveFailed": "このリポジトリを移動できませんでした。",
@@ -3448,10 +3453,5 @@
   "settingsWebsiteSignInsSavedToday": "今日サインイン",
   "settingsWebsiteSignInsSavedYesterday": "昨日サインイン",
   "settingsWebsiteSignInsStorage": "これらはそのコンピューターのブラウザプロファイルに保管され、保護された保存場所には入りません。",
-  "settingsWebsiteSignInsUnreachable": "現在 {computer} にサイトを問い合わせられませんでした。",
-  "settingsProjectsMergeWay": "マージの書き方",
-  "settingsProjectsMergeWayDescription": "完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。ブランチのリベースでは、どちらも残りません。",
-  "settingsProjectsMergeWayMerge": "ブランチのマージ",
-  "settingsProjectsMergeWayRebase": "ブランチのリベース",
-  "settingsProjectsMergeWaySquash": "タスクごとに1コミット"
+  "settingsWebsiteSignInsUnreachable": "現在 {computer} にサイトを問い合わせられませんでした。"
 }

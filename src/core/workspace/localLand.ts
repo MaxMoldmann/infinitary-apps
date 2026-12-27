@@ -1,5 +1,8 @@
-import { access } from "node:fs/promises";
+import { access, mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import type { MergeWay } from "@shared/batches";
 import * as m from "@shared/i18n/messages.generated";
 import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
@@ -363,6 +366,117 @@ async function requireNotCheckedOut(repoDir: string, into: string): Promise<void
 
 // i18n-exempt: the reflog's line, read only through git.
 const mergeReason = (branch: string) => `infinitary: merge ${branch}`;
+
+/** The refusal's words; plainProblem reads the line the person sees from their opening. */
+// i18n-exempt: an error line matched by plainProblem, which shows the person its catalog words.
+export const TASK_WORKTREE_DIRTY_REFUSAL =
+  "The task's worktree has uncommitted changes; commit or stash them first.";
+
+/**
+ * The task branch follows its work only after the land, so a folder holding it
+ * that could not follow refuses first: uncommitted work, or a held index.
+ */
+async function requireTaskFolderFollows(repoDir: string, branch: string): Promise<void> {
+  const holder = await checkedOutAt(repoDir, branch);
+  if (!holder) return;
+  if (await indexHeld(holder))
+    // i18n-exempt: retried, then the first mate's settle result, by `landInTurn`.
+    throw new FolderBusy(`Another program holds index.lock in ${holder}.`);
+  if (await git(holder, ["status", "--porcelain"])) throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
+}
+
+/**
+ * The head a rewriting merge way lands by fast-forward: the task's work as one
+ * commit, or its commits replayed, on `target`. Undefined when a squash finds
+ * `target` holding that work already. It refuses what the landing would refuse
+ * before the signing program is asked, and moves no branch, so a land refused
+ * or run again leaves the task as it was (`moveTaskBranch` follows the land).
+ */
+export async function rewriteFor(
+  way: Exclude<MergeWay, "merge">,
+  input: MergeInput & { base: string; inFolder: boolean },
+): Promise<string | undefined> {
+  const { repoDir, branch, into, head, base, inFolder, check } = input;
+  if (inFolder) await requireIdleFolderTakesMerge(repoDir, base, head);
+  else await requireNotCheckedOut(repoDir, into);
+  await requireTaskFolderFollows(repoDir, branch);
+  check();
+  return way === "squash" ? squashOnto(input) : rebaseOnto(input);
+}
+
+async function squashOnto(input: MergeInput): Promise<string | undefined> {
+  const { repoDir, into, target, head, message, signer } = input;
+  const tree = (await isAncestor(repoDir, target, head))
+    ? await git(repoDir, ["rev-parse", `${head}^{tree}`])
+    : await localMergeTree(repoDir, into, target, head);
+  if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
+  if (await signer.signs()) return signer.commitTree(tree, [target], message);
+  return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
+}
+
+/**
+ * Replayed in a scratch worktree, so a conflict or a refusal touches neither
+ * the task's branch nor its files. A branch that descends from `target`
+ * already has nothing to replay.
+ */
+async function rebaseOnto(input: MergeInput): Promise<string> {
+  const { repoDir, branch, into, target, head, signer } = input;
+  if (await isAncestor(repoDir, target, head)) return head;
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+  try {
+    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
+    try {
+      if (await signer.signs()) await signer.rebase(scratch, target);
+      else await git(scratch, ["rebase", target], { env: GIT_SAYS_ENGLISH });
+    } catch (caught) {
+      if (caught instanceof MergeNotSigned) throw caught;
+      const files = await unmergedPaths(scratch).catch(() => []);
+      if (files.length) throw new LocalMergeConflict({ into, target, head, files });
+      // i18n-exempt: git's own line for the task's record; plainProblem shows the catalog's.
+      throw new Error(`Rebasing ${branch} onto ${into} failed: ${gitFirstLine(caught)}`);
+    }
+    return await git(scratch, ["rev-parse", "HEAD"]);
+  } finally {
+    await git(repoDir, ["worktree", "remove", "--force", scratch]).catch(() => {});
+    await rm(scratch, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/** Git's own first line, after the command `gitProcess` writes above it. */
+function gitFirstLine(failure: unknown): string {
+  const message = failure instanceof Error ? failure.message : String(failure);
+  const lines = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
+  return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
+}
+
+/**
+ * Points the task's branch at the commit that now holds its work, so that work
+ * reads as landed; a worktree holding the branch follows. The work has landed
+ * by now, so a branch that moved on or cannot move is left and only noted.
+ */
+export async function moveTaskBranch(input: {
+  repoDir: string;
+  branch: string;
+  from: string;
+  to: string;
+}): Promise<void> {
+  const { repoDir, branch, from, to } = input;
+  const ref = `refs/heads/${branch}`;
+  try {
+    const holder = await checkedOutAt(repoDir, branch);
+    if (holder && (await git(holder, ["rev-parse", "HEAD"])) === from)
+      await git(holder, ["reset", "--keep", "--quiet", to]);
+    // i18n-exempt: the reflog's line, read only through git.
+    else if (!holder)
+      await git(repoDir, ["update-ref", "-m", `infinitary: landed ${branch}`, ref, to, from]);
+  } catch (caught) {
+    console.warn(`[workspace] ${branch} stays where it was: ${gitFailure(caught)}`);
+  }
+}
 
 /**
  * The branch a local merge lands in (`landTaskWork`): the working branch when

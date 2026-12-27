@@ -25,7 +25,7 @@ import { removeAll } from "../removeWhole";
 import * as gitCommands from "./git";
 import { git } from "./git";
 import { installSaid } from "./installText";
-import { checkLocalMergeTree, LocalMergeConflict, rebaseInProgress } from "./localLand";
+import { checkLocalMergeTree, LocalMergeConflict } from "./localLand";
 import { branchNameRefusal, nameTaskBranch, taskBranchStem } from "./taskBranches";
 import { keptRefFor, WorkspaceService } from "./workspaceService";
 
@@ -1789,7 +1789,23 @@ describe("landTaskWork by the project's merge way", () => {
     );
   });
 
-  it("reports git's own reason when a rebase never starts, not a conflict", async () => {
+  it("says a rebase git would not start did not run, not that it clashed", async () => {
+    const { workspace, task, head, main, authored } = await diverged("rebase", "hooked11");
+    const run = gitCommands.git;
+    const commands = vi.spyOn(gitCommands, "git").mockImplementation((dir, args, options) =>
+      // An unknown option is a refusal git makes before it replays anything.
+      run(dir, args[0] === "rebase" ? [...args, "--unsupported-option"] : args, options),
+    );
+    onTestFinished(() => commands.mockRestore());
+
+    await expect(workspace.landTaskWork(authored)).rejects.toThrow(
+      / onto main failed: (?!.*conflict)/,
+    );
+    expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
+    expect(await git(task.repoDir, ["rev-parse", task.branch])).toBe(head);
+  });
+
+  it("refuses a git lock held in the task's folder, not as a conflict", async () => {
     const { workspace, task, main, authored } = await diverged("rebase", "locked11");
     const lock = resolve(task.cwd, await git(task.cwd, ["rev-parse", "--git-path", "index.lock"]));
     writeFileSync(lock, "");
@@ -1798,24 +1814,8 @@ describe("landTaskWork by the project's merge way", () => {
       () => new Error("the landing went through"),
       (error: Error) => error,
     );
-    expect(failure.message).toMatch(/failed: error: Unable to create '.*index\.lock'/);
+    expect(failure.message).toMatch(/holds index\.lock/);
     expect(failure.message).not.toMatch(/conflict/);
     expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
-  });
-
-  // A repository's own folder answers `git rev-parse --git-path` with a path
-  // relative to it, which only the absolute form finds from the app's folder.
-  it("finds a rebase stopped in the project's own folder", async () => {
-    const { workspace } = await service();
-    const repo = await workspace.ensureDefaultRepo();
-    await git(repo, ["commit", "--allow-empty", "-m", "chore: mainline moved"]);
-    const editor = join(repo, "sequence-editor.sh");
-    writeFileSync(editor, '#!/bin/sh\nprintf "break\\n" > "$1"\n', { mode: 0o755 });
-    await git(repo, ["rebase", "-i", "HEAD~1"], { env: { GIT_SEQUENCE_EDITOR: `"${editor}"` } });
-
-    expect(await rebaseInProgress(repo)).toBe(true);
-    await git(repo, ["rebase", "--abort"]);
-    await git(repo, ["clean", "-fdq"]);
-    expect(await rebaseInProgress(repo)).toBe(false);
   });
 });

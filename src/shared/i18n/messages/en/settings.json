@@ -2424,6 +2424,11 @@
   "settingsProjectsLabel": "Projects",
   "settingsProjectsMergeNotes": "Show a note when work merges on its own",
   "settingsProjectsMergeNotesDescription": "On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.",
+  "settingsProjectsMergeWay": "How a merge is written",
+  "settingsProjectsMergeWayDescription": "How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Branch rebasing leaves them out.",
+  "settingsProjectsMergeWayMerge": "Branch merging",
+  "settingsProjectsMergeWayRebase": "Branch rebasing",
+  "settingsProjectsMergeWaySquash": "One commit per task",
   "settingsProjectsMoveChoose": "Choose a project",
   "settingsProjectsMoveConfirm": "Move",
   "settingsProjectsMoveFailed": "Could not move this repository.",
@@ -3528,10 +3533,5 @@
   "settingsWebsiteSignInsSavedToday": "signed in today",
   "settingsWebsiteSignInsSavedYesterday": "signed in yesterday",
   "settingsWebsiteSignInsStorage": "They stay in that computer's browser profile, not in protected storage.",
-  "settingsWebsiteSignInsUnreachable": "{computer} could not be asked for its sites right now.",
-  "settingsProjectsMergeWay": "How a merge is written",
-  "settingsProjectsMergeWayDescription": "How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Branch rebasing leaves them out.",
-  "settingsProjectsMergeWayMerge": "Branch merging",
-  "settingsProjectsMergeWayRebase": "Branch rebasing",
-  "settingsProjectsMergeWaySquash": "One commit per task"
+  "settingsWebsiteSignInsUnreachable": "{computer} could not be asked for its sites right now."
 }

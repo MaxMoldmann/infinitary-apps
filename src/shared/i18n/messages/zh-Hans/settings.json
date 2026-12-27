@@ -2365,6 +2365,11 @@
   "settingsProjectsLabel": "项目",
   "settingsProjectsMergeNotes": "工作自动合并时显示便笺",
   "settingsProjectsMergeNotesDescription": "开启时，自动合并的工作会留一张便笺，告诉你改了什么。关闭时不留便笺，合并会显示在动态和它的任务中。失败的事或需要你处理的事，无论开关都会以卡片送达。",
+  "settingsProjectsMergeWay": "合并的写法",
+  "settingsProjectsMergeWayDescription": "已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。分支变基则不会保留。",
+  "settingsProjectsMergeWayMerge": "分支合并",
+  "settingsProjectsMergeWayRebase": "分支变基",
+  "settingsProjectsMergeWaySquash": "每个任务一个提交",
   "settingsProjectsMoveChoose": "选择项目",
   "settingsProjectsMoveConfirm": "移动",
   "settingsProjectsMoveFailed": "无法移动这个仓库。",
@@ -3448,10 +3453,5 @@
   "settingsWebsiteSignInsSavedToday": "今天登录",
   "settingsWebsiteSignInsSavedYesterday": "昨天登录",
   "settingsWebsiteSignInsStorage": "它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。",
-  "settingsWebsiteSignInsUnreachable": "暂时无法向 {computer} 询问它的网站。",
-  "settingsProjectsMergeWay": "合并的写法",
-  "settingsProjectsMergeWayDescription": "已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。分支变基则不会保留。",
-  "settingsProjectsMergeWayMerge": "分支合并",
-  "settingsProjectsMergeWayRebase": "分支变基",
-  "settingsProjectsMergeWaySquash": "每个任务一个提交"
+  "settingsWebsiteSignInsUnreachable": "暂时无法向 {computer} 询问它的网站。"
 }
