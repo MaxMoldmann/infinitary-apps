@@ -5,6 +5,8 @@ import type { DeviceUser } from "@shared/connection";
 import { invokeContract } from "@shared/ipc";
 import type { WorkSetupReport } from "@shared/workSetup";
 
+type Link = Pick<HomeLink, "invoke" | "state">;
+
 /** What this Mac's window found of its work half, told to its home (`work-setup.md`). */
 const WORK_SETUP = contractChange("work-setup");
 /** A computer beside its own first mate says it can run work too (`own-first-mate-work.md`). */
@@ -23,7 +25,7 @@ function toldHome(
 }
 
 /** Tells the first mate what this computer found of its work, where it listens for it. */
-export function tellWorkSetup(link: HomeLink, report: WorkSetupReport | null): void {
+export function tellWorkSetup(link: Link, report: WorkSetupReport | null): void {
   const changes = link.state().homeChanges;
   if (!report || !listsChange(changes, WORK_SETUP)) return;
   link.invoke("inf:devices:work-setup", [toldHome(report, changes)]).catch((error: unknown) => {
@@ -37,7 +39,7 @@ export function tellWorkSetup(link: HomeLink, report: WorkSetupReport | null): v
  * (docs/devices.md, "A computer that only controls"): true once that one
  * lists it so. A first mate from before the request is not asked.
  */
-export async function tellRunsWork(link: HomeLink, user: DeviceUser): Promise<boolean> {
+export async function tellRunsWork(link: Link, user: DeviceUser): Promise<boolean> {
   if (!listsChange(link.state().homeChanges, OWN_FIRST_MATE_WORK)) return false;
   try {
     const said = await link.invoke("inf:devices:runs-work", [user]);

@@ -1046,7 +1046,7 @@ export class DevicePairing implements PairedDevices {
    */
   runsWork(deviceId: string, user: DeviceUser): DeviceView | null {
     const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
-    if (!entry || entry.kind !== "view" || entry.onThisMac) return null;
+    if (entry?.kind !== "view" || entry.onThisMac) return null;
     if (this.abilities.unreadable() || !this.abilities.joinedBesideOwn(entry.id)) return null;
     if (isPhone({ system: this.systems.get(entry.id)?.system })) return null;
     const widened: Entry = { ...entry, kind: "mac", user: user.name };
