@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths } from "./affected-probes.ts";
+import { baseRef } from "./base-ref.ts";
 import { type JourneyLane, laneFiles } from "./journey-groups.ts";
 
 /** INF-2259: ordinary proof once; directly edited selected files twice more.
@@ -117,7 +118,7 @@ function main(): void {
   const files = value("--files").split(/\s+/).filter(Boolean);
   if (!files.length || files.some((file) => !/^tests\/e2e\/[^/]+\.spec\.ts$/.test(file) || !existsSync(file)))
     throw new Error("Name existing selected journey files, not an empty or unreadable selection.");
-  const { base, changed } = journeyComparison(value("--base") || "origin/main");
+  const { base, changed } = journeyComparison(value("--base") || baseRef());
   const extra = args.includes("--") ? args.slice(args.indexOf("--") + 1) : [];
   const rounds = journeyRounds(files, changed);
   const onceTag = value("--edited-once-except");

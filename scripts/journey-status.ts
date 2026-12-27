@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { affected, named, requested } from "./affected-journeys.ts";
+import { baseRef } from "./base-ref.ts";
 
 /**
  * The commit status that holds a pushed task branch until the journeys its
@@ -135,7 +136,7 @@ function listAt(version: string): string[] {
     symlinkSync(join(ROOT, "node_modules"), join(dir, "node_modules"));
     const out = execFileSync(
       process.execPath,
-      [join(dir, "scripts/affected-journeys.ts"), "--request", "--base", "origin/main", "--head", "HEAD", "--json"],
+      [join(dir, "scripts/affected-journeys.ts"), "--request", "--base", baseRef(dir), "--head", "HEAD", "--json"],
       { cwd: dir, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
     );
     return Object.keys(JSON.parse(out) as Record<string, unknown>).sort();

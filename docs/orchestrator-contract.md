@@ -242,7 +242,7 @@ It runs at the Careful level on the strongest model, so a second crewmate review
 - **The list and its marks.**
   `node scripts/served-sentences.ts` lists every served sentence a change removed or altered, before and after, for both instruction sets, from the text the budget tests count (`SERVED_TEXT_OUT` in `tests/helpers/promptBudget.ts`), including bridged task-command help (`commandHelp`) and each seat's call template lines (`src/core/axi/seatTemplates.generated.txt`).
   `tests/crewmate-fixed-context.test.ts` also counts the bridged command lines and each command's help, and `tests/app-tool-command-help.test.ts` checks per command that each verb's `--help --full` carries every sentence of its tools' descriptions and field descriptions.
-  It compares the working copy with where it left `origin/main`, or any two versions with `--base` and `--head`.
+  It compares the working copy with where it left the line its change merges into (`scripts/base-ref.ts`), or any two versions with `--base` and `--head`.
   The script only lists.
   The trimmer marks each listed sentence kept, with its meaning unchanged; moved, quoting its new place; or dropped.
   A sentence still served that no longer says everything it did is marked dropped, quoting the cut words.

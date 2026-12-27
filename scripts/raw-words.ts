@@ -33,7 +33,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { baseRef } from "./check-changed.ts";
+import { baseRef } from "./base-ref.ts";
 
 /**
  * Where the check reads: the window, the app's own panels and the built-in

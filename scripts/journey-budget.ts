@@ -13,6 +13,7 @@ import { MAC_ONLY_TAG } from "../tests/e2e/tags.ts";
 import { needsMac } from "../tests/lint/e2eMacTag.ts";
 import { legacyJobName } from "./ci-job-names.mjs";
 import type { Reasons } from "./affected-journeys.ts";
+import { baseRef } from "./base-ref.ts";
 import { journeyComparison, journeyRounds } from "./journey-runs.ts";
 
 // INF-658: the captain chose six minutes of journeys, not a job timeout; it sizes the Linux jobs.
@@ -653,7 +654,7 @@ function main() {
     }
   };
   const edited = reasons.size && platforms !== "mac"
-    ? journeyComparison(value("--base") || "origin/main").changed.filter((file) => reasons.has(file))
+    ? journeyComparison(value("--base") || baseRef()).changed.filter((file) => reasons.has(file))
     : [];
   const result = budget(
     reasons,

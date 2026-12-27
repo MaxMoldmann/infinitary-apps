@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
+import { baseRef } from "./base-ref.ts";
 import {
   mayAskLine,
   oneRunMostMib,
@@ -593,7 +594,7 @@ async function main(): Promise<void> {
     const at = args.indexOf(flag);
     return at >= 0 ? (args[at + 1] ?? "") : fallback;
   };
-  const base = value("--base", "origin/main");
+  const base = value("--base", baseRef(ROOT));
   const report = (lines: string[]) => {
     console.log(lines.join("\n"));
     if (args.includes("--run") && process.env.GITHUB_STEP_SUMMARY)

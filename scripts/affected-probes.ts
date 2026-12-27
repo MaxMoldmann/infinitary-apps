@@ -2,6 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { baseRef } from "./base-ref.ts";
 
 /**
  * The probes a change runs (docs/test-cohorts.md, "Probes"). A probe is an
@@ -314,7 +315,7 @@ function main(): void {
     const at = args.indexOf(flag);
     return at >= 0 && args[at + 1] ? (args[at + 1] as string) : fallback;
   };
-  const base = value("--base", "origin/main");
+  const base = value("--base", baseRef(ROOT));
   const reasons = selectProbes(changedPaths(base, value("--head", "HEAD")));
   const files = PROBE_FILES.filter((file) => reasons.has(file));
   const lines =
