@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "fs-spy-case-every-node",
+      "reason": "Internal: the shared-code guard case that refuses a file leaving Vitest spies on node:fs now reads the ReadStream.prototype members the running Node keeps, so it passes on Node 25 and later as well as on Node 24, which the checks run; nothing a person sees changes."
+    }
+  ]
+}
