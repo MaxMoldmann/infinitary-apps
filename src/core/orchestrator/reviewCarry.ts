@@ -47,7 +47,7 @@ export function taskChangeReader(
         defaultBranch?: string,
         batchBases?: readonly string[],
       ): Promise<string | null>;
-      /** The ref a task's own branch is read at for a review (`WorkspaceService.taskReviewBase`). */
+      /** The ref a task's change is measured from, its own line included (`WorkspaceService.taskReviewBase`). */
       taskReviewBase?(repoDir: string, taskId: string, fetch: boolean): Promise<string | undefined>;
     };
     repos: {

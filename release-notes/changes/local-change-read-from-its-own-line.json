@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "local-change-read-from-its-own-line",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "A merge card shows the real size of a change whose project's work merges on this computer",
+      "body": "Where a project's changes merge on this computer, a change is now measured from the work your project's folder holds, so a merge card's line counts and the files a review checks are the change's own. Before, where your project's folder had moved on from the copy the project was cloned from, all of that difference was counted as part of the change, so a two-file change could be shown as tens of thousands of added lines. Projects whose changes go out as pull requests are unchanged.",
+      "noPicture": "Nothing new is drawn: the same line of a merge card and the same list of files now name the change's own size.",
+      "noDocsSite": "No docs site page states a merge card's line counts or which branch a change is measured from.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

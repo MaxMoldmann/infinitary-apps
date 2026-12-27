@@ -511,18 +511,43 @@ export class WorkspaceService {
 
   /**
    * The ref a review measures from on a computer told the project's working
-   * branch, as `reviewDiffBase` names it, brought up to date first when the
-   * reading is compared with another. A failed fetch reads it as last fetched.
+   * branch, brought up to date first when the reading is compared with another
+   * and the ref is `origin`'s copy (`reviewDiffBase`); a project whose work
+   * merges on this computer names its own line instead, which nothing fetches.
+   * A failed fetch reads it as last fetched.
    */
   async workingReviewBase(repoDir: string, workingBranch: string, fetch: boolean): Promise<string> {
+    const local = await this.localLandRef(repoDir, workingBranch);
+    if (local) return local;
     if (fetch) await this.fetchDefaultBranch(repoDir, workingBranch).catch(() => undefined);
     return reviewDiffBase(repoDir, undefined, workingBranch);
   }
 
   /**
-   * The ref a task's change is measured from when its work goes into a branch
-   * other than its project's (docs/forge.md, "A task's own branch"), passed as
-   * the readers' `defaultBranch`; undefined when it follows its project.
+   * The project's own line when its work merges on this computer
+   * (`mergesLocally`): the branch its land uses here (`localLandBranch`),
+   * which a reading measures from in place of `origin`'s copy of that name,
+   * since the two lines may have moved apart (docs/forge.md, "The working
+   * branch"). Undefined for a project whose work opens a pull request, and
+   * for a branch its land cannot read, such as a named working branch this
+   * computer does not hold.
+   */
+  private async localLandRef(
+    repoDir: string,
+    workingBranch?: string | null,
+    taskId?: string,
+  ): Promise<string | undefined> {
+    if (!this.options.mergesLocally?.(repoDir, taskId)) return undefined;
+    const land = await localLandBranch(repoDir, workingBranch);
+    return land ? `refs/heads/${land.branch}` : undefined;
+  }
+
+  /**
+   * The ref a task's change is measured from (docs/forge.md, "A task's own
+   * branch"), passed as the readers' `defaultBranch`: the project's own line
+   * while its work merges on this computer, else the branch its work goes
+   * into when that is not its project's, else undefined and it follows its
+   * project.
    */
   async taskReviewBase(
     repoDir: string,
@@ -530,6 +555,8 @@ export class WorkspaceService {
     fetch: boolean,
   ): Promise<string | undefined> {
     const own = this.options.workingBranch?.(repoDir, taskId)?.trim();
+    const land = await this.localLandRef(repoDir, own, taskId);
+    if (land) return land;
     if (!own || own === this.options.workingBranch?.(repoDir)?.trim()) return undefined;
     return this.workingReviewBase(repoDir, own, fetch);
   }

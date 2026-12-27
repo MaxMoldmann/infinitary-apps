@@ -5,7 +5,9 @@ import { generatedPaths, git, nearestAncestor } from "./git";
  * The ref a review diff is measured from: the default branch read in place
  * of `origin`'s when one is named (`routedReviewBase`), else the branch work
  * goes into - the project's working branch when set, else the default
- * branch - as `origin` has it, else the local one.
+ * branch - as `origin` has it, else the local one. A project whose work
+ * merges on this computer names its own line instead of any of these
+ * (`taskReviewBase`, docs/forge.md, "The working branch").
  */
 export async function reviewDiffBase(
   repoDir: string,

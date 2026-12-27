@@ -116,4 +116,54 @@ describe("one branch for every reader", () => {
         }
     expect(cases).toHaveLength(8);
   });
+
+  // A project whose own work merges on this computer keeps its own line apart
+  // from `origin`'s copy of the same name, so the branch its change goes into
+  // is read here, named or default: measuring from the copy showed a whole
+  // diverged line as the change.
+  it("reads the local branch its work merges into for a project that merges here", async () => {
+    vi.stubEnv("HOME", scratchDir("task-branch-home-"));
+    vi.stubEnv("GIT_CONFIG_GLOBAL", "/dev/null");
+    vi.stubEnv("GIT_CONFIG_NOSYSTEM", "1");
+    const repos = new Map(["main", "trunk"].map((name) => [name, repository(name)]));
+    const cases: string[] = [];
+    for (const hostDefault of ["main", "trunk"])
+      for (const into of [undefined, "hotfix"])
+        for (const setting of [undefined, "staging"]) {
+          const expected = [into, setting, hostDefault].find(Boolean) as string;
+          const label = `task ${into ?? "-"} setting ${setting ?? "-"} host ${hostDefault}`;
+          const { dir } = repos.get(hostDefault) as { dir: string };
+          const task = { repoId: "repo-meter", shape: into ? { into } : null };
+          const project = {
+            id: "repo-meter",
+            origin: "https://github.com/acme/meter.git",
+            ...(setting ? { workingBranch: setting } : {}),
+          };
+          const root = scratchDir("task-branch-local-line-");
+          const workspace = new WorkspaceService(
+            {
+              worktreesDir: join(root, "worktrees"),
+              worktreeTrashDir: join(root, "trash"),
+              worktreePoolDir: join(root, "pool"),
+              defaultWorkspaceDir: join(root, "default"),
+            },
+            {
+              pool: false,
+              workingBranch: (_repo, taskId) =>
+                branchWorkGoesInto(taskId === "task01" ? task : undefined, project),
+              mergesLocally: () => true,
+            },
+          );
+          // Where its review, counted lines and change reading measure from, and
+          // the ref a review of it names (`workingReviewBase`).
+          expect(await workspace.taskReviewBase(dir, "task01", false), label).toBe(
+            `refs/heads/${expected}`,
+          );
+          expect(await workspace.workingReviewBase(dir, expected, false), label).toBe(
+            `refs/heads/${expected}`,
+          );
+          cases.push(label);
+        }
+    expect(cases).toHaveLength(8);
+  });
 });

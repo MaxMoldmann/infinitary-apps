@@ -37,6 +37,7 @@ export type HomeCopiesWorkspace = Pick<
   | "keepUnlandedWork"
   | "removeTaskWorktree"
   | "routedReviewBase"
+  | "taskReviewBase"
   | "workingReviewBase"
 >;
 
@@ -77,10 +78,11 @@ export function homeCopies(
   return {
     async fileStats(taskId, head, branch, batchBases) {
       const found = await copy(taskId);
-      const base =
+      const destination =
         (await workspace.routedReviewBase(found.repoDir, found.branch, branch)) ??
+        (await workspace.taskReviewBase(found.repoDir, taskId, false)) ??
         (branch ? await workspace.workingReviewBase(found.repoDir, branch, false) : undefined);
-      return changeFileStats(found.repoDir, base, head, batchBases);
+      return changeFileStats(found.repoDir, destination, head, batchBases);
     },
     list: async () => workspace.listWorktreeDirs(),
     status,

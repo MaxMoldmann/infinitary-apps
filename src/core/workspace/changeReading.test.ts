@@ -64,3 +64,79 @@ it("reads a version built on a newer main than the folder last fetched as the sa
   expect(old).toMatch(/^[0-9a-f]{64}$/);
   expect(await workspace.reviewChangeReading(folder, onNewMain)).toBe(old);
 });
+
+// A project whose own line here has moved apart from `origin`'s copy of the
+// same name keeps its own work: its changes merge on this computer, so a change
+// is measured from that line, never from the older copy. Measured from the copy,
+// the commits the folder moved on with are counted as part of the change.
+it("measures a change on the project's own line, not origin's older copy of it", async () => {
+  const commit = async (dir: string, files: Record<string, string>, title: string) => {
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+    await git(dir, ["add", "--all"]);
+    await git(dir, [
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.com",
+      "commit",
+      "-q",
+      "-m",
+      title,
+    ]);
+    return git(dir, ["rev-parse", "HEAD"]);
+  };
+  const origin = scratchDir("own-line-origin-");
+  await git(origin, ["init", "-q", "--bare", "-b", "main"]);
+  const sentUp = scratchDir("own-line-sent-up-");
+  await git(sentUp, ["clone", "-q", origin, "."]);
+  await commit(sentUp, { "totals.csv": "month,total\nNovember,47\n" }, "chore: start");
+  await git(sentUp, ["push", "-q", "origin", "main"]);
+
+  const folder = scratchDir("own-line-folder-");
+  await git(folder, ["clone", "-q", origin, "."]);
+  // The project's own line, in two commits it never sent up.
+  await commit(folder, { "readme.md": "Exports\n" }, "docs: describe exports");
+  await commit(folder, { "notes.md": "Kept here\n" }, "docs: keep notes");
+  // Where the project lives moves on along its own line, far from the folder's.
+  await commit(sentUp, { "elsewhere.md": "Sent up\n" }, "feat: elsewhere");
+  await git(sentUp, ["push", "-q", "origin", "main"]);
+  await git(folder, ["fetch", "-q", "origin", "main"]);
+  // The change, on the project's own line.
+  await git(folder, ["switch", "-q", "-c", "fm/task-task01"]);
+  const change = await commit(
+    folder,
+    { "totals.csv": "month,total\nNovember,47\nDecember,51\n" },
+    "feat(export): add December",
+  );
+
+  const paths = appPathsFor(scratchDir("infinitary-own-line-"));
+  const mergesHere = new WorkspaceService(paths, { pool: false, mergesLocally: () => true });
+  const opensPullRequest = new WorkspaceService(paths, { pool: false });
+
+  // The app's own chain: the ref `taskReviewBase` names is what every reader measures from.
+  const base = await mergesHere.taskReviewBase(folder, "task01", false);
+  expect(base).toBe("refs/heads/main");
+  expect(await mergesHere.reviewChangedFiles(folder, change, undefined, base)).toEqual([
+    "totals.csv",
+  ]);
+  expect(await mergesHere.changeLines(folder, change, undefined, base)).toMatchObject({
+    added: 1,
+    deleted: 0,
+  });
+  expect(await mergesHere.reviewChangeReading(folder, change, base)).toBe(
+    await mergesHere.reviewChangeReading(folder, change, "refs/heads/main"),
+  );
+
+  // A project whose work opens a pull request still reads the host's copy, which
+  // counts the line's own commits as part of the change.
+  expect(await opensPullRequest.taskReviewBase(folder, "task01", false)).toBeUndefined();
+  expect(await opensPullRequest.reviewChangedFiles(folder, change)).toEqual([
+    "notes.md",
+    "readme.md",
+    "totals.csv",
+  ]);
+  expect(await opensPullRequest.changeLines(folder, change)).toMatchObject({
+    added: 3,
+    deleted: 0,
+  });
+});

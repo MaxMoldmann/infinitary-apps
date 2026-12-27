@@ -1277,7 +1277,8 @@ export class KeptApproval {
         this.host.workspace,
         dir,
         authorization.approvedHead,
-        undefined,
+        // The ref a carried review reads with (`taskChangeReader`), so the two readings compare.
+        await this.host.workspace.taskReviewBase(dir, taskId, false),
         readingBasesOf(this.host.repos, fresh),
       );
       if (!reading) return;
