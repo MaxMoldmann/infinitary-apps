@@ -138,7 +138,10 @@ function shownIsKept(dir: string): boolean {
 function runsWorkForAtMostOne(dir: string): boolean {
   const firstMates = new FirstMates(dir, () => {});
   const list = firstMates.read();
-  return runsWorkFor(list, (id) => firstMates.store(id).read()?.grant.kind ?? null).length <= 1;
+  const grantOf = (id: string) => firstMates.store(id).read()?.grant ?? null;
+  // Whichever kept grant the work folder holds, or none yet, one first mate's work at most.
+  const held = [null, ...list.entries.map((entry) => grantOf(entry.id)?.deviceId ?? null)];
+  return held.every((deviceId) => runsWorkFor(list, grantOf, deviceId).length <= 1);
 }
 
 /** Rule 2: every first mate kept before, but the one a step leaves, is still kept with the same grant record. */
@@ -218,6 +221,21 @@ function explore(root: string): { states: number; cuts: number; faults: string[]
 }
 
 describe("the list of first mates a desktop keeps", () => {
+  // "runsWorkFor must name the entry the work folder's grant belongs to instead of only the top
+  // entry, still at most one."
+  it("names beside its own first mate the one kept entry the work folder's grant belongs to", () => {
+    const list = {
+      version: 1 as const,
+      own: true,
+      shown: OWN,
+      entries: ["a", "b"].map((id) => ({ id, addedAt: 1, shownAt: 1 })),
+    };
+    const grantOf = (id: string) => ({ kind: "mac", deviceId: `device-${id}` });
+    expect(runsWorkFor(list, grantOf, "device-b")).toEqual(["b"]);
+    expect(runsWorkFor(list, grantOf, "device-elsewhere")).toEqual([]);
+    expect(runsWorkFor(list, grantOf, null)).toEqual([]);
+  });
+
   // Formal verification, bounded check: every sequence of up to BOUND steps from
   // the empty list, each step also cut short at every write or delete it makes.
   // Rule 1: a cut-short save leaves the list as before or after.

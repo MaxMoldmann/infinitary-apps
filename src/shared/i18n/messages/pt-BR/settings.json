@@ -629,7 +629,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "O Infinitary aberto como {device} é de {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Nenhum outro computador poderia executar seu imediato ainda.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Ele não pôde aceitar o trabalho deste junto com um imediato próprio ou o trabalho para outro, então só o controla.",
   "settingsDevicesAbilityFixedPhone": "Um telefone só controla.",
   "settingsDevicesAbilityFixedPolicy": "Sua organização não permite isso.",
   "settingsDevicesAbilityFixedRemoving": "Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.",

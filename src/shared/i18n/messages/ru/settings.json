@@ -640,7 +640,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary, открытый от имени {device}, принадлежит пользователю {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Подключён до того, как компьютеры научились делать и то и другое. Чтобы это изменить, добавьте его заново.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Пока ни один другой компьютер не может запускать вашего старпома.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Он не смог брать задачи этого старпома вместе с собственным старпомом или задачами для другого, поэтому только управляет им.",
   "settingsDevicesAbilityFixedPhone": "Телефон только управляет.",
   "settingsDevicesAbilityFixedPolicy": "Ваша организация это не разрешает.",
   "settingsDevicesAbilityFixedRemoving": "Компьютер удаляется, поэтому старпом не переедет туда и не будет хранить там копию.",

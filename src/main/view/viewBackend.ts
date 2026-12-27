@@ -43,6 +43,7 @@ import {
   sideToUpdate,
 } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
+import type { DeviceUser } from "@shared/connection";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
 import { HOME_UPDATE_CHECKS, HOME_UPDATE_STATUS, homeUpdateSchema } from "@shared/homeUpdate";
@@ -53,6 +54,7 @@ import {
   isViewInvokeChannel,
   PROTOCOL_VERSION,
   type PushChannel,
+  invokeContract,
   parseInvokeRequest,
 } from "@shared/ipc";
 import { namedCards } from "@shared/namedCards";
@@ -358,6 +360,8 @@ export type ViewBackendOptions = ViewNetworkOptions & {
 
 /** What this Mac's window found of its work half, told to its home (`work-setup.md`). */
 const WORK_SETUP = contractChange("work-setup");
+/** A computer beside its own first mate says it can run work too (`own-first-mate-work.md`). */
+const OWN_FIRST_MATE_WORK = contractChange("own-first-mate-work");
 /** Newer saved work and a copy that was gone, in a work report (`work-setup-newer-work.md`). */
 const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
 /** Work Windows has not started, in a work report (`work-setup-not-started.md`). */
@@ -1262,6 +1266,24 @@ export class ViewBackend {
     this.link.invoke("inf:window:front", [inFront]).catch(() => {
       // Out of reach: the first mate forgot it, and the next welcome says it again.
     });
+  }
+
+  /**
+   * Tells the first mate there, which lists this computer as one that only
+   * controls beside its own first mate, that it can run work too
+   * (docs/devices.md, "A computer that only controls"): true once that one
+   * lists it so. A first mate from before the request is not asked.
+   */
+  async sayRunsWork(user: DeviceUser): Promise<boolean> {
+    if (this.disposed || !listsChange(this.link.state().homeChanges, OWN_FIRST_MATE_WORK))
+      return false;
+    try {
+      const said = await this.link.invoke("inf:devices:runs-work", [user]);
+      return invokeContract["inf:devices:runs-work"].response.parse(said).runs;
+    } catch (error) {
+      console.warn(`[view] could not say this computer runs work: ${String(error)}`);
+      return false;
+    }
   }
 
   /**

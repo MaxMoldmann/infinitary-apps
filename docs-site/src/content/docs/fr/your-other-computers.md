@@ -115,7 +115,8 @@ Un ordinateur peut garder plusieurs seconds, comme le sien et un autre sur un au
 Pour en ajouter un, ouvrez les Réglages → **Appareils** et, sous **Ajouter un autre second**, choisissez **Coller son lien** ou **Rejoindre par son adresse**.
 Vos autres seconds restent, et un second gardé sur l’ordinateur que vous utilisez continue de tourner.
 Au premier lancement, quand rien n'a encore été configuré, rejoindre remplace plutôt le second de l’ordinateur que vous utilisez, et la question avant de rejoindre dit ce qui se passe.
-Un ordinateur qui a son propre second, ou qui exécute le travail d'un second, ne fait que piloter les seconds qu'il ajoute, et leur travail n'y tourne pas.
+Un ordinateur qui a son propre second peut aussi exécuter le travail d’un second qu’il ajoute : ce travail reste à côté du sien, avec ses propres connexions.
+Un ordinateur qui exécute déjà le travail d’un autre, ou qui ne peut pas préparer ce travail, ne fait que piloter les seconds qu’il ajoute, et leur travail n’y tourne pas.
 
 Avec plus d'un, le coin supérieur gauche de la fenêtre nomme le second montré.
 Cliquez dessus, ou appuyez sur ⌘I (Ctrl+I sous Linux et Windows), pour changer : le menu liste chaque second et s'il répond d'ici, puis **Ajouter un autre second** et **Gérer les seconds**.

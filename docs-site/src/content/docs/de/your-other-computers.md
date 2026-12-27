@@ -115,7 +115,8 @@ Ein Computer kann mehrere erste Offiziere behalten, etwa seinen eigenen und eine
 Um einen hinzuzufügen, öffne die Einstellungen → **Geräte** und wähl unter **Weiteren ersten Offizier hinzufügen** **Link einfügen** oder **Über die Adresse beitreten**.
 Deine anderen ersten Offiziere bleiben, und ein erster Offizier auf dem Computer, den du gerade nutzt, läuft weiter.
 Beim ersten Start, bevor etwas eingerichtet wurde, ersetzt der Beitritt stattdessen den ersten Offizier des Computers, den du gerade nutzt, und die Frage vor dem Beitritt sagt, was passiert.
-Ein Computer, der einen eigenen ersten Offizier hat oder Arbeit für einen ausführt, steuert die ersten Offiziere, die er hinzufügt, nur, und ihre Arbeit läuft dort nicht.
+Ein Computer mit eigenem ersten Offizier kann auch Arbeit für einen ersten Offizier ausführen, den er hinzufügt: Diese Arbeit bleibt neben seinem eigenen, mit eigenen Anmeldungen.
+Ein Computer, der schon Arbeit für einen anderen ausführt oder die Arbeit nicht einrichten kann, steuert die hinzugefügten nur, und ihre Arbeit läuft dort nicht.
 
 Bei mehr als einem nennt die obere linke Ecke des Fensters den gezeigten ersten Offizier.
 Drück darauf oder auf ⌘I (Strg+I unter Linux und Windows), um zu wechseln: Das Menü listet jeden ersten Offizier und ob er von hier antwortet, dann **Weiteren ersten Offizier hinzufügen** und **Erste Offiziere verwalten**.

@@ -1,4 +1,5 @@
 import type { BrowserViewer } from "@core/browser/browserViews";
+import { thisDeviceUser } from "@core/devices/deviceUser";
 import { dialHome } from "@core/devices/dial";
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
 import { reachShown } from "@core/devices/reachAnother";
@@ -7,10 +8,12 @@ import {
   dispatchDictation,
   isDictationChannel,
 } from "@core/dispatcher/dictationHandlers";
+import type { Joined } from "@core/devices/joinedHome";
 import { homeDialOptions } from "@core/helper/route";
-import { setUpWork } from "@core/helper/workSetup";
+import { backgroundFromRecord, placeDoesNotLast, setUpWork } from "@core/helper/workSetup";
 import type { HostNotifications } from "@core/host";
 import type { Core } from "@core/index";
+import { hostPlatform } from "@core/platform";
 import { ComputerDictation } from "@core/storage/computerDictation";
 import { COMPUTER, HERE } from "@shared/deviceNames";
 import type { JoinOutcome, TakeOverOffer, ThisMac } from "@shared/devices";
@@ -108,10 +111,14 @@ export class Shell {
   /** This Mac's checks of its work half, for the window open now (`checkWork`). */
   private workChecks: {
     view: ViewBackend | null;
+    /** The kept first mate that link is to. */
+    id: string;
     connected: boolean;
     running: Promise<void> | null;
     again: boolean;
-  } = { view: null, connected: false, running: null, again: false };
+  } = { view: null, id: PRIMARY, connected: false, running: null, again: false };
+  /** Whether a first mate is being told this computer can run its work: one at a time. */
+  private widening = false;
   private readonly now: () => number;
   /** The first mates this computer keeps (docs/view.md, "Several first mates"). */
   readonly firstMates: FirstMates;
@@ -164,6 +171,7 @@ export class Shell {
       showsAnother: () => this.showsAnother(),
       switchToView: (owned) => this.switchToView(owned),
       showNow: (id) => this.showNow(id),
+      ownCanRunWork: () => this.ownCanRunWork(),
     });
     this.home = new ShellHome(options, {
       get mode() {
@@ -385,6 +393,10 @@ export class Shell {
    * one it kept its own first mate beside, which a launch never adopts.
    */
   async controlFromHere(): Promise<boolean> {
+    // One kept beside its own first mate is only shown again.
+    const held = this.ownShown() && !this.switching ? this.workGrant.heldDeviceId() : null;
+    const beside = held ? this.workGrant.keptBeside(held) : null;
+    if (beside) return this.show(beside);
     const joined = this.ownShown() && !this.switching ? this.workGrant.open(true) : null;
     if (!joined) return false;
     this.workGrant.follow(joined);
@@ -677,6 +689,8 @@ export class Shell {
     }
     const link = this.makeView(id, { background: !shown });
     this.links.set(id, link);
+    // Beside its own first mate the work is checked whether or not the window shows its home.
+    if (this.mode?.kind !== "view" && id === this.workEntry()) this.watchWork(link, id);
     return link;
   }
 
@@ -693,6 +707,85 @@ export class Shell {
     for (const { id } of this.firstMates.kept())
       if (id !== shown && !this.links.has(id)) this.linkFor(id, false);
     this.tellFirstMates();
+  }
+
+  private watchWork(view: ViewBackend | null, id: string): void {
+    this.workChecks = { view, id, connected: false, running: null, again: false };
+  }
+
+  /**
+   * The kept first mate this computer runs work for (`runsWorkFor`), or,
+   * beside its own first mate with the work folder free, the first one that
+   * lists it as running work, whose work the next check sets up.
+   */
+  private workEntry(): string | null {
+    const kept = this.firstMates.kept();
+    const [running] = this.runningWork(kept);
+    if (running) return running;
+    if (!this.ownCanRunWork()) return null;
+    return kept.find((each) => each.record.grant.kind === "mac")?.id ?? null;
+  }
+
+  private runningWork(kept: { id: string; record: Joined }[]): string[] {
+    return runsWorkFor(
+      this.firstMates.read(),
+      (id) => kept.find((each) => each.id === id)?.record.grant ?? null,
+      this.workGrant.heldDeviceId(),
+    );
+  }
+
+  /**
+   * Whether this computer, keeping its own first mate, can set up and run a
+   * joined one's work beside it: its system runs work, the policy allows it,
+   * something starts it in the background from a place that lasts, and the
+   * work folder is free.
+   */
+  private ownCanRunWork(): boolean {
+    const work = this.options.work;
+    if (!work?.background || !runsWorkHere() || this.remoteOff() || this.workOff()) return false;
+    if (!this.firstMates.read().own || !this.workGrant.free()) return false;
+    return !(
+      work.appPath &&
+      placeDoesNotLast(work.appPath, hostPlatform()) &&
+      !backgroundFromRecord(work.dataDir).app
+    );
+  }
+
+  /**
+   * A first mate that lists this computer as only controlling beside its own,
+   * as a join from before it could run work left it, hears that it can
+   * (docs/devices.md, "A computer that only controls"). Once that one lists it
+   * as running work, the grant here says so and the link opens again as such,
+   * with the windows kept as they are; its next welcome sets the work up.
+   */
+  private async widen(id: string, view: ViewBackend): Promise<void> {
+    const store = this.firstMates.store(id);
+    if (this.widening || store.read()?.grant.kind !== "view") return;
+    if (this.workEntry() !== null || !this.ownCanRunWork()) return;
+    this.widening = true;
+    try {
+      const user = await thisDeviceUser({ platform: hostPlatform(), getuid: process.getuid });
+      if (!user || !(await view.sayRunsWork(user))) return;
+      while (this.switching) await this.switching;
+      if (this.links.get(id) !== view) return;
+      store.runsWorkNow();
+      const mode = this.mode;
+      const shown = this.shownView()?.view === view;
+      const next = this.makeView(id, {
+        background: !shown,
+        carriedOn: { at: this.now(), from: view },
+      });
+      this.links.set(id, next);
+      if (shown && (mode?.kind === "home" || mode?.kind === "beside")) {
+        mode.shown = { id, view: next };
+        this.followLook();
+      }
+      this.watchWork(next, id);
+      view.dispose();
+      this.tellFirstMates();
+    } finally {
+      this.widening = false;
+    }
   }
 
   /** A link the window no longer shows: its first mate hears the window is not in front. */
@@ -731,14 +824,9 @@ export class Shell {
    * its link heard control refused or the work hears control is off there, as Switch hides.
    */
   private rowTakeOver(id: string): TakeOverOffer | undefined {
-    const kept = this.firstMates.kept();
-    const working = runsWorkFor(
-      this.firstMates.read(),
-      (each) => kept.find((entry) => entry.id === each)?.record.grant.kind ?? null,
-    );
-    // `working` holds only PRIMARY, whose offer `keptMac` keeps as it is.
+    // Taking over beside its own first mate would replace that one, so only the top entry offers it.
     const said = this.links.get(id)?.thisMac();
-    if (!working.includes(id) || said?.role !== "view") return undefined;
+    if (id !== PRIMARY || this.workEntry() !== id || said?.role !== "view") return undefined;
     const off = said.controlOff || this.workGrant.controlOffThere(said.deviceId ?? "");
     return off ? said.takeOver : undefined;
   }
@@ -762,10 +850,7 @@ export class Shell {
         listedAsWork: false,
       });
     const kept = this.firstMates.kept();
-    const working = runsWorkFor(
-      list,
-      (id) => kept.find((each) => each.id === id)?.record.grant.kind ?? null,
-    );
+    const working = this.runningWork(kept);
     for (const { id, record } of kept) {
       const cannotControl = this.workGrant.controlOffThere(record.grant.deviceId);
       rows.push({
@@ -786,6 +871,7 @@ export class Shell {
       joinsByAddress:
         this.joins.joinable() || (this.mode?.kind === "view" && this.options.signIn !== undefined),
       keeps: this.keepsNow,
+      ...(this.keepsNow && this.ownCanRunWork() ? { joinRunsWork: true } : {}),
     };
   }
 
@@ -811,12 +897,14 @@ export class Shell {
   /**
    * A kept first mate's state as the window reads it: one this computer only
    * controls offers neither its work notice nor Take over, which stay with
-   * the first mate this computer runs work for (docs/view.md, "Several first mates").
+   * the first mate this computer runs work for (docs/view.md, "Several first
+   * mates"). Beside its own first mate, that one offers no Take over either.
    */
   private keptMac(id: string, mac: ThisMac): ThisMac {
     if (id === PRIMARY || mac.role !== "view") return mac;
-    const { workSetup: _workSetup, takeOver: _takeOver, ...rest } = mac;
-    return { ...rest, runsWork: false };
+    const { workSetup, takeOver: _takeOver, ...rest } = mac;
+    if (this.workEntry() !== id) return { ...rest, runsWork: false };
+    return { ...rest, runsWork: true, ...(workSetup ? { workSetup } : {}) };
   }
 
   /** The window's look: this computer's own first mate's, with the shown one's panels switch. */
@@ -1090,7 +1178,7 @@ export class Shell {
 
   /**
    * A link to one kept first mate (docs/view.md, "Several first mates"). Only
-   * the top entry, the one this computer may run work for, dials over its
+   * the top entry or the one this computer runs work for dials over its
    * work's SSH route, folds with its work's entry, checks its work and
    * follows a move here; every other one this computer only controls. The
    * look is the folder's top one, which every kept first mate shares. One
@@ -1109,8 +1197,8 @@ export class Shell {
     const store = this.firstMates.store(id);
     const record = store.read();
     if (!record) throw new Error(`This app has joined no other ${COMPUTER.one}.`);
-    const primary = id === PRIMARY;
-    const workDir = primary ? this.options.work?.dataDir : undefined;
+    const worksHere = id === PRIMARY || id === this.workEntry();
+    const workDir = worksHere ? this.options.work?.dataDir : undefined;
     const signal = this.options.policy?.remoteAccessSignal(["computer-windows"]);
     const view: ViewBackend = new ViewBackend({
       chooseBrowserFiles: this.options.chooseBrowserFiles,
@@ -1144,7 +1232,7 @@ export class Shell {
       },
       onRemoved: () => void this.removedThere(id, view),
       onMovedHere: () => {
-        if (primary) this.options.relaunch();
+        if (worksHere) this.options.relaunch();
       },
       updates: this.options.updates,
       ...(this.options.openPage ? { openPage: this.options.openPage } : {}),
@@ -1161,8 +1249,11 @@ export class Shell {
       ...(this.options.view?.link ? { link: this.options.view.link } : {}),
       ...(this.options.privateNetwork ? { privateNetwork: this.options.privateNetwork } : {}),
       ...(carriedOn ? { carriedOn: carriedOn.at, from: carriedOn.from } : {}),
-      ...(primary ? this.workGrant.foldFor(record) : {}),
+      ...(worksHere ? this.workGrant.foldFor(record) : {}),
       onConnected: () => {
+        void this.widen(id, view).catch((error: unknown) =>
+          console.warn(`[shell] could not say ${HERE.this} runs work: ${String(error)}`),
+        );
         // A welcome proves this Mac is still on its home's list, so each
         // connection, the first of a launch included, checks its work.
         if (this.workChecks.view !== view) return;
@@ -1170,7 +1261,7 @@ export class Shell {
         void this.checkWork();
       },
       onSetUpWork: () => {
-        if (primary) void this.checkWork();
+        if (worksHere) void this.checkWork();
       },
       ...(this.options.keyReminders ? { keyReminders: this.options.keyReminders } : {}),
       dictation: async (channel, args) => {
@@ -1226,12 +1317,7 @@ export class Shell {
     } else view = this.linkFor(id);
     this.mode = { kind: "view", id, view, dictation };
     this.tailscale.startView(this.options.broadcast);
-    this.workChecks = {
-      view: id === PRIMARY ? view : null,
-      connected: false,
-      running: null,
-      again: false,
-    };
+    this.watchWork(id === this.workEntry() ? view : null, id);
     this.preferences.use(view.look);
   }
 
@@ -1250,9 +1336,10 @@ export class Shell {
     const checks = this.workChecks;
     const work = this.options.work;
     if (this.remoteOff() || this.workOff()) return;
-    if (!checks.view || this.mode?.kind !== "view" || this.mode.view !== checks.view) return;
+    if (!checks.view || !this.stillChecks(checks.view, checks.id)) return;
     if (!checks.connected) return;
-    if (!work || !runsWorkHere() || this.options.joined.read()?.grant.kind !== "mac") return;
+    const store = this.firstMates.store(checks.id);
+    if (!work || !runsWorkHere() || store.read()?.grant.kind !== "mac") return;
     if (checks.running) {
       checks.again = true;
       await checks.running;
@@ -1262,8 +1349,13 @@ export class Shell {
     checks.running = (async () => {
       do {
         checks.again = false;
-        const record = this.options.joined.read();
+        const record = store.read();
         if (record?.grant.kind !== "mac") return;
+        // Beside its own first mate: noted before the folder keeps the grant, so
+        // no launch opens this computer as that home's view (`WorkGrant.waiting`).
+        const held = this.workGrant.heldDeviceId();
+        if (this.mode?.kind !== "view" && (held === null || held === record.grant.deviceId))
+          this.options.joined.keepOwn(record.grant.deviceId);
         const found = setUpWork({
           dataDir: work.dataDir,
           grant: record.grant,
@@ -1275,8 +1367,8 @@ export class Shell {
           console.warn(`[shell] could not check ${HERE.this}'s work: ${(error as Error).message}`);
           return null;
         });
-        this.tellWork(view, await found);
-      } while (checks.again && this.mode?.kind === "view" && this.mode.view === view);
+        this.tellWork(view, checks.id, await found);
+      } while (checks.again && this.stillChecks(view, checks.id));
     })();
     try {
       await checks.running;
@@ -1285,12 +1377,20 @@ export class Shell {
     }
   }
 
-  /** What a check found goes to the window it was made for, while it is still the one open. */
-  private tellWork(view: ViewBackend, report: WorkSetupReport | null): void {
-    if (this.mode?.kind !== "view" || this.mode.view !== view) return;
+  /** Whether work is still checked for this link: the shown view's, or one kept beside this computer's own. */
+  private stillChecks(view: ViewBackend, id: string): boolean {
+    const mode = this.mode;
+    return mode?.kind === "view" ? mode.view === view : this.links.get(id) === view;
+  }
+
+  /** What a check found goes to the link it was made for, while it is still the one open. */
+  private tellWork(view: ViewBackend, id: string, report: WorkSetupReport | null): void {
+    if (!this.stillChecks(view, id)) return;
     if (report?.state === "blocked")
       console.warn(`[shell] ${HERE.this}'s work cannot run: ${report.reason ?? "unknown"}`);
     view.workSetupFound(report);
+    // The row says it runs work once the folder keeps the grant.
+    this.tellFirstMates();
   }
 
   /**

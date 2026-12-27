@@ -274,6 +274,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "other-computer",
     `A ${COMPUTER.one}'s own window telling its home what it found of its background work at each welcomed connection; nothing is set`,
   ],
+  "inf:devices:runs-work": [
+    "other-computer",
+    `A ${COMPUTER.one}'s own window telling its home it can run work beside a first mate of its own; its captain allowed that when they added it`,
+  ],
   "inf:devices:app-follow": [
     "other-computer",
     // i18n-exempt: a channel's coverage reason, read by the coverage check, never shown

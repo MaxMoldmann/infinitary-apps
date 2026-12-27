@@ -662,7 +662,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary المفتوح باسم {device} خاص بـ {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.",
   "settingsDevicesAbilityFixedNoOtherComputer": "لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "لم يتمكن من أخذ عمل هذا إلى جانب نائب قبطان خاص به أو عمل لآخر، لذا يتحكم في هذا فقط.",
   "settingsDevicesAbilityFixedPhone": "الهاتف يتحكم فقط.",
   "settingsDevicesAbilityFixedPolicy": "مؤسستك لا تسمح بذلك.",
   "settingsDevicesAbilityFixedRemoving": "تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.",

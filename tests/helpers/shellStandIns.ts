@@ -1,3 +1,4 @@
+import type { DeviceUser } from "@shared/connection";
 import { join } from "node:path";
 import { BrowserViews } from "@core/browser/browserViews";
 import type { BrowserFrameSink } from "@core/browser/taskBrowsers";
@@ -114,6 +115,11 @@ export async function otherMac(
     if (channel === "inf:window:front" || channel === "inf:window:someone-here") {
       windowSaid.push({ channel, said: (args as unknown[])[0] });
       return { ok: true };
+    }
+    if (channel === "inf:devices:runs-work") {
+      const [user] = args as [DeviceUser];
+      const view = actor?.kind === "captain" ? actor.view : undefined;
+      return { runs: Boolean(view && pairing.runsWork(view, user)) };
     }
     if (channel === "inf:devices:work-setup") {
       workSetups.push({

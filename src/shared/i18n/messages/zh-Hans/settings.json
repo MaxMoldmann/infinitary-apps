@@ -607,7 +607,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "以 {device} 身份打开的 Infinitary 属于 {device} 自己。",
   "settingsDevicesAbilityFixedJoinedBefore": "它在电脑能同时做两件事之前加入。重新添加即可更改。",
   "settingsDevicesAbilityFixedNoOtherComputer": "还没有其他电脑可以运行你的大副。",
-  "settingsDevicesAbilityFixedOwnFirstMate": "它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。",
+  "settingsDevicesAbilityFixedOwnFirstMate": "它无法在自己的大副或为另一个大副接工作之外再接这一个的工作，所以只控制这一个。",
   "settingsDevicesAbilityFixedPhone": "手机只能控制。",
   "settingsDevicesAbilityFixedPolicy": "你的组织不允许这样做。",
   "settingsDevicesAbilityFixedRemoving": "它正在被移除，所以你的大副不会搬到那里，也不会在那里保留副本。",

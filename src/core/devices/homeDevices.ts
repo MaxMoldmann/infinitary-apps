@@ -520,6 +520,8 @@ export async function startHomeDevices(options: {
       });
       deviceSetup?.joined(device, found, again, window);
     },
+    // As when it joins with its window: it has no sign-ins for this work yet.
+    onRunsWork: (device) => deviceSetup?.joined(device, undefined, false, true),
     onLeft: (device) =>
       broadcastEvent({
         type: "device_left",

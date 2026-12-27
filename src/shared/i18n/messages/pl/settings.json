@@ -640,7 +640,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary otwarte jako {device} należy do użytkownika {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Połączono, zanim komputery mogły robić jedno i drugie. Dodaj go ponownie, aby to zmienić.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Żaden inny komputer nie mógł jeszcze uruchamiać twojego pierwszego oficera.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Działa na nim własny pierwszy oficer albo przyjmuje pracę dla innego, więc tym tylko steruje.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Nie mógł przyjmować pracy tego obok własnego pierwszego oficera albo pracy dla innego, więc tylko nim steruje.",
   "settingsDevicesAbilityFixedPhone": "Telefon tylko steruje.",
   "settingsDevicesAbilityFixedPolicy": "Twoja organizacja na to nie pozwala.",
   "settingsDevicesAbilityFixedRemoving": "Jest właśnie usuwany, więc twój pierwszy oficer nigdy się tam nie przeniesie ani nie zachowa tam kopii.",

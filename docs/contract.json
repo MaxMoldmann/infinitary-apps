@@ -29718,6 +29718,75 @@
         ]
       }
     },
+    "inf:devices:runs-work": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_](?:[A-Za-z0-9_.@ -]*[A-Za-z0-9_.@-])?$"
+                  },
+                  "uid": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "name",
+                  "uid"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_](?:[A-Za-z0-9_.@ -]*[A-Za-z0-9_.@-])?$"
+                  },
+                  "sid": {
+                    "type": "string",
+                    "maxLength": 184,
+                    "pattern": "^S-1-\\d+(?:-\\d+)+$"
+                  }
+                },
+                "required": [
+                  "name",
+                  "sid"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "runs": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "runs"
+        ]
+      }
+    },
     "inf:devices:fix-work": {
       "effect": "change",
       "reach": "views",

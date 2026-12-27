@@ -607,7 +607,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary mở dưới tên {device} là của riêng {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Máy này không thể nhận công việc của thuyền phó này bên cạnh thuyền phó riêng hoặc công việc cho thuyền phó khác, nên chỉ điều khiển.",
   "settingsDevicesAbilityFixedPhone": "Điện thoại chỉ điều khiển.",
   "settingsDevicesAbilityFixedPolicy": "Tổ chức của bạn không cho phép điều này.",
   "settingsDevicesAbilityFixedRemoving": "Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.",

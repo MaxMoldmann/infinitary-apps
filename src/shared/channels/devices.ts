@@ -11,6 +11,7 @@ import {
   customListedModelSchema,
   customNetworkModeSchema,
 } from "../customApi";
+import { deviceUserSchema } from "../connection";
 import { abilityAnswerSchema, deviceAbilitySchema } from "../deviceAbilities";
 import { deviceRestartResultSchema } from "../deviceRestart";
 import {
@@ -593,6 +594,16 @@ export const deviceChannels = {
     reach: "views",
     request: z.tuple([workSetupReportSchema]),
     response: okSchema,
+  },
+  // A computer listed as only controlling beside a first mate of its own says
+  // it can run work too (docs/devices.md, "A computer that only controls";
+  // `own-first-mate-work`), asked only as a view, which names the device.
+  "inf:devices:runs-work": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([deviceUserSchema]),
+    response: z.strictObject({ runs: z.boolean() }),
   },
   "inf:devices:fix-work": {
     effect: "change",
