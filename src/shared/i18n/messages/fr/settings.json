@@ -3610,8 +3610,8 @@
   "settingsWebsiteSignInsStorage": "Ils restent dans le profil de navigateur de cet ordinateur, et non dans le stockage protégé.",
   "settingsWebsiteSignInsUnreachable": "Impossible de demander ses sites à {computer} pour l’instant.",
   "settingsProjectsMergeWay": "Comment une fusion est écrite",
-  "settingsProjectsMergeWayDescription": "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Rejouer chaque commit les laisse de côté.",
-  "settingsProjectsMergeWayMerge": "Un commit de fusion",
-  "settingsProjectsMergeWayRebase": "Chaque commit rejoué",
+  "settingsProjectsMergeWayDescription": "Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Le rebasage de branches les laisse de côté.",
+  "settingsProjectsMergeWayMerge": "Fusion de branches",
+  "settingsProjectsMergeWayRebase": "Rebasage de branches",
   "settingsProjectsMergeWaySquash": "Un commit par tâche"
 }

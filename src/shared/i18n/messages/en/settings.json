@@ -3530,8 +3530,8 @@
   "settingsWebsiteSignInsStorage": "They stay in that computer's browser profile, not in protected storage.",
   "settingsWebsiteSignInsUnreachable": "{computer} could not be asked for its sites right now.",
   "settingsProjectsMergeWay": "How a merge is written",
-  "settingsProjectsMergeWayDescription": "How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Replaying each commit leaves them out.",
-  "settingsProjectsMergeWayMerge": "A merge commit",
-  "settingsProjectsMergeWayRebase": "Each commit replayed",
+  "settingsProjectsMergeWayDescription": "How a finished task's work is written when it merges on your computer. A merge commit keeps the change's title and description in the history. Branch rebasing leaves them out.",
+  "settingsProjectsMergeWayMerge": "Branch merging",
+  "settingsProjectsMergeWayRebase": "Branch rebasing",
   "settingsProjectsMergeWaySquash": "One commit per task"
 }

@@ -427,7 +427,7 @@ describe("settings from a repository's own files", () => {
     const set = repo.head();
     const changes = await projectFolderChanges(repo.dir, base, set);
     expect(changes.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual(
-      ["Merging sets how this repository writes a merge: Each commit replayed."],
+      ["Merging sets how this repository writes a merge: Branch rebasing."],
     );
     repo.captainSquash({});
     await read(repo);

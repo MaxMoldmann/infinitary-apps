@@ -3450,8 +3450,8 @@
   "settingsWebsiteSignInsStorage": "它们保存在那台电脑的浏览器配置文件中，不在受保护的存储中。",
   "settingsWebsiteSignInsUnreachable": "暂时无法向 {computer} 询问它的网站。",
   "settingsProjectsMergeWay": "合并的写法",
-  "settingsProjectsMergeWayDescription": "已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。逐个重放提交则不会保留。",
-  "settingsProjectsMergeWayMerge": "合并提交",
-  "settingsProjectsMergeWayRebase": "逐个重放提交",
+  "settingsProjectsMergeWayDescription": "已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。分支变基则不会保留。",
+  "settingsProjectsMergeWayMerge": "分支合并",
+  "settingsProjectsMergeWayRebase": "分支变基",
   "settingsProjectsMergeWaySquash": "每个任务一个提交"
 }

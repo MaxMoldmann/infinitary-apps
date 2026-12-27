@@ -3850,8 +3850,8 @@
   "settingsWebsiteSignInsStorage": "تبقى في ملف متصفح ذلك الحاسوب، لا في التخزين المحمي.",
   "settingsWebsiteSignInsUnreachable": "تعذّر سؤال {computer} عن مواقعه الآن.",
   "settingsProjectsMergeWay": "طريقة كتابة الدمج",
-  "settingsProjectsMergeWayDescription": "كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تطبيق كل إيداع فلا تحفظهما.",
-  "settingsProjectsMergeWayMerge": "إيداع دمج",
-  "settingsProjectsMergeWayRebase": "إعادة تطبيق كل إيداع",
+  "settingsProjectsMergeWayDescription": "كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تأسيس الفروع فلا تحفظهما.",
+  "settingsProjectsMergeWayMerge": "دمج الفروع",
+  "settingsProjectsMergeWayRebase": "إعادة تأسيس الفروع",
   "settingsProjectsMergeWaySquash": "إيداع واحد لكل مهمة"
 }

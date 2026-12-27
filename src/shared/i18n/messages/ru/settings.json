@@ -3690,8 +3690,8 @@
   "settingsWebsiteSignInsStorage": "Они хранятся в профиле браузера этого компьютера, а не в защищённом хранилище.",
   "settingsWebsiteSignInsUnreachable": "Сейчас не удалось запросить список сайтов у компьютера {computer}.",
   "settingsProjectsMergeWay": "Как записывается слияние",
-  "settingsProjectsMergeWayDescription": "Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При повторном применении каждого коммита они не сохраняются.",
-  "settingsProjectsMergeWayMerge": "Коммит слияния",
-  "settingsProjectsMergeWayRebase": "Повтор каждого коммита",
+  "settingsProjectsMergeWayDescription": "Как записывается работа завершённой задачи при слиянии на вашем компьютере. Коммит слияния сохраняет в истории заголовок и описание изменения. При перебазировании веток они не сохраняются.",
+  "settingsProjectsMergeWayMerge": "Слияние веток",
+  "settingsProjectsMergeWayRebase": "Перебазирование веток",
   "settingsProjectsMergeWaySquash": "Один коммит на задачу"
 }

@@ -3610,8 +3610,8 @@
   "settingsWebsiteSignInsStorage": "Eles ficam no perfil de navegador desse computador, não no armazenamento protegido.",
   "settingsWebsiteSignInsUnreachable": "Não foi possível perguntar a {computer} quais são os sites dele agora.",
   "settingsProjectsMergeWay": "Como uma mesclagem é gravada",
-  "settingsProjectsMergeWayDescription": "Como o trabalho de uma tarefa concluída é gravado quando é mesclado no seu computador. Um commit de mesclagem mantém no histórico o título e a descrição da mudança. Reaplicar cada commit os deixa de fora.",
-  "settingsProjectsMergeWayMerge": "Um commit de mesclagem",
-  "settingsProjectsMergeWayRebase": "Cada commit reaplicado",
+  "settingsProjectsMergeWayDescription": "Como o trabalho de uma tarefa concluída é gravado quando é mesclado no seu computador. Um commit de mesclagem mantém no histórico o título e a descrição da mudança. O rebase de branches os deixa de fora.",
+  "settingsProjectsMergeWayMerge": "Mesclagem de branches",
+  "settingsProjectsMergeWayRebase": "Rebase de branches",
   "settingsProjectsMergeWaySquash": "Um commit por tarefa"
 }

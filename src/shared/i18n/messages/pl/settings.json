@@ -3690,8 +3690,8 @@
   "settingsWebsiteSignInsStorage": "Pozostają w profilu przeglądarki tego komputera, a nie w chronionym magazynie.",
   "settingsWebsiteSignInsUnreachable": "Nie udało się teraz zapytać komputera {computer} o jego strony.",
   "settingsProjectsMergeWay": "Jak zapisuje się scalenie",
-  "settingsProjectsMergeWayDescription": "Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.",
-  "settingsProjectsMergeWayMerge": "Commit scalający",
-  "settingsProjectsMergeWayRebase": "Każdy commit odtworzony",
+  "settingsProjectsMergeWayDescription": "Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Zmiana bazy gałęzi je pomija.",
+  "settingsProjectsMergeWayMerge": "Scalanie gałęzi",
+  "settingsProjectsMergeWayRebase": "Zmiana bazy gałęzi",
   "settingsProjectsMergeWaySquash": "Jeden commit na zadanie"
 }

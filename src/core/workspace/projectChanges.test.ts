@@ -260,7 +260,7 @@ describe("the app's exact-change card", () => {
       { kind: "firstmate", wake: "other" },
     );
     expect(raised[0]?.body).toMatch(
-      /<tr><th>How a merge is written<\/th><td[^>]*>A merge commit<\/td><td[^>]*>Each commit replayed<\/td><\/tr>/,
+      /<tr><th>How a merge is written<\/th><td[^>]*>Branch merging<\/td><td[^>]*>Branch rebasing<\/td><\/tr>/,
     );
   });
 
