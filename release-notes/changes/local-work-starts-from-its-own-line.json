@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "id": "local-work-starts-from-its-own-line",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "A task starts from your project's own work when its changes merge on this computer",
+      "body": "Where a project's changes merge locally, a new task now starts from the work your project's folder holds, so a crewmate's code matches what your project already has. Before, where your project's folder had moved on from the copy the project was cloned from, a task started from that older copy instead. Projects whose changes go out as pull requests are unchanged.",
+      "noPicture": "There is nothing to see: the change is where a task's working copy starts, not anything the window draws.",
+      "noDocsSite": "The projects page already describes the branch new work starts from and where changes go; this makes a locally merged project follow them.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "check-changed-measures-the-land-line",
+      "reason": "Internal: the project's changed-files gate measures a branch from the line it lands in, so on a project kept on this computer it no longer reads the line this computer moved on from as the branch's own change. How the project is checked changes; nothing a person sees does."
+    }
+  ]
+}

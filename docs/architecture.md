@@ -219,8 +219,9 @@ the task's own branch when it names one (`docs/forge.md`,
 "A task's own branch"),
 else the project's working branch when Settings names one,
 and otherwise the default branch,
-the one a task with no remote starts from (`dispatchBase`),
-whichever branch the folder has checked out when neither is a local branch.
+the one the task also starts from - `dispatchBase` reads the local branch of that name,
+never `origin`'s copy of it,
+for work that merges locally (`mergesLocally`) - whichever branch the folder has checked out when neither is a local branch.
 The repository's merge way (`docs/project-files.md`,
 "Settings") says what it writes:
 a merge commit's way,

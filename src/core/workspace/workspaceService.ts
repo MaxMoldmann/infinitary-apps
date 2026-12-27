@@ -49,6 +49,7 @@ import {
   type LocalLanding,
   landBesideFolder,
   landingBranch,
+  localLandBranch,
   mergeInFolder,
   moveTaskBranch,
   rebaseOnto,
@@ -195,6 +196,14 @@ export type WorkspaceServiceOptions = {
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined;
   /** How a finished task's work is written where it merges here (`landTaskWork`); absent, a merge commit. */
   mergeWay?: (repoDir: string) => MergeWay | null | undefined;
+  /**
+   * Whether the project's work merges locally (`landTaskWork`), which the
+   * delivery says: its work opens no pull request. The branch that work goes
+   * into is then the local branch of that name, and stands in for the host
+   * default branch, so a task starts from the branch it lands in rather than
+   * `origin`'s copy of it (docs/forge.md, "The working branch").
+   */
+  mergesLocally?: (repoDir: string, taskId?: string) => boolean;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -825,6 +834,8 @@ export class WorkspaceService {
             : await this.dispatchBase(repo, remote ? taskRemoteName(branch) : "origin", {
                 // A task's own branch, by its id, before the project's working branch.
                 named: fromBranch || this.options.workingBranch?.(repo, taskId) || undefined,
+                // Its own delivery: a task may merge locally on a project that opens pull requests.
+                mergesLocally: this.options.mergesLocally?.(repo, taskId),
               });
       const checkout = existing ? [branch] : ["-b", branch, base.sha];
       const add = existing ? [cwd, branch] : ["-b", branch, cwd, base.sha];
@@ -1005,6 +1016,9 @@ export class WorkspaceService {
    * failed fetch of a branch already seen uses that last commit and says so.
    * A missing working branch refuses the start. Without an `origin` and
    * without a working branch, the base is the local default branch.
+   * A project whose work merges locally lands in the local branch of that
+   * name, so the task starts from it whatever `origin` holds, which may
+   * diverge from the line the person keeps here (`mergesLocally`).
    */
   async dispatchBase(
     repo: string,
@@ -1013,18 +1027,25 @@ export class WorkspaceService {
       fetch: fetchFirst = true,
       named,
       hostDefault = false,
+      mergesLocally,
     }: {
       fetch?: boolean;
       /** The branch to start from, in place of the project's working branch. */
       named?: string;
       /** Read the host default even when a working branch is set, as project files are. */
       hostDefault?: boolean;
+      /** Whether this task's work merges locally, in place of the project's own posture. */
+      mergesLocally?: boolean;
     } = {},
   ): Promise<DispatchBase> {
     const configured =
       named?.trim() ||
       (hostDefault ? undefined : this.options.workingBranch?.(repo)?.trim()) ||
       undefined;
+    if (!hostDefault && (mergesLocally ?? this.options.mergesLocally?.(repo) ?? false)) {
+      const land = await localLandBranch(repo, configured);
+      if (land) return { sha: land.sha, ref: land.branch, fetch: "none" };
+    }
     const remotes = await git(repo, ["remote"]).catch(() => "");
     if (!remotes.split("\n").some((remote) => remote.trim() === remoteName)) {
       const name = configured ?? (await defaultBranchName(repo));
