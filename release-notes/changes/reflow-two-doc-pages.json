@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "reflow-two-doc-pages",
+      "reason": "How the project itself is written and checked: two documentation pages hold one sentence per line again, so the check that keeps the project's prose that way passes. Nothing a person using the app sees changes; both pages read exactly as before."
+    }
+  ]
+}
