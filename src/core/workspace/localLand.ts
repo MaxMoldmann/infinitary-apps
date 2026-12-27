@@ -123,6 +123,23 @@ export async function landingBranch(
 }
 
 /**
+ * The branch a project whose work merges locally starts from and is measured
+ * against, and the commit it stands at: the local branch its own land uses
+ * (`landingBranch`), which stands in for the host default branch, since
+ * `origin`'s copy of that name is not where the work goes (docs/forge.md,
+ * "The working branch"). Undefined when that branch holds no commit here, so
+ * its readers read `origin`'s copy as before.
+ */
+export async function localLandBranch(
+  repoDir: string,
+  workingBranch?: string | null,
+): Promise<{ branch: string; sha: string } | undefined> {
+  const branch = await landingBranch(repoDir, workingBranch).catch(() => "");
+  const sha = branch ? await resolveCommit(repoDir, `refs/heads/${branch}`) : null;
+  return branch && sha ? { branch, sha } : undefined;
+}
+
+/**
  * The head of `branch` once it is in `into`, landed there by hand or by a
  * local landing; undefined while it is not, or when either cannot be read.
  */

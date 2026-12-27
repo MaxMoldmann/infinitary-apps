@@ -272,19 +272,21 @@ export class ComputerPort {
 
 /**
  * The home's copy keeper: the hosts the person
- * signs in to, the pool's own limits, the dispatch fetch's bound and each
- * project's working branch.
+ * signs in to, the pool's own limits, the dispatch fetch's bound, each
+ * project's working branch and whether its work merges locally.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  mergesLocally?: (repoDir: string, taskId?: string) => boolean,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
+    ...(mergesLocally ? { mergesLocally } : {}),
   });
 }
 
