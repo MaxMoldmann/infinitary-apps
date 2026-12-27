@@ -8,7 +8,7 @@ import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
 import { git, gitFailure, gitFolderOf } from "./git";
 import { GIT_SAYS_ENGLISH, MergeUndo } from "./mergeUndo";
-import { MergeNotSigned, type MergeSigner } from "./signedMerge";
+import { MergeNotSigned, type MergeSigner, PLAIN_REBASE } from "./signedMerge";
 
 /**
  * What a local land wrote: the commit the branch it went into stands at
@@ -19,13 +19,20 @@ import { MergeNotSigned, type MergeSigner } from "./signedMerge";
  */
 export type LocalLanding = { sha: string; from: string };
 
-export type LocalConflict = { into: string; target: string; head: string; files: string[] };
+export type LocalConflict = {
+  into: string;
+  target: string;
+  head: string;
+  files: string[];
+  /** The project's merge way replays commits, so a merge of `into` would be flattened and clash again. */
+  rebase?: true;
+};
 
 export class LocalMergeConflict extends Error {
   constructor(readonly clash: LocalConflict) {
     super(
       // i18n-exempt: instructions for the agent preparing the story, never the Activity line.
-      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. Bring the task branch up to date, resolve the conflict and commit before showing the merge card.`,
+      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. ${clash.rebase ? "Rebase the task branch onto it rather than merging it in" : "Bring the task branch up to date"}, resolve the conflict and commit before showing the merge card.`,
     );
   }
 }
@@ -130,10 +137,11 @@ export async function checkLocalMergeTree(
   into: string,
   target: string,
   head: string,
+  rebase?: true,
 ): Promise<string | undefined> {
   if (await isAncestor(repoDir, target, head)) return undefined;
   try {
-    return await localMergeTree(repoDir, into, target, head);
+    return await localMergeTree(repoDir, into, target, head, rebase);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
     return undefined;
@@ -146,6 +154,7 @@ async function localMergeTree(
   into: string,
   target: string,
   head: string,
+  rebase?: true,
 ): Promise<string> {
   try {
     const tree = await git(repoDir, [
@@ -166,7 +175,7 @@ async function localMergeTree(
       .slice(1)
       .filter(Boolean);
     if (!files.length) throw caught;
-    throw new LocalMergeConflict({ into, target, head, files });
+    throw new LocalMergeConflict({ into, target, head, files, ...(rebase && { rebase }) });
   }
 }
 
@@ -405,41 +414,75 @@ export async function rewriteFor(
 }
 
 async function squashOnto(input: MergeInput): Promise<string | undefined> {
-  const { repoDir, into, target, head, message, signer } = input;
-  const tree = (await isAncestor(repoDir, target, head))
-    ? await git(repoDir, ["rev-parse", `${head}^{tree}`])
-    : await localMergeTree(repoDir, into, target, head);
+  const { repoDir, target, message, signer } = input;
+  const tree = await squashTree(input);
   if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
   if (await signer.signs()) return signer.commitTree(tree, [target], message);
   return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
 }
 
-/**
- * Replayed in a scratch worktree, so a conflict or a refusal touches neither
- * the task's branch nor its files. A branch that descends from `target`
- * already has nothing to replay.
- */
-async function rebaseOnto(input: MergeInput): Promise<string> {
-  const { repoDir, branch, into, target, head, signer } = input;
-  if (await isAncestor(repoDir, target, head)) return head;
-  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+/** `head`'s work on `target`, merged in a scratch worktree by a git before 2.38. */
+async function squashTree(input: MergeInput): Promise<string> {
+  const { repoDir, into, target, head } = input;
+  if (await isAncestor(repoDir, target, head)) return git(repoDir, ["rev-parse", `${head}^{tree}`]);
   try {
-    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
+    return await localMergeTree(repoDir, into, target, head);
+  } catch (caught) {
+    if ((caught as { code?: unknown }).code !== 129) throw caught;
+  }
+  return inScratchWorktree(repoDir, target, async (scratch) => {
     try {
-      if (await signer.signs()) await signer.rebase(scratch, target);
-      else await git(scratch, ["rebase", target], { env: GIT_SAYS_ENGLISH });
+      await git(scratch, ["merge", "--no-ff", "--no-commit", head], { env: GIT_SAYS_ENGLISH });
     } catch (caught) {
-      if (caught instanceof MergeNotSigned) throw caught;
       const files = await unmergedPaths(scratch).catch(() => []);
       if (files.length) throw new LocalMergeConflict({ into, target, head, files });
-      // i18n-exempt: git's own line for the task's record; plainProblem shows the catalog's.
-      throw new Error(`Rebasing ${branch} onto ${into} failed: ${gitFirstLine(caught)}`);
+      throw caught;
     }
-    return await git(scratch, ["rev-parse", "HEAD"]);
+    return git(scratch, ["write-tree"]);
+  });
+}
+
+async function inScratchWorktree<T>(
+  repoDir: string,
+  at: string,
+  run: (scratch: string) => Promise<T>,
+): Promise<T> {
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+  try {
+    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, at]);
+    return await run(scratch);
   } finally {
     await git(repoDir, ["worktree", "remove", "--force", scratch]).catch(() => {});
     await rm(scratch, { recursive: true, force: true }).catch(() => {});
   }
+}
+
+/**
+ * Replayed in a scratch worktree, so a conflict or a refusal touches neither
+ * the task's branch nor its files. A branch with nothing but its own commits
+ * on `target` has nothing to replay; one that merged `target` into itself is
+ * replayed, so no merge commit lands.
+ */
+async function rebaseOnto(input: MergeInput): Promise<string> {
+  const { repoDir, branch, into, target, head, signer } = input;
+  if (
+    (await isAncestor(repoDir, target, head)) &&
+    !(await git(repoDir, ["rev-list", "--merges", `${target}..${head}`]))
+  )
+    return head;
+  return inScratchWorktree(repoDir, head, async (scratch) => {
+    try {
+      if (await signer.signs()) return await signer.rebase(scratch, target, head);
+      await git(scratch, [...PLAIN_REBASE, target], { env: GIT_SAYS_ENGLISH });
+    } catch (caught) {
+      if (caught instanceof MergeNotSigned) throw caught;
+      const files = await unmergedPaths(scratch).catch(() => []);
+      if (files.length) throw new LocalMergeConflict({ into, target, head, files, rebase: true });
+      // i18n-exempt: git's own line for the task's record; plainProblem shows the catalog's.
+      throw new Error(`Rebasing ${branch} onto ${into} failed: ${gitFirstLine(caught)}`);
+    }
+    return git(scratch, ["rev-parse", "HEAD"]);
+  });
 }
 
 /** Git's own first line, after the command `gitProcess` writes above it. */

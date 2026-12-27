@@ -221,7 +221,7 @@ describe("a project that signs its commits, whose main moved", () => {
 
 // The same rule where the project's merge way writes commits of its own.
 const rewrites = (["squash", "rebase"] as const).flatMap((way) =>
-  (["in the folder", "beside the folder"] as const).map((place) => ({ way, place })),
+  places.map((place) => ({ way, place })),
 );
 
 describe("a signing project that squashes or rebases, whose main moved", () => {
@@ -245,6 +245,24 @@ describe("a signing project that squashes or rebases, whose main moved", () => {
       expect(await git(dir, ["rev-parse", "task"])).toBe(head);
     },
   );
+});
+
+describe("a signed replay while a git lock is held", () => {
+  it("is signed once", async () => {
+    const { dir, land, timesAsked } = await project({ way: "rebase" });
+    const lock = join(dir, ".git/refs/heads/main.lock");
+    let held = false;
+    vi.spyOn(gitCommands, "git").mockImplementation(async (repo, args, options) => {
+      if (args[0] !== "merge" || held) return git(repo, args, options);
+      held = true;
+      writeFileSync(lock, "");
+      return git(repo, args, options).finally(() => rmSync(lock, { force: true }));
+    });
+
+    expect(await land()).toMatchObject({ mode: "fast-forward" });
+    expect(held).toBe(true);
+    expect(timesAsked()).toBe(1);
+  });
 });
 
 describe("a merge that needs no signature", () => {

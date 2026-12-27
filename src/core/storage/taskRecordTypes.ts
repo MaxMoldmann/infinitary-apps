@@ -748,7 +748,13 @@ export type TaskDelivery = {
    */
   localTip?: { head: string; at: number };
   /** A local merge refused at this commit, even if the landing branch moves again. */
-  localConflict?: { into: string; target: string; head: string; files: string[] };
+  localConflict?: {
+    into: string;
+    target: string;
+    head: string;
+    files: string[];
+    rebase?: true;
+  };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by
    * the host from git at `head` against its starting commit `base`; the fact

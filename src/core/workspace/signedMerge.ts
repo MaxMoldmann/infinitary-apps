@@ -9,6 +9,18 @@ import { git } from "./git";
  */
 export const SIGNING_WAIT_MS = 60_000;
 
+/**
+ * A rebase that moves only what it is run on, and flattens merges, whatever
+ * the person's `rebase.updateRefs` and `rebase.rebaseMerges` say.
+ */
+export const PLAIN_REBASE = [
+  "-c",
+  "rebase.updateRefs=false",
+  "-c",
+  "rebase.rebaseMerges=false",
+  "rebase",
+] as const;
+
 /** As much of git's own error as the task's record keeps. */
 const SIGNER_WORDS = 600;
 
@@ -67,20 +79,27 @@ export class MergeSigner {
   }
 
   /**
-   * Replays the commits of `worktree` onto `target`, each signed. A clash is
-   * thrown as git's own failure; a signature that fails or never comes is
+   * The head of `worktree`, at `head`, replayed onto `target` with each commit
+   * signed, and remembered as `commitTree`'s commits are. A clash is thrown as
+   * git's own failure; a signature that fails or never comes is
    * `MergeNotSigned`.
    */
-  async rebase(worktree: string, target: string): Promise<void> {
+  async rebase(worktree: string, target: string, head: string): Promise<string> {
+    const key = ["rebase", target, head].join("\0");
+    const already = this.signed.get(key);
+    if (already) return already;
     this.onSigning();
     try {
-      await git(worktree, ["rebase", "-S", target], { timeoutMs: this.waitMs });
+      await git(worktree, [...PLAIN_REBASE, "-S", target], { timeoutMs: this.waitMs });
     } catch (caught) {
       const { killed, stderr } = caught as { killed?: unknown; stderr?: unknown };
       const said = String(stderr || caught);
       if (killed !== true && !/failed to (sign|write commit)/i.test(said)) throw caught;
       throw new MergeNotSigned(killed === true, said);
     }
+    const replayed = await git(worktree, ["rev-parse", "HEAD"]);
+    this.signed.set(key, replayed);
+    return replayed;
   }
 
   /** Not under `GIT_SAYS_ENGLISH`: the signer's own window speaks the person's language. */

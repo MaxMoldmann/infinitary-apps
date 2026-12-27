@@ -1777,6 +1777,38 @@ describe("landTaskWork by the project's merge way", () => {
     },
   );
 
+  it("lands no merge commit by rebase when the task branch merged main into itself", async () => {
+    const { workspace, task, authored } = await diverged("rebase", "merged11");
+    await git(task.cwd, ["merge", "--quiet", "--no-ff", "-m", "chore: bring main in", "main"]);
+    const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+
+    await workspace.landTaskWork({ ...authored, authored: { ...authored.authored, head } });
+    expect(await git(task.repoDir, ["rev-list", "--merges", "main"])).toBe("");
+  });
+
+  // `rebase.updateRefs` and `rebase.rebaseMerges` are a person's own settings.
+  it("moves no other branch in a project set to update refs and keep merges", async () => {
+    const { workspace, task, head, authored } = await diverged("rebase", "refs1111");
+    await git(task.repoDir, ["config", "rebase.updateRefs", "true"]);
+    await git(task.repoDir, ["config", "rebase.rebaseMerges", "true"]);
+    const marked = await git(task.repoDir, ["rev-parse", `${head}~1`]);
+    await git(task.repoDir, ["branch", "bookmark", marked]);
+
+    await workspace.landTaskWork(authored);
+    expect(await git(task.repoDir, ["rev-parse", "bookmark"])).toBe(marked);
+  });
+
+  it("asks a rebasing project's author to rebase past a clash, not to merge", async () => {
+    const { workspace, task, authored } = await diverged("rebase", "clash111");
+    writeFileSync(join(task.repoDir, "export.txt"), "other\n");
+    await git(task.repoDir, ["add", "-A"]);
+    await git(task.repoDir, ["commit", "-m", "feat: other rows"]);
+
+    await expect(workspace.landTaskWork(authored)).rejects.toThrow(
+      /Rebase the task branch onto it rather than merging it in/,
+    );
+  });
+
   it("replays a branch whose task folder is already gone", async () => {
     const { workspace, task, head, main, authored } = await diverged("rebase", "gone1111");
     await git(task.repoDir, ["worktree", "remove", "--force", task.cwd]);
@@ -1794,7 +1826,7 @@ describe("landTaskWork by the project's merge way", () => {
     const run = gitCommands.git;
     const commands = vi.spyOn(gitCommands, "git").mockImplementation((dir, args, options) =>
       // An unknown option is a refusal git makes before it replays anything.
-      run(dir, args[0] === "rebase" ? [...args, "--unsupported-option"] : args, options),
+      run(dir, args.includes("rebase") ? [...args, "--unsupported-option"] : args, options),
     );
     onTestFinished(() => commands.mockRestore());
 
