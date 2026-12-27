@@ -374,7 +374,7 @@ describe("joining another Mac at first launch", () => {
   it("says a link that only takes work cannot join a computer that only controls", () => {
     const refused = render({ step: "refused", refused: "kind", address: null, workOnly: true });
     expect(refused).toContain(
-      "That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.",
+      "That link only takes work, and this computer joins to control your first mate. Make a link there with Can control your first mate on.",
     );
     expect(refused).not.toContain("another user");
   });

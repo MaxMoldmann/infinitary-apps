@@ -1,7 +1,9 @@
 import type { FirstMates } from "@core/devices/firstMates";
-import type { Joined, JoinedHome } from "@core/devices/joinedHome";
+import { type Joined, JoinedHome } from "@core/devices/joinedHome";
 import { controlSaidThere, foldProof, windowFromWork } from "@core/helper/fromWindow";
 import type { DeviceFold } from "@shared/devices";
+
+const workStore = (dir: string) => new JoinedHome(dir, () => {});
 
 /**
  * The grant this computer's work keeps, as its window reads it (docs/helper.md,
@@ -32,9 +34,34 @@ export class WorkGrant {
    */
   open(asked = false): Joined | null {
     const found = this.waiting(asked);
-    if (!found) return null;
+    // One kept beside this computer's own first mate is never taken as the top one.
+    if (!found || this.keptBeside(found.grant.deviceId)) return null;
     this.controlRefusedSeen = false;
     return this.options.firstMates.joinAsTop(found.grant, found.joinedAt, found.name);
+  }
+
+  /** The first mate kept beside this computer's own whose grant is `deviceId`; null when none. */
+  keptBeside(deviceId: string): string | null {
+    const { firstMates } = this.options;
+    if (!firstMates.read().own) return null;
+    return firstMates.kept().find((each) => each.record.grant.deviceId === deviceId)?.id ?? null;
+  }
+
+  /** The device the work folder keeps a grant for; null with none. */
+  heldDeviceId(): string | null {
+    const { workDir } = this.options;
+    return workDir ? (workStore(workDir).read()?.grant.deviceId ?? null) : null;
+  }
+
+  /**
+   * Whether the work folder holds nothing to write over: no grant, no removal
+   * still to finish and no grant a newer Infinitary saved.
+   */
+  free(): boolean {
+    const { workDir } = this.options;
+    if (!workDir) return false;
+    const store = workStore(workDir);
+    return !store.read() && !store.unfinished() && !store.savedByNewer();
   }
 
   /**

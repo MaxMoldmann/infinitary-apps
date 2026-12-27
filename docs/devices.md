@@ -58,7 +58,7 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   Keeping a copy of the record there does not depend on it: a computer whose take work is off keeps its copy (below, "Keeping a copy on another computer").
 
 No switch waits on another.
-Can control and Can take work are fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control beside a first mate of its own, or because it takes work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
+Can control and Can take work are fixed, with its reason in place of its line, only where the device lacks the part (`fixedFor`): a phone never takes work; another user on this computer never controls; a computer that joined to control only, unable to run this work beside a first mate of its own or work for another, takes no work; a second app on this computer only controls, since this computer's work is the first mate's own; a device that joined before a computer could both lacks the other part until it is added again; and the first mate's own computer always does both.
 Turning a computer's last ability off is refused as `last`, and the row asks to remove it instead (below, "Remove").
 Updating changes nothing: a list with no switches reads every part on, and no switches file is written until the captain turns one.
 A computer is added with the switches + A computer's form chose (below, "Choosing what it can do").
@@ -312,9 +312,20 @@ Answers carry `Cache-Control: no-store`.
 
 ### A computer that only controls
 
-A desktop that already hosts its own first mate, or runs work for another, keeps every first mate it joins beside the others (`docs/view.md`, "Several first mates"), so it joins a link for a Mac with `"controls": true` and the home pairs it as a `view` (`joinedKind`, `src/core/devices/pairingRules.ts`).
-It still says its `user` and `window`, as any Mac at its first launch does.
-An older home's strict request refuses the field as `malformed` before it reads the code, so the link stays open: the desktop claims it again without the field, the older home lists it as a Mac that runs work, and nothing is set up for work there.
+A desktop that already hosts its own first mate, or runs work for another, keeps every first mate it joins beside the others (`docs/view.md`, "Several first mates").
+It joins a link for a Mac with `"controls": true`, and the home pairs it as a `view` (`joinedKind`, `src/core/devices/pairingRules.ts`), only when it will not run that home's work.
+
+A desktop with a first mate of its own runs a joined home's work when it can set that up (`Shell.ownCanRunWork`): its system runs work, the policy allows it, it can start work in the background from a place that lasts, and its work folder holds no other grant and no unfinished removal.
+It then claims as any computer that runs work does, so the home lists it with the switches its link granted, and it sets the work up at that home's first welcome (`docs/view.md`, "Setting its work up again").
+Its own first mate is never replaced by that grant: it notes that it kept its own (`JoinedHome.keepOwn`) before the work folder holds it.
+A link that grants work alone still joins only to control, so the home refuses it: a computer that keeps others could not control the first mate it joined.
+
+One already listed as only controlling beside a first mate of its own, such as by a version from before this, widens by itself once it can run that home's work.
+Its window says so with `inf:devices:runs-work` and the user it runs as, to a home that lists `own-first-mate-work`; the home makes the same entry one that controls and runs work, with Can take work on (`DevicePairing.runsWork`), says it once in Activity and puts up its setup card.
+The link's switches are not kept past the join, so an entry listed this way widens with Can take work on whatever its link granted then.
+It does so for no other device: not a phone, a second app on the first mate's own computer or one that only controls for another reason.
+
+An older home's strict request refuses `controls` as `malformed` before it reads the code, so the link stays open: a desktop that sent it claims again without the field, the older home lists it as a Mac that runs work, and nothing is set up for work there.
 Its row in Settings -> Devices says so (`listedAsWork`), and Remove at that home still takes it off the list.
 
 ## Finishing its setup

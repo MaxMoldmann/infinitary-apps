@@ -46,6 +46,7 @@ import {
   type DeviceWorkSetup,
   WORK_REACH_GRACE_MS,
   WORK_SETUP_LIVE,
+  RUNS_WORK_ONLY,
   WORK_SETUP_ONLY,
   type WorkSetupReport,
 } from "@shared/workSetup";
@@ -1023,6 +1024,21 @@ export class Computers {
         );
     }
     this.changed();
+  }
+
+  /**
+   * A computer that only controls beside a first mate of its own says it can
+   * run work too: only its own window's connection says so, and only for
+   * itself (docs/devices.md, "A computer that only controls").
+   */
+  async runsWorkAsked(rawArgs: unknown, actor: ActionActor | { kind: "device" } | undefined) {
+    if (actor?.kind !== "captain" || !actor.view) throw new Error(RUNS_WORK_ONLY);
+    const [user] = parseInvokeRequest("inf:devices:runs-work", rawArgs);
+    const device = this.options.pairing.runsWork(actor.view, user);
+    if (!device) return { runs: false };
+    this.sayDone(device, m.devicesNowRunsWork({ device: wordedDeviceLabel(device) }));
+    this.changed();
+    return { runs: true };
   }
 
   /**

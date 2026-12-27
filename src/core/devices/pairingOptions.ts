@@ -65,6 +65,8 @@ export type DevicePairingOptions = {
   ) => void;
   /** A device's person chose Leave and it is off the list; told after the list is written. */
   onLeft?: (device: DeviceView) => void;
+  /** A listed computer that only controlled now runs work too (`DevicePairing.runsWork`). */
+  onRunsWork?: (device: DeviceView) => void;
   /** This Mac's network interfaces right now; tests stand in their own. */
   interfaces?: () => NodeJS.Dict<NetworkInterfaceInfo[]>;
   /** The port a link names; the connection's own unless a test moves it. */

@@ -336,6 +336,16 @@ export class JoinedHome {
     return joined;
   }
 
+  /**
+   * Its home now lists this computer as one that runs work too
+   * (`inf:devices:runs-work`): the grant says so, with the same key and device
+   * and everything kept beside it.
+   */
+  runsWorkNow(): void {
+    const joined = this.read();
+    if (joined) this.writeHome({ ...joined, grant: { ...joined.grant, kind: "mac" } });
+  }
+
   /** Keeps what this computer saved as the home after the copy that took over from it. */
   keepSteppedDown(steppedDown: SteppedDown): void {
     if (!this.read()) return;

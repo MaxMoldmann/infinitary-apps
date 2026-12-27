@@ -126,6 +126,11 @@ export class PairingAbilities {
     return { entries: restored, wider };
   }
 
+  /** Whether this device joined to control only beside a first mate of its own. */
+  joinedBesideOwn(id: string): boolean {
+    return this.records.get(id)?.ownFirstMate === true;
+  }
+
   /** Both switches as a row shows them. */
   shown(
     id: string,

@@ -72,6 +72,8 @@ type Step =
        * it from here.
        */
       workOnly?: boolean;
+      /** It keeps its own first mate or others and cannot run this one's work, so it says so. */
+      controlsOnly?: boolean;
       alsoPrivate?: boolean;
       byAddress?: boolean;
       /**
@@ -303,8 +305,10 @@ export function JoinAnotherMac({
   };
   // One step of asking the computer for its link; each answer is the next step.
   // The shell decides whether a join keeps the others; the question says what it will do.
-  const keepsNow = async () =>
-    (await window.infinitary.devices.firstMates().catch(() => null))?.keeps ?? another;
+  const joinReads = async () => {
+    const view = await window.infinitary.devices.firstMates().catch(() => null);
+    return { keeps: view?.keeps ?? another, joinRunsWork: view?.joinRunsWork === true };
+  };
   const ask = async (at: string, options: JoinAtOptions = {}) => {
     asked.current = at;
     setStep({ step: "signing-in", address: at, ...(options.password ? { lettingIn: true } : {}) });
@@ -324,13 +328,15 @@ export function JoinAnotherMac({
     if (answer.asks === "confirm")
       return setStep({ step: "key", address: answer.address, line: answer.line });
     if (answer.asks === "password") return setStep({ step: "password", question: answer });
+    const { keeps } = await joinReads();
     setStep({
       step: "confirm",
       address: computerOf(addressParts(at).address),
       runsWork: answer.runsWork,
+      ...(keeps && !answer.runsWork && thisDesktop().runsWork ? { controlsOnly: true } : {}),
       alsoPrivate: answer.alsoPrivate,
       byAddress: true,
-      keeps: await keepsNow(),
+      keeps,
     });
   };
   const toAddress = () => {
@@ -360,19 +366,22 @@ export function JoinAnotherMac({
     if (!read) return setStep({ step: "paste", notALink: true });
     // A link for another user on that Mac is not for Firstmate here.
     if (read.kind === "work") return setStep({ step: "refused", refused: "kind", address: null });
-    const keeps = await keepsNow();
+    const { keeps, joinRunsWork } = await joinReads();
     // A computer whose system runs no work only controls, and so does one that keeps its own
     // first mate or others, so its question says nothing of work.
-    const takesWork = read.kind === "mac" && thisDesktop().runsWork && !keeps;
+    const takesWork = read.kind === "mac" && thisDesktop().runsWork && (!keeps || joinRunsWork);
     // A link that grants work alone is not for a computer that joins to control only:
     // its first mate's computer would refuse it.
-    if (read.can === "work" && !takesWork)
+    if (read.can === "work" && (keeps || !takesWork))
       return setStep({ step: "refused", refused: "kind", address: null, workOnly: true });
     setStep({
       step: "confirm",
       address: read.address,
       runsWork: takesWork && read.can !== "control",
       ...(read.can === "work" ? { workOnly: true } : {}),
+      ...(keeps && !joinRunsWork && read.kind === "mac" && thisDesktop().runsWork
+        ? { controlsOnly: true }
+        : {}),
       alsoPrivate: read.alsoPrivate,
       keeps,
     });
@@ -665,6 +674,7 @@ export function JoinAnotherMacView(props: JoinAnotherMacViewProps) {
           </p>
           <p className="fm-join-sub">{m.devicesJoinShows()}</p>
           {step.runsWork && <p className="fm-join-sub">{joinRunsWorkWords()}</p>}
+          {step.controlsOnly && <p className="fm-join-sub">{m.devicesJoinControlsOnly()}</p>}
           <p className="fm-join-sub">
             {(step.keeps ?? props.another) ? m.devicesJoinKeepsOthers() : m.devicesJoinKeepHere()}
           </p>

@@ -41,10 +41,23 @@ import { VIEW_TAKE_OVER_WORDS } from "./view/viewTakeOver";
 
 stopEachTest();
 
+/** A work folder and the background that would start its run, which takes it as a real one does. */
+function workHere() {
+  const dataDir = join(scratchDir("infinitary-shell-work-"), "work");
+  const background = vi.fn(async () => {
+    lockFolder(dataDir);
+    return "running" as const;
+  });
+  return { dataDir, background };
+}
+
+const rowOf = (air: ReturnType<typeof shell>) =>
+  air.shell.firstMatesView().rows.find((row) => !row.own);
+
 describe("several first mates on one computer", () => {
   /** A first mate here that was used, so a join keeps it instead of starting over as a view. */
-  function used(work?: ShellOptions["work"], more?: Partial<ShellOptions>) {
-    const air = shell(undefined, work, more);
+  function used(work?: ShellOptions["work"], more?: Partial<ShellOptions>, joinedDir?: string) {
+    const air = shell(joinedDir, work, more);
     // The stand-in core's own answers, but for a first mate that already did something.
     air.own.dispatch.mockImplementation(async (channel) =>
       channel === "inf:app:first-run"
@@ -284,14 +297,18 @@ describe("several first mates on one computer", () => {
           }
         : claim(body, on);
     };
-    // This computer could run work: the background that would start it, and the work folder.
-    const dataDir = join(scratchDir("infinitary-shell-work-"), "work");
-    // The run the background starts takes the work folder, as a real one does.
-    const background = vi.fn(async () => {
-      lockFolder(dataDir);
-      return "running" as const;
+    // This computer already runs another first mate's work, so it only controls this one.
+    const { dataDir, background } = workHere();
+    const studio = await otherMac({}, { joinsFromAnotherMac: true });
+    const held = await claimLink(await studio.link("mac"), {
+      kind: "mac",
+      name: "MacBook Air",
+      user: { name: "sam", uid: 501 },
     });
+    new JoinedHome(dataDir).join(held, Date.now());
     const air = used({ dataDir, background });
+    // It kept its own first mate when that work was added.
+    air.joined.keepOwn(held.deviceId);
     await air.shell.start();
     await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
     await air.until(() => air.view().contact === "in-reach");
@@ -303,10 +320,71 @@ describe("several first mates on one computer", () => {
     const row = air.shell.firstMatesView().rows.find((each) => !each.own);
     expect(row).toMatchObject({ runsWork: false, listedAsWork: true });
     expect(air.own.dispose).not.toHaveBeenCalled();
-    // Its work is never set up here: nothing starts it, and the work folder keeps no grant.
+    // Its work is never set up here: nothing starts it, and the work folder keeps the other's grant.
     await air.shell.checkWork();
     expect(background).not.toHaveBeenCalled();
-    expect(new JoinedHome(dataDir).read()).toBeNull();
+    expect(new JoinedHome(dataDir).read()?.grant.deviceId).toBe(held.deviceId);
+  });
+
+  // "A computer that keeps a first mate of its own and joins an invitation link that grants work is
+  // paired as a computer that both controls and runs work: its Can take work switch is on and stays
+  // on, and the joined first mate's work runs there in the work folder, beside the computer's own."
+  it("joins beside its own first mate as a computer that runs work, sets that work up and stays its own at the next start", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    const work = workHere();
+    const air = used(work);
+    await air.shell.start();
+    await expect(air.shell.readFirstMates()).resolves.toMatchObject({ joinRunsWork: true });
+    await expect(air.shell.join(await pro.link("mac"))).resolves.toEqual({ ok: true });
+    await air.until(() => work.background.mock.calls.length > 0);
+    await air.until(() => rowOf(air)?.runsWork === true);
+    const [device] = pro.pairing.list();
+    expect(device).toMatchObject({
+      kind: "mac",
+      abilities: { control: { on: true }, work: { on: true } },
+    });
+    expect(device?.abilities?.work.fixed).toBeUndefined();
+    expect(new JoinedHome(work.dataDir).read()?.grant.deviceId).toBe(device?.id);
+    expect(air.own.dispose).not.toHaveBeenCalled();
+    expect(air.shell.core()).toBe(air.own.core);
+
+    const again = used(work, {}, air.joined.folder());
+    await again.shell.start();
+    expect(again.shell.core()).toBe(again.own.core);
+    expect(again.shell.firstMatesView().rows.map(({ own, runsWork }) => ({ own, runsWork }))).toEqual(
+      [
+        { own: true, runsWork: false },
+        { own: false, runsWork: true },
+      ],
+    );
+  });
+
+  // "A computer already listed as own-first-mate widens by itself once its window says it now runs
+  // work: the captain removes and adds nothing and pastes no second link."
+  it("widens a computer listed as only controlling beside its own first mate, on the same entry", async () => {
+    const pro = await otherMac({}, { joinsFromAnotherMac: true });
+    // As a version before this joined: saying it only controls.
+    const before = used();
+    await before.shell.start();
+    await before.shell.join(await pro.link("mac"));
+    await before.until(() => before.view().contact === "in-reach");
+    const [listed] = pro.pairing.list();
+    expect(listed).toMatchObject({ kind: "view", abilities: { work: { fixed: "own-first-mate" } } });
+    await before.shell.dispose();
+
+    const work = workHere();
+    const air = used(work, {}, before.joined.folder());
+    await air.shell.start();
+    await air.until(() => work.background.mock.calls.length > 0);
+    await air.until(() => rowOf(air)?.runsWork === true);
+    expect(pro.pairing.list()).toEqual([
+      expect.objectContaining({
+        id: listed?.id,
+        kind: "mac",
+        abilities: { control: { on: true }, work: { on: true } },
+      }),
+    ]);
+    expect(new JoinedHome(work.dataDir).read()?.grant.deviceId).toBe(listed?.id);
   });
 
   // The plan's piece 2, "Hear every kept first mate's cards on a computer": "a background link to

@@ -46,6 +46,8 @@ export type ShellJoinsHost = {
   ) => Promise<InvokeResponse<C>>;
   showsAnother: () => boolean;
   switchToView: (owned?: OwnedRun | null) => Promise<void>;
+  /** Whether this computer, keeping its own first mate, can set up and run a joined one's work. */
+  ownCanRunWork: () => boolean;
   showNow: (id: string) => Promise<void>;
 };
 
@@ -163,15 +165,22 @@ export class ShellJoins {
   /**
    * Joins one more first mate and shows it, keeping every other kept first
    * mate and this computer's own running (docs/view.md, "Several first
-   * mates"). This computer only controls it: it hosts its own first mate or
-   * runs work for another, and an account runs work for at most one.
+   * mates"). Beside its own first mate it joins as a computer that runs work
+   * where it can set that up (the shell's `checkWork`); otherwise it only
+   * controls, since an account runs work for at most one first mate. A link
+   * that grants work alone joins only to control, which its first mate
+   * refuses: a computer that keeps others could not control the one joined.
    */
   private async joinKeeping(
     text: string,
     kind: "mac" | "view",
     signal?: AbortSignal,
   ): Promise<JoinOutcome> {
-    const claimed = this.claimKeeping(text, kind, signal);
+    const runs =
+      kind === "mac" && parsePairingLink(text).can !== "work" && this.host.ownCanRunWork();
+    const claimed = runs
+      ? this.claim(text, kind, false, signal).then(heard)
+      : this.claimKeeping(text, kind, signal);
     this.host.switching = claimed.then(() => undefined);
     const grant = await claimed;
     this.host.switching = null;
@@ -312,11 +321,11 @@ export class ShellJoins {
     // A link for another user there is not for Firstmate here.
     if (link.kind !== "mac" && link.kind !== "view") return { refused: "no-link" };
     this.held = { ...answer, signal };
-    // A join that keeps this computer's own first mate only controls the other.
+    // A join that keeps this computer's own first mate runs the other's work only where it can.
     const keeps = await this.keepsOthers();
     return {
       asks: "join",
-      runsWork: link.kind === "mac" && runsWorkHere() && !keeps,
+      runsWork: link.kind === "mac" && runsWorkHere() && (!keeps || this.host.ownCanRunWork()),
       alsoPrivate: linkNamesPrivateToo(link),
     };
   }

@@ -20,9 +20,9 @@ import { type Joined, JoinedHome, type LeftNote } from "./joinedHome";
  * version reads. A computer that hosts its own first mate therefore keeps no
  * `home.json`, and an older version opened there starts as its own first mate.
  *
- * Only the top entry, `home`, can run work here: every other first mate this
- * computer joins it only controls (docs/devices.md, "A computer that only
- * controls"), so an account runs work for at most one first mate.
+ * An account has one work folder, so it runs work for at most one first mate
+ * (`runsWorkFor`): the top entry of a computer with no first mate of its own,
+ * or, beside its own, the kept one that folder's grant belongs to.
  */
 
 /** The top entry: the grant in `home.json`, the one an older version reads. */
@@ -284,13 +284,19 @@ export function fallbackOf(own: boolean, entries: readonly KeptEntry[]): string 
 }
 
 /**
- * The kept first mates whose work runs on this computer: only the top entry
- * of a computer with no first mate of its own, with a grant made for a
- * computer that runs work.
+ * The kept first mates whose work runs on this computer, at most one: the
+ * entry the work folder's grant (`held`) belongs to; with none written yet,
+ * the top entry of a computer with no first mate of its own. Only a grant
+ * made for a computer that runs work.
  */
-export function runsWorkFor(list: FirstMatesList, kindOf: (id: string) => string | null): string[] {
-  if (list.own) return [];
-  return list.entries
-    .filter((entry) => entry.id === PRIMARY && kindOf(entry.id) === "mac")
-    .map((entry) => entry.id);
+export function runsWorkFor(
+  list: FirstMatesList,
+  grantOf: (id: string) => { kind: string; deviceId: string } | null,
+  held: string | null,
+): string[] {
+  const runs = list.entries.filter((entry) => grantOf(entry.id)?.kind === "mac");
+  const found =
+    runs.find((entry) => grantOf(entry.id)?.deviceId === held) ??
+    (list.own ? undefined : runs.find((entry) => entry.id === PRIMARY));
+  return found ? [found.id] : [];
 }
