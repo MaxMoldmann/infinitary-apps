@@ -106,6 +106,20 @@ describe("the run's private temp root", () => {
     expect(readdirSync(shared)).toEqual([]);
   }, 120_000);
 
+  // A run whose TMPDIR is short puts our Jcode runtime's socket-alias folder
+  // inside its own root (runTempRoot.ts, JCODE_SOCKET_ALIAS). The root holds
+  // it only because it is the run's temporary folder, so the run removes it
+  // with the root and reports nothing.
+  it("passes a run that holds the Jcode socket-alias folder, and leaves the short temp dir as it found it", () => {
+    const shared = scratchDir("infinitary-jcode-alias-tmp-");
+
+    const run = runFixture(shared, { INFINITARY_FIXTURE_JCODE_ALIAS: "1" });
+
+    expect(run.status, run.output).toBe(0);
+    expect(run.output).toContain("1 passed");
+    expect(readdirSync(shared)).toEqual([]);
+  }, 120_000);
+
   // Approved cleanup plan: a run ends its leftover programs and fails by name,
   // including detached children holding paths scratch cleanup already removed.
   it.each(["file", "cwd", "kill", "socket", "multiple"])(

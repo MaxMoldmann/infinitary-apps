@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { mkdirSync, mkdtempSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
@@ -16,6 +16,16 @@ it("makes scratch state and intentionally leaves a program only when asked by th
   expect(dirname(stub), "immutable preparation is separate from HOME state").not.toBe(home);
   if (process.env.INFINITARY_FIXTURE_LEAK)
     mkdtempSync(join(tmpdir(), process.env.INFINITARY_FIXTURE_LEAK));
+  // The Jcode runtime's short socket-alias folder (runTempRoot.ts,
+  // JCODE_SOCKET_ALIAS): a folder named for the user, holding one symlink to
+  // a home too long for its socket path. Windows never makes one
+  // (jcodeSocketHome returns the home there), and a Windows checkout may not
+  // make a symlink, so it gets the folder alone.
+  if (process.env.INFINITARY_FIXTURE_JCODE_ALIAS) {
+    const alias = join(tmpdir(), `jc-${process.getuid?.() ?? 0}`);
+    mkdirSync(alias, { recursive: true });
+    if (process.platform !== "win32") symlinkSync(home, join(alias, "0123456789ab"), "dir");
+  }
 
   await leaveProgram(home);
 });

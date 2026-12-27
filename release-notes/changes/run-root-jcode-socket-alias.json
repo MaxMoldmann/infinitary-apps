@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "run-root-jcode-socket-alias",
+      "reason": "Test-runner cleanup only: a run's private temporary root no longer reports the Jcode runtime's short socket-alias folder, which sits in a root only because the run's TMPDIR is that root, and which the run removes with the root."
+    }
+  ]
+}
