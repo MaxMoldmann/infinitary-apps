@@ -351,12 +351,12 @@ describe("several first mates on one computer", () => {
     const again = used(work, {}, air.joined.folder());
     await again.shell.start();
     expect(again.shell.core()).toBe(again.own.core);
-    expect(again.shell.firstMatesView().rows.map(({ own, runsWork }) => ({ own, runsWork }))).toEqual(
-      [
-        { own: true, runsWork: false },
-        { own: false, runsWork: true },
-      ],
-    );
+    expect(
+      again.shell.firstMatesView().rows.map(({ own, runsWork }) => ({ own, runsWork })),
+    ).toEqual([
+      { own: true, runsWork: false },
+      { own: false, runsWork: true },
+    ]);
   });
 
   // "A computer already listed as own-first-mate widens by itself once its window says it now runs
@@ -369,7 +369,10 @@ describe("several first mates on one computer", () => {
     await before.shell.join(await pro.link("mac"));
     await before.until(() => before.view().contact === "in-reach");
     const [listed] = pro.pairing.list();
-    expect(listed).toMatchObject({ kind: "view", abilities: { work: { fixed: "own-first-mate" } } });
+    expect(listed).toMatchObject({
+      kind: "view",
+      abilities: { work: { fixed: "own-first-mate" } },
+    });
     await before.shell.dispose();
 
     const work = workHere();

@@ -81177,6 +81177,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Control it from here`;
   }
+  function devicesJoinControlsOnly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكنه أخذ عمل هذا، لذا يتحكم فيه فقط.`;
+      case "cs":
+        return `Nemůže přijímat práci tohoto, takže ho jen ovládá.`;
+      case "de":
+        return `Er kann die Arbeit von diesem nicht übernehmen und steuert ihn nur.`;
+      case "es":
+        return `No puede aceptar el trabajo de este, así que solo lo controla.`;
+      case "fr":
+        return `Il ne peut pas prendre le travail de celui-ci, il ne fait donc que le contrôler.`;
+      case "ja":
+        return `こちらの作業は引き受けられないため、操作だけを行います。`;
+      case "ko":
+        return `이쪽 작업은 맡을 수 없어서 조작만 해요.`;
+      case "pl":
+        return `Nie może przyjmować pracy tego, więc tylko nim steruje.`;
+      case "pt-BR":
+        return `Ele não pode aceitar o trabalho deste, então só o controla.`;
+      case "ru":
+        return `Он не может брать задачи этого старпома, поэтому только управляет им.`;
+      case "vi":
+        return `Máy không thể nhận công việc của thuyền phó này, nên chỉ điều khiển.`;
+      case "zh-Hans":
+        return `它无法接这一个的工作，所以只控制它。`;
+      case "zh-Hant":
+        return `它無法接這一個的工作，所以只控制它。`;
+      case "en-XA":
+        return `[Îţ çáññöţ ţáķé ţĥîš öñé'š ŵöŕķ, šö îţ öñļý çöñţŕöļš îţ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮It cannot take this one's work, so it only controls it.‬`;
+    }
+    return `It cannot take this one's work, so it only controls it.`;
+  }
   function devicesJoinDidNotJoin() {
     switch (currentLanguage()) {
       case "ar":
@@ -82059,37 +82094,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function devicesJoinRefusedWorkOnly() {
     switch (currentLanguage()) {
       case "ar":
-        return `هذا الرابط يأخذ العمل فقط، وهذا الحاسوب يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».`;
+        return `هذا الرابط يأخذ العمل فقط، وهذا الحاسوب ينضم ليتحكم في نائب القبطان. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».`;
       case "cs":
-        return `Ten odkaz slouží jen k přijímání práce a tento počítač jen ovládá vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.`;
+        return `Ten odkaz slouží jen k přijímání práce a tento počítač se připojuje, aby ovládal vašeho prvního důstojníka. Vytvořte tam odkaz se zapnutým přepínačem „Může ovládat vašeho prvního důstojníka“.`;
       case "de":
-        return `Dieser Link übernimmt nur Arbeit, und dieser Computer steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.`;
+        return `Dieser Link übernimmt nur Arbeit, und dieser Computer verbindet sich, um deinen ersten Offizier zu steuern. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.`;
       case "es":
-        return `Ese enlace solo acepta trabajo, y esta computadora solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.`;
+        return `Ese enlace solo acepta trabajo, y esta computadora se une para controlar a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.`;
       case "fr":
-        return `Ce lien ne fait que prendre du travail, et cet ordinateur ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.`;
+        return `Ce lien ne fait que prendre du travail, et cet ordinateur se connecte pour contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.`;
       case "ja":
-        return `このリンクは作業を引き受けるだけで、このコンピューターは一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。`;
+        return `このリンクは作業を引き受けるだけで、このコンピューターは一等航海士を操作するために参加します。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。`;
       case "ko":
-        return `이 링크는 작업만 맡고, 이 컴퓨터는 일등항해사를 조작하기만 해요. 그쪽에서 '일등항해사를 조작할 수 있음'을 켜고 링크를 만드세요.`;
+        return `이 링크는 작업만 맡고, 이 컴퓨터는 일등항해사를 조작하려고 연결해요. 그쪽에서 '일등항해사를 조작할 수 있음'을 켜고 링크를 만드세요.`;
       case "pl":
-        return `Ten link pozwala tylko przyjmować pracę, a ten komputer tylko steruje twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.`;
+        return `Ten link pozwala tylko przyjmować pracę, a ten komputer dołącza, żeby sterować twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.`;
       case "pt-BR":
-        return `Esse link só aceita trabalho, e este computador só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.`;
+        return `Esse link só aceita trabalho, e este computador entra para controlar seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.`;
       case "ru":
-        return `Эта ссылка только для работы, а этот компьютер только управляет старпомом. Создайте там ссылку с включённым «Может управлять вашим старпомом».`;
+        return `Эта ссылка только для работы, а этот компьютер подключается, чтобы управлять старпомом. Создайте там ссылку с включённым «Может управлять вашим старпомом».`;
       case "vi":
-        return `Liên kết này chỉ nhận công việc, còn máy tính này chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.`;
+        return `Liên kết này chỉ nhận công việc, còn máy tính này tham gia để điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.`;
       case "zh-Hans":
-        return `此链接只接工作，而这台电脑只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。`;
+        return `此链接只接工作，而这台电脑加入是为了控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。`;
       case "zh-Hant":
-        return `這個連結只接工作，而這台電腦只控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。`;
+        return `這個連結只接工作，而這台電腦加入是為了控制你的大副。請在那邊建立一個開啟「可以控制你的大副」的連結。`;
       case "en-XA":
-        return `[Ţĥáţ ļîñķ öñļý ţáķéš ŵöŕķ, áñð ţĥîš çöɱþûţéŕ öñļý çöñţŕöļš ýöûŕ ƒîŕšţ ɱáţé. Ṁáķé á ļîñķ ţĥéŕé ŵîţĥ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ţĥáţ ļîñķ öñļý ţáķéš ŵöŕķ, áñð ţĥîš çöɱþûţéŕ ĵöîñš ţö çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé. Ṁáķé á ļîñķ ţĥéŕé ŵîţĥ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.‬`;
+        return `‮That link only takes work, and this computer joins to control your first mate. Make a link there with Can control your first mate on.‬`;
     }
-    return `That link only takes work, and this computer only controls your first mate. Make a link there with Can control your first mate on.`;
+    return `That link only takes work, and this computer joins to control your first mate. Make a link there with Can control your first mate on.`;
   }
   function devicesJoinRemovedHere(input2) {
     const name = input2.name;
@@ -86470,6 +86505,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Its SSH server, or Remote Login on a Mac, must be on.‬`;
     }
     return `Its SSH server, or Remote Login on a Mac, must be on.`;
+  }
+  function devicesNowRunsWork(input2) {
+    const device = input2.device;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لـ${device} الآن أخذ العمل لنائب القبطان، ولا يزال بإمكانه التحكم فيه.`;
+      case "cs":
+        return `${device} teď může přijímat práci pro vašeho prvního důstojníka a dál ho může ovládat.`;
+      case "de":
+        return `${device} kann jetzt Arbeit für deinen ersten Offizier übernehmen und ihn weiterhin steuern.`;
+      case "es":
+        return `${device} ya puede aceptar trabajo para tu primer oficial y sigue pudiendo controlarlo.`;
+      case "fr":
+        return `${device} peut maintenant prendre du travail pour votre second, et peut toujours le contrôler.`;
+      case "ja":
+        return `${device} は一等航海士の作業を引き受けられるようになりました。操作も引き続きできます。`;
+      case "ko":
+        return `${device}에서 이제 일등항해사의 작업을 맡을 수 있고, 조작도 계속할 수 있어요.`;
+      case "pl":
+        return `Komputer ${device} może teraz przyjmować pracę dla twojego pierwszego oficera i nadal nim sterować.`;
+      case "pt-BR":
+        return `${device} agora pode aceitar trabalho para seu imediato e continua podendo controlá-lo.`;
+      case "ru":
+        return `${device} теперь может брать задачи вашего старпома и по-прежнему управлять им.`;
+      case "vi":
+        return `${device} giờ có thể nhận công việc cho thuyền phó của bạn, và vẫn điều khiển được.`;
+      case "zh-Hans":
+        return `${device} 现在可以接你的大副的工作，并且仍可控制它。`;
+      case "zh-Hant":
+        return `${device} 現在可以接你的大副的工作，並且仍可控制它。`;
+      case "en-XA":
+        return `[${device} çáñ ñöŵ ţáķé ŵöŕķ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé, áñð çáñ šţîļļ çöñţŕöļ îţ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${device}‮ can now take work for your first mate, and can still control it.‬`;
+    }
+    return `${device} can now take work for your first mate, and can still control it.`;
   }
   function devicesPackageAdminLine(input2) {
     const line2 = input2.line;
@@ -213633,37 +213704,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function settingsDevicesAbilityFixedOwnFirstMate() {
     switch (currentLanguage()) {
       case "ar":
-        return `يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.`;
+        return `لم يتمكن من أخذ عمل هذا إلى جانب نائب قبطان خاص به أو عمل لآخر، لذا يتحكم في هذا فقط.`;
       case "cs":
-        return `Spouští vlastního prvního důstojníka nebo přijímá práci pro jiného, takže tohoto jen ovládá.`;
+        return `Vedle vlastního prvního důstojníka nebo práce pro jiného nemohl přijímat práci tohoto, takže ho jen ovládá.`;
       case "de":
-        return `Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.`;
+        return `Neben einem eigenen ersten Offizier oder Arbeit für einen anderen konnte er die Arbeit von diesem nicht übernehmen und steuert ihn nur.`;
       case "es":
-        return `Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.`;
+        return `No pudo aceptar el trabajo de este junto a su propio primer oficial o al trabajo para otro, así que solo lo controla.`;
       case "fr":
-        return `Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.`;
+        return `Il n’a pas pu prendre le travail de celui-ci en plus de son propre second ou du travail pour un autre, il ne fait donc que le contrôler.`;
       case "ja":
-        return `自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。`;
+        return `自分の一等航海士や別の作業と並行してこちらの作業を引き受けられなかったため、こちらは操作だけを行います。`;
       case "ko":
-        return `자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.`;
+        return `자체 일등항해사나 다른 작업과 함께 이쪽 작업을 맡을 수 없었기 때문에 조작만 해요.`;
       case "pl":
-        return `Działa na nim własny pierwszy oficer albo przyjmuje pracę dla innego, więc tym tylko steruje.`;
+        return `Nie mógł przyjmować pracy tego obok własnego pierwszego oficera albo pracy dla innego, więc tylko nim steruje.`;
       case "pt-BR":
-        return `Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.`;
+        return `Ele não pôde aceitar o trabalho deste junto com um imediato próprio ou o trabalho para outro, então só o controla.`;
       case "ru":
-        return `На нём работает собственный старпом или он берёт задачи для другого, поэтому этим он только управляет.`;
+        return `Он не смог брать задачи этого старпома вместе с собственным старпомом или задачами для другого, поэтому только управляет им.`;
       case "vi":
-        return `Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.`;
+        return `Máy này không thể nhận công việc của thuyền phó này bên cạnh thuyền phó riêng hoặc công việc cho thuyền phó khác, nên chỉ điều khiển.`;
       case "zh-Hans":
-        return `它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。`;
+        return `它无法在自己的大副或为另一个大副接工作之外再接这一个的工作，所以只控制这一个。`;
       case "zh-Hant":
-        return `它執行著自己的大副，或為另一個大副接工作，所以只控制這一個。`;
+        return `它無法在自己的大副或為另一個大副接工作之外再接這一個的工作，所以只控制這一個。`;
       case "en-XA":
-        return `[Îţ ŕûñš á ƒîŕšţ ɱáţé öƒ îţš öŵñ öŕ ţáķéš ŵöŕķ ƒöŕ áñöţĥéŕ, šö îţ öñļý çöñţŕöļš ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Îţ çöûļð ñöţ ţáķé ţĥîš öñé'š ŵöŕķ ƀéšîðé á ƒîŕšţ ɱáţé öƒ îţš öŵñ öŕ ŵöŕķ ƒöŕ áñöţĥéŕ, šö îţ öñļý çöñţŕöļš ţĥîš öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮It runs a first mate of its own or takes work for another, so it only controls this one.‬`;
+        return `‮It could not take this one's work beside a first mate of its own or work for another, so it only controls this one.‬`;
     }
-    return `It runs a first mate of its own or takes work for another, so it only controls this one.`;
+    return `It could not take this one's work beside a first mate of its own or work for another, so it only controls this one.`;
   }
   function settingsDevicesAbilityFixedPhone() {
     switch (currentLanguage()) {
@@ -354701,6 +354772,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesJoinConfirmStaysPrivate,
     devicesJoinContinue,
     devicesJoinControl,
+    devicesJoinControlsOnly,
     devicesJoinDidNotJoin,
     devicesJoinElsewhere,
     devicesJoinKeepHere,
@@ -354841,6 +354913,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     devicesNearbyPortPlaceholder,
     devicesNearbyRemoteLoginOn,
     devicesNearbySshOn,
+    devicesNowRunsWork,
     devicesPackageAdminLine,
     devicesPackageAdminUpdate,
     devicesPackageByAddress,
@@ -363683,6 +363756,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesJoinConfirmStaysPrivate": ["address"],
     "devicesJoinContinue": [],
     "devicesJoinControl": [],
+    "devicesJoinControlsOnly": [],
     "devicesJoinDidNotJoin": [],
     "devicesJoinElsewhere": [],
     "devicesJoinKeepHere": [],
@@ -363823,6 +363897,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "devicesNearbyPortPlaceholder": [],
     "devicesNearbyRemoteLoginOn": [],
     "devicesNearbySshOn": [],
+    "devicesNowRunsWork": ["device"],
     "devicesPackageAdminLine": ["line"],
     "devicesPackageAdminUpdate": [],
     "devicesPackageByAddress": [],
