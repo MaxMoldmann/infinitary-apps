@@ -1,4 +1,3 @@
-import type { DeviceUser } from "@shared/connection";
 import { join } from "node:path";
 import { BrowserViews } from "@core/browser/browserViews";
 import type { BrowserFrameSink } from "@core/browser/taskBrowsers";
@@ -13,6 +12,7 @@ import { createUpdateChecker, type UpdateChecker } from "@core/update/updateChec
 import { ACTIONS } from "@shared/actions";
 import { APP_UPDATE_LIVE } from "@shared/appFollow";
 import type { Card } from "@shared/cards";
+import type { DeviceUser } from "@shared/connection";
 import type { DeviceKind } from "@shared/devices";
 import { type CoreInvokeChannel, HOME_CAPABILITIES } from "@shared/ipc";
 import { DEFAULT_SAVED_KEYMAP, type SavedKeymap } from "@shared/keymap";

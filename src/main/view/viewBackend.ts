@@ -29,6 +29,7 @@ import {
   APP_UPDATE_LIVE,
   appUpdateAskSchema,
 } from "@shared/appFollow";
+import type { DeviceUser } from "@shared/connection";
 import {
   type FoldedInto16,
   hasSince16,
@@ -37,7 +38,6 @@ import {
   sideToUpdate,
 } from "@shared/contractFeatures";
 import { HOME } from "@shared/deviceNames";
-import type { DeviceUser } from "@shared/connection";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
 import { homeTakes } from "@shared/homeTakes";
@@ -46,10 +46,10 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
+  invokeContract,
   isViewInvokeChannel,
   PROTOCOL_VERSION,
   type PushChannel,
-  invokeContract,
   parseInvokeRequest,
 } from "@shared/ipc";
 import { namedCards } from "@shared/namedCards";
