@@ -63,5 +63,5 @@ export function batchedProject() {
   const git = gitIn(work);
   const own = (file: string) =>
     commitIn(work, file, "export const own = 1;\n", "fix: the branch's own change");
-  return { root, git, own, main, batch, practice };
+  return { root, git, own, commit: commitIn.bind(null, work), main, batch, practice };
 }
