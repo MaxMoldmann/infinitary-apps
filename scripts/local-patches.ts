@@ -41,6 +41,7 @@ import {
   itemPaths,
   LOCAL_PATCH_ITEMS,
   LOCAL_PATCH_STATE,
+  nextItemNumber,
   type LocalPatchItem,
   type LocalPatchState,
   queueDir,
@@ -532,7 +533,7 @@ export async function saveQueue(
   const ids = await patchIds(deps, patch);
   const subjects = (await deps.git(["log", "--format=%s", "--reverse", `${base}..HEAD`])).trim().split("\n");
   saved.commits = ids.map((patchId, index) => ({ subject: subjects[index] ?? "", patchId }));
-  const number = String(paths.length + 1).padStart(2, "0");
+  const number = String(nextItemNumber(deps.root)).padStart(2, "0");
   const stem = `${number}-${input.name}`;
   const dir = join(queueDir(deps.root), LOCAL_PATCH_ITEMS);
   writeWhole(join(dir, `${stem}.patch`), `${patch}\n`);

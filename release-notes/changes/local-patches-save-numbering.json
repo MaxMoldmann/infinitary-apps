@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "local-patches-save-numbering",
+      "reason": "Internal: a save in a copy's local patch queue numbers its item after the highest number the queue holds, instead of after how many items it holds, so an item saved onto a queue with a missing or doubled number applies last rather than inside it; only the tool that maintains such a copy changes, and an installed app, its releases and its update row are unchanged."
+    }
+  ]
+}

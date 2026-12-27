@@ -111,8 +111,9 @@ function itemsDir(root: string): string {
 }
 
 /**
- * Each item in the order it applies: the patches' file names sort, and a
- * save gives the next number, so the queue keeps the order the commits had.
+ * Each item in the order it applies: the patches' file names sort, and a save
+ * numbers its item after the highest here, so an item saved onto a queue with
+ * a gap or a duplicate number still applies last.
  */
 export function itemPaths(root: string): { name: string; patch: string; meta: string }[] {
   const dir = itemsDir(root);
@@ -124,6 +125,22 @@ export function itemPaths(root: string): { name: string; patch: string; meta: st
       const stem = file.slice(0, -".patch".length);
       return { name: stem, patch: join(dir, file), meta: join(dir, `${stem}.json`) };
     });
+}
+
+/**
+ * The number a save gives its item: one past the highest the queue holds.
+ * Numbering by how many items the queue holds numbers a save inside the
+ * queue whenever a number is missing or doubled, so its patch applies before
+ * the item whose commits it sits on; the queue's last number is what a new
+ * item has to sort after.
+ */
+export function nextItemNumber(root: string): number {
+  let highest = 0;
+  for (const item of itemPaths(root)) {
+    const number = Number.parseInt(item.name, 10);
+    if (Number.isFinite(number) && number > highest) highest = number;
+  }
+  return highest + 1;
 }
 
 export function readItem(root: string, name: string): LocalPatchItem | null {

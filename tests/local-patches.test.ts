@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -25,7 +26,13 @@ import {
   statusQueue,
   updateQueue,
 } from "../scripts/local-patches.ts";
-import { queueDigest, queueDir, readQueue, readQueueState } from "../src/core/update/localPatches";
+import {
+  itemPaths,
+  queueDigest,
+  queueDir,
+  readQueue,
+  readQueueState,
+} from "../src/core/update/localPatches";
 import { scratchDir } from "./helpers/scratchDirs";
 
 // INA-20's approved plan (the captain's "Both now"): a copy run from source
@@ -136,6 +143,46 @@ describe("the local patch queue", () => {
     expect(readFileSync(join(copy, ".git/info/exclude"), "utf8")).toContain("local-patches/");
     expect(run(copy, "status", "--porcelain", "--untracked-files=all")).toBe("");
     expect(readQueueState(copy)?.good).toMatchObject({ head: run(copy, "rev-parse", "HEAD") });
+  });
+
+  it("numbers a saved item after the highest in the queue, past a gap and a duplicate", async () => {
+    // A save numbered by how many items the queue holds writes a number inside the queue whenever a
+    // number is missing or doubled: its patch then applies before the item whose commits it sits on,
+    // and the next save takes that number again.
+    const { copy } = copyWithOwnChange({ "own.txt": "mine\n" });
+    expect(await saved(copy, { name: "dev-port-in-use-message" })).toMatchObject({
+      ok: true,
+      file: "01-dev-port-in-use-message",
+    });
+    const items = join(copy, "local-patches/items");
+    renameSync(
+      join(items, "01-dev-port-in-use-message.patch"),
+      join(items, "23-dev-port-in-use-message.patch"),
+    );
+    renameSync(
+      join(items, "01-dev-port-in-use-message.json"),
+      join(items, "23-dev-port-in-use-message.json"),
+    );
+    // A second item sharing that number, as a hand-tended queue had.
+    cpSync(
+      join(items, "23-dev-port-in-use-message.patch"),
+      join(items, "23-merge-way-setting.patch"),
+    );
+    cpSync(
+      join(items, "23-dev-port-in-use-message.json"),
+      join(items, "23-merge-way-setting.json"),
+    );
+    writeFileSync(join(copy, "port.txt"), "port\n");
+    run(copy, "add", "port.txt");
+    run(copy, "commit", "--quiet", "-m", "my port.txt");
+    const answer = await saved(copy, { name: "jcode-port" });
+    expect(answer).toMatchObject({ ok: true, name: "jcode-port", file: "24-jcode-port" });
+    // It applies last: every item before it, in the order the queue applies them.
+    expect(itemPaths(copy).map((item) => item.name)).toEqual([
+      "23-dev-port-in-use-message",
+      "23-merge-way-setting",
+      "24-jcode-port",
+    ]);
   });
 
   it("saves a commit whose patch is larger than 64 MB", async () => {
