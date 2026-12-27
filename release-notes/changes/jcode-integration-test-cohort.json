@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-integration-test-cohort",
+      "reason": "Test configuration only: the Jcode exchange and retention tests now run with the integration tests, so a run that excludes those leaves them out."
+    }
+  ]
+}
