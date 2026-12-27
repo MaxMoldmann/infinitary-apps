@@ -47,6 +47,7 @@ export interface FirstMatesView {
   rows: FirstMateRow[];
   joinsByAddress: boolean;
   keeps: boolean;
+  joinRunsWork?: boolean | undefined;
 }
 
 export const firstMateRowSchema: z.ZodType<FirstMateRow> = z.strictObject({
@@ -86,6 +87,8 @@ export const firstMatesViewSchema: z.ZodType<FirstMatesView> = z.strictObject({
    * command, as joining always has (docs/view.md, "Several first mates").
    */
   keeps: z.boolean(),
+  /** A join that keeps the others would run the new first mate's work here too. */
+  joinRunsWork: z.boolean().optional(),
 });
 
 /** The switcher and its key show only while more than one first mate is kept. */

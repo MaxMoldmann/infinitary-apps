@@ -580,7 +580,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary abierto como {device} es de {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Todavía ninguna otra computadora podría ejecutar a tu primer oficial.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "No pudo aceptar el trabajo de este junto a su propio primer oficial o al trabajo para otro, así que solo lo controla.",
   "settingsDevicesAbilityFixedPhone": "Un teléfono solo controla.",
   "settingsDevicesAbilityFixedPolicy": "Tu organización no lo permite.",
   "settingsDevicesAbilityFixedRemoving": "Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.",

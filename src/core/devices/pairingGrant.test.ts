@@ -119,6 +119,42 @@ const GRANTS: { name: string; abilities?: AbilityChoice; can?: "control" | "work
   { name: "only Can take work on", abilities: { control: false, work: true }, can: "work" },
 ];
 
+describe("a computer listed as only controlling beside its own first mate", () => {
+  // "A computer already listed as own-first-mate widens by itself once its window says it now runs
+  // work"; only that computer, never a phone or a second app on the first mate's own computer.
+  it("becomes one that controls and runs work on the same entry, and no other device does", () => {
+    for (const { name, from, extra, widens } of [
+      { name: "another computer", from: "192.168.1.32", extra: { controls: true }, widens: true },
+      { name: "a second app here", from: "127.0.0.1", extra: { controls: true }, widens: false },
+      { name: "a phone", from: "192.168.1.33", extra: { system: "ios" }, widens: false },
+    ]) {
+      const pairing = pairingAt();
+      const link = pairing.invite({
+        kind: "mac",
+        ...(extra.system ? { phone: true } : {}),
+      }).link;
+      const outcome = pairing.claim(
+        {
+          code: parsePairingLink(link).code,
+          name: "Mac mini",
+          kind: "mac",
+          ...(extra.system ? {} : { user: BUILDER, window: true }),
+          ...extra,
+        },
+        shown(from),
+      );
+      if (!outcome.ok) throw new Error(`${name} did not join`);
+      const { deviceId } = outcome.grant;
+      pairing.runsWork(deviceId, BUILDER);
+      const [device] = pairing.list();
+      expect(
+        { id: device?.id, kind: device?.kind, work: device?.abilities?.work.on },
+        name,
+      ).toEqual({ id: deviceId, kind: widens ? "mac" : "view", work: widens });
+    }
+  });
+});
+
 describe("choosing what a computer can do as it is added", () => {
   // Formal verification, bounded check: every grant the form can send x every
   // way a device can use a link for a computer x the switches file readable

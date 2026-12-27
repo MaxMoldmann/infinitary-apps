@@ -13,6 +13,7 @@ import {
 } from "@shared/connection";
 import { type AbilityAnswer, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
+import type { DeviceUser } from "@shared/connection";
 import {
   buildPairingLink,
   type DeviceAddresses,
@@ -149,6 +150,7 @@ export class DevicePairing implements PairedDevices {
   private readonly schedule: (ms: number, run: () => void) => () => void;
   private readonly repeat: Repeat;
   private readonly onProblem: (text: string) => void;
+  private readonly onRunsWork: (device: DeviceView) => void;
   private readonly onJoined: (
     device: DeviceView,
     found: FoundTools | undefined,
@@ -229,6 +231,7 @@ export class DevicePairing implements PairedDevices {
     this.repeat = options.repeat ?? ((ms, run) => repeatOn(this.schedule, ms, run));
     this.onProblem = options.onProblem ?? ((text) => console.warn(`[devices] ${text}`));
     this.onJoined = options.onJoined ?? (() => {});
+    this.onRunsWork = options.onRunsWork ?? (() => {});
     this.onLeft = options.onLeft ?? (() => {});
     this.interfaces = options.interfaces ?? networkInterfaces;
     this.port = options.port ?? CONNECTION_PORT;
@@ -1034,6 +1037,34 @@ export class DevicePairing implements PairedDevices {
       this.onProblem(`could not say a device joined: ${(error as Error).message}`);
     }
     return { ok: true, grant: { deviceId: entry.id, kind: entry.kind } };
+  }
+
+  /**
+   * A computer listed as only controlling beside a first mate of its own,
+   * whose window now says it can run work too: the same entry becomes one
+   * that controls and runs work, with Can take work on (docs/devices.md, "A
+   * computer that only controls"). Null, and nothing changed, for any other
+   * device, or while the policy keeps work from that computer closed.
+   */
+  runsWork(deviceId: string, user: DeviceUser): DeviceView | null {
+    const entry = this.unreadable ? undefined : this.entries.find((each) => each.id === deviceId);
+    if (!entry || entry.kind !== "view" || entry.onThisMac) return null;
+    if (this.abilities.unreadable() || !this.abilities.joinedBesideOwn(entry.id)) return null;
+    if (isPhone({ system: this.systems.get(entry.id)?.system })) return null;
+    const widened: Entry = { ...entry, kind: "mac", user: user.name };
+    if (!this.policyAllows(widened, "work")) return null;
+    // The switches are written first, so a save cut short reads narrower, never wider.
+    const { control } = this.abilities.choice(entry.id, entry.kind);
+    this.abilities.keep(entry.id, "mac", { control, work: true });
+    this.save(this.entries.map((each) => (each.id === entry.id ? widened : each)));
+    this.changed();
+    const view = this.viewOf(widened);
+    try {
+      this.onRunsWork(view);
+    } catch (error) {
+      this.onProblem(`could not say a device runs work: ${(error as Error).message}`);
+    }
+    return view;
   }
 
   /**

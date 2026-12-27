@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "own-first-mate-takes-work",
+      "kind": "improvement",
+      "area": "devices",
+      "title": "A computer with its own first mate can now take work for another one",
+      "body": "Add a computer that keeps its own first mate with a link that grants work, and Can take work is on: that work runs beside its own first mate, with sign-ins of its own. A computer you added before, which only controls, gains the switch by itself once it runs this version, even if its link granted no work then. One first mate's work at most.",
+      "noPicture": "The switch and its row already exist; they now turn on for this kind of computer.",
+      "docsSite": ["your-other-computers"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

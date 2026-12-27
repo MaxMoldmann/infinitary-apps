@@ -570,7 +570,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary, als {device} geöffnet, gehört {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Noch kein anderer Computer könnte deinen ersten Offizier ausführen.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Neben einem eigenen ersten Offizier oder Arbeit für einen anderen konnte er die Arbeit von diesem nicht übernehmen und steuert ihn nur.",
   "settingsDevicesAbilityFixedPhone": "Ein Telefon steuert nur.",
   "settingsDevicesAbilityFixedPolicy": "Deine Organisation erlaubt das nicht.",
   "settingsDevicesAbilityFixedRemoving": "Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.",

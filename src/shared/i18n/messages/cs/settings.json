@@ -590,7 +590,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Aplikace Infinitary otevřená jako {device} patří účtu {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Připojen dřív, než počítače uměly obojí. Chcete-li to změnit, přidejte ho znovu.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Vašeho prvního důstojníka zatím nemůže spouštět žádný jiný počítač.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Spouští vlastního prvního důstojníka nebo přijímá práci pro jiného, takže tohoto jen ovládá.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Vedle vlastního prvního důstojníka nebo práce pro jiného nemohl přijímat práci tohoto, takže ho jen ovládá.",
   "settingsDevicesAbilityFixedPhone": "Telefon jen ovládá.",
   "settingsDevicesAbilityFixedPolicy": "Vaše organizace to nepovoluje.",
   "settingsDevicesAbilityFixedRemoving": "Odebírá se, takže se tam váš první důstojník nikdy nepřesune ani tam nebude mít kopii.",

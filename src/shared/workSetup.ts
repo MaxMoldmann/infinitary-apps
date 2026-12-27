@@ -84,6 +84,10 @@ export const workSetupAskSchema = z.strictObject({ deviceId: z.string().min(1).m
 /** How long the home reads a run the window found or asked for as still starting, before it says it has not reached it. */
 export const WORK_REACH_GRACE_MS = 30_000;
 
+/** What `inf:devices:runs-work` answers when no window of that computer asked it. */
+export const RUNS_WORK_ONLY =
+  "Only a computer's own window says that computer can run work.";
+
 /** What a Mac's report of its work answers when no window of that Mac told it. */
 export const WORK_SETUP_ONLY =
   "What a Mac found of its work is told only by that Mac's own window.";

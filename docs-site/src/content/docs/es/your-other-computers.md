@@ -126,7 +126,8 @@ Una computadora puede mantener varios primeros oficiales, como el suyo y uno en 
 Para añadir uno, abre Configuración → **Dispositivos** y, en **Añadir otro primer oficial**, elige **Pegar su enlace** o **Unirse por su dirección**.
 Tus otros primeros oficiales se quedan, y un primer oficial guardado en la computadora que estás usando sigue funcionando.
 En un primer inicio en el que aún no se configuró nada, unirse reemplaza en cambio al primer oficial de la computadora que estás usando, y la pregunta antes de unirse dice cuál de las dos cosas hace.
-Una computadora que tiene su propio primer oficial, o ejecuta trabajo para uno, solo controla los primeros oficiales que añade, y su trabajo no se ejecuta allí.
+Una computadora con su propio primer oficial también puede ejecutar trabajo para un primer oficial que añada: ese trabajo queda junto al suyo, con sus propios inicios de sesión.
+Una computadora que ya ejecuta trabajo para otro, o que no puede preparar el trabajo, solo controla los que añade, y su trabajo no se ejecuta allí.
 
 Con más de uno, la esquina superior izquierda de la ventana nombra al primer oficial que se muestra.
 Púlsala, o pulsa ⌘I (Ctrl+I en Linux y Windows), para cambiar: el menú lista cada primer oficial y si responde desde aquí, y luego **Añadir otro primer oficial** y **Gestionar primeros oficiales**.

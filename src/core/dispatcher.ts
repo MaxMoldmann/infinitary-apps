@@ -27,7 +27,7 @@ import { releaseNoteToShow } from "@shared/releaseTracking";
 import type { RemoteLoginRefusedAnswer } from "@shared/remoteLogin";
 import { opensPullRequest, repoRemovalRefusal } from "@shared/repos";
 import { resolveTakingWork } from "@shared/workComputer";
-import { WORK_SETUP_ONLY } from "@shared/workSetup";
+import { RUNS_WORK_ONLY, WORK_SETUP_ONLY } from "@shared/workSetup";
 import { asAView, askedFromAView, askingViewLists } from "./askedFromAView";
 import { seatTool } from "./axi/appToolWords";
 import { batchesViewOf } from "./batches/viewSources";
@@ -615,6 +615,10 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     // Answered by `Computers.appFollowAsked`, which knows the app whose connection told it.
     "inf:devices:app-follow": () => {
       throw new Error(APP_FOLLOW_ONLY);
+    },
+    // Answered by `Computers.runsWorkAsked`, which knows the computer whose window said it.
+    "inf:devices:runs-work": () => {
+      throw new Error(RUNS_WORK_ONLY);
     },
     // Answered by `Computers.workSetupAsked`, which knows the Mac whose window told it.
     "inf:devices:work-setup": () => {
@@ -1574,6 +1578,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return services.computers.foldAsked(rawArgs, actor) as Promise<InvokeResponse<C>>;
     if (channel === "inf:devices:app-follow")
       return services.computers.appFollowAsked(rawArgs, actor) as Promise<InvokeResponse<C>>;
+    if (channel === "inf:devices:runs-work")
+      return services.computers.runsWorkAsked(rawArgs, actor) as Promise<InvokeResponse<C>>;
     if (channel === "inf:devices:work-setup")
       return services.computers.workSetupAsked(rawArgs, actor) as Promise<InvokeResponse<C>>;
     if (channel === "inf:view:answer") {

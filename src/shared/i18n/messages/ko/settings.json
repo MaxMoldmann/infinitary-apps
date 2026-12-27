@@ -560,7 +560,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "{device}(으)로 연 Infinitary는 {device}의 것이에요.",
   "settingsDevicesAbilityFixedJoinedBefore": "컴퓨터가 두 가지를 모두 할 수 있기 전에 참여했어요. 바꾸려면 다시 추가하세요.",
   "settingsDevicesAbilityFixedNoOtherComputer": "아직 일등항해사를 실행할 수 있는 다른 컴퓨터가 없어요.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "자체 일등항해사를 실행하거나 다른 일등항해사의 작업을 맡으므로 이 일등항해사는 조작만 해요.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "자체 일등항해사나 다른 작업과 함께 이쪽 작업을 맡을 수 없었기 때문에 조작만 해요.",
   "settingsDevicesAbilityFixedPhone": "휴대폰은 조작만 해요.",
   "settingsDevicesAbilityFixedPolicy": "조직에서 허용하지 않아요.",
   "settingsDevicesAbilityFixedRemoving": "제거 중이라 일등항해사가 그곳으로 옮기거나 그곳에 사본을 두지 않아요.",

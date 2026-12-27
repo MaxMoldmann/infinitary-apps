@@ -580,7 +580,7 @@
   "settingsDevicesAbilityFixedAnotherUser": "Infinitary ouvert en tant que {device} appartient à {device}.",
   "settingsDevicesAbilityFixedJoinedBefore": "Ajouté avant que les ordinateurs puissent faire les deux. Ajoutez-le de nouveau pour changer cela.",
   "settingsDevicesAbilityFixedNoOtherComputer": "Aucun autre ordinateur ne pourrait encore faire tourner votre second.",
-  "settingsDevicesAbilityFixedOwnFirstMate": "Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.",
+  "settingsDevicesAbilityFixedOwnFirstMate": "Il n’a pas pu prendre le travail de celui-ci en plus de son propre second ou du travail pour un autre, il ne fait donc que le contrôler.",
   "settingsDevicesAbilityFixedPhone": "Un téléphone ne fait que contrôler.",
   "settingsDevicesAbilityFixedPolicy": "Votre organisation ne l’autorise pas.",
   "settingsDevicesAbilityFixedRemoving": "Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.",

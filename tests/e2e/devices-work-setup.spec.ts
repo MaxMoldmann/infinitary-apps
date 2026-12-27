@@ -2,6 +2,8 @@ import { cpSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { JoinedHome } from "../../src/core/devices/joinedHome";
+import { CardStore } from "../../src/core/storage/cardStore";
+import { openDatabase } from "../../src/core/storage/db";
 import {
   DEVICE_SETUP_ACTIONS,
   deviceSetupActions,
@@ -15,6 +17,7 @@ import { openDevices, selectDevice, showComputerAccounts } from "./deviceFixture
 import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import type { Scenario } from "./mockProvider";
+import { regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { DEVICE_SETUP_FACTS_ASK, deviceSetupFacts } from "./scenarios/deviceSetupFacts";
 import { type ServiceManagerStandIn, serviceManagerStandIn } from "./serviceManagerStandIn";
@@ -37,6 +40,10 @@ import { pressKey, typeInto } from "./windowKeys";
  * loads a real agent. Completion: the home lists that Mac's work in reach.
  * Platform: any system the stand-in plays (launchd or systemd). Shared
  * resources: none beyond the two launches' own folders.
+ *
+ * A second promised result: a computer whose own first mate was used joins a
+ * both-switches link, the home lists it with Can take work on and its work
+ * in reach, and it is still its own first mate at the next start.
  */
 
 let standIn: ServiceManagerStandIn | null = null;
@@ -114,6 +121,96 @@ test("a Mac whose background was refused says why on both computers, and Try aga
       ),
     )
     .toBe(true);
+});
+
+// The captain's ask: "I have a MacBook Air that also controls the Mac mini but can also take work.
+// This should be possible on the pc too, but the take work switch cannot be enabled even though the
+// invite link had it enabled". The PC there keeps a first mate of its own.
+test("a computer with its own first mate joins a link that grants work, and runs that work beside its own", async () => {
+  test.setTimeout(240_000);
+  const pro = await launchApp({
+    env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+  });
+  opened.push(pro);
+  const airHome = scratchDir("infinitary-e2e-own-work-home-");
+  const airData = scratchDir("infinitary-e2e-own-work-data-");
+  // Something on its own stage, so its own first mate counts as used and a join keeps it.
+  const db = openDatabase(airData);
+  new CardStore(db).upsert({
+    id: "card-paint-the-boathouse",
+    author: "firstmate",
+    priority: 50,
+    meta: "harbour",
+    status: "ready",
+    createdAt: Date.now(),
+    title: "Paint the boathouse",
+    body: "<p>Ready when you are.</p>",
+    actions: [],
+  });
+  db.close();
+  standIn = serviceManagerStandIn(airHome);
+  const workDir = join(scratchDir("infinitary-e2e-own-work-work-"), "work");
+  const launchAir = () =>
+    launchApp({
+      userDataDir: airData,
+      homeDir: airHome,
+      env: {
+        ...standIn?.env,
+        INFINITARY_DEVICE_NAME: "MacBook Air",
+        INFINITARY_HELPER_DATA_DIR: workDir,
+      },
+    });
+  let air = await launchAir();
+  opened.push(air);
+  await expect(shownCard(air.page, "Paint the boathouse")).toBeVisible();
+
+  const { link } = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
+  await air.page.evaluate((text) => {
+    void window.infinitary.devices.join(text);
+  }, link);
+  await expect(air.page.locator("[data-remote-control]")).toHaveAttribute(
+    "data-remote-control",
+    "in-reach",
+  );
+  const [joined] = await pro.page.evaluate(() => window.infinitary.devices.list());
+  if (!joined) throw new Error("MacBook Pro lists no computer.");
+  await openDevices(pro.page);
+  const row = await selectDevice(pro.page, joined.id);
+  await regionShot(row, test.info().outputPath("own-first-mate-row.png"));
+
+  expect(joined.kind).toBe("mac");
+  // Its work is in reach: the run its own background service started, beside its own first mate.
+  await expect
+    .poll(
+      async () =>
+        pro.page.evaluate(async () => {
+          const [device] = await window.infinitary.devices.list();
+          return {
+            inReach: device?.inReach,
+            work: device?.abilities?.work,
+          };
+        }),
+      { timeout: 90_000 },
+    )
+    .toEqual({ inReach: true, work: { on: true } });
+  expect(new JoinedHome(workDir, () => {}).read()?.grant.deviceId).toBe(joined.id);
+  await regionShot(row, test.info().outputPath("own-first-mate-row-in-reach.png"));
+  await openDevices(air.page);
+  const firstMates = air.page.locator("[data-first-mates]");
+  await expect(firstMates.locator("[data-first-mate-row]")).toHaveCount(2);
+  await regionShot(firstMates, test.info().outputPath("own-first-mate-list.png"));
+
+  // The next start is still its own first mate, keeping the other beside it.
+  await air.close();
+  opened.splice(opened.indexOf(air), 1);
+  air = await launchAir();
+  opened.push(air);
+  await expect(air.page.locator("[data-first-mate-switcher]")).toBeVisible();
+  const view = await air.page.evaluate(() => window.infinitary.devices.firstMates());
+  expect(view.rows.map(({ own, runsWork }) => ({ own, runsWork }))).toEqual([
+    { own: true, runsWork: false },
+    { own: false, runsWork: true },
+  ]);
 });
 
 // INF-4835 piece 2: watch the same blocked work transition through all three setup surfaces.

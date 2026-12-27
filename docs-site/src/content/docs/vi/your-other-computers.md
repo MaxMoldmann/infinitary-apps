@@ -126,7 +126,8 @@ Một máy tính có thể giữ nhiều thuyền phó, chẳng hạn thuyền p
 Để thêm một thuyền phó, mở Cài đặt → **Thiết bị** và, dưới **Thêm một thuyền phó khác**, chọn **Dán liên kết** hoặc **Tham gia bằng địa chỉ**.
 Các thuyền phó khác của bạn vẫn ở lại, và thuyền phó được giữ trên máy tính bạn đang dùng vẫn tiếp tục chạy.
 Ở lần mở đầu tiên khi chưa có gì được thiết lập, việc tham gia sẽ thay thế thuyền phó riêng của máy tính bạn đang dùng, và câu hỏi trước khi tham gia cho biết điều nào sẽ xảy ra.
-Một máy tính có thuyền phó riêng, hoặc chạy công việc cho một thuyền phó, chỉ điều khiển các thuyền phó mà nó thêm, và công việc của các thuyền phó đó không chạy ở đó.
+Một máy tính có thuyền phó riêng cũng có thể chạy công việc cho một thuyền phó mà nó thêm: công việc đó nằm bên cạnh thuyền phó của nó, với các đăng nhập riêng.
+Máy đã chạy công việc cho thuyền phó khác, hoặc không thiết lập được công việc, chỉ điều khiển các thuyền phó nó thêm, và công việc của họ không chạy ở đó.
 
 Khi có nhiều hơn một thuyền phó, góc trên bên trái của cửa sổ ghi tên thuyền phó đang hiển thị.
 Nhấn vào đó, hoặc ⌘I (Ctrl+I trên Linux và Windows), để chuyển: menu liệt kê từng thuyền phó và liệu thuyền phó đó có trả lời từ đây hay không, rồi đến **Thêm một thuyền phó khác** và **Quản lý thuyền phó**.
