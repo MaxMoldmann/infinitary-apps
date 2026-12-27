@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
+  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -580,9 +581,12 @@ describe("Jcode provider row and account-only routing", () => {
     expect(jcodeCliModelIds("not json")).toEqual([]);
   });
 
-  it("uses a short per-user symlink when a home would push Jcode's socket past the limit", () => {
+  it("uses a short per-user symlink when a home would push Jcode's socket past the limit", async () => {
     const home = `/tmp/${"j".repeat(80)}`;
-    const alias = jcodeSocketHome(home);
+    // The home is there before an alias is made, as it is for a daemon: the
+    // folder drops the aliases whose home is gone, and this one must survive.
+    mkdirSync(home, { recursive: true });
+    const alias = await jcodeSocketHome(home);
     // The alias folder outlives the symlink this test removes, so the run's
     // temp root would end holding it. Remove it only when it sits inside that
     // root: a temp root too long to hold a socket path sends jcodeSocketHome to
@@ -600,8 +604,9 @@ describe("Jcode provider row and account-only routing", () => {
       } catch {
         // The alias was already gone; nothing to clean up.
       }
+      rmSync(home, { recursive: true, force: true });
     }
-    expect(jcodeSocketHome("/tmp/short-jcode-home")).toBe("/tmp/short-jcode-home");
+    expect(await jcodeSocketHome("/tmp/short-jcode-home")).toBe("/tmp/short-jcode-home");
   });
 
   it("hides a saved Jcode OpenRouter account while its backend is switched off and shows it again when on", async () => {

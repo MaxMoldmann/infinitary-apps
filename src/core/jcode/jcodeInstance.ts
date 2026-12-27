@@ -13,8 +13,9 @@ import {
   unlinkSync,
   writeFileSync,
 } from "node:fs";
+import { lstat, readdir, readlink, stat, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { delimiter, isAbsolute, join } from "node:path";
+import { delimiter, isAbsolute, join, resolve } from "node:path";
 import type { JcodeClient } from "@1jehuang/jcode-sdk";
 import { hostEnv } from "../hostEnv";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
@@ -308,13 +309,52 @@ export type JcodeDaemon = {
 const UNIX_SOCKET_PATH_MAX = 99;
 
 /**
+ * Drop the aliases in a socket-alias folder whose home is gone. The folder
+ * sits in the computer's shared temporary directory and is never removed, so
+ * an entry would otherwise collect there for every home ever used.
+ *
+ * An alias whose home still exists stays: a daemon running under it keeps
+ * being dialled through that path until it stops, and the home outlives the
+ * daemon that bound the socket inside it.
+ *
+ * Every call here uses the asynchronous form, since a new synchronous file
+ * reference on the main thread is what this project refuses
+ * (`scripts/main-thread-waits.ts`).
+ */
+async function removeStaleSocketAliases(dir: string): Promise<void> {
+  let names: string[];
+  try {
+    names = await readdir(dir);
+  } catch {
+    return;
+  }
+  for (const name of names) {
+    const alias = join(dir, name);
+    try {
+      if (!(await lstat(alias)).isSymbolicLink()) continue;
+      // Read the target as this folder's own link, so a relative one is not
+      // judged against whatever directory the app happens to run in.
+      const target = resolve(dir, await readlink(alias));
+      try {
+        await stat(target);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOENT" || code === "ENOTDIR") await unlink(alias);
+      }
+    } catch {
+      // Another process removed or replaced the entry; leave it to whoever owns it now.
+    }
+  }
+}
+
+/**
  * The path to hand Jcode as its `JCODE_HOME` so its Unix sockets fit the
  * platform path limit. An account's real home under the app's store can exceed
  * macOS's 99-byte `sun_path` limit once `/run/jcode-api.sock` is appended, so a
  * short per-user temporary symlink points at the same 0700 home; state still
  * lives only in the real home, and the binding keeps naming it.
  */
-export function jcodeSocketHome(home: string): string {
+export async function jcodeSocketHome(home: string): Promise<string> {
   if (hostPlatform() === "win32") return home;
   if (Buffer.byteLength(join(home, "run", "jcode-api.sock")) <= UNIX_SOCKET_PATH_MAX) return home;
   const uid = typeof process.getuid === "function" ? String(process.getuid()) : "user";
@@ -325,6 +365,7 @@ export function jcodeSocketHome(home: string): string {
   const dir = fits(preferred) ? preferred : fallback;
   mkdirSync(dir, { recursive: true, mode: 0o700 });
   chmodSync(dir, 0o700);
+  await removeStaleSocketAliases(dir);
   const alias = join(dir, createHash("sha256").update(home).digest("hex").slice(0, 12));
   try {
     const existing = lstatSync(alias);
@@ -367,7 +408,7 @@ export async function startJcodeInstance(options: JcodeInstanceOptions): Promise
     .filter((entry): entry is string => Boolean(entry))
     .join(delimiter);
   const launched = await sdk.launchInstance({
-    jcodeHome: jcodeSocketHome(options.home),
+    jcodeHome: await jcodeSocketHome(options.home),
     workingDir: options.workingDir,
     inheritLogins: false,
     inheritStderr: false,
