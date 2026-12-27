@@ -67,9 +67,9 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
   The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
 - `mergeWay`:
   how a merge on the person's computer is written,
-  `merge` (a merge commit,
+  `merge` (branch merging,
   the default),
-  `squash` (one commit per task) or `rebase` (each commit replayed);
+  `squash` (one commit per task) or `rebase` (branch rebasing);
   Settings calls it How a merge is written and it changes nothing where changes go in as pull requests.
 
 It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments.

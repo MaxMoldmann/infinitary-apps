@@ -659,6 +659,8 @@ function seedLocalLanding(label: string, taskId: string, title: string, mergeWay
 
 /** The card's line about a replayed history, as the English catalog words it. */
 const REPLAYS_LINE = englishOf(said("mergeReplaysWords"));
+const BRANCH_MERGING = englishOf(said("settingsProjectsMergeWayMerge"));
+const BRANCH_REBASING = englishOf(said("settingsProjectsMergeWayRebase"));
 
 async function mergeTheBranch(page: Page, taskId: string, title: string): Promise<void> {
   await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
@@ -708,7 +710,7 @@ test("a project set to replay each commit says so on the card, then lands with n
     const ways = projectSettings(page, "repo-meterlab").getByRole("radiogroup", {
       name: "How a merge is written",
     });
-    await expect(ways.getByRole("radio", { name: "A merge commit" })).toBeChecked();
+    await expect(ways.getByRole("radio", { name: BRANCH_MERGING })).toBeChecked();
     if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR) {
       const settings = projectSettings(page, "repo-meterlab");
       // The row, not the pills: the padded crop has to end on a whole row.
@@ -733,8 +735,8 @@ test("a project set to replay each commit says so on the card, then lands with n
         },
       });
     }
-    await pressKey(ways.getByRole("radio", { name: "Each commit replayed" }), "Space");
-    await expect(ways.getByRole("radio", { name: "Each commit replayed" })).toBeChecked();
+    await pressKey(ways.getByRole("radio", { name: BRANCH_REBASING }), "Space");
+    await expect(ways.getByRole("radio", { name: BRANCH_REBASING })).toBeChecked();
     // The first Escape leaves the project's page, the second Settings.
     await page.keyboard.press("Escape");
     await expect(projectLine(page, "repo-meterlab")).toBeVisible();

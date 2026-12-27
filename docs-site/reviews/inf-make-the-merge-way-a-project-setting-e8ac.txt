@@ -31,3 +31,14 @@ reviewed zh-hans/projects.md #settings-from-a-projects-files read=ec33140177bfb7
 reviewed zh-hant/project-files.md #settings read=369aa57ed6610b69 lines=0416dfad
 reviewed zh-hant/projects.md #how-changes-reach-your-project read=f7d8c75b270689bd lines=3f0cc0e6,582c93d8,dbb65144,5167859e,6333a5af
 reviewed zh-hant/projects.md #settings-from-a-projects-files read=ec33140177bfb7f9 lines=c0e2f0ec,fc2d5f72
+reviewed ar/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed de/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed es/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed fr/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed ja/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed ko/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed pt-br/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed ru/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed vi/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed zh-hans/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af
+reviewed zh-hant/projects.md #how-changes-reach-your-project read=a53edfb90f293ca3 lines=3f0cc0e6,f6171e7a,dbb65144,75f1b822,6333a5af

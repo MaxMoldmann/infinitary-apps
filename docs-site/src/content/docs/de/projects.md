@@ -256,9 +256,9 @@ Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, 
 
 **Wie eine Zusammenführung geschrieben wird** legt fest, was eine lokale Zusammenführung in deinem Verlauf hinterlässt:
 
-- **Ein Merge-Commit**, die Voreinstellung: Die Commits der Aufgabe bleiben, verbunden durch einen Merge-Commit, der Titel und Beschreibung der Änderung trägt, wenn dein Branch inzwischen weiter ist.
+- **Branch-Zusammenführung**, die Voreinstellung: Die Commits der Aufgabe bleiben, verbunden durch einen Merge-Commit, der Titel und Beschreibung der Änderung trägt, wenn dein Branch inzwischen weiter ist.
 - **Ein Commit pro Aufgabe**: Die Arbeit der Aufgabe wird zu einem Commit mit diesem Titel und dieser Beschreibung.
-- **Jeden Commit neu aufsetzen**: Die Commits der Aufgabe werden einzeln auf deinen Branch gesetzt. Titel und Beschreibung der Änderung stehen dann nicht im Verlauf, und die Karte zum Zusammenführen sagt das.
+- **Branch-Rebase**: Die Commits der Aufgabe werden einzeln auf deinen Branch gesetzt. Titel und Beschreibung der Änderung stehen dann nicht im Verlauf, und die Karte zum Zusammenführen sagt das.
 
 Die letzten beiden halten deinen Verlauf in einer Linie, und keiner schreibt etwas, solange der Ordner der Aufgabe Änderungen hat, die nicht committet sind.
 

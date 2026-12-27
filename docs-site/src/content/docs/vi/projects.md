@@ -256,9 +256,9 @@ Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sốn
 
 **Cách ghi một lần gộp** quyết định một lần gộp cục bộ để lại gì trong lịch sử:
 
-- **Một commit gộp**, mặc định: các commit của tác vụ được giữ lại, và khi nhánh của bạn đã tiến thêm thì được nối bằng một commit gộp mang tiêu đề và mô tả của thay đổi.
+- **Gộp nhánh**, mặc định: các commit của tác vụ được giữ lại, và khi nhánh của bạn đã tiến thêm thì được nối bằng một commit gộp mang tiêu đề và mô tả của thay đổi.
 - **Mỗi tác vụ một commit**: phần việc của tác vụ thành một commit với tiêu đề và mô tả đó.
-- **Áp dụng lại từng commit**: các commit của tác vụ được đặt lần lượt lên nhánh của bạn. Tiêu đề và mô tả của thay đổi không được ghi vào lịch sử, và thẻ gộp nói rõ điều đó.
+- **Rebase nhánh**: các commit của tác vụ được đặt lần lượt lên nhánh của bạn. Tiêu đề và mô tả của thay đổi không được ghi vào lịch sử, và thẻ gộp nói rõ điều đó.
 
 Hai cách sau giữ lịch sử thành một đường thẳng, và cả hai không ghi gì khi thư mục của tác vụ còn chỉnh sửa chưa commit.
 

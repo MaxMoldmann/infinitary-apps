@@ -256,9 +256,9 @@ Um projeto que fica só no computador onde seu imediato mora oferece apenas **me
 
 **Como uma mesclagem é gravada** define o que uma mesclagem local deixa no seu histórico:
 
-- **Um commit de mesclagem**, o padrão: os commits da tarefa ficam, unidos por um commit de mesclagem com o título e a descrição da mudança quando o seu branch avançou.
+- **Mesclagem de branches**, o padrão: os commits da tarefa ficam, unidos por um commit de mesclagem com o título e a descrição da mudança quando o seu branch avançou.
 - **Um commit por tarefa**: o trabalho da tarefa vira um único commit com esse título e essa descrição.
-- **Cada commit reaplicado**: os commits da tarefa são colocados um a um sobre o seu branch. O título e a descrição da mudança não são gravados no histórico, e o cartão de mesclagem diz isso.
+- **Rebase de branches**: os commits da tarefa são colocados um a um sobre o seu branch. O título e a descrição da mudança não são gravados no histórico, e o cartão de mesclagem diz isso.
 
 As duas últimas mantêm o seu histórico em uma linha só, e nenhuma grava nada enquanto a pasta da tarefa tiver alterações sem commit.
 

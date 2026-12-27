@@ -256,9 +256,9 @@ Un projet qui n’existe que sur l’ordinateur où vit votre second ne propose 
 
 **Comment une fusion est écrite** fixe ce qu’une fusion locale laisse dans votre historique :
 
-- **Un commit de fusion**, par défaut : les commits de la tâche restent, réunis par un commit de fusion qui porte le titre et la description du changement quand votre branche a avancé.
+- **Fusion de branches**, par défaut : les commits de la tâche restent, réunis par un commit de fusion qui porte le titre et la description du changement quand votre branche a avancé.
 - **Un commit par tâche** : le travail de la tâche devient un seul commit avec ce titre et cette description.
-- **Chaque commit rejoué** : les commits de la tâche sont posés un à un sur votre branche. Le titre et la description du changement ne sont pas écrits dans l’historique, et la carte de fusion le dit.
+- **Rebasage de branches** : les commits de la tâche sont posés un à un sur votre branche. Le titre et la description du changement ne sont pas écrits dans l’historique, et la carte de fusion le dit.
 
 Les deux dernières gardent votre historique sur une seule ligne, et aucune n’écrit quoi que ce soit tant que le dossier de la tâche contient des modifications non validées.
 

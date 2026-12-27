@@ -256,9 +256,9 @@ A project that lives only on the computer where your first mate lives offers **l
 
 **How a merge is written** sets what a local merge leaves in your history:
 
-- **A merge commit**, the default: the task's commits stay, joined by a merge commit that carries the change's title and description when your branch has moved on.
+- **Branch merging**, the default: the task's commits stay, joined by a merge commit that carries the change's title and description when your branch has moved on.
 - **One commit per task**: the task's work becomes one commit with that title and description.
-- **Each commit replayed**: the task's commits are put on top of your branch one by one. The change's title and description are not written into the history, and the merge card says so.
+- **Branch rebasing**: the task's commits are put on top of your branch one by one. The change's title and description are not written into the history, and the merge card says so.
 
 The last two keep your history in one line, and neither writes anything when the task's folder has edits that are not committed.
 

@@ -256,9 +256,9 @@ Un proyecto que solo se aloja en la computadora donde vive tu primer oficial ofr
 
 **Cómo se escribe una fusión** decide lo que una fusión local deja en tu historial:
 
-- **Una confirmación de fusión**, la opción predeterminada: se conservan las confirmaciones de la tarea, unidas por una confirmación de fusión con el título y la descripción del cambio cuando tu rama ha avanzado.
+- **Fusión de ramas**, la opción predeterminada: se conservan las confirmaciones de la tarea, unidas por una confirmación de fusión con el título y la descripción del cambio cuando tu rama ha avanzado.
 - **Una confirmación por tarea**: el trabajo de la tarea pasa a ser una sola confirmación con ese título y esa descripción.
-- **Reaplicar cada confirmación**: las confirmaciones de la tarea se colocan una a una sobre tu rama. El título y la descripción del cambio no quedan en el historial, y la tarjeta de fusión lo dice.
+- **Rebase de ramas**: las confirmaciones de la tarea se colocan una a una sobre tu rama. El título y la descripción del cambio no quedan en el historial, y la tarjeta de fusión lo dice.
 
 Las dos últimas mantienen tu historial en una sola línea, y ninguna escribe nada mientras la carpeta de la tarea tenga cambios sin confirmar.
 
