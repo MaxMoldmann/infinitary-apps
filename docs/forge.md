@@ -58,6 +58,7 @@ Settings → Projects' Working branch names the branch new work starts from, is 
 The project's folder is brought up to date on that branch after a merge.
 A paired computer that does not list `working-branch-prepare` is asked to update before new work in that project starts there.
 Empty keeps the host's default branch: a task starts from it, a pull request with no named base targets it, the commit range is measured from it, and a batch combines onto it.
+For work that merges locally the branch the local land uses stands in for the host's default branch: a task starts from that branch, never from `origin`'s copy of its name, even where the two have moved apart (`mergesLocally`), while a task placed on another computer that cloned the project there starts from `origin`'s copy, which is all that computer holds.
 A name that is not a branch where the project lives refuses the save and the start:
 a branch the folder itself holds is one,
 so a line kept only on this computer can be named,
