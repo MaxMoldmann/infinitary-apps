@@ -128,10 +128,6 @@ test("a Mac whose background was refused says why on both computers, and Try aga
 // invite link had it enabled". The PC there keeps a first mate of its own.
 test("a computer with its own first mate joins a link that grants work, and runs that work beside its own", async () => {
   test.setTimeout(240_000);
-  const pro = await launchApp({
-    env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
-  });
-  opened.push(pro);
   const airHome = scratchDir("infinitary-e2e-own-work-home-");
   const airData = scratchDir("infinitary-e2e-own-work-data-");
   // Something on its own stage, so its own first mate counts as used and a join keeps it.
@@ -148,6 +144,10 @@ test("a computer with its own first mate joins a link that grants work, and runs
     actions: [],
   });
   db.close();
+  const pro = await launchApp({
+    env: { INFINITARY_DEVICE_NAME: "MacBook Pro", INFINITARY_JOINS_FROM_ANOTHER_MAC: "1" },
+  });
+  opened.push(pro);
   standIn = serviceManagerStandIn(airHome);
   const workDir = join(scratchDir("infinitary-e2e-own-work-work-"), "work");
   const launchAir = () =>

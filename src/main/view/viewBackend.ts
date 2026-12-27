@@ -60,11 +60,11 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
+  invokeContract,
   isViewInvokeChannel,
   openPageSchema,
   PROTOCOL_VERSION,
   type PushChannel,
-  invokeContract,
   parseInvokeRequest,
   signInEndedSchema,
   signInPageSchema,

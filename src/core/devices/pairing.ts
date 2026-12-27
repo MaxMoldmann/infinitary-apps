@@ -3,6 +3,7 @@ import { chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import type { IncomingMessage } from "node:http";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
 import { join } from "node:path";
+import type { DeviceUser } from "@shared/connection";
 import {
   CONNECTION_PORT,
   type FetchAppRefusal,
@@ -13,7 +14,6 @@ import {
 } from "@shared/connection";
 import { type AbilityAnswer, type DeviceAbility, grantOf } from "@shared/deviceAbilities";
 import { COMPUTER, HERE } from "@shared/deviceNames";
-import type { DeviceUser } from "@shared/connection";
 import {
   buildPairingLink,
   type DeviceAddresses,
@@ -1026,16 +1026,14 @@ export class DevicePairing implements PairedDevices {
     if (system) this.keepSystem(entry.id, { system });
     this.changed();
     const view = this.viewOf(entry);
-    try {
+    this.sayJoined(() =>
       this.onJoined(
         view,
         deviceRunsWork(entryKind) ? request.data.found : undefined,
         false,
         request.data.window === true,
-      );
-    } catch (error) {
-      this.onProblem(`could not say a device joined: ${(error as Error).message}`);
-    }
+      ),
+    );
     return { ok: true, grant: { deviceId: entry.id, kind: entry.kind } };
   }
 
@@ -1059,12 +1057,17 @@ export class DevicePairing implements PairedDevices {
     this.save(this.entries.map((each) => (each.id === entry.id ? widened : each)));
     this.changed();
     const view = this.viewOf(widened);
-    try {
-      this.onRunsWork(view);
-    } catch (error) {
-      this.onProblem(`could not say a device runs work: ${(error as Error).message}`);
-    }
+    this.sayJoined(() => this.onRunsWork(view));
     return view;
+  }
+
+  /** The device is saved by now: a listener that fails must not turn its answer into a refusal. */
+  private sayJoined(say: () => void): void {
+    try {
+      say();
+    } catch (error) {
+      this.onProblem(`could not say a device joined: ${(error as Error).message}`);
+    }
   }
 
   /**

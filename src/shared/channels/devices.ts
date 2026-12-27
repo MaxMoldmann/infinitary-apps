@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { appFollowReportSchema } from "../appFollow";
+import { deviceUserSchema } from "../connection";
 import {
   customApiAddressSchema,
   customApiConnectInputSchema,
@@ -10,7 +11,6 @@ import {
   customListedModelSchema,
   customNetworkModeSchema,
 } from "../customApi";
-import { deviceUserSchema } from "../connection";
 import { abilityAnswerSchema, deviceAbilitySchema } from "../deviceAbilities";
 import { deviceRestartResultSchema } from "../deviceRestart";
 import {
