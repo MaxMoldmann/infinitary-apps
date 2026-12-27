@@ -29,7 +29,7 @@ local-patches/items/02-jcode-docs.json
 local-patches/state.json
 ```
 
-The file names sort into the order the items apply, and a save takes the next number.
+The file names sort into the order the items apply, and a save numbers its item after the highest here, so an item saved onto a queue with a gap or a duplicate number still applies last.
 An item's metadata names what the tool and a person need:
 
 - `name`: a few lowercase words joined by hyphens, from the file names, and what `drop` takes.
