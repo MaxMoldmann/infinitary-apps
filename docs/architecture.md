@@ -292,6 +292,7 @@ fast-forwards when possible and writes a merge commit otherwise;
 squash makes the task's work one commit that carries its story's words;
 rebase replays the task's commits,
 so those words reach no commit and the merge card says so.
+A replay whose files would differ from the reviewed work's, as when git drops a merge commit holding an edit of its own, is refused as a conflict.
 Both rewriting ways build their commits without moving the task's branch,
 a rebase in a scratch worktree (`rewriteFor` in `src/core/workspace/localLand.ts`),
 fast-forward the branch work goes into onto them by the same two landings,

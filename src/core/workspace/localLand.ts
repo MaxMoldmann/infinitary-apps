@@ -422,11 +422,11 @@ async function squashOnto(input: MergeInput): Promise<string | undefined> {
 }
 
 /** `head`'s work on `target`, merged in a scratch worktree by a git before 2.38. */
-async function squashTree(input: MergeInput): Promise<string> {
+async function squashTree(input: MergeInput, rebase?: true): Promise<string> {
   const { repoDir, into, target, head } = input;
   if (await isAncestor(repoDir, target, head)) return git(repoDir, ["rev-parse", `${head}^{tree}`]);
   try {
-    return await localMergeTree(repoDir, into, target, head);
+    return await localMergeTree(repoDir, into, target, head, rebase);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
   }
@@ -435,7 +435,8 @@ async function squashTree(input: MergeInput): Promise<string> {
       await git(scratch, ["merge", "--no-ff", "--no-commit", head], { env: GIT_SAYS_ENGLISH });
     } catch (caught) {
       const files = await unmergedPaths(scratch).catch(() => []);
-      if (files.length) throw new LocalMergeConflict({ into, target, head, files });
+      if (files.length)
+        throw new LocalMergeConflict({ into, target, head, files, ...(rebase && { rebase }) });
       throw caught;
     }
     return git(scratch, ["write-tree"]);
@@ -461,7 +462,9 @@ async function inScratchWorktree<T>(
  * Replayed in a scratch worktree, so a conflict or a refusal touches neither
  * the task's branch nor its files. A branch with nothing but its own commits
  * on `target` has nothing to replay; one that merged `target` into itself is
- * replayed, so no merge commit lands.
+ * replayed, so no merge commit lands. A replay can succeed and still lose work,
+ * such as an edit made only inside a dropped merge commit, so one whose tree
+ * is not the merge's is refused: only the work that was reviewed lands.
  */
 async function rebaseOnto(input: MergeInput): Promise<string> {
   const { repoDir, branch, into, target, head, signer } = input;
@@ -470,7 +473,7 @@ async function rebaseOnto(input: MergeInput): Promise<string> {
     !(await git(repoDir, ["rev-list", "--merges", `${target}..${head}`]))
   )
     return head;
-  return inScratchWorktree(repoDir, head, async (scratch) => {
+  const replayed = await inScratchWorktree(repoDir, head, async (scratch) => {
     try {
       if (await signer.signs()) return await signer.rebase(scratch, target, head);
       await git(scratch, [...PLAIN_REBASE, target], { env: GIT_SAYS_ENGLISH });
@@ -483,6 +486,16 @@ async function rebaseOnto(input: MergeInput): Promise<string> {
     }
     return git(scratch, ["rev-parse", "HEAD"]);
   });
+  const reviewed = await squashTree(input, true);
+  const lost = (
+    await git(repoDir, ["diff-tree", "-r", "--name-only", "-z", reviewed, `${replayed}^{tree}`], {
+      trim: false,
+    })
+  )
+    .split("\0")
+    .filter(Boolean);
+  if (lost.length) throw new LocalMergeConflict({ into, target, head, files: lost, rebase: true });
+  return replayed;
 }
 
 /** Git's own first line, after the command `gitProcess` writes above it. */

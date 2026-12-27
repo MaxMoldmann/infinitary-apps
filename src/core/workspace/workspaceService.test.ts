@@ -1786,6 +1786,40 @@ describe("landTaskWork by the project's merge way", () => {
     expect(await git(task.repoDir, ["rev-list", "--merges", "main"])).toBe("");
   });
 
+  // A replay that succeeds can still drop work: git leaves out each merge
+  // commit, and a commit whose patch main once held.
+  it.each([
+    [
+      "an edit made only inside the task's merge of main",
+      async (task: { cwd: string; repoDir: string }) => {
+        await git(task.cwd, ["merge", "--quiet", "--no-ff", "--no-commit", "main"]);
+        writeFileSync(join(task.cwd, "fix.txt"), "fitted to main\n");
+        await git(task.cwd, ["add", "-A"]);
+        await git(task.cwd, ["commit", "-m", "chore: bring main in"]);
+      },
+      "fix.txt",
+    ],
+    [
+      "a commit main took and then reverted",
+      async (task: { cwd: string; repoDir: string }) => {
+        await git(task.repoDir, ["cherry-pick", await git(task.cwd, ["rev-parse", "HEAD"])]);
+        await git(task.repoDir, ["revert", "--no-edit", "HEAD"]);
+      },
+      "header.txt",
+    ],
+  ])("refuses a rebase that would drop %s", async (_, arrange, file) => {
+    const { workspace, task, authored } = await diverged("rebase", "lost1111");
+    await arrange(task);
+    const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+    const main = await git(task.repoDir, ["rev-parse", "main"]);
+
+    await expect(
+      workspace.landTaskWork({ ...authored, authored: { ...authored.authored, head } }),
+    ).rejects.toMatchObject({ clash: { files: [file], rebase: true } });
+    expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
+    expect(await git(task.cwd, ["rev-parse", "HEAD"])).toBe(head);
+  });
+
   // `rebase.updateRefs` and `rebase.rebaseMerges` are a person's own settings.
   it("moves no other branch in a project set to update refs and keep merges", async () => {
     const { workspace, task, head, authored } = await diverged("rebase", "refs1111");
