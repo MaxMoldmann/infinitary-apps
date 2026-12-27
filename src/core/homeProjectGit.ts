@@ -1,5 +1,6 @@
 import { join, resolve } from "node:path";
 import type { KnownForgeHost } from "@shared/forge";
+import { deliveryFor, deliveryForRecord, opensPullRequest } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { homeCopyKeeper } from "./computers/computers";
 import { type GitRouteHandle, isRepository, openGitRoute } from "./forge/gitEndpoint/openGitRoute";
@@ -16,13 +17,26 @@ export function homeProjectWorkspace(
   tasks: () => TaskService,
   repos: () => RepoRegistry,
 ) {
-  return homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks().get(taskId) : undefined,
-      repos()
-        .list()
-        .find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  const project = (repoDir: string) =>
+    repos()
+      .list()
+      .find((repo) => resolve(repo.path) === resolve(repoDir));
+  const task = (taskId: string | undefined) => (taskId ? tasks().get(taskId) : undefined);
+  // A project whose delivery opens no pull request merges its work here, so
+  // its land branch is the one its tasks start from (docs/forge.md, "The working branch").
+  const mergesLocally = (repoDir: string, taskId?: string) => {
+    const repo = project(repoDir);
+    const record = task(taskId);
+    const delivery = record
+      ? deliveryForRecord(record, repo?.delivery, repo)
+      : deliveryFor({ repo: repo?.delivery }).delivery;
+    return !opensPullRequest(delivery);
+  };
+  return homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) => branchWorkGoesInto(task(taskId), project(repoDir)),
+    mergesLocally,
   );
 }
 
