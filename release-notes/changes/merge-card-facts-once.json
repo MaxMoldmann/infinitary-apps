@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "id": "merge-card-facts-once",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A merge card shows each of its facts once",
+      "body": "Under a merge card's facts, the line saying why a check needs you and the line saying what the merge does no longer repeat in the card's own words. Before, a card whose change edits the project's own .infinitary files drew another copy each time it refreshed, so the same sentence stood three or four times down the card. Each line now stands once, under the facts, where it belongs.",
+      "picture": {
+        "dark": "merge-card-facts-once-dark.webp",
+        "light": "merge-card-facts-once-light.webp",
+        "alt": "A merge card for a change to the project's own rule: the crewmate's own words in the card, and under them the facts reading Checks failed, Default workspace, #58 and +4 −1, then what merging does to the rule and, indented under it, why a check needs the captain."
+      },
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

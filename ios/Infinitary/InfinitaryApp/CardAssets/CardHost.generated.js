@@ -311921,10 +311921,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       ...SPELLINGS.map((spelling) => body.lastIndexOf(`<div class="${spelling}-facts" data-facts>`))
     );
     if (at < 0) return void 0;
-    const close = body.indexOf("</div>", at);
-    if (close < 0) return void 0;
-    const end = close + "</div>".length;
+    const end = stripEnd(body, at);
+    if (end < 0) return void 0;
     return { body: body.slice(0, at) + body.slice(end), facts: body.slice(at, end), at };
+  }
+  function stripEnd(body, at) {
+    const tag = /<(\/?)div(?=[\s/>]|$)[^>]*>/g;
+    tag.lastIndex = at;
+    let depth = 0;
+    for (let match = tag.exec(body); match; match = tag.exec(body)) {
+      depth += match[1] ? -1 : 1;
+      if (depth === 0) return match.index + match[0].length;
+    }
+    const next2 = body.indexOf("</div>", at);
+    return next2 < 0 ? -1 : next2 + "</div>".length;
   }
   const THROUGH_THE_COMMAND = "command";
   const throughSchema = literal(THROUGH_THE_COMMAND);

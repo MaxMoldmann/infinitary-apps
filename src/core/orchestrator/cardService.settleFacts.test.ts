@@ -1,4 +1,4 @@
-import { MERGE_ANYWAY_ACTION, SETTLE_FACTS_OPEN } from "@shared/cards";
+import { MERGE_ANYWAY_ACTION, SETTLE_FACTS_OPEN, splitSettleFacts } from "@shared/cards";
 import { MERGE_ANYWAY_WORDS } from "@shared/vocabulary";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setup } from "../../../tests/helpers/cardServiceHarness";
@@ -276,6 +276,31 @@ describe("a merge card's facts", () => {
     expect(cards.get(id2)?.body).not.toContain("pr-7");
     expect(cardStore.get(id1)?.body).toContain("pr-7");
     expect(cardStore.get(id2)?.body).toContain("pr-8");
+    cards.dispose();
+  });
+
+  // A line of the strip nests blocks of its own: the line naming what
+  // merging does to a repository's own files, and under the status line the
+  // section saying what needs the captain. A refresh replaces the whole
+  // strip, so no part of it is left in the body to be drawn beside the strip
+  // or to grow with the next refresh.
+  it("leaves nothing of the strip in the body when a line of it nests a block", () => {
+    const { tasks, make } = setup();
+    seedTask(tasks, { id: "t1", title: "Reword the intake rule", status: "idle" });
+    const facts = () =>
+      `${SETTLE_FACTS_OPEN}<p class="inf-foot-line">Default workspace</p>` +
+      '<div class="inf-foot-files" data-project-files><p>Merging changes the rule.</p></div>' +
+      '<section class="inf-foot-needs"><p>A check failed.</p></section></div>';
+    const cards = make(facts);
+    const id = cards.emitCrewmateCard("t1", completion, "Reword the intake rule", "model");
+    cards.closeOut({ kind: "crewmate", taskId: "t1" }, "report");
+    cards.refreshSettleFacts(["t1"]);
+    const once = cards.get(id)?.body ?? "";
+    expect(splitSettleFacts(once)?.body).toBe(completion.body);
+    expect(splitSettleFacts(once)?.facts).toContain("data-project-files");
+    expect(splitSettleFacts(once)?.facts).toContain("inf-foot-needs");
+    cards.refreshSettleFacts(["t1"]);
+    expect(cards.get(id)?.body).toBe(once);
     cards.dispose();
   });
 });

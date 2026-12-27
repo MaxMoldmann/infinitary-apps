@@ -314,6 +314,36 @@ describe("splitSettleFacts", () => {
   it("leaves a body with no strip alone", () => {
     expect(splitSettleFacts("<p>Ready to merge.</p>")).toBeUndefined();
   });
+
+  // A line of the strip nests blocks of its own: the section saying what
+  // needs the captain, and the line naming what merging does to a
+  // repository's own files. The strip is read to its matching close, so no
+  // part of it is left behind in the body on a refresh.
+  it("lifts the strip whole when one of its lines nests a block", () => {
+    const author = "<p>Ready to merge.</p>";
+    const nested =
+      '<div class="inf-facts" data-facts><p class="inf-foot-line">Rigour</p>' +
+      '<div class="inf-foot-files" data-project-files><p>Merging changes the rule.</p></div>' +
+      '<section class="inf-foot-needs"><p>A check failed.</p></section>' +
+      "</div>";
+    expect(splitSettleFacts(`${author}${nested}${followups}`)).toEqual({
+      body: `${author}${followups}`,
+      facts: nested,
+      at: author.length,
+    });
+  });
+
+  // The fallback: a strip written without its close is cut where the first
+  // `</div>` is, never past it into the author's body.
+  it("takes the next </div> for a strip written without its close", () => {
+    const author = "<p>Ready to merge.</p>";
+    const open = '<div class="inf-facts" data-facts><p class="inf-foot-line">Rigour</p>';
+    expect(splitSettleFacts(`${author}${open}</div><p>After.</p>`)).toEqual({
+      body: `${author}<p>After.</p>`,
+      facts: `${open}</div>`,
+      at: author.length,
+    });
+  });
 });
 
 // INF-2490, the captain's answer to INF-2489's question 4: every merge card

@@ -44,7 +44,12 @@ export type SettleLevel = (typeof SETTLE_LEVELS)[number];
  */
 export const SETTLE_FACT_VALUE_CLASS = "inf-foot-v";
 
-/** How the host opens a settle card's fact strip; its cells hold no `div`, so the next `</div>` closes it. */
+/**
+ * How the host opens a settle card's fact strip. A cell of the strip may
+ * nest an element of its own - the lines saying what needs the captain, or
+ * what merging does to a repository's own files - so the strip ends at the
+ * close matching this opening tag, never at the first `</div>` (`stripEnd`).
+ */
 export const SETTLE_FACTS_OPEN = '<div class="inf-facts" data-facts>';
 
 /**
@@ -62,8 +67,25 @@ export function splitSettleFacts(
     ...SPELLINGS.map((spelling) => body.lastIndexOf(`<div class="${spelling}-facts" data-facts>`)),
   );
   if (at < 0) return undefined;
-  const close = body.indexOf("</div>", at);
-  if (close < 0) return undefined;
-  const end = close + "</div>".length;
+  const end = stripEnd(body, at);
+  if (end < 0) return undefined;
   return { body: body.slice(0, at) + body.slice(end), facts: body.slice(at, end), at };
+}
+
+/**
+ * Where the strip that opens at `at` ends: just past the `</div>` matching
+ * that opening tag, counting the `div` tags a cell nests inside it. An
+ * unclosed strip takes the next `</div>` instead, so a strip someone writes
+ * broken cannot swallow the author's body after it.
+ */
+function stripEnd(body: string, at: number): number {
+  const tag = /<(\/?)div(?=[\s/>]|$)[^>]*>/g;
+  tag.lastIndex = at;
+  let depth = 0;
+  for (let match = tag.exec(body); match; match = tag.exec(body)) {
+    depth += match[1] ? -1 : 1;
+    if (depth === 0) return match.index + match[0].length;
+  }
+  const next = body.indexOf("</div>", at);
+  return next < 0 ? -1 : next + "</div>".length;
 }

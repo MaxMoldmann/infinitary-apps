@@ -937,7 +937,7 @@ describe("a merge card's section state", () => {
 // sentence each, from the paths the change touches under `.infinitary/`.
 describe("a merge card's project files line", () => {
   const now = Date.parse("2026-12-01T20:00:00Z");
-  const strip = (
+  const stripHtml = (
     projectFiles: { path: string; change: "add" | "edit" | "remove" }[],
     head = HEAD,
     projectSettings?: ProjectSettingChange[],
@@ -991,8 +991,16 @@ describe("a merge card's project files line", () => {
       } as unknown as CrewSupervisorOptions,
       { now: () => now, taskDelivery: () => "queue-pr", reviewOpen: () => false },
     );
-    const html = facts.strip("t1") ?? "";
-    const line = html.match(/<div class="inf-foot-files" data-project-files>(.*?)<\/div>/)?.[1];
+    return facts.strip("t1") ?? "";
+  };
+  const strip = (
+    projectFiles: { path: string; change: "add" | "edit" | "remove" }[],
+    head = HEAD,
+    projectSettings?: ProjectSettingChange[],
+  ) => {
+    const line = stripHtml(projectFiles, head, projectSettings).match(
+      /<div class="inf-foot-files" data-project-files>(.*?)<\/div>/,
+    )?.[1];
     return line === undefined
       ? undefined
       : [...line.matchAll(/<p [^>]*>([^<]*)<\/p>/g)].map((each) => each[1]);
@@ -1071,6 +1079,18 @@ describe("a merge card's project files line", () => {
     expect(
       strip([{ path: ".infinitary/rules/outside-intake.md", change: "edit" }], EARLIER),
     ).toBeUndefined();
+  });
+
+  // The line nests a block of its own, and the strip's reader is what splits
+  // a card's body from it: the strip a card is written with is one that
+  // reader lifts whole, with nothing left in the body beside it.
+  it("writes a strip its own reader lifts whole, past the line's nested block", () => {
+    const html = stripHtml([
+      { path: ".infinitary/rules/outside-intake.md", change: "edit" },
+      { path: ".infinitary/settings.json", change: "edit" },
+    ]);
+    expect(html).toContain("data-project-files");
+    expect(splitSettleFacts(html)).toEqual({ body: "", facts: html, at: 0 });
   });
 });
 
