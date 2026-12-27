@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "jcode-socket-alias-sweep",
+      "reason": "Internal clean-up: the short socket-alias folder the app keeps in the computer's shared temporary directory drops the symlinks whose home is gone, so it stops collecting one entry per Jcode home ever used. Nothing a person sees."
+    }
+  ]
+}

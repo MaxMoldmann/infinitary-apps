@@ -1,5 +1,15 @@
-import { chmodSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  chmodSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
 import { FIRSTMATE_MAX_OUTPUT_TOKENS } from "../orchestrator/seat";
@@ -8,6 +18,7 @@ import {
   jcodeAdmitted,
   jcodeBinary,
   jcodeDaemonHome,
+  jcodeSocketHome,
   jcodeSwarmId,
   releaseJcodeInstance,
   startJcodeInstance,
@@ -231,5 +242,43 @@ describe("the daemon's HOME", () => {
     expect(env?.HOME).toBe(home);
     expect(env?.INFINITARY_HOST_HOME).toBe(hostHome);
     await releaseJcodeInstance(instance);
+  });
+});
+
+describe("the folder a short socket home lives in", () => {
+  it("drops the aliases of homes that are gone and keeps every other entry", async () => {
+    const shared = socketScratchDir("jcsock-");
+    const tmp = process.env.TMPDIR;
+    // The folder is `tmpdir()/jc-<uid>`: a short temporary root of this test's
+    // own keeps it out of the shared `/tmp/jc-<uid>` every instance on this
+    // computer writes.
+    process.env.TMPDIR = shared;
+    try {
+      const home = join(shared, "h".repeat(70));
+      mkdirSync(home, { recursive: true });
+      const alias = await jcodeSocketHome(home);
+      const folder = dirname(alias);
+      expect(dirname(folder)).toBe(shared);
+
+      const liveHome = join(shared, "live-home");
+      mkdirSync(liveHome, { recursive: true });
+      const live = join(folder, "aaaaaaaabbbb");
+      symlinkSync(liveHome, live, "dir");
+      const stale = join(folder, "ccccccccdddd");
+      symlinkSync(join(shared, "gone-home"), stale, "dir");
+      const note = join(folder, "notes");
+      writeFileSync(note, "another process left this here\n");
+
+      expect(await jcodeSocketHome(home)).toBe(alias);
+
+      expect(() => lstatSync(stale)).toThrow();
+      expect(readlinkSync(live)).toBe(liveHome);
+      expect(readFileSync(note, "utf8")).toBe("another process left this here\n");
+      expect(readlinkSync(alias)).toBe(home);
+      expect(readdirSync(folder).sort()).toEqual([basename(alias), "aaaaaaaabbbb", "notes"].sort());
+    } finally {
+      if (tmp === undefined) delete process.env.TMPDIR;
+      else process.env.TMPDIR = tmp;
+    }
   });
 });

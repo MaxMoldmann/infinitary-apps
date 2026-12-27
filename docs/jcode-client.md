@@ -125,6 +125,7 @@ A saved row whose recorded backend is not the provider's current owner stays out
 The seat and its crewmates on one account share that account's single home and daemon, so Jcode's swarm and file-touch state see them all; the app still never reads a credential file's contents.
 A conversation resumes from that home, while the seat and crewmates on the same account share its daemon, each with its own connection, conversation and per-session shell environment.
 When that home is long enough that Jcode's Unix socket path would exceed the platform's limit (macOS allows 99 bytes), the daemon runs under a short per-user temporary symlink to the same 0700 home; all state stays in the real home and the binding still names it.
+That folder drops the symlinks whose home is gone every time it is used, so it stops collecting one entry for every home ever used, and the symlink of a home that is still there stays, since a running daemon is dialled through it.
 
 The ids `jcode model list` prints for an OpenRouter account become its served models under `openrouter`: each id stays opaque, including bracket suffixes, and the listing rule and model slots place the listed aliases while an id the app cannot place stays reachable by name (`docs/model-lists.md`).
 A session that switches to one of those ids names the provider (`openrouter:<id>`), because Jcode otherwise resolves a bare id through every provider it knows and can pick one the account has no credential for.
