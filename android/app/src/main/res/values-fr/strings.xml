@@ -2239,6 +2239,7 @@
     <string name="devicesJoinCancel">Annuler</string>
     <string name="devicesJoinContinue">Continuer</string>
     <string name="devicesJoinControl">Le contrôler d’ici</string>
+    <string name="devicesJoinControlsOnly">Il ne peut pas prendre le travail de celui-ci, il ne fait donc que le contrôler.</string>
     <string name="devicesJoinDidNotJoin">%1$s n’a pas rejoint</string>
     <string name="devicesJoinElsewhere">Votre second est sur un autre %1$s</string>
     <string name="devicesJoinKeepHere">Pour garder plutôt votre second sur %1$s, annulez et configurez-le ici.</string>
@@ -2253,7 +2254,7 @@
     <string name="devicesJoinPasteSub">Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.</string>
     <string name="devicesJoinPickHint">Saisissez votre compte, puis choisissez votre %1$s pour remplir son adresse.</string>
     <string name="devicesJoinReaching">Connexion à l’%2$s à l’adresse %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">Ce lien ne fait que prendre du travail, et %1$s ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.</string>
+    <string name="devicesJoinRefusedWorkOnly">Ce lien ne fait que prendre du travail, et %1$s se connecte pour contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.</string>
     <string name="devicesJoinSetUpChip">Configurer depuis l’ordinateur de votre second</string>
     <string name="devicesJoinSetUpCompare">Quand il ajoute cet ordinateur à %1$s, l’ordinateur de votre second vous demande de comparer cette ligne.</string>
     <string name="devicesJoinSetUpCopy">Copier</string>
@@ -2376,6 +2377,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">La Session à distance doit y être activée.</string>
     <string name="devicesNearbySshOn">Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.</string>
+    <string name="devicesNowRunsWork">%1$s peut maintenant prendre du travail pour votre second, et peut toujours le contrôler.</string>
     <string name="devicesPackageAdminLine">Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : %1$s</string>
     <string name="devicesPackageAdminUpdate">Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.</string>
     <string name="devicesPackageByAddress">Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.</string>
@@ -6558,7 +6560,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary ouvert en tant que %1$s appartient à %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Ajouté avant que les ordinateurs puissent faire les deux. Ajoutez-le de nouveau pour changer cela.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Aucun autre ordinateur ne pourrait encore faire tourner votre second.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Il n’a pas pu prendre le travail de celui-ci en plus de son propre second ou du travail pour un autre, il ne fait donc que le contrôler.</string>
     <string name="settingsDevicesAbilityFixedPhone">Un téléphone ne fait que contrôler.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Votre organisation ne l’autorise pas.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.</string>

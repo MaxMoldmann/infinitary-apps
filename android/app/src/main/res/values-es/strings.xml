@@ -2239,6 +2239,7 @@
     <string name="devicesJoinCancel">Cancelar</string>
     <string name="devicesJoinContinue">Continuar</string>
     <string name="devicesJoinControl">Controlarlo desde aquí</string>
+    <string name="devicesJoinControlsOnly">No puede aceptar el trabajo de este, así que solo lo controla.</string>
     <string name="devicesJoinDidNotJoin">%1$s no se unió</string>
     <string name="devicesJoinElsewhere">Tu primer oficial está en otra %1$s</string>
     <string name="devicesJoinKeepHere">Para mantener a tu primer oficial en %1$s, cancela y configúralo aquí.</string>
@@ -2253,7 +2254,7 @@
     <string name="devicesJoinPasteSub">Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.</string>
     <string name="devicesJoinPickHint">Escribe tu cuenta y luego elige tu %1$s para completar su dirección.</string>
     <string name="devicesJoinReaching">Conectando con la %2$s en %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">Ese enlace solo acepta trabajo, y %1$s solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.</string>
+    <string name="devicesJoinRefusedWorkOnly">Ese enlace solo acepta trabajo, y %1$s se une para controlar a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.</string>
     <string name="devicesJoinSetUpChip">Configurar desde la computadora de tu primer oficial</string>
     <string name="devicesJoinSetUpCompare">Cuando agregue esta computadora en %1$s, la computadora de tu primer oficial te pide comparar esta línea.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>
@@ -2376,6 +2377,7 @@
     <string name="devicesNearbyPortPlaceholder">Puerto 22</string>
     <string name="devicesNearbyRemoteLoginOn">Allí debe estar activada la Sesión remota.</string>
     <string name="devicesNearbySshOn">Debe estar activado su servidor SSH, o la Sesión remota en una Mac.</string>
+    <string name="devicesNowRunsWork">%1$s ya puede aceptar trabajo para tu primer oficial y sigue pudiendo controlarlo.</string>
     <string name="devicesPackageAdminLine">No cambió nada allí. Pide a alguien que pueda instalar software allí que ejecute esta línea: %1$s</string>
     <string name="devicesPackageAdminUpdate">No cambió nada allí. Pide a alguien que pueda instalar software allí que actualice Infinitary.</string>
     <string name="devicesPackageByAddress">En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.</string>
@@ -6558,7 +6560,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary abierto como %1$s es de %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Todavía ninguna otra computadora podría ejecutar a tu primer oficial.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">No pudo aceptar el trabajo de este junto a su propio primer oficial o al trabajo para otro, así que solo lo controla.</string>
     <string name="settingsDevicesAbilityFixedPhone">Un teléfono solo controla.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Tu organización no lo permite.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.</string>

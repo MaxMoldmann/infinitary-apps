@@ -2239,6 +2239,7 @@
     <string name="devicesJoinCancel">Cancelar</string>
     <string name="devicesJoinContinue">Continuar</string>
     <string name="devicesJoinControl">Controlar daqui</string>
+    <string name="devicesJoinControlsOnly">Ele não pode aceitar o trabalho deste, então só o controla.</string>
     <string name="devicesJoinDidNotJoin">%1$s não entrou</string>
     <string name="devicesJoinElsewhere">Seu imediato está em outro %1$s</string>
     <string name="devicesJoinKeepHere">Para manter seu imediato em %1$s, cancele e configure-o aqui.</string>
@@ -2253,7 +2254,7 @@
     <string name="devicesJoinPasteSub">Você o cria lá, em Ajustes → Dispositivos, ou pedindo ao seu imediato.</string>
     <string name="devicesJoinPickHint">Digite sua conta e depois escolha seu %1$s para preencher o endereço dele.</string>
     <string name="devicesJoinReaching">Acessando o %2$s em %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">Esse link só aceita trabalho, e %1$s só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.</string>
+    <string name="devicesJoinRefusedWorkOnly">Esse link só aceita trabalho, e %1$s entra para controlar seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.</string>
     <string name="devicesJoinSetUpChip">Configurar pelo computador do seu imediato</string>
     <string name="devicesJoinSetUpCompare">Quando ele adicionar este computador em %1$s, o computador do seu imediato pede que você compare esta linha.</string>
     <string name="devicesJoinSetUpCopy">Copiar</string>
@@ -2376,6 +2377,7 @@
     <string name="devicesNearbyPortPlaceholder">Porta 22</string>
     <string name="devicesNearbyRemoteLoginOn">O Login Remoto precisa estar ativado lá.</string>
     <string name="devicesNearbySshOn">O servidor SSH dele, ou o Login Remoto em um Mac, precisa estar ativado.</string>
+    <string name="devicesNowRunsWork">%1$s agora pode aceitar trabalho para seu imediato e continua podendo controlá-lo.</string>
     <string name="devicesPackageAdminLine">Nada mudou lá. Peça a alguém que possa instalar programas lá para executar esta linha: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nada mudou lá. Peça a alguém que possa instalar programas lá para atualizar o Infinitary.</string>
     <string name="devicesPackageByAddress">No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.</string>
@@ -6558,7 +6560,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">O Infinitary aberto como %1$s é de %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Nenhum outro computador poderia executar seu imediato ainda.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Ele não pôde aceitar o trabalho deste junto com um imediato próprio ou o trabalho para outro, então só o controla.</string>
     <string name="settingsDevicesAbilityFixedPhone">Um telefone só controla.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Sua organização não permite isso.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.</string>

@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "Annuler";
 "devicesJoinContinue" = "Continuer";
 "devicesJoinControl" = "Le contrôler d’ici";
+"devicesJoinControlsOnly" = "Il ne peut pas prendre le travail de celui-ci, il ne fait donc que le contrôler.";
 "devicesJoinDidNotJoin" = "%1$@ n’a pas rejoint";
 "devicesJoinElsewhere" = "Votre second est sur un autre %1$@";
 "devicesJoinKeepHere" = "Pour garder plutôt votre second sur %1$@, annulez et configurez-le ici.";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "Vous le créez là-bas, dans Réglages → Appareils, ou en le demandant à votre second.";
 "devicesJoinPickHint" = "Saisissez votre compte, puis choisissez votre %1$@ pour remplir son adresse.";
 "devicesJoinReaching" = "Connexion à l’%2$@ à l’adresse %1$@…";
-"devicesJoinRefusedWorkOnly" = "Ce lien ne fait que prendre du travail, et %1$@ ne fait que contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.";
+"devicesJoinRefusedWorkOnly" = "Ce lien ne fait que prendre du travail, et %1$@ se connecte pour contrôler votre second. Créez-y un lien avec « Peut contrôler votre second » activé.";
 "devicesJoinSetUpChip" = "Configurer depuis l’ordinateur de votre second";
 "devicesJoinSetUpCompare" = "Quand il ajoute cet ordinateur à %1$@, l’ordinateur de votre second vous demande de comparer cette ligne.";
 "devicesJoinSetUpCopy" = "Copier";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "La Session à distance doit y être activée.";
 "devicesNearbySshOn" = "Son serveur SSH, ou la Session à distance sur un Mac, doit être activé.";
+"devicesNowRunsWork" = "%1$@ peut maintenant prendre du travail pour votre second, et peut toujours le contrôler.";
 "devicesPackageAdminLine" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels d’exécuter cette ligne : %1$@";
 "devicesPackageAdminUpdate" = "Rien n’a changé là-bas. Demandez à une personne qui peut y installer des logiciels de mettre à jour Infinitary.";
 "devicesPackageByAddress" = "Sous Ubuntu, l’installation de son paquet peut demander le mot de passe de son compte là-bas.";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary ouvert en tant que %1$@ appartient à %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Ajouté avant que les ordinateurs puissent faire les deux. Ajoutez-le de nouveau pour changer cela.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Aucun autre ordinateur ne pourrait encore faire tourner votre second.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Il a son propre second ou prend du travail pour un autre, il ne fait donc que contrôler celui-ci.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "Il n’a pas pu prendre le travail de celui-ci en plus de son propre second ou du travail pour un autre, il ne fait donc que le contrôler.";
 "settingsDevicesAbilityFixedPhone" = "Un téléphone ne fait que contrôler.";
 "settingsDevicesAbilityFixedPolicy" = "Votre organisation ne l’autorise pas.";
 "settingsDevicesAbilityFixedRemoving" = "Il est en cours de retrait, donc votre second n’y déménage jamais et n’y garde pas de copie.";

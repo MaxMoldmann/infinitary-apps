@@ -2152,6 +2152,7 @@
     <string name="devicesJoinCancel">Abbrechen</string>
     <string name="devicesJoinContinue">Weiter</string>
     <string name="devicesJoinControl">Von hier aus steuern</string>
+    <string name="devicesJoinControlsOnly">Er kann die Arbeit von diesem nicht übernehmen und steuert ihn nur.</string>
     <string name="devicesJoinDidNotJoin">%1$s ist nicht beigetreten</string>
     <string name="devicesJoinElsewhere">Dein erster Offizier ist auf einem anderen %1$s</string>
     <string name="devicesJoinKeepHere">Wenn dein erster Offizier stattdessen auf %1$s bleiben soll, brich ab und richte ihn hier ein.</string>
@@ -2166,7 +2167,7 @@
     <string name="devicesJoinPasteSub">Du erstellst ihn dort unter Einstellungen → Geräte oder fragst deinen ersten Offizier danach.</string>
     <string name="devicesJoinPickHint">Gib dein Konto ein und wähl dann deinen %1$s, um seine Adresse einzutragen.</string>
     <string name="devicesJoinReaching">%2$s unter %1$s wird erreicht …</string>
-    <string name="devicesJoinRefusedWorkOnly">Dieser Link übernimmt nur Arbeit, und %1$s steuert deinen ersten Offizier nur. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.</string>
+    <string name="devicesJoinRefusedWorkOnly">Dieser Link übernimmt nur Arbeit, und %1$s verbindet sich, um deinen ersten Offizier zu steuern. Erstelle dort einen Link mit eingeschaltetem „Kann deinen ersten Offizier steuern“.</string>
     <string name="devicesJoinSetUpChip">Vom Computer deines ersten Offiziers einrichten</string>
     <string name="devicesJoinSetUpCompare">Wenn er diesen Computer unter %1$s hinzufügt, bittet dich der Computer deines ersten Offiziers, diese Zeile zu vergleichen.</string>
     <string name="devicesJoinSetUpCopy">Kopieren</string>
@@ -2286,6 +2287,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Dort muss „Entfernte Anmeldung“ aktiviert sein.</string>
     <string name="devicesNearbySshOn">Sein SSH-Server muss aktiviert sein, auf einem Mac die „Entfernte Anmeldung“.</string>
+    <string name="devicesNowRunsWork">%1$s kann jetzt Arbeit für deinen ersten Offizier übernehmen und ihn weiterhin steuern.</string>
     <string name="devicesPackageAdminLine">Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, diese Zeile auszuführen: %1$s</string>
     <string name="devicesPackageAdminUpdate">Dort hat sich nichts geändert. Bitte jemanden, der dort Software installieren darf, Infinitary zu aktualisieren.</string>
     <string name="devicesPackageByAddress">Unter Ubuntu kann das Installieren seines Pakets nach dem Passwort seines Kontos dort fragen.</string>
@@ -6337,7 +6339,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary, als %1$s geöffnet, gehört %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Beigetreten, bevor Computer beides konnten. Füge ihn erneut hinzu, um das zu ändern.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Noch kein anderer Computer könnte deinen ersten Offizier ausführen.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Er hat einen eigenen ersten Offizier oder übernimmt Arbeit für einen anderen und steuert diesen hier nur.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Neben einem eigenen ersten Offizier oder Arbeit für einen anderen konnte er die Arbeit von diesem nicht übernehmen und steuert ihn nur.</string>
     <string name="settingsDevicesAbilityFixedPhone">Ein Telefon steuert nur.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Deine Organisation erlaubt das nicht.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Er wird entfernt, deshalb zieht dein erster Offizier nie dorthin und hält dort keine Kopie.</string>

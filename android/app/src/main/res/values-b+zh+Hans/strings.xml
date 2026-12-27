@@ -2065,6 +2065,7 @@
     <string name="devicesJoinCancel">取消</string>
     <string name="devicesJoinContinue">继续</string>
     <string name="devicesJoinControl">从这里控制它</string>
+    <string name="devicesJoinControlsOnly">它无法接这一个的工作，所以只控制它。</string>
     <string name="devicesJoinDidNotJoin">%1$s 未能加入</string>
     <string name="devicesJoinElsewhere">你的大副在另一台 %1$s 上</string>
     <string name="devicesJoinKeepHere">如果想让大副留在 %1$s 上，请取消并在这里设置。</string>
@@ -2079,7 +2080,7 @@
     <string name="devicesJoinPasteSub">在那台电脑上的“设置 → 设备”中生成，或让你的大副生成。</string>
     <string name="devicesJoinPickHint">输入你的账户，然后选择你的 %1$s 来填入它的地址。</string>
     <string name="devicesJoinReaching">正在连接位于 %1$s 的 %2$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">此链接只接工作，而 %1$s 只控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。</string>
+    <string name="devicesJoinRefusedWorkOnly">此链接只接工作，而 %1$s 加入是为了控制你的大副。请在那边创建一个打开“可以控制你的大副”的链接。</string>
     <string name="devicesJoinSetUpChip">从你大副的电脑上设置</string>
     <string name="devicesJoinSetUpCompare">在 %1$s 添加这台电脑时，你大副的电脑会请你比对这一行。</string>
     <string name="devicesJoinSetUpCopy">拷贝</string>
@@ -2196,6 +2197,7 @@
     <string name="devicesNearbyPortPlaceholder">端口 22</string>
     <string name="devicesNearbyRemoteLoginOn">那台电脑必须打开“远程登录”。</string>
     <string name="devicesNearbySshOn">它的 SSH 服务器（在 Mac 上为“远程登录”）必须打开。</string>
+    <string name="devicesNowRunsWork">%1$s 现在可以接你的大副的工作，并且仍可控制它。</string>
     <string name="devicesPackageAdminLine">那边没有任何变化。请能在那边安装软件的人运行这一行： %1$s</string>
     <string name="devicesPackageAdminUpdate">那边没有任何变化。请能在那边安装软件的人更新 Infinitary。</string>
     <string name="devicesPackageByAddress">在 Ubuntu 上，安装它的软件包时可能会要求输入它那边账户的密码。</string>
@@ -6116,7 +6118,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">以 %1$s 身份打开的 Infinitary 属于 %1$s 自己。</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">它在电脑能同时做两件事之前加入。重新添加即可更改。</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">还没有其他电脑可以运行你的大副。</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">它运行着自己的大副，或为另一个大副接工作，所以只控制这一个。</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">它无法在自己的大副或为另一个大副接工作之外再接这一个的工作，所以只控制这一个。</string>
     <string name="settingsDevicesAbilityFixedPhone">手机只能控制。</string>
     <string name="settingsDevicesAbilityFixedPolicy">你的组织不允许这样做。</string>
     <string name="settingsDevicesAbilityFixedRemoving">它正在被移除，所以你的大副不会搬到那里，也不会在那里保留副本。</string>

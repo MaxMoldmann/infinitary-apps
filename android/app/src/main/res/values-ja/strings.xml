@@ -2065,6 +2065,7 @@
     <string name="devicesJoinCancel">キャンセル</string>
     <string name="devicesJoinContinue">続ける</string>
     <string name="devicesJoinControl">ここから操作する</string>
+    <string name="devicesJoinControlsOnly">こちらの作業は引き受けられないため、操作だけを行います。</string>
     <string name="devicesJoinDidNotJoin">%1$s は参加できませんでした</string>
     <string name="devicesJoinElsewhere">一等航海士は別の %1$s にいます</string>
     <string name="devicesJoinKeepHere">一等航海士を %1$s に置きたい場合は、キャンセルしてここで設定してください。</string>
@@ -2079,7 +2080,7 @@
     <string name="devicesJoinPasteSub">そちらの「設定 → デバイス」で作るか、一等航海士に頼んで作れます。</string>
     <string name="devicesJoinPickHint">アカウントを入力してから %1$s を選ぶと、アドレスが入力されます。</string>
     <string name="devicesJoinReaching">%1$s の %2$s に接続中…</string>
-    <string name="devicesJoinRefusedWorkOnly">このリンクは作業を引き受けるだけで、%1$s は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。</string>
+    <string name="devicesJoinRefusedWorkOnly">このリンクは作業を引き受けるだけで、%1$s は一等航海士を操作するために参加します。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。</string>
     <string name="devicesJoinSetUpChip">一等航海士のコンピューターから設定する</string>
     <string name="devicesJoinSetUpCompare">%1$s でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。</string>
     <string name="devicesJoinSetUpCopy">コピー</string>
@@ -2196,6 +2197,7 @@
     <string name="devicesNearbyPortPlaceholder">ポート 22</string>
     <string name="devicesNearbyRemoteLoginOn">そのコンピューターで「リモートログイン」をオンにする必要があります。</string>
     <string name="devicesNearbySshOn">SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。</string>
+    <string name="devicesNowRunsWork">%1$s は一等航海士の作業を引き受けられるようになりました。操作も引き続きできます。</string>
     <string name="devicesPackageAdminLine">そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: %1$s</string>
     <string name="devicesPackageAdminUpdate">そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。</string>
     <string name="devicesPackageByAddress">Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。</string>
@@ -6116,7 +6118,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">%1$s として開いた Infinitary は %1$s 自身のものです。</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">一等航海士を実行できるほかのコンピューターはまだありません。</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">自分の一等航海士や別の作業と並行してこちらの作業を引き受けられなかったため、こちらは操作だけを行います。</string>
     <string name="settingsDevicesAbilityFixedPhone">スマートフォンは操作だけを行います。</string>
     <string name="settingsDevicesAbilityFixedPolicy">組織がこれを許可していません。</string>
     <string name="settingsDevicesAbilityFixedRemoving">削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。</string>

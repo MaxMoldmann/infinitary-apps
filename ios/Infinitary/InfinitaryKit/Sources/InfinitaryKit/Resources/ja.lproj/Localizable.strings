@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "キャンセル";
 "devicesJoinContinue" = "続ける";
 "devicesJoinControl" = "ここから操作する";
+"devicesJoinControlsOnly" = "こちらの作業は引き受けられないため、操作だけを行います。";
 "devicesJoinDidNotJoin" = "%1$@ は参加できませんでした";
 "devicesJoinElsewhere" = "一等航海士は別の %1$@ にいます";
 "devicesJoinKeepHere" = "一等航海士を %1$@ に置きたい場合は、キャンセルしてここで設定してください。";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "そちらの「設定 → デバイス」で作るか、一等航海士に頼んで作れます。";
 "devicesJoinPickHint" = "アカウントを入力してから %1$@ を選ぶと、アドレスが入力されます。";
 "devicesJoinReaching" = "%1$@ の %2$@ に接続中…";
-"devicesJoinRefusedWorkOnly" = "このリンクは作業を引き受けるだけで、%1$@ は一等航海士を操作するだけです。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。";
+"devicesJoinRefusedWorkOnly" = "このリンクは作業を引き受けるだけで、%1$@ は一等航海士を操作するために参加します。向こうで「一等航海士を操作できる」をオンにしてリンクを作成してください。";
 "devicesJoinSetUpChip" = "一等航海士のコンピューターから設定する";
 "devicesJoinSetUpCompare" = "%1$@ でこのコンピューターを追加するとき、一等航海士のコンピューターで、この行と照らし合わせるよう求められます。";
 "devicesJoinSetUpCopy" = "コピー";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "ポート 22";
 "devicesNearbyRemoteLoginOn" = "そのコンピューターで「リモートログイン」をオンにする必要があります。";
 "devicesNearbySshOn" = "SSH サーバー（Mac では「リモートログイン」）がオンになっている必要があります。";
+"devicesNowRunsWork" = "%1$@ は一等航海士の作業を引き受けられるようになりました。操作も引き続きできます。";
 "devicesPackageAdminLine" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、次の行を実行してもらってください: %1$@";
 "devicesPackageAdminUpdate" = "そのコンピューターでは何も変わっていません。そこでソフトウェアをインストールできる人に、Infinitary をアップデートしてもらってください。";
 "devicesPackageByAddress" = "Ubuntu では、パッケージのインストール時にそのコンピューターのアカウントのパスワードを求められることがあります。";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "%1$@ として開いた Infinitary は %1$@ 自身のものです。";
 "settingsDevicesAbilityFixedJoinedBefore" = "コンピューターが両方を行えるようになる前に参加しました。変更するには追加し直してください。";
 "settingsDevicesAbilityFixedNoOtherComputer" = "一等航海士を実行できるほかのコンピューターはまだありません。";
-"settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士を実行しているか、別の一等航海士の作業を引き受けているため、こちらは操作だけを行います。";
+"settingsDevicesAbilityFixedOwnFirstMate" = "自分の一等航海士や別の作業と並行してこちらの作業を引き受けられなかったため、こちらは操作だけを行います。";
 "settingsDevicesAbilityFixedPhone" = "スマートフォンは操作だけを行います。";
 "settingsDevicesAbilityFixedPolicy" = "組織がこれを許可していません。";
 "settingsDevicesAbilityFixedRemoving" = "削除中のため、一等航海士がそこへ移ったり、そこにコピーを置いたりすることはありません。";

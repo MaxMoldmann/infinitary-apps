@@ -44,6 +44,7 @@ import {
   APP_UPDATE_LIVE,
   appUpdateAskSchema,
 } from "@shared/appFollow";
+import type { DeviceUser } from "@shared/connection";
 import {
   type FoldedInto16,
   hasSince16,
@@ -51,7 +52,6 @@ import {
   homeHearsWhileReading,
   sideToUpdate,
 } from "@shared/contractFeatures";
-import type { DeviceUser } from "@shared/connection";
 import { HERE, HOME } from "@shared/deviceNames";
 import { type DeviceFold, splitDialAddress, type ThisMac } from "@shared/devices";
 import { replayedPointing } from "@shared/events";
@@ -60,7 +60,6 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   type CoreInvokeChannel,
   type InvokeResponse,
-  invokeContract,
   isViewInvokeChannel,
   openPageSchema,
   PROTOCOL_VERSION,
@@ -120,6 +119,7 @@ import { taskUseReadArgsFor } from "./taskUseReadings";
 import { ViewLook } from "./viewLook";
 import { ViewNotices } from "./viewNotices";
 import { type TakeOverOutcome, ViewTakeOver, viewTakeOverWords } from "./viewTakeOver";
+import { tellRunsWork, tellWorkSetup } from "./viewWorkReports";
 import { OWN_LOOK, settingsNowWithLook } from "./windowLook";
 
 /** A reset of the first mate's computer asked from here (`home-reset.md`, docs/reset.md). */
@@ -411,12 +411,6 @@ export type ViewBackendOptions = {
   background?: boolean;
 };
 
-/** What this Mac's window found of its work half, told to its home (`work-setup.md`). */
-const WORK_SETUP = contractChange("work-setup");
-/** A computer beside its own first mate says it can run work too (`own-first-mate-work.md`). */
-const OWN_FIRST_MATE_WORK = contractChange("own-first-mate-work");
-/** Newer saved work and a copy that was gone, in a work report (`work-setup-newer-work.md`). */
-const WORK_SETUP_NEWER = contractChange("work-setup-newer-work");
 /** An address the captain typed in a task's browser (`browser-typed-address.md`). */
 const TYPED_ADDRESS = contractChange("browser-typed-address");
 /** What a computer can do, chosen as it is added (`device-add-abilities.md`). */
@@ -429,16 +423,6 @@ function formChoseAbilities(channel: string, rawArgs: readonly unknown[]): boole
 }
 /** The captain's Open over http in a task's browser (`browser-open-over-http.md`). */
 const OVER_HTTP = contractChange("browser-open-over-http");
-
-/** A work report as a home reads it: one from before hears neither newer saved work nor a copy that was gone. */
-function toldHome(
-  report: WorkSetupReport,
-  changes: Parameters<typeof listsChange>[0],
-): WorkSetupReport {
-  if (listsChange(changes, WORK_SETUP_NEWER)) return report;
-  const { copyGone: _gone, ...before } = report;
-  return before.reason === "newer-work" ? { ...before, reason: "not-reached" } : before;
-}
 
 /** Check for new models on an account row (`model-check.md`). */
 const MODEL_CHECK = contractChange("model-check");
@@ -1430,22 +1414,9 @@ export class ViewBackend {
     });
   }
 
-  /**
-   * Tells the first mate there, which lists this computer as one that only
-   * controls beside its own first mate, that it can run work too
-   * (docs/devices.md, "A computer that only controls"): true once that one
-   * lists it so. A first mate from before the request is not asked.
-   */
+  /** Says this computer can run that first mate's work too, unless this window is gone. */
   async sayRunsWork(user: DeviceUser): Promise<boolean> {
-    if (this.disposed || !listsChange(this.link.state().homeChanges, OWN_FIRST_MATE_WORK))
-      return false;
-    try {
-      const said = await this.link.invoke("inf:devices:runs-work", [user]);
-      return invokeContract["inf:devices:runs-work"].response.parse(said).runs;
-    } catch (error) {
-      console.warn(`[view] could not say this computer runs work: ${String(error)}`);
-      return false;
-    }
+    return !this.disposed && tellRunsWork(this.link, user);
   }
 
   /**
@@ -1456,13 +1427,7 @@ export class ViewBackend {
   workSetupFound(report: WorkSetupReport | null): void {
     this.workFound = report;
     this.changed();
-    const changes = this.link.state().homeChanges;
-    if (!report || !listsChange(changes, WORK_SETUP)) return;
-    this.link
-      .invoke("inf:devices:work-setup", [toldHome(report, changes)])
-      .catch((error: unknown) => {
-        console.warn(`[view] could not say what this Mac found of its work: ${String(error)}`);
-      });
+    tellWorkSetup(this.link, report);
   }
 
   /**

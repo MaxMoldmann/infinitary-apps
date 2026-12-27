@@ -1887,6 +1887,7 @@ devicesJoinAddressSub	computer,mustBeOn
 devicesJoinCancel		
 devicesJoinContinue		
 devicesJoinControl		
+devicesJoinControlsOnly		
 devicesJoinDidNotJoin	here	
 devicesJoinElsewhere	computer	
 devicesJoinKeepHere	here	
@@ -2012,6 +2013,7 @@ devicesNearbyPort
 devicesNearbyPortPlaceholder		
 devicesNearbyRemoteLoginOn		
 devicesNearbySshOn		
+devicesNowRunsWork	device	
 devicesPackageAdminLine	line	
 devicesPackageAdminUpdate		
 devicesPackageByAddress		

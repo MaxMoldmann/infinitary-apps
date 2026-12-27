@@ -4,7 +4,6 @@ import { dialHome } from "@core/devices/dial";
 import { FirstMates, OWN, PRIMARY, runsWorkFor } from "@core/devices/firstMates";
 import type { Joined } from "@core/devices/joinedHome";
 import { reachShown } from "@core/devices/reachAnother";
-import type { Joined } from "@core/devices/joinedHome";
 import { homeDialOptions } from "@core/helper/route";
 import { backgroundFromRecord, placeDoesNotLast, setUpWork } from "@core/helper/workSetup";
 import type { HostNotifications } from "@core/host";

@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "Cancelar";
 "devicesJoinContinue" = "Continuar";
 "devicesJoinControl" = "Controlarlo desde aquí";
+"devicesJoinControlsOnly" = "No puede aceptar el trabajo de este, así que solo lo controla.";
 "devicesJoinDidNotJoin" = "%1$@ no se unió";
 "devicesJoinElsewhere" = "Tu primer oficial está en otra %1$@";
 "devicesJoinKeepHere" = "Para mantener a tu primer oficial en %1$@, cancela y configúralo aquí.";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "Se crea allí, en Configuración → Dispositivos, o pidiéndoselo a tu primer oficial.";
 "devicesJoinPickHint" = "Escribe tu cuenta y luego elige tu %1$@ para completar su dirección.";
 "devicesJoinReaching" = "Conectando con la %2$@ en %1$@…";
-"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y %1$@ solo controla a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
+"devicesJoinRefusedWorkOnly" = "Ese enlace solo acepta trabajo, y %1$@ se une para controlar a tu primer oficial. Crea allí un enlace con «Puede controlar a tu primer oficial» activado.";
 "devicesJoinSetUpChip" = "Configurar desde la computadora de tu primer oficial";
 "devicesJoinSetUpCompare" = "Cuando agregue esta computadora en %1$@, la computadora de tu primer oficial te pide comparar esta línea.";
 "devicesJoinSetUpCopy" = "Copiar";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "Puerto 22";
 "devicesNearbyRemoteLoginOn" = "Allí debe estar activada la Sesión remota.";
 "devicesNearbySshOn" = "Debe estar activado su servidor SSH, o la Sesión remota en una Mac.";
+"devicesNowRunsWork" = "%1$@ ya puede aceptar trabajo para tu primer oficial y sigue pudiendo controlarlo.";
 "devicesPackageAdminLine" = "No cambió nada allí. Pide a alguien que pueda instalar software allí que ejecute esta línea: %1$@";
 "devicesPackageAdminUpdate" = "No cambió nada allí. Pide a alguien que pueda instalar software allí que actualice Infinitary.";
 "devicesPackageByAddress" = "En Ubuntu, instalar su paquete puede pedir la contraseña de su cuenta allí.";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary abierto como %1$@ es de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Se unió antes de que las computadoras pudieran hacer ambas cosas. Agrégala de nuevo para cambiarlo.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Todavía ninguna otra computadora podría ejecutar a tu primer oficial.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Tiene su propio primer oficial o acepta trabajo para otro, así que solo controla este.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "No pudo aceptar el trabajo de este junto a su propio primer oficial o al trabajo para otro, así que solo lo controla.";
 "settingsDevicesAbilityFixedPhone" = "Un teléfono solo controla.";
 "settingsDevicesAbilityFixedPolicy" = "Tu organización no lo permite.";
 "settingsDevicesAbilityFixedRemoving" = "Se está quitando, así que tu primer oficial nunca se mueve ahí ni guarda una copia ahí.";

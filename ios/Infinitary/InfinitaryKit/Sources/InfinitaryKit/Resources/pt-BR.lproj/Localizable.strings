@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "Cancelar";
 "devicesJoinContinue" = "Continuar";
 "devicesJoinControl" = "Controlar daqui";
+"devicesJoinControlsOnly" = "Ele não pode aceitar o trabalho deste, então só o controla.";
 "devicesJoinDidNotJoin" = "%1$@ não entrou";
 "devicesJoinElsewhere" = "Seu imediato está em outro %1$@";
 "devicesJoinKeepHere" = "Para manter seu imediato em %1$@, cancele e configure-o aqui.";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "Você o cria lá, em Ajustes → Dispositivos, ou pedindo ao seu imediato.";
 "devicesJoinPickHint" = "Digite sua conta e depois escolha seu %1$@ para preencher o endereço dele.";
 "devicesJoinReaching" = "Acessando o %2$@ em %1$@…";
-"devicesJoinRefusedWorkOnly" = "Esse link só aceita trabalho, e %1$@ só controla seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.";
+"devicesJoinRefusedWorkOnly" = "Esse link só aceita trabalho, e %1$@ entra para controlar seu imediato. Crie lá um link com “Pode controlar seu imediato” ativado.";
 "devicesJoinSetUpChip" = "Configurar pelo computador do seu imediato";
 "devicesJoinSetUpCompare" = "Quando ele adicionar este computador em %1$@, o computador do seu imediato pede que você compare esta linha.";
 "devicesJoinSetUpCopy" = "Copiar";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "Porta 22";
 "devicesNearbyRemoteLoginOn" = "O Login Remoto precisa estar ativado lá.";
 "devicesNearbySshOn" = "O servidor SSH dele, ou o Login Remoto em um Mac, precisa estar ativado.";
+"devicesNowRunsWork" = "%1$@ agora pode aceitar trabalho para seu imediato e continua podendo controlá-lo.";
 "devicesPackageAdminLine" = "Nada mudou lá. Peça a alguém que possa instalar programas lá para executar esta linha: %1$@";
 "devicesPackageAdminUpdate" = "Nada mudou lá. Peça a alguém que possa instalar programas lá para atualizar o Infinitary.";
 "devicesPackageByAddress" = "No Ubuntu, instalar o pacote dele pode pedir a senha da conta dele lá.";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "O Infinitary aberto como %1$@ é de %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Entrou antes de os computadores poderem fazer as duas coisas. Adicione-o de novo para mudar isso.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "Nenhum outro computador poderia executar seu imediato ainda.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "Ele tem um imediato próprio ou aceita trabalho para outro, então só controla este.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "Ele não pôde aceitar o trabalho deste junto com um imediato próprio ou o trabalho para outro, então só o controla.";
 "settingsDevicesAbilityFixedPhone" = "Um telefone só controla.";
 "settingsDevicesAbilityFixedPolicy" = "Sua organização não permite isso.";
 "settingsDevicesAbilityFixedRemoving" = "Ele está sendo removido, então seu imediato nunca vai para lá nem mantém uma cópia lá.";

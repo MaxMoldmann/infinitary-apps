@@ -2326,6 +2326,7 @@
     <string name="devicesJoinCancel">Anuluj</string>
     <string name="devicesJoinContinue">Dalej</string>
     <string name="devicesJoinControl">Steruj nim stąd</string>
+    <string name="devicesJoinControlsOnly">Nie może przyjmować pracy tego, więc tylko nim steruje.</string>
     <string name="devicesJoinDidNotJoin">%1$s – nie połączono</string>
     <string name="devicesJoinElsewhere">Twój pierwszy oficer jest gdzie indziej – ma go inny %1$s</string>
     <string name="devicesJoinKeepHere">Aby zamiast tego twój pierwszy oficer został tutaj (%1$s), anuluj i skonfiguruj go tutaj.</string>
@@ -2340,7 +2341,7 @@
     <string name="devicesJoinPasteSub">Tworzysz go tam, w sekcji Ustawienia → Urządzenia, albo prosząc o niego swojego pierwszego oficera.</string>
     <string name="devicesJoinPickHint">Wpisz swoje konto, a potem wybierz, który %1$s jest twój, aby wstawić jego adres.</string>
     <string name="devicesJoinReaching">Łączenie: %2$s pod adresem %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">Ten link pozwala tylko przyjmować pracę, a %1$s tylko steruje twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.</string>
+    <string name="devicesJoinRefusedWorkOnly">Ten link pozwala tylko przyjmować pracę, a %1$s dołącza, żeby sterować twoim pierwszym oficerem. Utwórz tam link z włączonym przełącznikiem „Może sterować twoim pierwszym oficerem”.</string>
     <string name="devicesJoinSetUpChip">Skonfiguruj z komputera pierwszego oficera</string>
     <string name="devicesJoinSetUpCompare">Gdy komputer twojego pierwszego oficera będzie dodawać ten komputer pod adresem %1$s, poprosi cię o porównanie tego wiersza.</string>
     <string name="devicesJoinSetUpCopy">Kopiuj</string>
@@ -2466,6 +2467,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">„Zdalne logowanie” musi być tam włączone.</string>
     <string name="devicesNearbySshOn">Jego serwer SSH, a na Macu „Zdalne logowanie”, musi być włączony.</string>
+    <string name="devicesNowRunsWork">Komputer %1$s może teraz przyjmować pracę dla twojego pierwszego oficera i nadal nim sterować.</string>
     <string name="devicesPackageAdminLine">Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o uruchomienie tego wiersza: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nic się tam nie zmieniło. Poproś kogoś, kto może instalować tam oprogramowanie, o zaktualizowanie Infinitary.</string>
     <string name="devicesPackageByAddress">W Ubuntu instalacja pakietu może wymagać podania hasła do konta na tamtym komputerze.</string>
@@ -6779,7 +6781,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary otwarte jako %1$s należy do użytkownika %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Połączono, zanim komputery mogły robić jedno i drugie. Dodaj go ponownie, aby to zmienić.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Żaden inny komputer nie mógł jeszcze uruchamiać twojego pierwszego oficera.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Działa na nim własny pierwszy oficer albo przyjmuje pracę dla innego, więc tym tylko steruje.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Nie mógł przyjmować pracy tego obok własnego pierwszego oficera albo pracy dla innego, więc tylko nim steruje.</string>
     <string name="settingsDevicesAbilityFixedPhone">Telefon tylko steruje.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Twoja organizacja na to nie pozwala.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Jest właśnie usuwany, więc twój pierwszy oficer nigdy się tam nie przeniesie ani nie zachowa tam kopii.</string>

@@ -2065,6 +2065,7 @@
     <string name="devicesJoinCancel">Hủy</string>
     <string name="devicesJoinContinue">Tiếp tục</string>
     <string name="devicesJoinControl">Điều khiển từ đây</string>
+    <string name="devicesJoinControlsOnly">Máy không thể nhận công việc của thuyền phó này, nên chỉ điều khiển.</string>
     <string name="devicesJoinDidNotJoin">%1$s chưa tham gia</string>
     <string name="devicesJoinElsewhere">Thuyền phó của bạn đang ở trên %1$s khác</string>
     <string name="devicesJoinKeepHere">Để giữ thuyền phó của bạn trên %1$s, hãy hủy và thiết lập tại đây.</string>
@@ -2079,7 +2080,7 @@
     <string name="devicesJoinPasteSub">Bạn tạo liên kết ở đó trong Cài đặt → Thiết bị, hoặc nhờ thuyền phó của bạn.</string>
     <string name="devicesJoinPickHint">Nhập tài khoản của bạn, sau đó chọn %1$s để tự điền địa chỉ.</string>
     <string name="devicesJoinReaching">Đang liên lạc với %2$s tại %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">Liên kết này chỉ nhận công việc, còn %1$s chỉ điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.</string>
+    <string name="devicesJoinRefusedWorkOnly">Liên kết này chỉ nhận công việc, còn %1$s tham gia để điều khiển thuyền phó của bạn. Hãy tạo ở đó một liên kết với “Có thể điều khiển thuyền phó của bạn” được bật.</string>
     <string name="devicesJoinSetUpChip">Thiết lập từ máy tính của thuyền phó</string>
     <string name="devicesJoinSetUpCompare">Khi thêm máy tính này tại %1$s, máy tính của thuyền phó sẽ yêu cầu bạn đối chiếu dòng này.</string>
     <string name="devicesJoinSetUpCopy">Sao chép</string>
@@ -2196,6 +2197,7 @@
     <string name="devicesNearbyPortPlaceholder">Cổng 22</string>
     <string name="devicesNearbyRemoteLoginOn">Đăng nhập từ xa phải được bật ở đó.</string>
     <string name="devicesNearbySshOn">Máy chủ SSH của máy, hoặc Đăng nhập từ xa trên máy Mac, phải được bật.</string>
+    <string name="devicesNowRunsWork">%1$s giờ có thể nhận công việc cho thuyền phó của bạn, và vẫn điều khiển được.</string>
     <string name="devicesPackageAdminLine">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó chạy dòng lệnh này: %1$s</string>
     <string name="devicesPackageAdminUpdate">Chưa có gì thay đổi ở đó. Hãy nhờ người có quyền cài đặt phần mềm ở đó cập nhật Infinitary.</string>
     <string name="devicesPackageByAddress">Trên Ubuntu, việc cài đặt gói của ứng dụng có thể yêu cầu mật khẩu của tài khoản ở đó.</string>
@@ -6116,7 +6118,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary mở dưới tên %1$s là của riêng %1$s.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Đã tham gia trước khi máy tính làm được cả hai. Thêm lại để thay đổi.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">Chưa có máy tính nào khác có thể chạy thuyền phó của bạn.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">Máy này chạy thuyền phó riêng hoặc nhận công việc cho thuyền phó khác, nên chỉ điều khiển thuyền phó này.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">Máy này không thể nhận công việc của thuyền phó này bên cạnh thuyền phó riêng hoặc công việc cho thuyền phó khác, nên chỉ điều khiển.</string>
     <string name="settingsDevicesAbilityFixedPhone">Điện thoại chỉ điều khiển.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Tổ chức của bạn không cho phép điều này.</string>
     <string name="settingsDevicesAbilityFixedRemoving">Máy này đang bị gỡ bỏ, nên thuyền phó không bao giờ chuyển sang đó hay giữ bản sao ở đó.</string>

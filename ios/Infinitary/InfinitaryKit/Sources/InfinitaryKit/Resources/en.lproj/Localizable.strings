@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "Cancel";
 "devicesJoinContinue" = "Continue";
 "devicesJoinControl" = "Control it from here";
+"devicesJoinControlsOnly" = "It cannot take this one's work, so it only controls it.";
 "devicesJoinDidNotJoin" = "%1$@ did not join";
 "devicesJoinElsewhere" = "Your first mate is on another %1$@";
 "devicesJoinKeepHere" = "To keep your first mate on %1$@ instead, cancel and set it up here.";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "You make it there, in Settings → Devices, or by asking your first mate.";
 "devicesJoinPickHint" = "Type your account, then pick your %1$@ to fill its address.";
 "devicesJoinReaching" = "Reaching the %2$@ at %1$@…";
-"devicesJoinRefusedWorkOnly" = "That link only takes work, and %1$@ only controls your first mate. Make a link there with Can control your first mate on.";
+"devicesJoinRefusedWorkOnly" = "That link only takes work, and %1$@ joins to control your first mate. Make a link there with Can control your first mate on.";
 "devicesJoinSetUpChip" = "Set up from your first mate’s computer";
 "devicesJoinSetUpCompare" = "When it adds this computer at %1$@, your first mate’s computer asks you to compare this line.";
 "devicesJoinSetUpCopy" = "Copy";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "Port 22";
 "devicesNearbyRemoteLoginOn" = "Remote Login must be on there.";
 "devicesNearbySshOn" = "Its SSH server, or Remote Login on a Mac, must be on.";
+"devicesNowRunsWork" = "%1$@ can now take work for your first mate, and can still control it.";
 "devicesPackageAdminLine" = "Nothing changed there. Ask someone who can install software there to run this line: %1$@";
 "devicesPackageAdminUpdate" = "Nothing changed there. Ask someone who can install software there to update Infinitary.";
 "devicesPackageByAddress" = "On Ubuntu, installing its package may ask for the password of its account there.";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary opened as %1$@ is %1$@'s own.";
 "settingsDevicesAbilityFixedJoinedBefore" = "Joined before computers could do both. Add it again to change this.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "No other computer could run your first mate yet.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "It runs a first mate of its own or takes work for another, so it only controls this one.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "It could not take this one's work beside a first mate of its own or work for another, so it only controls this one.";
 "settingsDevicesAbilityFixedPhone" = "A phone only controls.";
 "settingsDevicesAbilityFixedPolicy" = "Your organization does not allow this.";
 "settingsDevicesAbilityFixedRemoving" = "It is being removed, so your first mate never moves there or keeps a copy there.";

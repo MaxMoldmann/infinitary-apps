@@ -158,16 +158,9 @@ A `home.json` holding the grant the list says was left is a leave cut short, whi
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.
 Anywhere else - its own first mate was used, it shows another first mate, or it is a view - a join by link or by address keeps every other first mate, and this computer's own keeps running.
 The list says which a join will do (`FirstMatesView.keeps`), read again as the join's question opens, so the question says the others stay, or that this computer's own first mate is replaced and its work runs here, as the join then does.
-Beside its own first mate it joins as a computer that runs work where it can set that up,
-and otherwise as one that only controls (`docs/devices.md`,
-"A computer that only controls");
-a view always joins to control only.
+Beside its own first mate it joins as a computer that runs work where it can set that up, and otherwise as one that only controls (`docs/devices.md`, "A computer that only controls"); a view always joins to control only.
 The question says which (`FirstMatesView.joinRunsWork`), the list keeps it, and the window shows it.
-An older first mate refuses a join that says it only controls before it spends the link,
-so the join claims it as before:
-that first mate lists this computer as one that runs work,
-nothing is set up here for it,
-and its row in Settings -> Devices says so.
+An older first mate refuses a join that says it only controls before it spends the link, so the join claims it as before: that first mate lists this computer as one that runs work, nothing is set up here for it, and its row in Settings -> Devices says so.
 
 **Switching.**
 `Shell.show` keeps the choice and starts every window over on the chosen one: the link already open to it becomes the shown one, with no new dial, the one shown before stays open in the background, and this computer's own core never stops.
@@ -221,20 +214,9 @@ Leaving the top entry still stops the work this computer runs for it (below, "A 
 A removal heard on any link, shown or in the background, forgets that first mate alone; one not shown leaves the window as it is.
 
 **Work.**
-An account runs work for at most one first mate,
-beside this computer's own (`runsWorkFor`):
-the kept one whose grant its work folder holds,
-or,
-with none written yet,
-the top entry of a computer that hosts no first mate of its own.
+An account runs work for at most one first mate, beside this computer's own (`runsWorkFor`): the kept one whose grant its work folder holds, or, with none written yet, the top entry of a computer that hosts no first mate of its own.
 That one's work is checked and set up again at each of its welcomes, shown or not beside an own first mate, and shows the work notice while it is shown.
-Take over stays with the top entry of a computer that hosts no first mate of its own,
-since taking over beside its own would replace that one;
-the top entry,
-while not shown,
-offers it only on its row,
-and only while it cut this computer's control (below,
-"A computer that cannot control").
+Take over stays with the top entry of a computer that hosts no first mate of its own, since taking over beside its own would replace that one; the top entry, while not shown, offers it only on its row, and only while it cut this computer's control (below, "A computer that cannot control").
 Another kept first mate's state offers no work notice and no Take over.
 
 ## A Mac that runs work

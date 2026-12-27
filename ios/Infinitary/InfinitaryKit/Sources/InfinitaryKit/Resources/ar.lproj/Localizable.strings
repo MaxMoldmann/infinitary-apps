@@ -1801,6 +1801,7 @@
 "devicesJoinCancel" = "إلغاء";
 "devicesJoinContinue" = "متابعة";
 "devicesJoinControl" = "التحكم فيه من هنا";
+"devicesJoinControlsOnly" = "لا يمكنه أخذ عمل هذا، لذا يتحكم فيه فقط.";
 "devicesJoinDidNotJoin" = "لم ينضم %1$@";
 "devicesJoinElsewhere" = "نائب القبطان على %1$@ آخر";
 "devicesJoinKeepHere" = "لإبقاء نائب القبطان على %1$@ بدلًا من ذلك، ألغِ وأعدّه هنا.";
@@ -1815,7 +1816,7 @@
 "devicesJoinPasteSub" = "تُنشئه هناك من الإعدادات ← الأجهزة، أو تطلبه من نائب القبطان.";
 "devicesJoinPickHint" = "اكتب حسابك، ثم اختر %1$@ لملء عنوانه.";
 "devicesJoinReaching" = "جارٍ الوصول إلى %2$@ على %1$@…";
-"devicesJoinRefusedWorkOnly" = "هذا الرابط يأخذ العمل فقط، و%1$@ يتحكم في نائب القبطان فقط. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».";
+"devicesJoinRefusedWorkOnly" = "هذا الرابط يأخذ العمل فقط، و%1$@ ينضم ليتحكم في نائب القبطان. أنشئ رابطًا هناك مع تشغيل «يمكنه التحكم في نائب القبطان».";
 "devicesJoinSetUpChip" = "الإعداد من حاسوب نائب القبطان";
 "devicesJoinSetUpCompare" = "عندما يضيف هذا الحاسوب على %1$@، سيطلب منك حاسوب نائب القبطان مقارنة هذا السطر.";
 "devicesJoinSetUpCopy" = "نسخ";
@@ -1923,6 +1924,7 @@
 "devicesNearbyPortPlaceholder" = "المنفذ 22";
 "devicesNearbyRemoteLoginOn" = "يجب أن يكون «تسجيل الدخول عن بُعد» مفعّلًا هناك.";
 "devicesNearbySshOn" = "يجب أن يكون خادم SSH فيه مفعّلًا، أو «تسجيل الدخول عن بُعد» على Mac.";
+"devicesNowRunsWork" = "يمكن لـ%1$@ الآن أخذ العمل لنائب القبطان، ولا يزال بإمكانه التحكم فيه.";
 "devicesPackageAdminLine" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يشغّل هذا السطر: %1$@";
 "devicesPackageAdminUpdate" = "لم يتغيّر شيء هناك. اطلب من شخص يستطيع تثبيت البرامج هناك أن يحدّث Infinitary.";
 "devicesPackageByAddress" = "على Ubuntu، قد يطلب تثبيت حزمته كلمة مرور حسابه هناك.";
@@ -5450,7 +5452,7 @@
 "settingsDevicesAbilityFixedAnotherUser" = "Infinitary المفتوح باسم %1$@ خاص بـ %1$@.";
 "settingsDevicesAbilityFixedJoinedBefore" = "انضم قبل أن تتمكن الحواسيب من فعل الأمرين. أضفه مجددًا لتغيير ذلك.";
 "settingsDevicesAbilityFixedNoOtherComputer" = "لا يوجد بعد حاسوب آخر يمكنه تشغيل نائب القبطان.";
-"settingsDevicesAbilityFixedOwnFirstMate" = "يشغّل نائب قبطان خاصًا به أو يأخذ العمل لنائب قبطان آخر، لذا يتحكم في هذا فقط.";
+"settingsDevicesAbilityFixedOwnFirstMate" = "لم يتمكن من أخذ عمل هذا إلى جانب نائب قبطان خاص به أو عمل لآخر، لذا يتحكم في هذا فقط.";
 "settingsDevicesAbilityFixedPhone" = "الهاتف يتحكم فقط.";
 "settingsDevicesAbilityFixedPolicy" = "مؤسستك لا تسمح بذلك.";
 "settingsDevicesAbilityFixedRemoving" = "تجري إزالته، لذا لا ينتقل نائب القبطان إليه ولا يحتفظ بنسخة عليه.";

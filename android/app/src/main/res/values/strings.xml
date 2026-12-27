@@ -2152,6 +2152,7 @@
     <string name="devicesJoinCancel">Cancel</string>
     <string name="devicesJoinContinue">Continue</string>
     <string name="devicesJoinControl">Control it from here</string>
+    <string name="devicesJoinControlsOnly">It cannot take this one\'s work, so it only controls it.</string>
     <string name="devicesJoinDidNotJoin">%1$s did not join</string>
     <string name="devicesJoinElsewhere">Your first mate is on another %1$s</string>
     <string name="devicesJoinKeepHere">To keep your first mate on %1$s instead, cancel and set it up here.</string>
@@ -2166,7 +2167,7 @@
     <string name="devicesJoinPasteSub">You make it there, in Settings → Devices, or by asking your first mate.</string>
     <string name="devicesJoinPickHint">Type your account, then pick your %1$s to fill its address.</string>
     <string name="devicesJoinReaching">Reaching the %2$s at %1$s…</string>
-    <string name="devicesJoinRefusedWorkOnly">That link only takes work, and %1$s only controls your first mate. Make a link there with Can control your first mate on.</string>
+    <string name="devicesJoinRefusedWorkOnly">That link only takes work, and %1$s joins to control your first mate. Make a link there with Can control your first mate on.</string>
     <string name="devicesJoinSetUpChip">Set up from your first mate’s computer</string>
     <string name="devicesJoinSetUpCompare">When it adds this computer at %1$s, your first mate’s computer asks you to compare this line.</string>
     <string name="devicesJoinSetUpCopy">Copy</string>
@@ -2286,6 +2287,7 @@
     <string name="devicesNearbyPortPlaceholder">Port 22</string>
     <string name="devicesNearbyRemoteLoginOn">Remote Login must be on there.</string>
     <string name="devicesNearbySshOn">Its SSH server, or Remote Login on a Mac, must be on.</string>
+    <string name="devicesNowRunsWork">%1$s can now take work for your first mate, and can still control it.</string>
     <string name="devicesPackageAdminLine">Nothing changed there. Ask someone who can install software there to run this line: %1$s</string>
     <string name="devicesPackageAdminUpdate">Nothing changed there. Ask someone who can install software there to update Infinitary.</string>
     <string name="devicesPackageByAddress">On Ubuntu, installing its package may ask for the password of its account there.</string>
@@ -6337,7 +6339,7 @@
     <string name="settingsDevicesAbilityFixedAnotherUser">Infinitary opened as %1$s is %1$s\'s own.</string>
     <string name="settingsDevicesAbilityFixedJoinedBefore">Joined before computers could do both. Add it again to change this.</string>
     <string name="settingsDevicesAbilityFixedNoOtherComputer">No other computer could run your first mate yet.</string>
-    <string name="settingsDevicesAbilityFixedOwnFirstMate">It runs a first mate of its own or takes work for another, so it only controls this one.</string>
+    <string name="settingsDevicesAbilityFixedOwnFirstMate">It could not take this one\'s work beside a first mate of its own or work for another, so it only controls this one.</string>
     <string name="settingsDevicesAbilityFixedPhone">A phone only controls.</string>
     <string name="settingsDevicesAbilityFixedPolicy">Your organization does not allow this.</string>
     <string name="settingsDevicesAbilityFixedRemoving">It is being removed, so your first mate never moves there or keeps a copy there.</string>
