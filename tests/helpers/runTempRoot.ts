@@ -41,6 +41,18 @@ const PLAYWRIGHT_TRANSFORM_CACHE = join(
  */
 const TOOL_CACHES = [/^node-compile-cache$/];
 
+/**
+ * The short socket-alias folder our own Jcode runtime makes when a home
+ * leaves no room for a Unix socket inside it (`jcodeSocketHome`,
+ * src/core/jcode/jcodeInstance.ts): `jc-<uid>` under `os.tmpdir()`, one
+ * symlink per such home. A short run root, which an unset TMPDIR gives on
+ * macOS, is that run's own temporary folder, so the folder sits in it only
+ * until the run removes the root; a long one sends it to the shared system
+ * temp directory, outside every root. Neither is a leftover, so no run
+ * reports it.
+ */
+const JCODE_SOCKET_ALIAS = /^jc-\d+$/;
+
 export type RunTempRoot = {
   /** The private root this run's TMPDIR points at. */
   root: string;
@@ -137,7 +149,10 @@ function remaining(root: string): string[] {
   try {
     return readdirSync(root)
       .filter(
-        (name) => name !== SCRATCH_FOLDERS_FILE && !TOOL_CACHES.some((cache) => cache.test(name)),
+        (name) =>
+          name !== SCRATCH_FOLDERS_FILE &&
+          !TOOL_CACHES.some((cache) => cache.test(name)) &&
+          !JCODE_SOCKET_ALIAS.test(name),
       )
       .sort();
   } catch {
