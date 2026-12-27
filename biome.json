@@ -429,6 +429,8 @@
         "!src/core/claude/claudeLoginMissing.integration.test.ts",
         "!src/core/claude/claudeSession.contract.integration.test.ts",
         "!src/core/claude/claudeRollingSession.integration.test.ts",
+        "!src/core/jcode/jcodeExchange.integration.test.ts",
+        "!src/core/jcode/jcodeRetention.integration.test.ts",
         "!src/core/jcode/jcodeSession.contract.integration.test.ts",
         "!src/core/jcode/jcodeHelper.integration.test.ts",
         "!src/core/jcode/jcodeWrapper.integration.test.ts",
