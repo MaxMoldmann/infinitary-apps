@@ -14,6 +14,7 @@ import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requir
 import type { ConversationWindowInput, ConversationWindowPage } from "@shared/reviewWindow";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
+import type { TaskUsageInput, TaskUsageReport } from "@shared/taskUsage";
 import type { VideoGenerationChoice } from "@shared/videoGeneration";
 import type {
   SearchService,
@@ -589,6 +590,13 @@ export type CrewmateToolDelegate = {
     input: ConversationWindowInput,
     signal?: AbortSignal,
   ) => Awaitable<ConversationWindowPage>;
+  /**
+   * A task's usage facts for a software-factory hand-off (`infinitary-task-axi
+   * usage`): working time, estimated cost, token totals and models, summed
+   * with its direct blockers when asked. Reads only; never an unsafe data
+   * reader's.
+   */
+  onTaskUsage?: (input: TaskUsageInput, signal?: AbortSignal) => Awaitable<TaskUsageReport>;
   /**
    * The read-only query over the record's views (`sql`, docs/ui-plugins.md,
    * "Agents' queries"): on this Mac the agents' query engine, on a computer

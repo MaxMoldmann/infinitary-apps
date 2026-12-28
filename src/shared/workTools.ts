@@ -12,6 +12,7 @@ import { putOffUntilSchema } from "./putOff";
 import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
 import { SQL_LIMITS, sqlAnswerSchema } from "./sql";
+import { taskUsageInputSchema, taskUsageReportSchema } from "./taskUsage";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { asked } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
@@ -300,6 +301,15 @@ export const WORK_TOOL_REQUESTS = {
       rounds: z.array(z.record(z.string(), z.unknown())),
       more: z.boolean(),
     }),
+  },
+  /** A task's usage facts for the software-factory hand-off (`infinitary-task-axi usage`). */
+  "inf:work:task-usage": {
+    tool: "usage",
+    slot: "onTaskUsage",
+    carries: ["input"],
+    effect: "read",
+    request: asked({ input: taskUsageInputSchema }),
+    response: taskUsageReportSchema,
   },
   /**
    * sql: the home runs a crewmate's read-only query over the record's views

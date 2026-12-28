@@ -369,6 +369,8 @@ export type CrewSupervisorOptions = {
    * read off the main thread where the record process runs.
    */
   windowUsage?: import("../tasks/taskQuery").TaskQueryReach["windowUsage"];
+  /** A task's usage totals from the ledger (`=UsageStore.taskUsageTotals`), for `infinitary-task-axi usage`. */
+  taskUsage?: (taskIds: readonly string[]) => import("../storage/windowUsage").TaskUsageTotals;
   /**
    * One slice of the first mate's card search (`searchCards`), read in the
    * record process; absent, the card store reads it in this one.

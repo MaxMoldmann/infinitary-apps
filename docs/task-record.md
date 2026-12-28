@@ -331,6 +331,7 @@ kept" below;
 INF-11648's plan,
 for outside request #457).
 The whole runs from the task's creation to its close, or to now while it is open.
+A task's usage facts (`infinitary-task-axi usage`, docs/axi-commands/task-usage.md) read the working lane's total from the same reader beside the usage ledger's tokens, estimated cost and models, and can add the direct tasks the task waited on.
 Each kind of record gives spans, and a fixed table (`RECORD_LANE`) puts each kind in exactly one lane by its kind alone, never by its words:
 
 | Record | Read from | Lane |

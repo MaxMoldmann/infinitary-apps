@@ -50,6 +50,7 @@ import { capturePanelToolFor, LINT_PANEL_TOOL, placePanelToolFor } from "./panel
 import { SQL_TOOL } from "./sqlTool";
 import { MARKERS_PARAM } from "./taskMarkerTools";
 import { SHORT_TITLE_DESCRIPTION, SHORT_TITLE_ROOM, TASKS_QUERY_TOOL } from "./taskTools";
+import { TASK_USAGE_TOOL } from "./taskUsageTool";
 import { keepValidationEvidence } from "./validationEvidence";
 import { WEB_READ_TOOL } from "./webReadTool";
 import { WEB_SEARCH_TOOL } from "./webSearchTool";
@@ -801,6 +802,7 @@ export const CREWMATE_TOOLS = [
   REPLY_TOOL,
   reviseRequiredActionToolFor(),
   TASKS_QUERY_TOOL,
+  TASK_USAGE_TOOL,
   CONVERSATION_TOOL,
   SQL_TOOL,
   CREW_GUIDE_TOOL,

@@ -489,6 +489,7 @@ export function startHomeCrew({
     windowUsage: host.recordProcess
       ? (input) => recordReader.windowUsage(input)
       : async (input) => usageStore.windowUsage(input),
+    taskUsage: (taskIds) => usageStore.taskUsageTotals(taskIds),
     taskMatches: host.recordProcess ? (input) => recordReader.taskMatches(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,

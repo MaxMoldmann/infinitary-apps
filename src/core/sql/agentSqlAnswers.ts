@@ -138,8 +138,8 @@ const OUT_PLACES = "--out names a file inside your working copy or your temporar
  * real place, so a link inside the working copy cannot lead out of it. An
  * existing link or folder at the path itself is refused, never followed.
  */
-export async function writeSqlRows(
-  rows: SqlRows,
+export async function writeOutText(
+  text: string,
   out: string,
   folders: SqlOutFolders,
 ): Promise<string> {
@@ -164,12 +164,6 @@ export async function writeSqlRows(
   await withinReal(await nearestFolder(dirname(path)));
   await mkdir(dirname(path), { recursive: true });
   await withinReal(dirname(path));
-  const text = rows.rows
-    .map(
-      (row) =>
-        `${JSON.stringify(Object.fromEntries(rows.columns.map((c) => [c, row[c] ?? null])))}\n`,
-    )
-    .join("");
   // O_NOFOLLOW: a link put at the path after the checks is refused, never written through.
   const handle = await open(
     path,
@@ -186,6 +180,21 @@ export async function writeSqlRows(
   } finally {
     await handle.close();
   }
+  return path;
+}
+
+export async function writeSqlRows(
+  rows: SqlRows,
+  out: string,
+  folders: SqlOutFolders,
+): Promise<string> {
+  const text = rows.rows
+    .map(
+      (row) =>
+        `${JSON.stringify(Object.fromEntries(rows.columns.map((c) => [c, row[c] ?? null])))}\n`,
+    )
+    .join("");
+  const path = await writeOutText(text, out, folders);
   const help = rows.truncated
     ? [
         // i18n-exempt: served to agents in English

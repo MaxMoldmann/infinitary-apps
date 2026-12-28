@@ -78,7 +78,7 @@ export const APP_TOOL_COMMANDS = [
     command: TASK_AXI_COMMAND,
     // i18n-exempt: served to the crew in English
     description:
-      "Report finished work, note timeline progress, file follow-ups, start programs, and query the task record.",
+      "Report finished work, note timeline progress, file follow-ups, start programs, query the task record, and report task usage.",
     // i18n-exempt: served to the crew in English
     verbs: [
       {
@@ -121,6 +121,13 @@ export const APP_TOOL_COMMANDS = [
         tool: "conversation",
         does: "read the captain's conversation",
         shows: ["since"],
+      },
+      {
+        verb: "usage",
+        tool: "usage",
+        does: "report a task's usage facts",
+        showsWhenNeeded: ["task", "include_blockers", "json", "out"],
+        answersProse: true,
       },
       {
         verb: "sql",

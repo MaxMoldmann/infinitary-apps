@@ -40,7 +40,13 @@ import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import { taskReadTable } from "./taskRecordFields";
 import { FIRSTMATE_USAGE_TASK_ID, foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
-import { type WindowUsage, type WindowUsageInput, windowUsage } from "./windowUsage";
+import {
+  type TaskUsageTotals,
+  taskUsageTotals,
+  type WindowUsage,
+  type WindowUsageInput,
+  windowUsage,
+} from "./windowUsage";
 
 export { FIRSTMATE_USAGE_TASK_ID };
 
@@ -1207,6 +1213,14 @@ export class UsageStore {
    */
   windowUsage(input: WindowUsageInput): WindowUsage {
     return windowUsage(this.db, input);
+  }
+
+  /**
+   * The ledger totals of one task or several (`taskUsageTotals` in
+   * `windowUsage.ts`): what `infinitary-task-axi usage` reports.
+   */
+  taskUsageTotals(taskIds: readonly string[]): TaskUsageTotals {
+    return taskUsageTotals(this.db, taskIds);
   }
 
   /**
