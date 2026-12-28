@@ -641,12 +641,6 @@ export class CrewToolHooks {
     };
   }
 
-  /**
-   * The read-only query over the record's views (docs/ui-plugins.md, "Agents'
-   * queries"), answered on this Mac for a crewmate here or on a computer that
-   * asks it of the home (`agent-sql.md`); none where the home runs no agents'
-   * query process. An unsafe data reader is never handed it.
-   */
   /** Whether a crewmate on `machine` is served a feature that needs `change`. */
   private machineHas(machine: string, change: string): boolean {
     return (
@@ -655,6 +649,12 @@ export class CrewToolHooks {
     );
   }
 
+  /**
+   * The read-only query over the record's views (docs/ui-plugins.md, "Agents'
+   * queries"), answered on this Mac for a crewmate here or on a computer that
+   * asks it of the home (`agent-sql.md`); none where the home runs no agents'
+   * query process. An unsafe data reader is never handed it.
+   */
   private sqlHooks(machine: string): Pick<CrewmateSpec, "onSql"> {
     const sql = this.core.options.agentSql;
     if (!sql) return {};
