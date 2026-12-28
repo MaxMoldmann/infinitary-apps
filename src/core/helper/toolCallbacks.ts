@@ -430,17 +430,18 @@ export function toolCallbacks(
           onTaskUsage: (
             input: Parameters<NonNullable<typeof forwarded.onTaskUsage>>[0],
             signal?: AbortSignal,
-          ) =>
-            listsChange(options.homeChanges?.() ?? null, TASK_USAGE)
-              ? callWithSignal(
-                  forwarded.onTaskUsage as NonNullable<typeof forwarded.onTaskUsage>,
-                  [input],
-                  signal,
-                )
-              : Promise.resolve(
-                  // i18n-exempt: served to the crewmate as a tool answer
-                  `Refused: ${HOME.the} runs an older Infinitary that cannot report task usage yet. Nothing was read.`,
-                ),
+          ) => {
+            if (!listsChange(options.homeChanges?.() ?? null, TASK_USAGE))
+              // i18n-exempt: served to the crewmate as a tool error
+              throw new Error(
+                `${HOME.the} runs an older Infinitary that cannot report task usage yet. Nothing was read. Update Infinitary there, or report from the task's own record.`,
+              );
+            return callWithSignal(
+              forwarded.onTaskUsage as NonNullable<typeof forwarded.onTaskUsage>,
+              [input],
+              signal,
+            );
+          },
         }
       : {}),
     onGithubRead: (input, signal) => {
