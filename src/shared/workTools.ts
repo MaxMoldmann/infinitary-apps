@@ -9,6 +9,7 @@ import { crewResponseSchema } from "./crewResponses";
 import { keptValidationInputSchema } from "./liveValidation";
 import { keptRecoveryWaySchema, workWaitSchema } from "./recovery";
 import { requiredActionRevisionInputSchema } from "./requiredActions";
+import { taskUsageInputSchema, taskUsageReportSchema } from "./taskUsage";
 import { placedCardAnswerSchema, placedCardSchema } from "./workCards";
 import { asked } from "./workIdentity";
 import { knowledgeReadInputSchema, recordKnowledgeInputSchema } from "./workKnowledge";
@@ -257,6 +258,15 @@ export const WORK_TOOL_REQUESTS = {
         .optional(),
       order: z.array(z.string()).optional(),
     }),
+  },
+  /** A task's usage facts for the software-factory hand-off (`infinitary-task-axi usage`). */
+  "inf:work:task-usage": {
+    tool: "usage",
+    slot: "onTaskUsage",
+    carries: ["input"],
+    effect: "read",
+    request: asked({ input: taskUsageInputSchema }),
+    response: taskUsageReportSchema,
   },
   "inf:work:read-workflow": {
     tool: "read_workflow",

@@ -38,6 +38,8 @@ export type AppToolVerbDef = {
    * to call the verb, which a template cannot show and a help read comes too late to tell.
    */
   readonly describedWhole?: true;
+  /** Its answer is prose with quoted markup, printed as written: an encoded string would escape it. */
+  readonly answersProse?: true;
   /**
    * Sentences of its tool's own text that sit under its call template, each found by its opening
    * words in the tool's description, or in a field's description when `field` names it. The rule
@@ -58,7 +60,7 @@ export const APP_TOOL_COMMANDS = [
     command: TASK_AXI_COMMAND,
     // i18n-exempt: served to the crew in English
     description:
-      "Report finished work, note timeline progress, file follow-ups, start programs, and query the task record.",
+      "Report finished work, note timeline progress, file follow-ups, start programs, query the task record, and report task usage.",
     // i18n-exempt: served to the crew in English
     verbs: [
       {
@@ -83,6 +85,13 @@ export const APP_TOOL_COMMANDS = [
         does: "query the task record",
         shows: ["key"],
         showsWhenNeeded: ["field", "limit"],
+      },
+      {
+        verb: "usage",
+        tool: "usage",
+        does: "report a task's usage facts",
+        showsWhenNeeded: ["task", "include_blockers", "json", "out"],
+        answersProse: true,
       },
     ],
   },

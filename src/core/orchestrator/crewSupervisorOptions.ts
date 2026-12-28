@@ -342,6 +342,8 @@ export type CrewSupervisorOptions = {
   taskSelection?: (
     input: import("../storage/taskSelection").TaskSelectionInput,
   ) => Promise<import("../storage/taskSelection").TaskSelection>;
+  /** A task's usage totals from the ledger (`=UsageStore.taskUsageTotals`), for `infinitary-task-axi usage`. */
+  taskUsage?: (taskIds: readonly string[]) => import("../storage/windowUsage").TaskUsageTotals;
   automaticPlacement?: AutomaticPlacement;
   /** Whether Automatic follows a direction's hours now (`readsHours`); omitted reads as not. */
   automaticReadsHours?: () => boolean;

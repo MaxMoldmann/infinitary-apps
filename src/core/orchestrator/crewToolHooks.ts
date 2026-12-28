@@ -7,6 +7,7 @@ import type { FmEvent } from "@shared/events";
 import { formatDurationShort } from "@shared/quotaSignals";
 import { isPullRepair } from "@shared/routingPolicy";
 import { planOf } from "@shared/taskPlan";
+import type { TaskUsageInput, TaskUsageReport } from "@shared/taskUsage";
 import { branchWorkGoesInto, goesIntoOwnBranch } from "@shared/workingBranch";
 import {
   CARD_AXI_COMMAND,
@@ -57,6 +58,7 @@ import {
   type TaskQueryReach,
   type TaskQueryRow,
 } from "../tasks/taskQuery";
+import { readTaskUsage } from "../tasks/taskUsageRead";
 import type { WebReadInput } from "../web/publicPage";
 import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
@@ -322,6 +324,7 @@ export class CrewToolHooks {
         : {
             onReadCard: (cardId: string) => this.core.crewmateCards.readCard(cardId),
             onQueryTasks: (input: TaskQueryInput) => this.queryTasks(input),
+            onTaskUsage: (input: TaskUsageInput) => this.readTaskUsage(task, input),
             ...this.knowledgeHooks(task, machine),
             ...this.panelToolHooks(task, personal),
           }),
@@ -995,6 +998,25 @@ export class CrewToolHooks {
       default:
         break;
     }
+  }
+
+  /** A task's usage facts for the software-factory hand-off (`infinitary-task-axi usage`). */
+  private readTaskUsage(task: TaskRuntime, input: TaskUsageInput): TaskUsageReport {
+    const tasks = this.core.options.tasks;
+    const caller = tasks.get(task.id);
+    if (!caller) throw new Error(`No task with key ${task.id}.`);
+    const usageOf = this.core.options.taskUsage;
+    const timeOf = this.core.options.taskTime;
+    if (!usageOf || !timeOf) throw new Error("This home cannot read task usage.");
+    return readTaskUsage({
+      resolve: (ref) => tasks.resolve(ref),
+      caller,
+      ...(input.task !== undefined ? { task: input.task } : {}),
+      ...(input.include_blockers === true ? { includeBlockers: true } : {}),
+      blockersOf: (record) => tasks.graph.blockers(record.id),
+      timeOf: (record) => timeOf(record),
+      usageOf,
+    });
   }
 
   /**

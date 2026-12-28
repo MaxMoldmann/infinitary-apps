@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "task-usage-command",
+      "reason": "A crew command reports a task's working time, estimated cost, token totals and model names for the software-factory hand-off; the person sees no screen change in Infinitary itself."
+    }
+  ]
+}

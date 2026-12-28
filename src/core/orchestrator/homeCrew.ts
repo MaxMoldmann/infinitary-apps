@@ -410,6 +410,7 @@ export function startHomeCrew({
         }),
     },
     taskSelection: host.recordProcess ? (input) => recordReader.tasks(input) : undefined,
+    taskUsage: (taskIds) => usageStore.taskUsageTotals(taskIds),
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
     // The first mate's reading of a refusal holds the account where it

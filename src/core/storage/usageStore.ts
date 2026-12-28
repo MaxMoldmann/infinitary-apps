@@ -39,6 +39,7 @@ import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 import { taskReadTable } from "./taskRecordFields";
 import { foldUsageDays, PRICED_RECORD, USAGE_DAY_SUMS } from "./usageDays";
+import { type TaskUsageTotals, taskUsageTotals } from "./windowUsage";
 
 /**
  * The per-account usage ledger (broker phase 2, D-18): one `usage_events`
@@ -1155,6 +1156,14 @@ export class UsageStore {
       rereadsBy: rereadsBy.map(judged),
       rereads: rereads.map(judged),
     };
+  }
+
+  /**
+   * The ledger totals of one task or several (`taskUsageTotals` in
+   * `windowUsage.ts`): what `infinitary-task-axi usage` reports.
+   */
+  taskUsageTotals(taskIds: readonly string[]): TaskUsageTotals {
+    return taskUsageTotals(this.db, taskIds);
   }
 
   /**

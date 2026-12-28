@@ -12,6 +12,7 @@ import type { PutOffUntil } from "@shared/putOff";
 import type { RequiredAction, RequiredActionRevisionInput } from "@shared/requiredActions";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment, RiskDeclaration } from "@shared/risk";
+import type { TaskUsageInput, TaskUsageReport } from "@shared/taskUsage";
 import type {
   SearchService,
   ServiceSearchOutcome,
@@ -545,6 +546,13 @@ export type CrewmateToolDelegate = {
     projects?: TaskQueryProject[];
     order?: string[];
   }>;
+  /**
+   * A task's usage facts for a software-factory hand-off (`infinitary-task-axi
+   * usage`): working time, estimated cost, token totals and models, summed
+   * with its direct blockers when asked. Reads only; never an unsafe data
+   * reader's.
+   */
+  onTaskUsage?: (input: TaskUsageInput, signal?: AbortSignal) => Awaitable<TaskUsageReport>;
   /**
    * The live-build checks (talk-to-personalize Step 4), handed only to a
    * crewmate on the personal workspace: the adherence lint over the extension's
