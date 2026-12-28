@@ -389,6 +389,39 @@ describe("toolCallbacks", () => {
     expect(newer.tempDir).toBe(folders.temp);
   });
 
+  // task-usage.md: an older home has no such request, so the computer refuses
+  // it through the tool error path instead of sending an object-shaped report.
+  it("refuses task usage on a home without the change, and sends it to a home that lists it", async () => {
+    const tasks = new PlacedTasks(scratchDir("infinitary-tool-callbacks-"));
+    const folders = tasks.ensure(TASK);
+    const asked: { channel: string; fields: Record<string, unknown> }[] = [];
+    const report = {
+      tasks: [TASK],
+      durationSeconds: 10,
+      elapsedSeconds: 20,
+      costUsd: null,
+      tokens: { up: 1, cached: null, written: null, down: 2, reasoning: null },
+      models: ["claude-sonnet-5-5"],
+    };
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (channel, fields) => {
+        asked.push({ channel, fields: fields as Record<string, unknown> });
+        return report;
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const input = { include_blockers: true };
+    const older = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["agent-sql"] });
+    expect(() => older.onTaskUsage?.(input)).toThrow("cannot report task usage yet");
+    expect(asked).toEqual([]);
+
+    const newer = toolCallbacks(asks, folders, { tasks, homeChanges: () => ["task-usage"] });
+    expect(await newer.onTaskUsage?.(input)).toEqual(report);
+    expect(asked.map(({ channel }) => channel)).toEqual(["inf:work:task-usage"]);
+  });
+
   // A reword sent to a home that cannot read it would be kept there as a
   // second write beside the one it rewords.
   it("sends a reword's replaces home only to a home that lists the change, and refuses it otherwise", async () => {

@@ -80,6 +80,8 @@ import { deliverableOf } from "./workShape";
 
 /** A crewmate's query over the record's views, asked of the home there (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
+/** A crewmate's task usage facts, asked of the home there (`task-usage.md`). */
+const TASK_USAGE = contractChange("task-usage");
 const SECRET_USE_CONFIRMATION = contractChange("secret-use-confirmation");
 /** Allow for this task on a computer that runs work (`secret-task-yes-elsewhere.md`). */
 const SECRET_TASK_YES_ELSEWHERE = contractChange("secret-task-yes-elsewhere");
@@ -373,7 +375,10 @@ export class CrewToolHooks {
         : {
             onReadCard: (cardId: string) => this.core.crewmateCards.readCard(cardId),
             onQueryTasks: (input: TaskQueryInput) => this.queryTasks(input),
-            onTaskUsage: (input: TaskUsageInput) => this.readTaskUsage(task, input),
+            ...(machine === LOCAL_MACHINE_ID ||
+            this.core.options.machines?.listsChange?.(machine, TASK_USAGE)
+              ? { onTaskUsage: (input: TaskUsageInput) => this.readTaskUsage(task, input) }
+              : {}),
             onReadConversation: (input: ConversationWindowInput) => this.readConversation(input),
             ...this.sqlHooks(machine),
             ...this.knowledgeHooks(task, machine),
