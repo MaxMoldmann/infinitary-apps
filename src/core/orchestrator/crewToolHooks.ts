@@ -375,8 +375,7 @@ export class CrewToolHooks {
         : {
             onReadCard: (cardId: string) => this.core.crewmateCards.readCard(cardId),
             onQueryTasks: (input: TaskQueryInput) => this.queryTasks(input),
-            ...(machine === LOCAL_MACHINE_ID ||
-            this.core.options.machines?.listsChange?.(machine, TASK_USAGE)
+            ...(this.machineHas(machine, TASK_USAGE)
               ? { onTaskUsage: (input: TaskUsageInput) => this.readTaskUsage(task, input) }
               : {}),
             onReadConversation: (input: ConversationWindowInput) => this.readConversation(input),
@@ -648,14 +647,18 @@ export class CrewToolHooks {
    * asks it of the home (`agent-sql.md`); none where the home runs no agents'
    * query process. An unsafe data reader is never handed it.
    */
+  /** Whether a crewmate on `machine` is served a feature that needs `change`. */
+  private machineHas(machine: string, change: string): boolean {
+    return (
+      machine === LOCAL_MACHINE_ID ||
+      this.core.options.machines?.listsChange?.(machine, change) === true
+    );
+  }
+
   private sqlHooks(machine: string): Pick<CrewmateSpec, "onSql"> {
     const sql = this.core.options.agentSql;
     if (!sql) return {};
-    if (
-      machine !== LOCAL_MACHINE_ID &&
-      !this.core.options.machines?.listsChange?.(machine, AGENT_SQL)
-    )
-      return {};
+    if (!this.machineHas(machine, AGENT_SQL)) return {};
     return { onSql: (input) => sql.query(input) };
   }
 
