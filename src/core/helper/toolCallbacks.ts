@@ -24,7 +24,7 @@ import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import { verifyKeptValidationEvidenceSync } from "../pi/validationEvidence";
 import type { SecretsCatalog } from "../secrets/requests";
 import { answersInWords, fieldsOf, forwardedCallbacks } from "../session/toolCrossing";
-import { CardRefusedError, type CrewmateToolDelegate } from "../session/tools";
+import { CardRefusedError, type CrewmateToolDelegate, callWithSignal } from "../session/tools";
 import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
 import { integrationsAskedOfHome } from "./integrationsThere";
 import {

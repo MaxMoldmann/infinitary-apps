@@ -576,7 +576,10 @@ export class CrewToolHooks {
     };
   }
 
-  /** Whether a crewmate on `machine` is served a feature that needs `change`. */
+  /**
+   * Whether a crewmate on `machine` is served a feature that needs `change`:
+   * on this Mac, every change; elsewhere, the home lists it.
+   */
   private machineHas(machine: string, change: string): boolean {
     return (
       machine === LOCAL_MACHINE_ID ||

@@ -9,7 +9,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { UsageStore } from "../storage/usageStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
-import { TIME_EVENT_KINDS, taskTimeFrom } from "../tasks/taskTimeRead";
+import { taskTimeFrom } from "../tasks/taskTimeRead";
 import { readTaskUsage } from "../tasks/taskUsageRead";
 import { seedProject } from "../workspace/seedProject";
 import { answerAppToolOp } from "./appToolCalls";
@@ -49,9 +49,7 @@ function timeReader(
   return (record: TaskRecord) =>
     taskTimeFrom({
       record,
-      events: fixture.tasks
-        .timeline(record.id)
-        .filter((event) => TIME_EVENT_KINDS.includes(event.kind)),
+      events: fixture.tasks.timeline(record.id),
       children: fixture.tasks.graph.children(record.id),
       startHolds: () => ({ work: [], parts: [] }),
       observations: [],
