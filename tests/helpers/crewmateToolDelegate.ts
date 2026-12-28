@@ -69,6 +69,17 @@ export function crewmateToolDelegate(): Required<
     onReply: answer("onReply", "replied"),
     onReviseRequiredAction: answer("onReviseRequiredAction", "corrected"),
     onReadCard: answer("onReadCard", "read"),
+    onTaskUsage: (input) => {
+      calls.push({ callback: "onTaskUsage", input });
+      return {
+        tasks: [],
+        durationSeconds: 0,
+        elapsedSeconds: 0,
+        costUsd: null,
+        tokens: { up: null, cached: null, written: null, down: null, reasoning: null },
+        models: [],
+      };
+    },
     onQueryTasks: (input) => {
       calls.push({ callback: "onQueryTasks", input });
       return { rows: [], total: 0 };

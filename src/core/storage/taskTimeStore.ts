@@ -1,6 +1,13 @@
-import type { TaskTime } from "@shared/taskTime";
+import type { TaskTime, TaskTimeLane } from "@shared/taskTime";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
+
+/** What a finished task's kept totals carry for an ending task's usage read. */
+export type KeptTaskTime = {
+  from: number;
+  to: number;
+  lanes: { lane: TaskTimeLane; totalMs: number }[];
+};
 
 /**
  * Each finished task's time totals (docs/task-record.md, "A finished task's
@@ -40,6 +47,25 @@ export class TaskTimeStore {
     );
     for (const lane of time.lanes)
       insert.run(taskId, lane.lane, Math.round(lane.totalMs), time.from, time.to);
+  }
+
+  /**
+   * The totals kept at the task's last close, or undefined when the task
+   * closed before the table existed or has no kept row.
+   */
+  read(taskId: string): KeptTaskTime | undefined {
+    if (!this.exists()) return undefined;
+    const rows = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      "SELECT lane, total_ms, from_at, to_at FROM task_time_totals WHERE task_id = ?",
+    ).all(taskId) as { lane: TaskTimeLane; total_ms: number; from_at: number; to_at: number }[];
+    if (rows.length === 0) return undefined;
+    return {
+      from: Math.min(...rows.map((row) => row.from_at)),
+      to: Math.max(...rows.map((row) => row.to_at)),
+      lanes: rows.map((row) => ({ lane: row.lane, totalMs: row.total_ms })),
+    };
   }
 
   /** Every row of a task: its own purge. */

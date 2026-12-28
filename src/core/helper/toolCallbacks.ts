@@ -86,6 +86,9 @@ const PLACED_REPLACES_REFUSAL =
   // i18n-exempt: served to the crewmate as a tool answer
   "Refused: the home app is too old to reword a waiting write, so nothing was kept or sent. Update Infinitary on the home computer, or leave the write as it is.";
 
+/** A crewmate's task usage facts, asked of the home (`task-usage.md`). */
+const TASK_USAGE = contractChange("task-usage");
+
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
@@ -422,6 +425,24 @@ export function toolCallbacks(
               },
               toolSignal,
             ),
+    ...(forwarded.onTaskUsage
+      ? {
+          onTaskUsage: (
+            input: Parameters<NonNullable<typeof forwarded.onTaskUsage>>[0],
+            signal?: AbortSignal,
+          ) =>
+            listsChange(options.homeChanges?.() ?? null, TASK_USAGE)
+              ? callWithSignal(
+                  forwarded.onTaskUsage as NonNullable<typeof forwarded.onTaskUsage>,
+                  [input],
+                  signal,
+                )
+              : Promise.resolve(
+                  // i18n-exempt: served to the crewmate as a tool answer
+                  `Refused: ${HOME.the} runs an older Infinitary that cannot report task usage yet. Nothing was read.`,
+                ),
+        }
+      : {}),
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (

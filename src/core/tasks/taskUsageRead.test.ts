@@ -29,6 +29,42 @@ describe("readTaskUsage", () => {
       records: [{ record: "crew-turn", from: record.createdAt, to: record.createdAt + 954_643 }],
     });
 
+  it("uses a closed task's kept totals instead of reading its sessions live", () => {
+    const db = openInMemoryDatabase();
+    let now = 0;
+    const tasks = new TaskService({ db, strict: true, now: () => now });
+    const usage = new UsageStore(db);
+    const kept = taskTimeOf({
+      from: 0,
+      to: 100_000,
+      open: false,
+      records: [{ record: "crew-turn", from: 0, to: 80_000 }],
+    });
+    tasks.keepTimeAtClose(() => kept);
+    const record = seedTask(tasks, {
+      id: "kept",
+      title: "Kept",
+      status: "idle",
+      createdAt: 0,
+    });
+    now = 100_000;
+    tasks.close(record.id, { status: "done", reason: "finished", actor: "host" });
+    const closed = tasks.get(record.id);
+    if (!closed) throw new Error("closed task missing");
+    const report = readTaskUsage({
+      resolve: (ref) => tasks.resolve(ref),
+      caller: closed,
+      blockersOf: (r) => tasks.graph.blockers(r.id),
+      timeOf: () => {
+        throw new Error("live read must not run for a closed task with kept totals");
+      },
+      keptTimeOf: (r) => tasks.keptTime(r.id),
+      usageOf: (ids) => usage.taskUsageTotals(ids),
+    });
+    expect(report.durationSeconds).toBe(80);
+    expect(report.elapsedSeconds).toBe(100);
+  });
+
   it("sums priced cost and reported token categories, leaving unreported ones null", () => {
     const { tasks, usage, record } = fixture();
     usage.record({

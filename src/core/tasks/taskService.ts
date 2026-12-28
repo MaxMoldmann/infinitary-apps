@@ -56,6 +56,7 @@ import {
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
+import type { KeptTaskTime } from "../storage/taskTimeStore";
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
 import { admitUnderParent, type ContainerLoop, reopenHeldContainers } from "./containerParents";
 import { CrewFilings, type FileFollowupInput, type FileFollowupResult } from "./crewFilings";
@@ -1408,6 +1409,11 @@ export class TaskService {
    */
   keepTimeAtClose(read: (record: TaskRecord) => TaskTime): void {
     this.writer.timeAtClose = read;
+  }
+
+  /** A finished task's kept time totals, when its close kept them (`taskTimeStore.ts`). */
+  keptTime(taskId: string): KeptTaskTime | undefined {
+    return this.writer.store.times.read(taskId);
   }
 
   /** Close the record (`recordCloses.ts`). */
