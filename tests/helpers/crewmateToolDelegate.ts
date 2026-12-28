@@ -88,6 +88,17 @@ export function crewmateToolDelegate(): Required<
       calls.push({ callback: "onReadConversation", input });
       return { rounds: [], more: false };
     },
+    onTaskUsage: (input) => {
+      calls.push({ callback: "onTaskUsage", input });
+      return {
+        tasks: [],
+        durationSeconds: 0,
+        elapsedSeconds: 0,
+        costUsd: null,
+        tokens: { up: null, cached: null, written: null, down: null, reasoning: null },
+        models: [],
+      };
+    },
     onQueryTasks: (input) => {
       calls.push({ callback: "onQueryTasks", input });
       return { rows: [], total: 0 };

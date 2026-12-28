@@ -1164,6 +1164,7 @@ export class CrewToolHooks {
       ...(input.include_blockers === true ? { includeBlockers: true } : {}),
       blockersOf: (record) => tasks.graph.blockers(record.id),
       timeOf: (record) => timeOf(record),
+      keptTimeOf: (record) => tasks.keptTime(record.id),
       usageOf,
     });
   }

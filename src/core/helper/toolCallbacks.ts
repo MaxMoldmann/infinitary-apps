@@ -99,6 +99,9 @@ const PLACED_REPLACES_REFUSAL =
 /** A crewmate's query over the record's views, asked of the home (`agent-sql.md`). */
 const AGENT_SQL = contractChange("agent-sql");
 
+/** A crewmate's task usage facts, asked of the home (`task-usage.md`). */
+const TASK_USAGE = contractChange("task-usage");
+
 /** A read that keeps only some fields of its answer (`github-read-fields.md`). */
 const GITHUB_READ_FIELDS = contractChange("github-read-fields");
 
@@ -535,6 +538,24 @@ export function toolCallbacks(
                   "sql_invalid",
                   // i18n-exempt: served to the crewmate as a tool answer
                   `Refused: ${HOME.the} runs an older Infinitary that cannot run queries yet. Nothing was read.`,
+                ),
+        }
+      : {}),
+    ...(forwarded.onTaskUsage
+      ? {
+          onTaskUsage: (
+            input: Parameters<NonNullable<typeof forwarded.onTaskUsage>>[0],
+            signal?: AbortSignal,
+          ) =>
+            listsChange(options.homeChanges?.() ?? null, TASK_USAGE)
+              ? callWithSignal(
+                  forwarded.onTaskUsage as NonNullable<typeof forwarded.onTaskUsage>,
+                  [input],
+                  signal,
+                )
+              : Promise.resolve(
+                  // i18n-exempt: served to the crewmate as a tool answer
+                  `Refused: ${HOME.the} runs an older Infinitary that cannot report task usage yet. Nothing was read.`,
                 ),
         }
       : {}),

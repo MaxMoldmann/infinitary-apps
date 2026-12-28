@@ -144,6 +144,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     params: { since: "2026-12-14T09:00:00Z", until: "2026-12-21T09:00:00Z", limit: 5 },
     callback: "onReadConversation",
   },
+  usage: {
+    params: { task: "task-1", include_blockers: true },
+    callback: "onTaskUsage",
+  },
   sql: {
     params: { query: "SELECT state, count(*) AS n FROM v_tasks_v1 GROUP BY state" },
     callback: "onSql",

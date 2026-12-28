@@ -798,7 +798,7 @@ in its run's own job,
 as the crew's to the caller check,
 with the door's own inputs and with no app above it.
 `appToolCommands.integration.test.ts` holds the bridged app-tool command table:
-fixed-seed property round-trips over all 28 schemas written as flags (each boolean in every form),
+fixed-seed property round-trips over all 29 schemas written as flags (each boolean in every form),
 as one inline `--input` object and split between the two,
 and with each small object written as a flag per field,
 through bash and PowerShell quoting for each command a launcher runs,

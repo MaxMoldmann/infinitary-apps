@@ -132,11 +132,10 @@ async function nearestFolder(path: string): Promise<string> {
 const OUT_PLACES = "--out names a file inside your working copy or your temporary folder";
 
 /**
- * Every row the engine answered as JSON lines, one object a line in the
- * engine's column order, at `out`, resolved from the working copy. The path
- * is checked twice: as written, and once its folder exists, at the folder's
- * real place, so a link inside the working copy cannot lead out of it. An
- * existing link or folder at the path itself is refused, never followed.
+ * `text` at `out`, resolved from the working copy, as UTF-8. The path is
+ * checked twice: as written, and once its folder exists, at the folder's real
+ * place, so a link inside the working copy cannot lead out of it. An existing
+ * link or folder at the path itself is refused, never followed.
  */
 export async function writeOutText(
   text: string,

@@ -69,6 +69,7 @@ import {
   selectTasks,
   type TaskSelectionInput,
 } from "../storage/taskSelection";
+import type { KeptTaskTime } from "../storage/taskTimeStore";
 import type { Parts } from "../turnParts";
 import { isLean, wholeRows } from "./boardRecords";
 import { compactBrief, expandBrief, reportHash } from "./briefReceipt";
@@ -1716,6 +1717,11 @@ export class TaskService {
     return this.aheadOfClose?.(record)?.catch((caught: unknown) => {
       console.warn("[tasks] reading a closing task's sessions ahead failed:", caught);
     });
+  }
+
+  /** A finished task's kept time totals, when its close kept them (`taskTimeStore.ts`). */
+  keptTime(taskId: string): KeptTaskTime | undefined {
+    return this.writer.store.times.read(taskId);
   }
 
   /** Close the record (`recordCloses.ts`). */

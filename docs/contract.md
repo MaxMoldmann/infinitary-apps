@@ -274,6 +274,7 @@ The home-only `inf:knowledge:directions` read lists standing directions, the fir
 The home-only `inf:knowledge:direction:set` change adds, revises or retires one, as the app action catalog's `direction` line (`docs/orchestrator-contract.md`, "App action catalog").
 `knowledge.directions` is a member of the closed read-name enum panel manifests carry (`PANEL_READ_NAMES`).
 A crewmate on a computer that runs work reads and writes the home's knowledge through the `inf:work:knowledge` and `inf:work:record-knowledge` work requests (`docs/knowledge.md`, "The tools").
+A crewmate there reports a task's usage facts through the read-only `inf:work:task-usage` work request (`docs/axi-commands/task-usage.md`).
 The placed write request carries the `direction` kind and an optional `lane`, which separates captain-stated personal context from saved references without granting different access; the home defaults a crewmate's omitted lane to reference.
 Carrying a direction write does not let a crewmate make one: the work request refuses it, and only the first mate, on its own judgment of what the captain wants, changes a direction (`docs/knowledge.md`, "Directions are the first mate's to keep").
 Every crewmate has equal factual access, including a task with no project; a task shape an older build saved with `knowledge_access` reads without it (`docs/saved-data-compatibility.md`, "Retired task fields").
