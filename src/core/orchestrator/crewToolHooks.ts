@@ -326,8 +326,7 @@ export class CrewToolHooks {
         : {
             onReadCard: (cardId: string) => this.core.crewmateCards.readCard(cardId),
             onQueryTasks: (input: TaskQueryInput) => this.queryTasks(input),
-            ...(machine === LOCAL_MACHINE_ID ||
-            this.core.options.machines?.listsChange?.(machine, TASK_USAGE)
+            ...(this.machineHas(machine, TASK_USAGE)
               ? { onTaskUsage: (input: TaskUsageInput) => this.readTaskUsage(task, input) }
               : {}),
             ...this.knowledgeHooks(task, machine),
@@ -575,6 +574,14 @@ export class CrewToolHooks {
           : undefined,
       ),
     };
+  }
+
+  /** Whether a crewmate on `machine` is served a feature that needs `change`. */
+  private machineHas(machine: string, change: string): boolean {
+    return (
+      machine === LOCAL_MACHINE_ID ||
+      this.core.options.machines?.listsChange?.(machine, change) === true
+    );
   }
 
   /**
