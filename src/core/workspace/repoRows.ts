@@ -2,14 +2,14 @@ import {
   type BatchAsks,
   type BatchRecord,
   batchAsksSchema,
-  type MergeWay,
+  type LocalMergeWay,
   withFiledRepair,
 } from "@shared/batches";
 import { type BatchNames, batchNamesSchema } from "@shared/batchNames";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { forgeOf, type KnownForgeHost } from "@shared/forge";
-import { mergeWaySchema } from "@shared/mergeWay";
+import { localMergeWaySchema } from "@shared/localMergeWay";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
   type NoChecksRecord,
@@ -58,14 +58,14 @@ export type Row = HostRow & {
   file_settings_json?: string | null;
   review_gate_json?: string | null;
   working_branch?: string | null;
-  merge_way?: string | null;
+  local_merge_way?: string | null;
 };
 
 // The batch record's text can run to hundreds of kilobytes, so the row says only whether one is saved.
 // `typeof` reads that from the row's header, where `IS NOT NULL` loads the whole text first.
 // i18n-exempt: a database statement's columns, read by no person
 export const ROW_COLUMNS =
-  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, batch_names_json, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, merge_way, forge_account";
+  "id, name, path, setup_kind, kind, origin, forge_kind, forge_host, delivery, autonomy, rigor, runs_on, placement_requirements_json, scope, contribution_json, typeof(batch_json) = 'text' AS batched, batch_asks_json, no_checks_json, batch_gap_minutes, batch_branch, batch_names_json, contributor_disclosure, file_settings_json, review_gate_json, decision_cards, merge_notes, runs_in, working_branch, local_merge_way, forge_account";
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
@@ -108,14 +108,14 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
     mergeNotes: row.merge_notes !== 0,
     runsIn: row.runs_in === CLOUD ? null : (row.runs_in ?? null),
     ...(row.working_branch ? { workingBranch: row.working_branch } : {}),
-    ...mergeWayOf(row.merge_way),
+    ...localMergeWayOf(row.local_merge_way),
   };
 }
 
 /** A value no build wrote reads as nothing chosen, so the merge stays a merge commit. */
-function mergeWayOf(saved: string | null | undefined): { mergeWay?: MergeWay } {
-  const parsed = mergeWaySchema.safeParse(saved);
-  return parsed.success ? { mergeWay: parsed.data } : {};
+function localMergeWayOf(saved: string | null | undefined): { localMergeWay?: LocalMergeWay } {
+  const parsed = localMergeWaySchema.safeParse(saved);
+  return parsed.success ? { localMergeWay: parsed.data } : {};
 }
 
 /** Whether the project's merges need a review; a garbled value reads as nothing said, so pull requests open ready. */

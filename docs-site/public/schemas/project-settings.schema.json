@@ -26,7 +26,7 @@
       "minLength": 1,
       "maxLength": 250
     },
-    "mergeWay": {
+    "localMergeWay": {
       "type": "string",
       "enum": [
         "merge",

@@ -16,7 +16,7 @@ import { FACT_GAP } from "@shared/factGap";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
-import { mergeWaySchema } from "@shared/mergeWay";
+import { localMergeWaySchema } from "@shared/localMergeWay";
 import {
   hostTakesBatches,
   ownsBatches,
@@ -58,7 +58,7 @@ import {
   FileSettingsWaiting,
   FileSettingValue,
   fromFile,
-  mergeWayWords,
+  localMergeWayWords,
 } from "./ProjectFileSettings";
 import { ProjectIntegrations } from "./ProjectIntegrations";
 import { ProjectTags } from "./ProjectTags";
@@ -667,7 +667,7 @@ function RepositorySettings({
       {!personal && (
         <WorkingBranchField repo={repo} error={refusal("workingBranch")} onPatch={onPatch} />
       )}
-      {!personal && <MergeWayRow repo={repo} error={refusal("mergeWay")} onPatch={onPatch} />}
+      {!personal && <LocalMergeWayRow repo={repo} error={refusal("localMergeWay")} onPatch={onPatch} />}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the
@@ -1372,7 +1372,7 @@ function WorkingBranchField({
 }
 
 /** How a finished task's work is written where it merges on this computer (`landTaskWork`). */
-function MergeWayRow({
+function LocalMergeWayRow({
   repo,
   error,
   onPatch,
@@ -1381,28 +1381,28 @@ function MergeWayRow({
   error: string | undefined;
   onPatch: (changes: RepoPolicyPatch) => Promise<boolean>;
 }) {
-  const way = repo.mergeWay ?? "merge";
-  const managed = fromFile(repo, "mergeWay");
+  const way = repo.localMergeWay ?? "merge";
+  const managed = fromFile(repo, "localMergeWay");
   return (
     <PolicyRow
-      title={m.settingsProjectsMergeWay()}
-      note={managed ? undefined : m.settingsProjectsMergeWayDescription()}
-      line={managed && <FileSettingLine repo={repo} setting="mergeWay" />}
+      title={m.settingsProjectsLocalMergeWay()}
+      note={managed ? undefined : m.settingsProjectsLocalMergeWayDescription()}
+      line={managed && <FileSettingLine repo={repo} setting="localMergeWay" />}
       error={error}
       wrapsBesideControl
       control={
         managed ? (
-          <FileSettingValue>{mergeWayWords(way)}</FileSettingValue>
+          <FileSettingValue>{localMergeWayWords(way)}</FileSettingValue>
         ) : (
           <GroupedPills
-            name={m.settingsProjectsMergeWay()}
+            name={m.settingsProjectsLocalMergeWay()}
             htmlName={`merge-way-${repo.id}`}
             value={way}
-            options={mergeWaySchema.options.map((value) => ({
+            options={localMergeWaySchema.options.map((value) => ({
               value,
-              label: mergeWayWords(value),
+              label: localMergeWayWords(value),
             }))}
-            onChange={(value) => void onPatch({ mergeWay: mergeWaySchema.parse(value) })}
+            onChange={(value) => void onPatch({ localMergeWay: localMergeWaySchema.parse(value) })}
           />
         )
       }

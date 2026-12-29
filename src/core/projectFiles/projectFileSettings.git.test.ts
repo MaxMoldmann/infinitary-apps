@@ -408,21 +408,21 @@ describe("settings from a repository's own files", () => {
   // The captain's ask, a project setting for a local linear history, set in
   // the repository's own file: it wins over the app's saved choice and says
   // what merging a change to it does.
-  it("takes the file's merge way over the app's, says what merging changes it to, and returns the app's when the key goes", async () => {
+  it("takes the file's local merge way over the app's, says what merging changes it to, and returns the app's when the key goes", async () => {
     const repo = repository("harbour");
     const { read, view, registry } = world([repo]);
     await read(repo);
-    registry.configure(repo.id, { mergeWay: "squash" });
+    registry.configure(repo.id, { localMergeWay: "squash" });
     const base = repo.head();
-    repo.captainSquash({ mergeWay: "rebase" });
+    repo.captainSquash({ localMergeWay: "rebase" });
     await read(repo);
-    expect(view(repo).mergeWay).toBe("rebase");
+    expect(view(repo).localMergeWay).toBe("rebase");
     expect(view(repo).fileSettings).toMatchObject({
-      settings: { mergeWay: "rebase" },
-      saved: { mergeWay: "squash" },
+      settings: { localMergeWay: "rebase" },
+      saved: { localMergeWay: "squash" },
     });
-    expect(() => registry.configure(repo.id, { mergeWay: "merge" })).toThrow(
-      ".infinitary/settings.json sets mergeWay for harbour",
+    expect(() => registry.configure(repo.id, { localMergeWay: "merge" })).toThrow(
+      ".infinitary/settings.json sets localMergeWay for harbour",
     );
     const set = repo.head();
     const changes = await projectFolderChanges(repo.dir, base, set);
@@ -431,7 +431,7 @@ describe("settings from a repository's own files", () => {
     );
     repo.captainSquash({});
     await read(repo);
-    expect(view(repo).mergeWay).toBe("squash");
+    expect(view(repo).localMergeWay).toBe("squash");
     const removed = await projectFolderChanges(repo.dir, set, repo.head());
     expect(removed.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual(
       ["Merging returns how this repository writes a merge to the choice saved in the app."],

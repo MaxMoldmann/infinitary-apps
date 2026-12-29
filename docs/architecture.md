@@ -284,7 +284,7 @@ and otherwise the default branch,
 the one a task with no remote starts from (`dispatchBase`),
 whichever branch the folder has checked out when neither is a local branch,
 and nothing written for a branch already in.
-The repository's merge way (`docs/project-files.md`,
+The repository's local merge way (`docs/project-files.md`,
 "Settings") says what it writes:
 a merge commit's way,
 the default,

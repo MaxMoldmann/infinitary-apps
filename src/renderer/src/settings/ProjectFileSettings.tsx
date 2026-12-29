@@ -1,7 +1,7 @@
-import type { MergeWay } from "@shared/batches";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import { shortCommit } from "@shared/buildIdentity";
 import * as m from "@shared/i18n/messages.generated";
-import { mergeWaySchema } from "@shared/mergeWay";
+import { localMergeWaySchema } from "@shared/localMergeWay";
 import {
   PROJECT_SETTINGS_PATH,
   type ProjectFileSettingKey,
@@ -56,14 +56,14 @@ function settingName(key: ProjectFileSettingKey): string {
   if (key === "scope") return m.settingsProjectsScope();
   if (key === "rigor") return PROJECT_POLICY_WORDS.rigorTitle;
   if (key === "workingBranch") return m.settingsProjectsWorkingBranch();
-  if (key === "mergeWay") return m.settingsProjectsMergeWay();
+  if (key === "localMergeWay") return m.settingsProjectsLocalMergeWay();
   return PROJECT_POLICY_WORDS.checksTitle;
 }
 
-export function mergeWayWords(way: MergeWay): string {
-  if (way === "squash") return m.settingsProjectsMergeWaySquash();
-  if (way === "rebase") return m.settingsProjectsMergeWayRebase();
-  return m.settingsProjectsMergeWayMerge();
+export function localMergeWayWords(way: LocalMergeWay): string {
+  if (way === "squash") return m.settingsProjectsLocalMergeWaySquash();
+  if (way === "rebase") return m.settingsProjectsLocalMergeWayRebase();
+  return m.settingsProjectsLocalMergeWayMerge();
 }
 
 /** One setting's value as Settings writes it. */
@@ -76,7 +76,7 @@ function valueWords(key: ProjectFileSettingKey, value: string | boolean | null):
   }
   // No working branch is the host's default branch, as the field's own empty value says.
   if (key === "workingBranch" && !value) return m.settingsProjectsWorkingBranchEmpty();
-  if (key === "mergeWay") return mergeWayWords(mergeWaySchema.catch("merge").parse(value));
+  if (key === "localMergeWay") return localMergeWayWords(localMergeWaySchema.catch("merge").parse(value));
   return typeof value === "string" && value ? value : m.projectFilesSettingEmpty();
 }
 

@@ -10,7 +10,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { BATCH_BRANCH_PREFIX, type MergeWay } from "@shared/batches";
+import { BATCH_BRANCH_PREFIX } from "@shared/batches";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import { said } from "@shared/i18n/said";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { giveToAnother, takeBack } from "../../../tests/helpers/anothersFolders";
@@ -1653,13 +1654,13 @@ describe("landTaskWork (forge-agnostic local landing)", () => {
  * linear history. A project that sets none keeps the merge commit, which the
  * tests above cover.
  */
-describe("landTaskWork by the project's merge way", () => {
+describe("landTaskWork by the project's local merge way", () => {
   const story = { subject: "feat: the export", body: "It exports the meters." };
 
   /** A task with two commits, `main` moved on since it started. */
-  async function diverged(mergeWay: MergeWay, id: string) {
+  async function diverged(localMergeWay: LocalMergeWay, id: string) {
     const { paths } = await service();
-    const workspace = new WorkspaceService(paths, { mergeWay: () => mergeWay });
+    const workspace = new WorkspaceService(paths, { localMergeWay: () => localMergeWay });
     const task = await workspace.createTaskWorktree(id);
     writeFileSync(join(task.cwd, "export.txt"), "rows\n");
     await git(task.cwd, ["add", "-A"]);

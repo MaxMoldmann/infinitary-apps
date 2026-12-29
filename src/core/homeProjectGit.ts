@@ -34,7 +34,7 @@ export function homeProjectWorkspace(
       branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, repoAt(repoDir)),
     // Settled before the start makes its copy (`TaskPlacement.settleRunsIn`).
     (taskId) => Boolean(tasks().get(taskId)?.runsIn),
-    (repoDir) => repoAt(repoDir)?.mergeWay,
+    (repoDir) => repoAt(repoDir)?.localMergeWay,
   );
 }
 

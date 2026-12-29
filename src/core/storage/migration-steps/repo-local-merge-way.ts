@@ -7,4 +7,4 @@ import type { Migration } from "../migration";
  * `RepoRegistry` is the only writer; no published view reads it. Dropping
  * the column reverses it.
  */
-export const migration: Migration = (db) => addColumn(db, "repos", "merge_way", "TEXT");
+export const migration: Migration = (db) => addColumn(db, "repos", "local_merge_way", "TEXT");

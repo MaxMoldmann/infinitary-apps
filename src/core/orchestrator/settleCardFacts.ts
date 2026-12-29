@@ -1017,8 +1017,8 @@ export class SettleFacts {
     // Said before the click: a replay writes no commit that could carry the change's words.
     // Never a `div`: the fact strip ends at the first `</div>` (`splitSettleFacts`).
     const replayLine =
-      part === "whole" && delivery === "local-only" && repo?.mergeWay === "rebase"
-        ? `<p class="inf-foot-files" data-merge-way>${saidMark(said("mergeReplaysWords"))}</p>`
+      part === "whole" && delivery === "local-only" && repo?.localMergeWay === "rebase"
+        ? `<p class="inf-foot-files" data-local-merge-way>${saidMark(said("mergeReplaysWords"))}</p>`
         : "";
     if (!scoped) this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including

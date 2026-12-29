@@ -10,7 +10,7 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { TASK_WORKTREE_DIRTY_REFUSAL } from "../../src/core/workspace/localLand";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
-import type { MergeWay } from "../../src/shared/batches";
+import type { LocalMergeWay } from "../../src/shared/localMergeWay";
 import { SETTLE_FACTS_OPEN } from "../../src/shared/cards";
 import { englishOf, said } from "../../src/shared/i18n/said";
 import { plainProblem } from "../../src/shared/plainProblem";
@@ -617,7 +617,7 @@ test("the same settle merge effect on a local-only task lands the branch into th
  * merge commit; set to replay, it writes none. Real git repository, real task
  * worktree, the real click.
  */
-function seedLocalLanding(label: string, taskId: string, title: string, mergeWay?: MergeWay) {
+function seedLocalLanding(label: string, taskId: string, title: string, localMergeWay?: LocalMergeWay) {
   const userDataDir = scratchDir(label);
   const repo = seedRepo(userDataDir, taskId);
   const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString();
@@ -635,8 +635,8 @@ function seedLocalLanding(label: string, taskId: string, title: string, mergeWay
     setupKind: "clone",
     runsOn: null,
   });
-  if (mergeWay)
-    new RepoRegistry(db, join(userDataDir, "fleet")).configure("repo-meterlab", { mergeWay });
+  if (localMergeWay)
+    new RepoRegistry(db, join(userDataDir, "fleet")).configure("repo-meterlab", { localMergeWay });
   seedTask(new TaskService({ db, strict: true }), {
     id: taskId,
     title,
@@ -659,8 +659,8 @@ function seedLocalLanding(label: string, taskId: string, title: string, mergeWay
 
 /** The card's line about a replayed history, as the English catalog words it. */
 const REPLAYS_LINE = englishOf(said("mergeReplaysWords"));
-const BRANCH_MERGING = englishOf(said("settingsProjectsMergeWayMerge"));
-const BRANCH_REBASING = englishOf(said("settingsProjectsMergeWayRebase"));
+const BRANCH_MERGING = englishOf(said("settingsProjectsLocalMergeWayMerge"));
+const BRANCH_REBASING = englishOf(said("settingsProjectsLocalMergeWayRebase"));
 
 async function mergeTheBranch(page: Page, taskId: string, title: string): Promise<void> {
   await page.getByRole("button", { name: "Merge the branch", exact: true }).click();

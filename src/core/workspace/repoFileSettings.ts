@@ -55,7 +55,7 @@ export function withFileSettings(
     ...(set.scope !== undefined ? { scope: set.scope } : {}),
     ...(set.rigor !== undefined ? { rigor: set.rigor } : {}),
     ...(set.workingBranch !== undefined ? { workingBranch: set.workingBranch } : {}),
-    ...(set.mergeWay !== undefined ? { mergeWay: set.mergeWay } : {}),
+    ...(set.localMergeWay !== undefined ? { localMergeWay: set.localMergeWay } : {}),
     ...(checksOff ? { noChecks: checksOff } : {}),
     fileSettings: {
       ...(applied ? { commit: applied.commit } : {}),
@@ -65,7 +65,7 @@ export function withFileSettings(
         rigor: saved.rigor,
         requireChecks: !noChecks,
         workingBranch: saved.workingBranch ?? null,
-        mergeWay: saved.mergeWay ?? null,
+        localMergeWay: saved.localMergeWay ?? null,
       },
       ...(pending ? { pending } : {}),
     },
@@ -101,11 +101,11 @@ export function fileSettingsRefusal(repo: RepoView, changes: RepoPolicyPatch): s
   )
     changed.push("workingBranch");
   if (
-    changes.mergeWay !== undefined &&
-    fileManages(repo, "mergeWay") &&
-    changes.mergeWay !== repo.mergeWay
+    changes.localMergeWay !== undefined &&
+    fileManages(repo, "localMergeWay") &&
+    changes.localMergeWay !== repo.localMergeWay
   )
-    changed.push("mergeWay");
+    changed.push("localMergeWay");
   if (changed.length === 0) return undefined;
   return m.projectFilesSettingsRefused({
     path: PROJECT_SETTINGS_PATH,

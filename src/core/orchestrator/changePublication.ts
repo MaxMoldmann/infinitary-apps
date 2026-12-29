@@ -549,7 +549,7 @@ export class ChangePublication {
     const into = await landingBranch(dir, branchWorkGoesInto(record, repo));
     if (!into) throw new Error("Check out the landing branch before showing the merge card.");
     const target = await git(dir, ["rev-parse", `refs/heads/${into}^{commit}`]);
-    await checkLocalMergeTree(dir, into, target, head, repo?.mergeWay === "rebase" || undefined);
+    await checkLocalMergeTree(dir, into, target, head, repo?.localMergeWay === "rebase" || undefined);
   }
 
   /**

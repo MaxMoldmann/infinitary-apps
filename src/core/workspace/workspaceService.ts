@@ -5,7 +5,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import type { UnremovedMounts } from "@shared/folderMounts";
-import type { MergeWay } from "@shared/batches";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import { contributionOriginMatches } from "@shared/contributions";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import type { KnownForgeHost } from "@shared/forge";
@@ -206,7 +206,7 @@ export type WorkspaceServiceOptions = {
   /** Whether the task's commands run in a container, so its working copy is a clone of its own (`makeTaskClone`). */
   ownClone?: (taskId: string) => boolean;
   /** How a finished task's work is written where it merges here (`landTaskWork`); absent, a merge commit. */
-  mergeWay?: (repoDir: string) => MergeWay | null | undefined;
+  localMergeWay?: (repoDir: string) => LocalMergeWay | null | undefined;
   /**
    * The hosts on the person's own server the app signs in to (a GitHub
    * Enterprise host): a fetch refused there waits for that host's sign-in,
@@ -1004,7 +1004,7 @@ export class WorkspaceService {
   /**
    * Lands a finished task's branch into the branch work goes into, whichever
    * branch the folder has checked out. Deliberately forge-agnostic: pure
-   * local git, and never a forge API. The repository's merge way says what
+   * local git, and never a forge API. The repository's local merge way says what
    * is written (docs/architecture.md, "A local-only finish"): a fast-forward
    * or a merge commit, one squashed commit, or the task's commits replayed.
    * With that branch checked out the merge runs in the folder
@@ -1065,7 +1065,7 @@ export class WorkspaceService {
       : "integrate task work";
     const input = { repoDir, branch, into, target, head, message, signer, check };
     const inFolder = into === current;
-    const way = this.options.mergeWay?.(repoDir) ?? "merge";
+    const way = this.options.localMergeWay?.(repoDir) ?? "merge";
     if (way === "merge") {
       const { mode, landed } = inFolder
         ? await landInFolder({ ...input, base })

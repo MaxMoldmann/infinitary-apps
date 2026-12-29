@@ -148,7 +148,7 @@ exec ssh-keygen "$@"
     appPathsFor(scratchDir("infinitary-land-signing-data-")),
     // A signer that answers gets the wait people get, so a slow host never cuts it off.
     {
-      mergeWay: () => options.way,
+      localMergeWay: () => options.way,
       ...(signer === "never answers" ? { signingWaitMs: 500 } : {}),
     },
   );
@@ -219,7 +219,7 @@ describe("a project that signs its commits, whose main moved", () => {
   );
 });
 
-// The same rule where the project's merge way writes commits of its own.
+// The same rule where the project's local merge way writes commits of its own.
 const rewrites = (["squash", "rebase"] as const).flatMap((way) =>
   places.map((place) => ({ way, place })),
 );

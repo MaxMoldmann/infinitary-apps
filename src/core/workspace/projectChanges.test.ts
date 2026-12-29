@@ -242,7 +242,7 @@ describe("the app's exact-change card", () => {
 
   // The request behind the setting: people choose how a local merge writes
   // history, so the card proposing a choice names it as Settings does.
-  it("words a project's merge way from the project's record and the change", async () => {
+  it("words a project's local merge way from the project's record and the change", async () => {
     const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
     const changes = new ProjectChanges({
       repos: { get: () => WEBSITE, checkDetails: async () => {} } as unknown as RepoRegistry,
@@ -256,7 +256,7 @@ describe("the app's exact-change card", () => {
     }) as CoreDispatch);
     await changes.request(
       "project-settings",
-      { repoId: WEBSITE.id, changes: { mergeWay: "rebase" } },
+      { repoId: WEBSITE.id, changes: { localMergeWay: "rebase" } },
       { kind: "firstmate", wake: "other" },
     );
     expect(raised[0]?.body).toMatch(

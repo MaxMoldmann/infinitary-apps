@@ -625,7 +625,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
           ),
         );
         // An open merge card says how its merge is written (`mergeReplaysWords`).
-        if (changes.mergeWay !== undefined) services.supervisor.cards.refreshSettleFacts();
+        if (changes.localMergeWay !== undefined) services.supervisor.cards.refreshSettleFacts();
         return saved;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);

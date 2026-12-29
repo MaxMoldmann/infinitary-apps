@@ -2,7 +2,7 @@ import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import type { MergeWay } from "@shared/batches";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import * as m from "@shared/i18n/messages.generated";
 import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
@@ -24,7 +24,7 @@ export type LocalConflict = {
   target: string;
   head: string;
   files: string[];
-  /** The project's merge way replays commits, so a merge of `into` would be flattened and clash again. */
+  /** The project's local merge way replays commits, so a merge of `into` would be flattened and clash again. */
   rebase?: true;
 };
 
@@ -395,14 +395,14 @@ async function requireTaskFolderFollows(repoDir: string, branch: string): Promis
 }
 
 /**
- * The head a rewriting merge way lands by fast-forward: the task's work as one
+ * The head a rewriting local merge way lands by fast-forward: the task's work as one
  * commit, or its commits replayed, on `target`. Undefined when a squash finds
  * `target` holding that work already. It refuses what the landing would refuse
  * before the signing program is asked, and moves no branch, so a land refused
  * or run again leaves the task as it was (`moveTaskBranch` follows the land).
  */
 export async function rewriteFor(
-  way: Exclude<MergeWay, "merge">,
+  way: Exclude<LocalMergeWay, "merge">,
   input: MergeInput & { base: string; inFolder: boolean },
 ): Promise<string | undefined> {
   const { repoDir, branch, into, head, base, inFolder, check } = input;

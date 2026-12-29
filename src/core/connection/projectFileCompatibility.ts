@@ -17,14 +17,14 @@ import { RUNS_ON_CLOUD } from "./taskAllow";
  */
 export const PROJECT_FILE_WORKING_BRANCH = contractChange("project-file-working-branch");
 
-/** A merge way from a repository's own settings file (`project-file-merge-way.md`), closed sets as above. */
-export const PROJECT_FILE_MERGE_WAY = contractChange("project-file-merge-way");
+/** A local merge way from a repository's own settings file (`project-file-local-merge-way.md`), closed sets as above. */
+export const PROJECT_FILE_LOCAL_MERGE_WAY = contractChange("project-file-local-merge-way");
 
 /** The file-set keys a side listing `changes` cannot read. */
 function unreadKeys(changes: readonly string[] | null | undefined): ProjectFileSettingKey[] {
   return [
     ...(listsChange(changes, PROJECT_FILE_WORKING_BRANCH) ? [] : ["workingBranch" as const]),
-    ...(listsChange(changes, PROJECT_FILE_MERGE_WAY) ? [] : ["mergeWay" as const]),
+    ...(listsChange(changes, PROJECT_FILE_LOCAL_MERGE_WAY) ? [] : ["localMergeWay" as const]),
   ];
 }
 

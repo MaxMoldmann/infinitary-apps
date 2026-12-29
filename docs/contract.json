@@ -8160,7 +8160,7 @@
               "minLength": 1,
               "maxLength": 250
             },
-            "mergeWay": {
+            "localMergeWay": {
               "type": "string",
               "enum": [
                 "merge",
@@ -8197,7 +8197,7 @@
                     "workingBranch": {
                       "type": "string"
                     },
-                    "mergeWay": {
+                    "localMergeWay": {
                       "type": "string",
                       "enum": [
                         "merge",
@@ -8248,7 +8248,7 @@
                         }
                       ]
                     },
-                    "mergeWay": {
+                    "localMergeWay": {
                       "anyOf": [
                         {
                           "type": "string",
@@ -8296,7 +8296,7 @@
                         "workingBranch": {
                           "type": "string"
                         },
-                        "mergeWay": {
+                        "localMergeWay": {
                           "type": "string",
                           "enum": [
                             "merge",
@@ -12002,7 +12002,7 @@
                 "minLength": 1,
                 "maxLength": 250
               },
-              "mergeWay": {
+              "localMergeWay": {
                 "type": "string",
                 "enum": [
                   "merge",
@@ -12039,7 +12039,7 @@
                       "workingBranch": {
                         "type": "string"
                       },
-                      "mergeWay": {
+                      "localMergeWay": {
                         "type": "string",
                         "enum": [
                           "merge",
@@ -12090,7 +12090,7 @@
                           }
                         ]
                       },
-                      "mergeWay": {
+                      "localMergeWay": {
                         "anyOf": [
                           {
                             "type": "string",
@@ -12138,7 +12138,7 @@
                           "workingBranch": {
                             "type": "string"
                           },
-                          "mergeWay": {
+                          "localMergeWay": {
                             "type": "string",
                             "enum": [
                               "merge",
@@ -12735,7 +12735,7 @@
                   }
                 ]
               },
-              "mergeWay": {
+              "localMergeWay": {
                 "anyOf": [
                   {
                     "type": "string",
@@ -16287,7 +16287,7 @@
             "minLength": 1,
             "maxLength": 250
           },
-          "mergeWay": {
+          "localMergeWay": {
             "type": "string",
             "enum": [
               "merge",
@@ -16324,7 +16324,7 @@
                   "workingBranch": {
                     "type": "string"
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "type": "string",
                     "enum": [
                       "merge",
@@ -16375,7 +16375,7 @@
                       }
                     ]
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "anyOf": [
                       {
                         "type": "string",
@@ -16423,7 +16423,7 @@
                       "workingBranch": {
                         "type": "string"
                       },
-                      "mergeWay": {
+                      "localMergeWay": {
                         "type": "string",
                         "enum": [
                           "merge",
@@ -20083,7 +20083,7 @@
             "minLength": 1,
             "maxLength": 250
           },
-          "mergeWay": {
+          "localMergeWay": {
             "type": "string",
             "enum": [
               "merge",
@@ -20120,7 +20120,7 @@
                   "workingBranch": {
                     "type": "string"
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "type": "string",
                     "enum": [
                       "merge",
@@ -20171,7 +20171,7 @@
                       }
                     ]
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "anyOf": [
                       {
                         "type": "string",
@@ -20219,7 +20219,7 @@
                       "workingBranch": {
                         "type": "string"
                       },
-                      "mergeWay": {
+                      "localMergeWay": {
                         "type": "string",
                         "enum": [
                           "merge",
@@ -37133,7 +37133,7 @@
             "minLength": 1,
             "maxLength": 250
           },
-          "mergeWay": {
+          "localMergeWay": {
             "type": "string",
             "enum": [
               "merge",
@@ -37170,7 +37170,7 @@
                   "workingBranch": {
                     "type": "string"
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "type": "string",
                     "enum": [
                       "merge",
@@ -37221,7 +37221,7 @@
                       }
                     ]
                   },
-                  "mergeWay": {
+                  "localMergeWay": {
                     "anyOf": [
                       {
                         "type": "string",
@@ -37269,7 +37269,7 @@
                       "workingBranch": {
                         "type": "string"
                       },
-                      "mergeWay": {
+                      "localMergeWay": {
                         "type": "string",
                         "enum": [
                           "merge",
@@ -253503,7 +253503,7 @@
                               "rigor",
                               "requireChecks",
                               "workingBranch",
-                              "mergeWay"
+                              "localMergeWay"
                             ]
                           },
                           "change": {
@@ -253538,7 +253538,7 @@
                               "rigor",
                               "requireChecks",
                               "workingBranch",
-                              "mergeWay"
+                              "localMergeWay"
                             ]
                           },
                           "change": {
