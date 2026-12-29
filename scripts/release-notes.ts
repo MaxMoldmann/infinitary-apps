@@ -130,6 +130,17 @@ const NOTES_DIR = "release-notes";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
+/**
+ * A manifest file's SHA-256 as git holds it: a Windows checkout's CRLF line
+ * endings must not change the hash of the bytes the archive pinned.
+ */
+function manifestHash(absolute: string): string {
+  const bytes = readFileSync(absolute);
+  return bytes.includes(0x0d)
+    ? sha256(Buffer.from(bytes.toString("utf8").replaceAll("\r\n", "\n")))
+    : sha256(bytes);
+}
+
 /** One change in a range; `brought` is an outside pull request's own commits. */
 type Change = { sha: string; subject: string; brought?: string[] };
 
@@ -406,7 +417,7 @@ function load(repo: { root: string }): Loaded {
       if (path !== `${NOTES_DIR}/releases/${parsed.manifest.version}.json`)
         problems.push(`${path}: a manifest is named for its version`);
       manifests.push({ path, manifest: parsed.manifest });
-      hashes.set(parsed.manifest.version, sha256(readFileSync(absolute)));
+      hashes.set(parsed.manifest.version, manifestHash(absolute));
     }
   }
   let archive: ReleaseArchive | null = null;

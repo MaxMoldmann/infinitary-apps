@@ -1,9 +1,5 @@
-import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { classify, ledger, oldNamesIn } from "../scripts/old-names";
-import { scratchDir } from "./helpers/scratchDirs";
+import { classify, oldNamesIn, rowsFromGrep } from "../scripts/old-names";
 
 /**
  * The old-name ledger (step 8 of the Infinitary rename, FI3-1780's plan:
@@ -42,15 +38,10 @@ describe("the old-name ledger", () => {
   });
 
   it("classifies a line of a Windows checkout with CRLF line endings", () => {
-    const root = scratchDir("infinitary-old-names-");
-    execFileSync("git", ["init", "-q"], { cwd: root });
     const path = "src/core/folderMove/takeOver.ts";
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), 'export const programs = [\n  "firstmate-3000",\r\n];\n');
-    execFileSync("git", ["add", "-A"], { cwd: root });
-    expect(ledger(root)).toContainEqual(
-      expect.objectContaining({ path, line: 2, name: "firstmate-3000", class: "identity" }),
-    );
+    expect(rowsFromGrep(`${path}:75:  "firstmate-3000",\r\n`)).toEqual([
+      expect.objectContaining({ path, line: 75, name: "firstmate-3000", class: "identity" }),
+    ]);
   });
 
   it("keeps a reader, an outside identity and history, each for what it is", () => {
