@@ -10,9 +10,9 @@ import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { TASK_WORKTREE_DIRTY_REFUSAL } from "../../src/core/workspace/localLand";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
-import type { LocalMergeWay } from "../../src/shared/localMergeWay";
 import { SETTLE_FACTS_OPEN } from "../../src/shared/cards";
 import { englishOf, said } from "../../src/shared/i18n/said";
+import type { LocalMergeWay } from "../../src/shared/localMergeWay";
 import { plainProblem } from "../../src/shared/plainProblem";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -617,7 +617,12 @@ test("the same settle merge effect on a local-only task lands the branch into th
  * merge commit; set to replay, it writes none. Real git repository, real task
  * worktree, the real click.
  */
-function seedLocalLanding(label: string, taskId: string, title: string, localMergeWay?: LocalMergeWay) {
+function seedLocalLanding(
+  label: string,
+  taskId: string,
+  title: string,
+  localMergeWay?: LocalMergeWay,
+) {
   const userDataDir = scratchDir(label);
   const repo = seedRepo(userDataDir, taskId);
   const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString();

@@ -49,11 +49,7 @@ import {
 import { saveKeptCommit } from "./keptSave";
 import { batchCountBase, countChangeLines, type LineTotals } from "./lineCount";
 import { linkOutOf, NODE_MODULES_LEADS_OUT } from "./linkOut";
-import {
-  headLandedIn,
-  landInTurn,
-  landingBranch,
-} from "./localLand";
+import { headLandedIn, landInTurn, landingBranch } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import type { ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";

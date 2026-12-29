@@ -1,6 +1,5 @@
 import type { AccountView, CredentialKind } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
-import type { LocalMergeWay } from "@shared/localMergeWay";
 import type { SetupClient } from "@shared/clientSetup";
 import type {
   CustomApiAddress,
@@ -22,6 +21,7 @@ import type {
   ForgeKeySignInResult,
   ForgeSignInFlow,
 } from "@shared/forges";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import type { ModelCheck } from "@shared/modelCheck";
 import type { QuotaSnapshotView } from "@shared/quota";

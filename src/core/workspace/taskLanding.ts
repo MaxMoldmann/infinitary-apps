@@ -93,6 +93,7 @@ async function unstoriedMessage(
   target: string,
   head: string,
 ): Promise<string> {
+  // i18n-exempt: a commit message, in the repository's own history.
   const general = "integrate task work";
   if (way !== "squash") return general;
   const subjects = (
