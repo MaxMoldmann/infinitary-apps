@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "windows-check-changed-scripts",
+      "reason": "Fix the pre-push check's own scripts on Windows: CRLF lines in the old-name ledger and doc reflow, manifest file names read with the system separator, and starting pnpm from Node without a shell. No app behavior changes."
+    }
+  ]
+}

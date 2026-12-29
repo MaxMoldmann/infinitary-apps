@@ -350,12 +350,16 @@ export function ledger(root: string): LedgerRow[] {
   }
   const rows: LedgerRow[] = [];
   for (const raw of out.split("\n")) {
-    const first = raw.indexOf(":");
-    const second = raw.indexOf(":", first + 1);
+    // Git on Windows writes a checkout's CRLF line endings, and a rule that
+    // anchors on `$` (such as one quoting a string at its line's end) would
+    // otherwise miss its own line.
+    const line = raw.endsWith("\r") ? raw.slice(0, -1) : raw;
+    const first = line.indexOf(":");
+    const second = line.indexOf(":", first + 1);
     if (first < 0 || second < 0) continue;
-    const path = raw.slice(0, first);
-    const number = Number(raw.slice(first + 1, second));
-    const text = raw.slice(second + 1);
+    const path = line.slice(0, first);
+    const number = Number(line.slice(first + 1, second));
+    const text = line.slice(second + 1);
     for (const oldName of oldNamesIn(text)) {
       const found = classify(path, text, oldName);
       rows.push({

@@ -20,6 +20,10 @@ describe("one sentence per line", () => {
     expect(unfinished).toEqual([]);
   });
 
+  it("keeps a Windows checkout's CRLF line endings", () => {
+    expect(reflowMarkdown("One rule. Two rules!\r\n")).toBe("One rule.\r\nTwo rules!\r\n");
+  });
+
   it("puts each sentence of a paragraph or a list item on a line of its own", () => {
     expect(reflowMarkdown("One rule. Two rules! Three? `Four` ends.\n")).toBe(
       "One rule.\nTwo rules!\nThree?\n`Four` ends.\n",

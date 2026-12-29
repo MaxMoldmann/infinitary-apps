@@ -33,7 +33,9 @@ export function sentenceLineFiles(root: string = REPO_ROOT): string[] {
       if (entry.isDirectory()) {
         if (!SKIPPED_FOLDERS.has(entry.name)) walk(path);
       } else if (entry.name.endsWith(".md")) {
-        found.push(relative(root, path));
+        // Git names paths with forward slashes on every system, and the
+        // changed-lines map keys them that way.
+        found.push(relative(root, path).replaceAll("\\", "/"));
       }
     }
   };
@@ -131,7 +133,10 @@ function leadingSpaces(line: string): number {
 
 /** The same Markdown with every paragraph and list item at one sentence per line. */
 export function reflowMarkdown(markdown: string): string {
-  const lines = markdown.split("\n");
+  // A checkout on Windows writes CRLF line endings; preserve them, so a page
+  // already at one sentence per line compares equal and `--write` keeps them.
+  const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
+  const lines = (eol === "\r\n" ? markdown.replaceAll("\r\n", "\n") : markdown).split("\n");
   const out: string[] = [];
   let run: Run | null = null;
   let fence: { mark: string; length: number } | null = null;
@@ -240,7 +245,7 @@ export function reflowMarkdown(markdown: string): string {
     run = { lines: [line], prefix: lead, indent: lead };
   }
   flush();
-  return out.join("\n");
+  return out.join("\n").replaceAll("\n", eol);
 }
 
 function main(args: string[]): number {
