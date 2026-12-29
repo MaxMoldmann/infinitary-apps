@@ -2,6 +2,7 @@ import { execFile } from "node:child_process";
 import { settingFrom } from "@shared/envSettings";
 import * as m from "@shared/i18n/messages.generated";
 import { hostEnv } from "../hostEnv";
+import { hostPlatform } from "../platform";
 import { keptProgramLookup } from "../userBin";
 
 /**
@@ -50,13 +51,13 @@ export type GitHubCli = {
  * working directory elsewhere, so only Windows accepts one; a backslash is
  * refused so one spelling is kept.
  */
-export function isGitHubCliPath(path: string, platform: string = process.platform): boolean {
+export function isGitHubCliPath(path: string, platform: string = hostPlatform()): boolean {
   const root = path.startsWith("/") || (platform === "win32" && /^[A-Za-z]:\//.test(path));
   return root && !/["\\\n\r]/.test(path);
 }
 
 /** A Windows drive path with its backslashes as slashes, which Node runs. */
-export function normalizeGitHubCliPath(path: string, platform: string = process.platform): string {
+export function normalizeGitHubCliPath(path: string, platform: string = hostPlatform()): string {
   return platform === "win32" && /^[A-Za-z]:[\\/]/.test(path) ? path.replaceAll("\\", "/") : path;
 }
 
@@ -122,7 +123,7 @@ export function githubCliFor(options: { packaged: boolean; env?: NodeJS.ProcessE
     : settingFrom(options.env ?? process.env, "GITHUB_CLI")?.trim();
   const listeners = new Set<() => void>();
   const lookup = keptProgramLookup(
-    process.platform === "win32" ? `${GITHUB_CLI_NAME}.exe` : GITHUB_CLI_NAME,
+    hostPlatform() === "win32" ? `${GITHUB_CLI_NAME}.exe` : GITHUB_CLI_NAME,
     {
       changed: () => {
         for (const listener of listeners) listener();

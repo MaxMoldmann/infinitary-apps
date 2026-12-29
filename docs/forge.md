@@ -480,7 +480,11 @@ GitHub lists GitHub CLI among the GitHub-owned apps a person may authorize even 
 It is a third way inside the one sign-in store, so everything above `ForgeSignIns.token` - the forges, the gateway, the workflow tools, the panels, the crew's tools and the first mate's facts - is unchanged.
 
 - **Finding it** (`githubCli.ts`): GitHub CLI on the search path the app captured (`keptProgramLookup` over `hostEnv()`), never installed or updated by the app.
-  On Windows the lookup is for `gh.exe` by that exact name, never `gh.cmd` or `gh.bat` (a native launch cannot run them), and the kept path is written with forward slashes (`C:/Program Files/GitHub CLI/gh.exe`): one spelling is kept, with no escaped backslash in the file.
+  On Windows the lookup is for `gh.exe` by that exact name,
+  never `gh.cmd` or `gh.bat` (a native launch cannot run them),
+  and the kept path is written with forward slashes (`C:/Program Files/GitHub CLI/gh.exe`):
+  one spelling is kept,
+  with no escaped backslash in the file.
   Only Windows accepts that drive form, in `isGitHubCliPath`; on Linux and macOS it names a path relative to the working directory, so the sign-in is refused there.
   `normalizeGitHubCliPath` makes the forward-slash form on Windows before it is kept.
   The answer is kept, since the sign-in list asks on every build: looked up again at once when the search path changes, and otherwise checked again off the main thread once it is a minute old.
