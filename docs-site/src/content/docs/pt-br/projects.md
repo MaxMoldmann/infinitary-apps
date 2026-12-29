@@ -260,7 +260,7 @@ Um projeto que fica só no computador onde seu imediato mora oferece apenas **me
 - **Um commit por tarefa**: o trabalho da tarefa vira um único commit com esse título e essa descrição.
 - **Rebase de branches**: os commits da tarefa são colocados um a um sobre o seu branch. O título e a descrição da mudança não são gravados no histórico, e o cartão de mesclagem diz isso.
 
-As duas últimas mantêm o seu histórico em uma linha só, e nenhuma grava nada enquanto a pasta da tarefa tiver alterações sem commit.
+As duas últimas mantêm o seu histórico em uma linha só, e nenhuma grava nada enquanto a pasta da tarefa tiver alterações sem commit em arquivos rastreados pelo git.
 
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
 O botão do cartão diz o que ele faz, como **Mesclar a solicitação de pull**, **Mesclar o branch** ou **Mesclar no próximo lote**.

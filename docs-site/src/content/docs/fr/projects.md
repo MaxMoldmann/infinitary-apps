@@ -260,7 +260,7 @@ Un projet qui n’existe que sur l’ordinateur où vit votre second ne propose 
 - **Un commit par tâche** : le travail de la tâche devient un seul commit avec ce titre et cette description.
 - **Rebasage de branches** : les commits de la tâche sont posés un à un sur votre branche. Le titre et la description du changement ne sont pas écrits dans l’historique, et la carte de fusion le dit.
 
-Les deux dernières gardent votre historique sur une seule ligne, et aucune n’écrit quoi que ce soit tant que le dossier de la tâche contient des modifications non validées.
+Les deux dernières gardent votre historique sur une seule ligne, et aucune n’écrit quoi que ce soit tant que le dossier de la tâche contient des modifications non validées de fichiers suivis par git.
 
 Quand un changement est prêt, son équipier vous apporte une carte de fusion.
 Le bouton de la carte dit ce qu’il fait, comme **Fusionner la demande de tirage**, **Fusionner la branche** ou **Fusionner dans le prochain lot**.

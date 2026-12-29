@@ -747,7 +747,10 @@ export type TaskDelivery = {
    * working copy cannot answer keeps the last reading.
    */
   localTip?: { head: string; at: number };
-  /** A local merge refused at this commit, even if the landing branch moves again. */
+  /**
+   * A local merge refused at this commit, even if the landing branch moves again,
+   * for as long as the project merges the way it was met under (`conflictHolds`).
+   */
   localConflict?: {
     into: string;
     target: string;

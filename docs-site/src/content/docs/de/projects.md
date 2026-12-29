@@ -260,7 +260,7 @@ Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, 
 - **Ein Commit pro Aufgabe**: Die Arbeit der Aufgabe wird zu einem Commit mit diesem Titel und dieser Beschreibung.
 - **Branch-Rebase**: Die Commits der Aufgabe werden einzeln auf deinen Branch gesetzt. Titel und Beschreibung der Änderung stehen dann nicht im Verlauf, und die Karte zum Zusammenführen sagt das.
 
-Die letzten beiden halten deinen Verlauf in einer Linie, und keiner schreibt etwas, solange der Ordner der Aufgabe Änderungen hat, die nicht committet sind.
+Die letzten beiden halten deinen Verlauf in einer Linie, und keiner schreibt etwas, solange der Ordner der Aufgabe nicht committete Änderungen an Dateien hat, die git verfolgt.
 
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.

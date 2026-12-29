@@ -260,7 +260,7 @@ Un proyecto que solo se aloja en la computadora donde vive tu primer oficial ofr
 - **Una confirmación por tarea**: el trabajo de la tarea pasa a ser una sola confirmación con ese título y esa descripción.
 - **Rebase de ramas**: las confirmaciones de la tarea se colocan una a una sobre tu rama. El título y la descripción del cambio no quedan en el historial, y la tarjeta de fusión lo dice.
 
-Las dos últimas mantienen tu historial en una sola línea, y ninguna escribe nada mientras la carpeta de la tarea tenga cambios sin confirmar.
+Las dos últimas mantienen tu historial en una sola línea, y ninguna escribe nada mientras la carpeta de la tarea tenga cambios sin confirmar en archivos que git rastrea.
 
 Cuando un cambio está listo, su tripulante te trae una tarjeta de fusión.
 El botón de la tarjeta dice lo que hace, como **Fusionar la solicitud de incorporación de cambios**, **Fusionar la rama** o **Fusionar en el próximo lote**.

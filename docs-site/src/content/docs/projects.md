@@ -260,7 +260,7 @@ A project that lives only on the computer where your first mate lives offers **l
 - **One commit per task**: the task's work becomes one commit with that title and description.
 - **Branch rebasing**: the task's commits are put on top of your branch one by one. The change's title and description are not written into the history, and the merge card says so.
 
-The last two keep your history in one line, and neither writes anything when the task's folder has edits that are not committed.
+The last two keep your history in one line, and neither writes anything when the task's folder has uncommitted edits to files git tracks.
 
 When a change is ready, its crewmate brings you a merge card.
 The card's button says what it does, such as **Merge the pull request**, **Merge the branch** or **Merge in the next batch**.

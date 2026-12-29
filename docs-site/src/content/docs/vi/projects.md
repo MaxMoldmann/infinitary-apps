@@ -260,7 +260,7 @@ Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sốn
 - **Mỗi tác vụ một commit**: phần việc của tác vụ thành một commit với tiêu đề và mô tả đó.
 - **Rebase nhánh**: các commit của tác vụ được đặt lần lượt lên nhánh của bạn. Tiêu đề và mô tả của thay đổi không được ghi vào lịch sử, và thẻ gộp nói rõ điều đó.
 
-Hai cách sau giữ lịch sử thành một đường thẳng, và cả hai không ghi gì khi thư mục của tác vụ còn chỉnh sửa chưa commit.
+Hai cách sau giữ lịch sử thành một đường thẳng, và cả hai không ghi gì khi thư mục của tác vụ còn chỉnh sửa chưa commit ở các tệp git đang theo dõi.
 
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến cho bạn một thẻ gộp.
 Nút của thẻ cho biết nó làm gì, chẳng hạn **Gộp pull request**, **Gộp nhánh** hoặc **Gộp trong lô tiếp theo**.
