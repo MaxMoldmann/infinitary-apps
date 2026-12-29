@@ -22,7 +22,8 @@ The Windows start in `startJcodeInstance` is what passes item 02 on Windows, bec
 
 A dev home that v0.94.0 wrote opens under v1.7.0: a session that ran a turn under v0.94.0 is listed by v1.7.0 with its id.
 A session created but never run was not listed by v1.7.0 after a restart.
-The reverse direction is not checked. Dev only: if a dev home will not open under v1.7.0, delete `userData/dev/jcode`; the app creates it again empty.
+The reverse direction is not checked.
+Dev only: if a dev home will not open under v1.7.0, delete `userData/dev/jcode`; the app creates it again empty.
 
 ## The private instance
 
