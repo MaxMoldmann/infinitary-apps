@@ -31,9 +31,11 @@ public struct PhoneCardLinkAllowance: Decodable, Sendable, Equatable {
     public let days: Int
     /// Milliseconds since 1970, while the first week lasts.
     public let grows: Double?
+    /// The share service counts no open links for this first mate; an older computer never says so.
+    public let unlimited: Bool?
 
-    public init(inUse: Int, links: Int, days: Int, grows: Double? = nil) {
-        self.inUse = inUse; self.links = links; self.days = days; self.grows = grows
+    public init(inUse: Int, links: Int, days: Int, grows: Double? = nil, unlimited: Bool? = nil) {
+        self.inUse = inUse; self.links = links; self.days = days; self.grows = grows; self.unlimited = unlimited
     }
 }
 
@@ -345,8 +347,10 @@ public enum PhoneCardLinks {
         return PhoneMessages.cardLinkNoteOnCard()
     }
 
-    /// The allowance line: links in use, and while the first week lasts what grows after it.
+    /// The allowance line: links in use, without a limit when the service counts none, and while the first week lasts what
+    /// grows after it.
     public static func allowanceWords(_ allowance: PhoneCardLinkAllowance, locale: Locale = PhoneFormats.locale) -> String {
+        if allowance.unlimited == true { return PhoneMessages.cardShareAllowanceUnlimited(count: allowance.inUse) }
         let number = { (value: Int) in Self.number(value, locale: locale) }
         let inUse = PhoneMessages.cardShareAllowance(inUse: number(allowance.inUse), links: number(allowance.links))
         guard allowance.links < PhoneContract.shareLinks else { return inUse }
@@ -379,13 +383,14 @@ public enum PhoneCardLinks {
         }
     }
 
-    public static func kindWords(_ kind: String) -> String {
-        switch kind {
+    /// A key with its words was found by the name before it, such as `API_KEY=`, and may be ordinary text.
+    public static func kindWords(_ detail: PhonePrivateDetail) -> String {
+        switch detail.kind {
         case "path": PhoneMessages.cardShareKindPath()
         case "computer": PhoneMessages.cardShareKindComputer()
         case "email": PhoneMessages.cardShareKindEmail()
         case "address": PhoneMessages.cardShareKindAddress()
-        default: PhoneMessages.cardShareKindKey()
+        default: detail.text == nil ? PhoneMessages.cardShareKindKey() : PhoneMessages.cardShareKindNamed()
         }
     }
 

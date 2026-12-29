@@ -115,10 +115,9 @@ internal fun ShareSheet(session: PhoneSession, cardId: String, onClose: () -> Un
     var dirty by remember { mutableStateOf(false) }
     var word by remember { mutableStateOf("") }
     var style by remember { mutableStateOf<String?>(null) }
-    var drawn by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf("") }
     var hideNext by remember { mutableStateOf(false) }
-    val language = context.resources.configuration.locales[0].toLanguageTag()
+    val language = context.getString(R.string.catalog_language)
     val view = remember(WebRenderer.generation) { SharePreview(context, CardBody.assets(context, session)) }
     DisposableEffect(view) { onDispose { view.close() } }
 
@@ -159,7 +158,26 @@ internal fun ShareSheet(session: PhoneSession, cardId: String, onClose: () -> Un
         if (answer == "changed") build(choices)
     }
 
-    view.onDrawn = { drawn = it }
+    val scale = PhoneTextSize.scale(context.resources.configuration.fontScale)
+    val page = preview?.let { shown ->
+        PhoneJson.obj(
+            "title" to JsonPrimitive(shown.title),
+            "html" to JsonPrimitive(shown.html),
+            "theme" to JsonPrimitive(if (dark) "dark" else "light"),
+            "colorTheme" to colorTheme,
+            "language" to JsonPrimitive(language),
+            "textScale" to JsonPrimitive(scale),
+        )
+    }
+
+    // Keep the old height for layout only. A late message cannot stand for the replacement page.
+    var drawn by remember(view) { mutableIntStateOf(0) }
+    var ready by remember(view, page) { mutableStateOf(false) }
+    LaunchedEffect(view, page) {
+        if (page == null) return@LaunchedEffect
+        view.onDrawn = { drawn = it; ready = true }
+        view.show(page)
+    }
     view.onSelection = { text ->
         selected = text
         if (hideNext && text.isNotEmpty()) { hideNext = false; hide(text) }
@@ -167,17 +185,6 @@ internal fun ShareSheet(session: PhoneSession, cardId: String, onClose: () -> Un
     LaunchedEffect(view) {
         if (style == null) style = view.stylesheet()
         build(null)
-    }
-    LaunchedEffect(view, preview, dark, colorTheme) {
-        val shown = preview ?: return@LaunchedEffect
-        view.show(PhoneJson.obj(
-            "title" to JsonPrimitive(shown.title),
-            "html" to JsonPrimitive(shown.html),
-            "theme" to JsonPrimitive(if (dark) "dark" else "light"),
-            "colorTheme" to colorTheme,
-            "language" to JsonPrimitive(language),
-            "textScale" to JsonPrimitive(PhoneTextSize.scale(context.resources.configuration.fontScale)),
-        ))
     }
 
     fun create() {
@@ -262,17 +269,14 @@ internal fun ShareSheet(session: PhoneSession, cardId: String, onClose: () -> Un
     )
     val most = (LocalConfiguration.current.screenHeightDp / 2).dp
     PhoneSheet(frosted = false, onClose = onClose, tall = true) {
-        ShareSheetBody(
-            ShareSheetState(preview, choices, link, refusal, busy, copied, dirty, live?.allowance),
-            word = word, onWord = { word = it.take(PhoneContract.shareHiddenWord) }, actions = actions,
-        ) {
-            // A page made again after its renderer went is a new view, which the old view's place cannot hold.
-            key(view) {
-                // The page stands at half the screen until it reports the height it drew, then takes that height and moves
-                // everything below it, Hide words included; `share-preview-drawn` says it has, so a journey's tap below it
-                // waits for the move rather than landing where a control stood before it. The tag sits on a Box of its own
-                // since the accessibility tree shows the page's own view in the AndroidView's place, without its tag.
-                Box(if (drawn > 0) Modifier.testTag("share-preview-drawn") else Modifier) {
+        // Hide words can stay in view after the preview scrolls away, so publish on the whole sheet.
+        Box(Modifier.cardDrawn(ready)) {
+            ShareSheetBody(
+                ShareSheetState(preview, choices, link, refusal, busy, copied, dirty, live?.allowance),
+                word = word, onWord = { word = it.take(PhoneContract.shareHiddenWord) }, actions = actions,
+            ) {
+                // A page made again after its renderer went is a new view, which the old view's place cannot hold.
+                key(view) {
                     AndroidView(
                         factory = { view },
                         modifier = Modifier.fillMaxWidth().height(if (drawn > 0) minOf(drawn.dp, most) else most),
@@ -302,7 +306,7 @@ internal fun ShareSheetBody(
     val link = state.link
     val allowance = state.allowance ?: preview?.allowance
     Column(
-        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = PhoneTheme.space4)
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState().also { PhoneMotion.Scroll(it) }).padding(horizontal = PhoneTheme.space4)
             .padding(bottom = PhoneTheme.space5).testTag("share-sheet"),
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space3),
     ) {
@@ -334,7 +338,7 @@ internal fun ShareSheetBody(
                     Modifier.fillMaxWidth().testTag("share-hidden-word"),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
                 ) {
-                    Text(hidden, style = PhoneFonts.mono, color = palette.text, modifier = Modifier.weight(1f))
+                    Text(hidden, style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.text, modifier = Modifier.weight(1f))
                     PhoneButton(PhoneMessages.`cardShareUnhide`()) { actions.change(choices.copy(hide = choices.hide - hidden)) }
                 }
             }
@@ -415,25 +419,25 @@ private fun Quiet(words: String) {
     Text(words, style = PhoneFonts.subheadline, color = LocalPalette.current.secondary)
 }
 
-/** A private detail: its kind and how often it shows, over its words; a key or token is never shown, so it has no switch. */
+/** A private detail: its kind and how often it shows, over its words; a key in a known format comes without its words and has no switch. */
 @Composable
 private fun DetailRow(detail: PhoneCardLinks.Detail, onShow: (Boolean) -> Unit) {
     val palette = LocalPalette.current
-    val key = detail.kind == "key"
-    val words = "${PhoneCardLinks.kindWords(detail.kind)} · ${PhoneMessages.`cardShareDetailCount`(`count` = detail.count)}"
-    val label = PhoneMessages.`cardShareDetailShow`(`text` = detail.text.orEmpty())
+    val text = detail.text
+    val words = "${PhoneCardLinks.kindWords(detail)} · ${PhoneMessages.`cardShareDetailCount`(`count` = detail.count)}"
+    val label = PhoneMessages.`cardShareDetailShow`(`text` = text.orEmpty())
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .then(if (key) Modifier else Modifier.toggleable(value = detail.shown, role = Role.Switch, onValueChange = onShow).semantics { contentDescription = label })
+            .then(if (text == null) Modifier else Modifier.toggleable(value = detail.shown, role = Role.Switch, onValueChange = onShow).semantics { contentDescription = label })
             .testTag("share-detail"),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
             Text(words, style = PhoneFonts.caption, color = palette.secondary)
-            Text(if (key) PhoneMessages.`cardShareKeyNeverShown`() else detail.text.orEmpty(), style = PhoneFonts.mono, color = palette.text,
+            Text(text ?: PhoneMessages.`cardShareKeyNeverShown`(), style = PhoneFonts.mono.ownDirectionFromLeading(), color = palette.text,
                 modifier = Modifier.testTag("share-detail-text"))
         }
-        if (!key) ShareSwitch(detail.shown)
+        if (text != null) ShareSwitch(detail.shown)
     }
 }
 

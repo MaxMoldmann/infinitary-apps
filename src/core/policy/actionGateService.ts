@@ -11,7 +11,8 @@ import {
 } from "../decisions/actionReview";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
-import { actionKey, gateOrder, keyOf, recordsStep, verdictOf } from "./actionOrder";
+import { captainSentWords } from "../tasks/crewTranscript";
+import { actionKey, gateOrder, keyOf, liftableStop, recordsStep, verdictOf } from "./actionOrder";
 import { stricterApproval } from "./sessionPolicy";
 
 /**
@@ -58,11 +59,8 @@ function lineText(line: CrewLine): string | undefined {
   }
 }
 
-/** The captain's own words: the task's ask and each line they sent it. */
-export function captainWords(task: TaskRecord, lines: readonly CrewLine[]): string {
-  const sent = lines.flatMap((line) =>
-    line.kind === "sent" && line.from === "captain" ? [line.text] : [],
-  );
+/** The captain's own words: the task's ask and each line they sent it (`captainSentWords`). */
+export function captainWords(task: TaskRecord, sent: readonly string[]): string {
   return [task.intent?.userWords ?? "", ...sent]
     .filter((words) => words.trim() !== "")
     .join("\n\n");
@@ -119,16 +117,6 @@ export function writeReviewLine(record: GateRecord): string {
   return `Action gate: reviewed the outside write ${record.tool} (${record.key}): ${read}; ${next}.`;
 }
 
-/** Whether the captain's yes can lift a stop: every stop but an administrator's refusal, a hard deny and a hook's stop. */
-function liftable(record: Pick<GateRecord, "run" | "step" | "review" | "hook">): boolean {
-  return (
-    !record.run &&
-    record.step !== "admin" &&
-    record.review !== "hard-deny" &&
-    !(record.step === "hook" && record.hook?.answer !== "ask")
-  );
-}
-
 /**
  * The newest stopped call on a task's timeline whose key is `key` and that
  * the captain's yes can lift, with the whole input it was stopped with;
@@ -142,7 +130,7 @@ export function stoppedCall(
   for (let at = events.length - 1; at >= 0; at -= 1) {
     const record = events[at]?.data?.actionGate as GateRecord | undefined;
     if (record?.key !== key) continue;
-    if (!liftable(record)) return undefined;
+    if (!liftableStop(record)) return undefined;
     if (typeof record.input === "string") return record as GateRecord & { input: string };
     return record.uncarried ? "too-long" : undefined;
   }
@@ -229,7 +217,7 @@ export class ActionGate {
       };
       // A cut call keeps its whole input, or none when too long to carry:
       // never the cut text, which would show the captain only part of it.
-      if (liftable(record)) {
+      if (liftableStop(record)) {
         if (action.cut && action.whole === undefined) record.uncarried = true;
         else record.input = action.whole ?? action.input;
       }
@@ -300,7 +288,7 @@ export class ActionGate {
         tool: action.tool,
         input: action.input,
         goal: task.goal ?? task.title,
-        captain: captainWords(task, lines),
+        captain: captainWords(task, captainSentWords(lines)),
         transcript: transcriptTail(lines),
         trusted,
         rules: approval.autoReview ?? { environment: [], allow: [], soft_deny: [], hard_deny: [] },

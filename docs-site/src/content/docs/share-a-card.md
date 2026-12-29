@@ -8,8 +8,6 @@ Whoever has the link sees the card on a web page, drawn as Infinitary draws it, 
 They can vote on its options and buttons and leave notes on its words and pictures, live with everyone else who has the link, and you see what they said on the card in Infinitary.
 There are no accounts and no permissions: the link is the access.
 
-Sharing works in alpha and stable builds from 0.8.20.
-
 ## Share a card
 
 Open the card's **⋯** menu, in its top corner, and choose **Share…**, just after **Find in this card**.
@@ -21,7 +19,7 @@ Nothing leaves your computer until you press **Create link**.
 The panel shows the page people will see, and what you can change before it leaves:
 
 - **Words to hide**: select words in the page and press **Hide selected words**, or type them. They are hidden everywhere they appear.
-- **Private details found**: file paths, your computers' names, email addresses and network addresses are hidden until you show them. Keys and tokens are never shown.
+- **Private details found**: file paths, your computers' names, email addresses and network addresses are hidden until you show them. So is a value after a name such as `API_KEY=`, `token:` or `--password`, listed as **Possible password or key**, since it may be ordinary text. Keys and tokens in a format Infinitary knows are never shown.
 - **Pictures**: text inside a picture is not found, so leave out a picture that shows something private. Pictures lose their hidden metadata, such as where they were taken.
 - **Your name on the page**: optional. Nobody checks it.
 - **Link lasts**: how many days the link stays open.
@@ -71,6 +69,7 @@ In your first week of sharing, the limit is 3 links of up to 7 days; the Share p
 
 The card is sealed on your computer with a key that is part of the link, after the `#`.
 Browsers never send that part, so the share service keeps only what it cannot open.
+The first time a browser opens a link, its page says so, and the share service counts one viewer, with no address and nothing that names the link or the browser.
 See [What leaves your computer](/what-leaves-your-computer/#a-card-you-share-as-a-link).
 
 An organization can turn sharing off with `disableCardSharing`; see [Manage Infinitary in your organization](/manage-in-your-organization/).

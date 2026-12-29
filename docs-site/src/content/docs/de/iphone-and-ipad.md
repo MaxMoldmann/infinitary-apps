@@ -1,45 +1,4 @@
 ---
-source:
-  start:
-    "335b5731a5818aed"
-  "#getting-it":
-    "bdcf9aaa5370aeb3"
-  "#join-your-computer":
-    "980a5ef60c911993"
-  "#look-around-a-sample":
-    "1b8a8ac29e9d0ee5"
-  "#more-than-one-computer":
-    "3a759e701433a8cc"
-  "#what-it-shows":
-    "d1dac04ffb8c65a6"
-  "#swipe-to-decide":
-    "e09f1059c2e57852"
-  "#open-a-cards-files":
-    "97fd70c6ffe7b5f2"
-  "#a-tasks-files-in-one-place":
-    "d9a763349f0e0c7a"
-  "#where-a-tasks-time-went":
-    "f7785ecd38503d70"
-  "#your-phones-own-theme":
-    "30937530742d2a87"
-  "#group-the-crew-animation":
-    "7716df78f3cf8f4c"
-  "#read-a-card-on-an-open-foldable-iphone":
-    "9259d8f54a0ee6a1"
-  "#talk-to-your-first-mate":
-    "de2a4bfff31ed2f5"
-  "#infinitary-on-your-home-screen":
-    "b204efba7410bbd9"
-  "#shortcuts-and-siri":
-    "87b7285fd69ba52f"
-  "#settings-on-the-phone":
-    "554e13f8183ecd46"
-  "#when-your-computer-is-out-of-reach":
-    "1d0d31fff0d1c4de"
-  "#tailscale-in-this-app":
-    "12d0371968b9a16a"
-  "#leave-or-remove":
-    "3c0511c00174cc33"
 title: iPhone und iPad
 description: Hol dir Infinitary für iPhone und iPad im App Store und verbinde dich dann mit deinem Computer, um Karten zu lesen und Nachrichten zu senden.
 ---
@@ -55,7 +14,6 @@ Es braucht iOS 18 oder neuer.
 ## So bekommst du es {#getting-it}
 
 Hol dir Infinitary für iPhone und iPad im [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Um neue Versionen früher auszuprobieren, [schreib eine E-Mail an help@getinfinitary.com, um bei TestFlight mitzumachen](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Mit deinem Computer verbinden {#join-your-computer}
 
@@ -73,7 +31,8 @@ Die Demo zeigt ein Telefon, das sich mit **Link einfügen** verbindet und dann e
 
 Der Code funktioniert einmal, zehn Minuten lang.
 Wenn die Kamera nicht erlaubt ist, füg stattdessen den Link ein.
-**Über die Adresse verbinden** nimmt die Adresse, mit der du dich per SSH mit deinem Computer verbindest, zum Beispiel `you@studio.local`, wenn dort „Entfernte Anmeldung“ eingeschaltet ist.
+**Über die Adresse verbinden** erreicht einen Mac oder einen Linux-Computer.
+Es nimmt die Adresse, mit der du dich per SSH mit ihm verbindest, zum Beispiel `you@desktop.local`, wenn auf einem Mac „Entfernte Anmeldung“ oder unter Linux der SSH-Server eingeschaltet ist.
 
 Dein Telefon und dein Computer müssen im selben Netzwerk sein: im selben WLAN oder, wenn du unterwegs bist, im selben privaten Netzwerk.
 Verbinde dich nur mit deinem eigenen Computer.
@@ -103,6 +62,7 @@ Ab zwei Projekten konzentriert **Filter** rechts in der oberen Leiste das Telefo
 
 - **Übersicht** zeigt deine Karten, eine nach der anderen; wisch zur nächsten.
   Beantworte eine Karte auf dem Telefon, wie du es auf deinem Computer tun würdest.
+  **Kritik**, **Beraten** und **Sorgfältig prüfen** haben ihren kleinen Pfeil auch dort: Tipp darauf oder halte die Taste gedrückt, um das Modell zu wählen.
 - **Aufgaben** listet deine Aufgaben in denselben Gruppen wie dein Computer auf, etwa **Wartet auf dich**, **Arbeitet** und **Eingereiht**.
   Tipp auf eine Aufgabe, um ihre Karte oder ihr Protokoll zu öffnen, wo du sie starten oder fortsetzen kannst.
 - **Aktivität** zeigt, was passiert ist, das Neueste unten.
@@ -111,6 +71,17 @@ Wenn deine Panels eingeschaltet sind, zeigt ein vierter Tab, **Panels**, sie unt
 Die Tasten eines Panels funktionieren dort auch, etwa **Jetzt starten** und **Pausieren** im Panel **Bündel** oder die Taste eines Panels, die eine Aufgabe startet oder einreiht: Tippe darauf, und es geschieht auf deinem Computer.
 Vom Telefon aus kann ein Panel das eigene Aussehen deines Computers, etwa sein Design, nicht ändern.
 Solange **Filter** das Telefon auf ein Projekt konzentriert, verlässt ein Panel, das du nur in anderen Projekten zeigst, **Panels**, und **Alle Projekte** bringt es an dieselbe Stelle zurück; siehe [Ein Panel nur in manchen Projekten zeigen](/de/panels/#show-a-panel-only-in-some-projects).
+
+## Eine Karte mit mehr Platz lesen {#read-a-card-with-more-room}
+
+Auf einem iPhone, aufrecht oder quer gehalten, steht, während **Übersicht** eine Karte zeigt, das Blättern der Karten unten links, neben einem kürzeren Nachrichtenfeld mit **Frag den ersten Offizier**; auf dem iPad ebenso, solange das Fenster von Infinitary schmal ist.
+Tipp auf das Feld, um zu schreiben: Es nimmt die ganze Zeile ein, und die Fototaste und deine letzten Nachrichten kommen zurück.
+Scrollst du in einer langen Karte nach unten, gehen die obere Leiste, das Blättern, das Nachrichtenfeld und die Tasten am Fuß der Karte aus dem Weg, und die Karte füllt den Bildschirm, während die Wörter, die du liest, an ihrer Stelle bleiben.
+Kurz vor dem Ende der Karte gleiten ihre Tasten und das Nachrichtenfeld mit deinem Scrollen wieder herein.
+Scroll ein wenig nach oben, tipp auf die Titelzeile der Karte, bewege den Tastaturfokus oder erreiche ihr Ende, und sie kommen zurück.
+Solange sie weg sind, zeigt die Titelzeile der Karte, bei welcher Karte du bist.
+Mit VoiceOver oder Schaltersteuerung oder während eines Anrufs bleiben sie an ihrem Platz.
+**Panels** nimmt seine obere Leiste beim Scrollen genauso aus dem Weg; **Aufgaben** und **Aktivität** behalten ihre.
 
 ## Wischen zum Entscheiden {#swipe-to-decide}
 
@@ -145,7 +116,7 @@ Sie stehen unter der Karte, von der sie stammen, die neueste Karte zuerst; tipp 
 ## Wohin die Zeit einer Aufgabe ging {#where-a-tasks-time-went}
 
 Im Protokoll einer Aufgabe folgt **Zeitleiste** auf **Info** und zeigt, wohin die Zeit der Aufgabe ging, von ihrer Erstellung bis zu ihrem Abschluss oder bis jetzt.
-Jede Bahn - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr mit ihrer Summe; tipp auf eine Bahn, um ihre Abschnitte aufzulisten.
+Jede Bahn - Arbeitet, Überprüfungen, Review, Wartet auf dich, Wartet auf andere Arbeit, Wartet auf Starten, Wartet in der Schlange, Zusammenführen und Nichts aufgezeichnet - zeigt ihre Abschnitte auf einer gemeinsamen Uhr mit ihrer Summe; tipp auf eine Bahn, um ihre Abschnitte aufzulisten. Die Wartezeiten vor dem Start sagen, warum die Aufgabe noch nicht begonnen hatte: Sie brauchte zuerst andere Arbeit, niemand hatte ihren Start verlangt, oder sie stand in der Schlange.
 
 ## Die eigene Darstellung deines Telefons {#your-phones-own-theme}
 
@@ -225,8 +196,10 @@ Keine Aktion beantwortet eine Karte oder ändert deine Arbeit.
 ## Einstellungen auf dem Telefon {#settings-on-the-phone}
 
 Die Einstellungen des Telefons haben zwei Seiten, oben gewählt.
-**Erster Offizier** enthält die Einstellungen deines Computers: seine Zeile, dann **Projekte**, **Intelligenz**, **Leitfäden**, **Nutzung**, **Automatisierung** und **Integrationen**, in den eigenen Worten deines Computers.
+**Erster Offizier** enthält die Einstellungen deines Computers: seine Zeile, dann **Projekte**, **Intelligenz**, **Leitfäden**, **Nutzung**, **Automatisierung**, **Integrationen** und **Community**, in den eigenen Worten deines Computers.
 Die Seite deines Computers sagt außerdem, was dieses Telefon dort tun kann, zeigt Infinitary auf diesem Computer und enthält **Tailscale in dieser App**.
+**Community** zeigt die Leitfäden und Panels, die andere teilen, und **Hinzufügen** öffnet dort dieselbe Karte wie auf deinem Computer.
+Um einen hinzugefügten Leitfaden zu aktualisieren oder zu entfernen, öffne hier **Leitfäden**; bei einem Panel nutze die Einstellungen auf deinem Computer oder bitte deinen ersten Offizier.
 **Dieses Telefon** (**Dieses iPad** auf einem iPad) enthält die Einstellungen des Geräts selbst: **Mitteilungen**, **Erscheinungsbild**, **Geheimnisfreigaben** und **Über**, mit der Version der App und unserer Datenschutzerklärung.
 Sobald dein Telefon einem Computer beigetreten ist, nennt das Telefon diesen Computer in seinen eigenen Worten beim Namen, etwa „Studio Mac mini ist nicht erreichbar“, statt „dein Computer“ zu sagen.
 Wenn auf deinem Computer ein Update bereitsteht, kann das Telefon es starten, nachdem es dich vorher gefragt hat.
@@ -242,6 +215,7 @@ Das Telefon behält die Adresse nur, wenn dein Computer dort mit seinem eigenen 
 Bevor dein erster Offizier auf einen anderen Computer umzieht, prüft auch dein Telefon, ob es diesen Computer erreicht, wie deine anderen Geräte.
 
 Mit eingeschalteten Mitteilungen zeigt dein Telefon für jede neue Karte eine Mitteilung, auch wenn Infinitary dort geschlossen ist.
+Die Mitteilungen sind Ende-zu-Ende-verschlüsselt, daher kann nur dein Telefon sie lesen: Infinitary Labs und Apple sehen, dass eine Mitteilung ankam, aber nie, was darin steht.
 Dein Telefon folgt nur seiner eigenen Mitteilungseinstellung: **Benachrichtigen, wenn mein erster Offizier mich braucht** in den Einstellungen deines Computers gilt nur für deine Computer.
 Während du an einem Computer bist, der deinen ersten Offizier zeigt, bleibt dein Telefon still; die Karten, die inzwischen kamen, erreichen es, sobald du gehst, nach fünf Minuten ohne Tastatur oder Maus oder sobald sich der Bildschirm sperrt, und eine Karte, die du dort schon gesehen hast, nie.
 Wenn du mehr als einen Computer behältst, sendet jeder seine eigenen, und die Mitteilung nennt den Computer, von dem sie kommt; tippst du darauf, zeigt das Telefon diesen Computer und öffnet die Karte.

@@ -1,45 +1,4 @@
 ---
-source:
-  start:
-    "335b5731a5818aed"
-  "#getting-it":
-    "bdcf9aaa5370aeb3"
-  "#join-your-computer":
-    "980a5ef60c911993"
-  "#look-around-a-sample":
-    "1b8a8ac29e9d0ee5"
-  "#more-than-one-computer":
-    "3a759e701433a8cc"
-  "#what-it-shows":
-    "d1dac04ffb8c65a6"
-  "#swipe-to-decide":
-    "e09f1059c2e57852"
-  "#open-a-cards-files":
-    "97fd70c6ffe7b5f2"
-  "#a-tasks-files-in-one-place":
-    "d9a763349f0e0c7a"
-  "#where-a-tasks-time-went":
-    "f7785ecd38503d70"
-  "#your-phones-own-theme":
-    "30937530742d2a87"
-  "#group-the-crew-animation":
-    "7716df78f3cf8f4c"
-  "#read-a-card-on-an-open-foldable-iphone":
-    "9259d8f54a0ee6a1"
-  "#talk-to-your-first-mate":
-    "de2a4bfff31ed2f5"
-  "#infinitary-on-your-home-screen":
-    "b204efba7410bbd9"
-  "#shortcuts-and-siri":
-    "87b7285fd69ba52f"
-  "#settings-on-the-phone":
-    "554e13f8183ecd46"
-  "#when-your-computer-is-out-of-reach":
-    "1d0d31fff0d1c4de"
-  "#tailscale-in-this-app":
-    "12d0371968b9a16a"
-  "#leave-or-remove":
-    "3c0511c00174cc33"
 title: iPhone y iPad
 description: Consigue Infinitary para iPhone y iPad en el App Store, y luego únete a tu computadora para leer tarjetas y enviar mensajes.
 ---
@@ -55,7 +14,6 @@ Necesita iOS 18 o posterior.
 ## Cómo conseguirlo {#getting-it}
 
 Consigue Infinitary para iPhone y iPad en el [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Para probar las versiones nuevas antes, [escribe a help@getinfinitary.com para unirte a TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Unirse a tu computadora {#join-your-computer}
 
@@ -73,7 +31,8 @@ La demo muestra un teléfono que se une con **Pega su enlace** y luego responde 
 
 El código funciona una vez, durante diez minutos.
 Si la cámara no está permitida, pega el enlace.
-**Unirse por su dirección** recibe la dirección que usas con SSH para tu computadora, como `you@studio.local`, cuando Sesión remota está activada ahí.
+**Unirse por su dirección** llega a una Mac o a una computadora Linux.
+Recibe la dirección que usas con SSH para ella, como `you@desktop.local`, cuando Sesión remota está activada en una Mac o el servidor SSH en Linux.
 
 Tu teléfono y tu computadora necesitan compartir una red: la misma Wi-Fi, o la misma red privada cuando estás fuera.
 Únete solo a tu propia computadora.
@@ -103,6 +62,7 @@ Con dos proyectos o más, **Filtro** a la derecha de la barra superior centra el
 
 - **Inicio** muestra tus tarjetas, una a la vez; desliza para pasar a la siguiente.
   Responde una tarjeta en el teléfono como lo harías en tu computadora.
+  **Criticar**, **Aconsejar** y **Revisar con cuidado** también tienen allí su pequeña flecha: tócala, o mantén presionado el botón, para elegir el modelo.
 - **Tareas** enumera tus tareas en los mismos grupos que tu computadora, como **Esperándote**, **Trabajando** y **En cola**.
   Toca una tarea para abrir su tarjeta o su registro, donde puedes iniciarla o continuarla.
 - **Actividad** muestra lo que pasó, lo más reciente abajo.
@@ -111,6 +71,17 @@ Cuando tus paneles están activados, una cuarta pestaña, **Paneles**, los muest
 Los botones de un panel también funcionan ahí, como **Empezar ahora** y **Pausar** en el panel **Lotes**, o el botón de un panel que inicia o pone en cola una tarea: tócalo y ocurre en tu computadora.
 Desde tu teléfono, un panel no puede cambiar el aspecto propio de tu computadora, como su tema.
 Mientras **Filtro** centra tu teléfono en un proyecto, un panel que configuraste para mostrarse solo en otros proyectos sale de **Paneles**, y **Todos los proyectos** lo devuelve al mismo lugar; consulta [Mostrar un panel solo en algunos proyectos](/es/panels/#show-a-panel-only-in-some-projects).
+
+## Leer una tarjeta con más espacio {#read-a-card-with-more-room}
+
+En un iPhone en vertical o de lado, mientras **Inicio** muestra una tarjeta, el paginador de tarjetas queda abajo a la izquierda, junto a un cuadro de mensaje más corto que dice **Pregunta al primer oficial**; en el iPad también, mientras la ventana de Infinitary es estrecha.
+Toca el cuadro para escribir: ocupa toda la fila, y vuelven el botón de fotos y tus últimos mensajes.
+Al desplazarte hacia abajo por una tarjeta larga, la barra superior, el paginador, el cuadro de mensaje y los botones del pie de la tarjeta se apartan, y la tarjeta llena la pantalla mientras las palabras que lees se quedan donde están.
+Cerca del final de la tarjeta, sus botones y el cuadro de mensaje vuelven a entrar con tu desplazamiento.
+Desplázate un poco hacia arriba, toca la fila del título de la tarjeta, mueve el foco del teclado o llega a su final, y vuelven.
+Mientras no están, la fila del título de la tarjeta muestra en qué tarjeta estás.
+Con VoiceOver o Control por botón activado, o durante una llamada, se quedan en su sitio.
+**Paneles** aparta su barra superior del mismo modo al desplazarte; **Tareas** y **Actividad** la mantienen.
 
 ## Deslizar para decidir {#swipe-to-decide}
 
@@ -145,7 +116,7 @@ Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer t
 ## Adónde fue el tiempo de una tarea {#where-a-tasks-time-went}
 
 En el registro de una tarea, **Cronología** va después de **Info** y muestra adónde fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora.
-Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos.
+Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando otro trabajo, Esperando a Iniciar, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos. Las esperas antes del inicio dicen por qué la tarea no había empezado: necesitaba antes otro trabajo, nadie había pedido aún su inicio o esperaba su turno.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 
@@ -225,8 +196,10 @@ Ninguna acción responde una tarjeta ni cambia tu trabajo.
 ## Configuración en el teléfono {#settings-on-the-phone}
 
 La Configuración del teléfono tiene dos lados, que se eligen en su parte superior.
-**Primer oficial** reúne los ajustes de tu computadora: su fila, luego **Proyectos**, **Inteligencia**, **Manuales**, **Uso**, **Automatización** e **Integraciones**, con las propias palabras de tu computadora.
+**Primer oficial** reúne los ajustes de tu computadora: su fila, luego **Proyectos**, **Inteligencia**, **Manuales**, **Uso**, **Automatización**, **Integraciones** y **Comunidad**, con las propias palabras de tu computadora.
 La página de tu computadora también dice lo que este teléfono puede hacer allí, muestra Infinitary en esa computadora y contiene **Tailscale en esta app**.
+**Comunidad** muestra los manuales y paneles que comparte la gente, y allí **Agregar** abre la misma tarjeta que en tu computadora.
+Para actualizar o quitar un manual que agregaste, abre **Manuales** aquí; para un panel, usa Configuración en tu computadora o pídeselo a tu primer oficial.
 **Este teléfono** (**Este iPad** en un iPad) reúne los del propio dispositivo: **Notificaciones**, **Apariencia**, **Aprobaciones de Secretos** y **Acerca de**, con la versión de la app y nuestra política de privacidad.
 Cuando tu teléfono se ha unido a una computadora, las palabras del propio teléfono la nombran, como en «Studio Mac mini está fuera de alcance», en lugar de decir «tu computadora».
 Cuando tu computadora tiene una actualización lista, el teléfono puede iniciarla, después de preguntarte primero.
@@ -242,6 +215,7 @@ El teléfono guarda la dirección solo si tu computadora responde allí con su p
 Antes de que tu primer oficial se mude a otra computadora, tu teléfono también comprueba que puede alcanzarla, como tus otros dispositivos.
 
 Con las notificaciones activadas, tu teléfono muestra una notificación por cada tarjeta nueva, incluso mientras Infinitary está cerrado ahí.
+Las notificaciones están cifradas de extremo a extremo, así que solo tu teléfono puede leerlas: Infinitary Labs y Apple pueden saber que llegó una, pero nunca lo que dice.
 Tu teléfono sigue solo su propia configuración de notificaciones: **Avisarme cuando mi primer oficial me necesite** en la configuración de tu computadora cubre solo tus computadoras.
 Mientras estás en un computador que muestra a tu primer oficial, tu teléfono se queda en silencio; las tarjetas que llegaron entretanto le llegan en cuanto te vas, tras cinco minutos sin teclado ni ratón o en cuanto se bloquea la pantalla, y una tarjeta que ya viste ahí nunca le llega.
 Con más de una computadora conservada, cada una envía las suyas, y la notificación nombra la computadora de la que viene; al tocarla, se muestra esa computadora y se abre la tarjeta.

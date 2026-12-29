@@ -3,6 +3,7 @@ import { Readable, Writable } from "node:stream";
 import { cardSchema } from "@shared/cards";
 import { CONNECTION_CLOSE, FETCH_SOURCE_PATH } from "@shared/connection";
 import type { DeviceGrant } from "@shared/devices";
+import type { CallLive } from "@shared/liveVoice";
 import type { TaskBoard } from "@shared/tasks";
 import { describe, expect, it } from "vitest";
 import type { WebSocket } from "ws";
@@ -42,6 +43,28 @@ const beatOnWallClock: BeatEvery = (beat, ms) => {
   const timer = setInterval(beat, ms);
   return () => clearInterval(timer);
 };
+
+/**
+ * The app's heartbeat timer, an interval on the wall clock, that begins only once `start` is called, with a beat then,
+ * so a test chooses where in a device's exchange the beats fall rather than the time the home happened to start at.
+ */
+function wallClockFromStart() {
+  let begin = () => {};
+  const beatEvery: BeatEvery = (beat, ms) => {
+    let timer: ReturnType<typeof setInterval> | undefined;
+    let stopped = false;
+    begin = () => {
+      if (stopped || timer) return;
+      timer = setInterval(beat, ms);
+      beat();
+    };
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  };
+  return { beatEvery, start: () => begin() };
+}
 
 /**
  * A heartbeat timed by `beatEvery` that holds the whole worker for `ms` just after a beat, once `next` is called
@@ -145,8 +168,13 @@ describe("pacing and liveness", () => {
   });
 
   it("fails a device's dial with the home's close when a heartbeat cuts it before its welcome", async () => {
-    // The same stall on the wall clock, as the app's own heartbeat runs.
-    const stall = stallingBeat(beatOnWallClock, 250);
+    // The same stall on the wall clock, as the app's own heartbeat runs. Its first beat falls as the home welcomes
+    // the device: the home has just read the hello, the device has nothing else on its way, and every piece of the
+    // welcome is still on the link. A beat anywhere else in the exchange may come while the device's hello or a pong
+    // is between the link and the home, which the beat after the stall then reads, so it keeps the device and the
+    // welcome arrives.
+    const clock = wallClockFromStart();
+    const stall = stallingBeat(clock.beatEvery, 250);
     const at = await home({
       heartbeatMs: 100,
       pieceBytes: 1024,
@@ -155,14 +183,13 @@ describe("pacing and liveness", () => {
     });
     const grant = await at.join();
     const link = await slowLink(at.at, 64 * 1024);
+    at.connection.onViewDevice(({ contact }) => {
+      if (contact !== "in-reach") return;
+      stall.next();
+      clock.start();
+    });
     try {
-      const dialing = connectClient(grant, {
-        open: async () => {
-          const socket = await dialHome(grant, link.dial);
-          socket.once("open", stall.next);
-          return socket;
-        },
-      });
+      const dialing = connectClient(grant, { dial: link.dial });
       await expect(dialing).rejects.toThrow(
         "The home closed the connection (1006) before it was caught up",
       );
@@ -238,6 +265,60 @@ describe("pacing and liveness", () => {
       await pushed.then(() => arrived.push("card list pushed"));
       await Promise.all([longRead, shortRead]);
       expect(arrived).toEqual(["card list pushed", "read of 0 cards", "read of 1 card"]);
+      await device.close();
+    } finally {
+      await link.close();
+    }
+  });
+
+  // INF-17557: on a phone call the voice waited seconds behind a long board or card list the home was sending. A move
+  // names a card such a list may bring, so it still comes after it, and a device that does not list the change reads
+  // everything in the order it was sent.
+  it.each([
+    {
+      device: "one that reads a call between parts",
+      changes: [FRAME_PARTS, "call-between-parts"],
+      beforeTheList: { answered: true, heard: ["audio", "audio"] },
+      heard: ["audio", "audio", "move"],
+    },
+    {
+      device: "an older one",
+      changes: [FRAME_PARTS],
+      beforeTheList: { answered: false, heard: [] },
+      heard: ["audio", "move", "audio"],
+    },
+  ])("sends a call to $device while a long card list goes", async (reads) => {
+    const callId = "call-1";
+    const core = standInCore();
+    const dispatch = (async (channel, args, actor, viewer) => {
+      if (channel !== "inf:call:start") return core.dispatch(channel, args, actor);
+      viewer?.hear?.({ kind: "audio", callId, pcm: "AAAA" });
+      viewer?.hear?.({ kind: "move", callId, moveId: "move-1", move: "cards.next" });
+      viewer?.hear?.({ kind: "audio", callId, pcm: "AAAA" });
+      return { started: true, callId };
+    }) as CoreDispatch;
+    const at = await home({ dispatch, heartbeatMs: 1_000, pieceBytes: 1024 });
+    const grant = await at.join();
+    const link = await slowLink(at.at, 256 * 1024);
+    try {
+      const device = await connectClient(grant, { dial: link.dial, changes: reads.changes });
+      const heard = () => device.lives.map((live) => (live.payload as CallLive).kind);
+      let answered = false;
+      let beforeTheList: { answered: boolean; heard: string[] } | undefined;
+      const card = heavyCard(96 * 1024);
+      at.events.emit("inf:cards", [card]);
+      const pushed = device.push((received) => {
+        if (received.channel !== "inf:cards") return false;
+        beforeTheList ??= { answered, heard: heard() };
+        return true;
+      });
+      await device.invoke("inf:call:start", [{}]).then(() => {
+        answered = true;
+      });
+      const [list] = (await pushed).payload as { body: string }[];
+      expect(beforeTheList).toEqual(reads.beforeTheList);
+      expect(list?.body).toBe(card.body);
+      await expect.poll(heard).toEqual(reads.heard);
       await device.close();
     } finally {
       await link.close();

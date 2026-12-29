@@ -1,4 +1,4 @@
-import { anotherUserHere, HERE } from "@shared/deviceNames";
+import { anotherUserHere } from "@shared/deviceNames";
 import {
   type DeviceView,
   deviceRunsWork,
@@ -10,14 +10,17 @@ import { type MoveLeave, moveCandidates, runFixedFor } from "@shared/firstMateRo
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { RemoteKind } from "@shared/remoteAccess";
+import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import { Fragment, useEffect, useRef, useState } from "react";
+import { MacPrompt, MacQuestions } from "../devices/MacPrompt";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
 import { RowMenu } from "../design";
 import { thisDesktop } from "../design/core/desktop";
-import { useHereAs } from "../devices/useFirstMatePlace";
-import { isView } from "../devices/viewWords";
+import { AdminStep } from "../devices/AdminStep";
+import { useFirstMateName, useHereAs } from "../devices/useFirstMatePlace";
+import { changesOff, isView } from "../devices/viewWords";
 import { DeviceAbilities, type FirstMateSwitches, HOME_ABILITIES } from "./DeviceAbilities";
 import { RenameQuestion, THIS_ROW } from "./DeviceRename";
 import { AddressChange, CarryQuestion, DeviceRow, RemoveQuestion } from "./DeviceRow";
@@ -44,11 +47,14 @@ import { ThisComputerAlone } from "./LocalTailscaleRow";
 import { StandbyQuestion, useStandbyViews } from "./Standby";
 import { KeepHomeQuestion } from "./TakeOverSection";
 import { TakeoverAddresses } from "./TakeoverAddresses";
+import { WorkHoursLine } from "./WorkHoursLine";
 import "./devices.css";
 import { AddedAddresses } from "./AddedAddresses";
+import { BrowsersSection } from "./BrowsersSection";
 import type { DevicesTabViewProps } from "./devicesState";
-import { awakeWords, thisFacts, useOwnComputerNames } from "./ownComputerNames";
+import { thisFacts, useOwnComputerNames } from "./ownComputerNames";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
+import { WhileItWorks } from "./WhileItWorks";
 
 /**
  * Settings -> Devices as drawn from its props (design skill
@@ -93,7 +99,10 @@ export function DevicesTabView(
     .filter((device) => device.updating && !given.updating.includes(device.id))
     .map((device) => device.id);
   const here = useHereAs();
-  const fromAView = useShellStore((s) => isView(s.thisMac));
+  const firstMateName = useFirstMateName();
+  const thisMac = useShellStore((s) => s.thisMac);
+  const fromAView = isView(thisMac);
+  const canMove = !fromAView || (thisMac.moveFromView === true && !changesOff(thisMac));
   const props: typeof given = {
     ...given,
     ...(followed.length > 0 ? { updating: [...given.updating, ...followed] } : {}),
@@ -102,12 +111,15 @@ export function DevicesTabView(
       given.addresses?.addresses.some((entry) => entry.network === "private") ?? false,
       given.deviceTailscales,
     ),
-    homePlace: fromAView ? here(HERE.this) : m.placeThisComputer(),
+    homePlace: firstMateName ?? m.placeThisComputer(),
   };
   const { addresses, busy, problem } = props;
   const devices = props.devices;
   const firewall = homeFirewallOf(addresses);
-  const homeMove = useHomeMove(devices);
+  const browserFirewall = addresses?.browserFirewall;
+  // An open browser link at the door's port, whose panel then holds what may keep a browser out.
+  const [browserLinkAtPort, setBrowserLinkAtPort] = useState(false);
+  const homeMove = useHomeMove(devices, canMove);
   const reveal = usePanelReveal(props);
   const standbyViews = useStandbyViews();
   const standbys = new Map(standbyViews.standbys.map((view) => [view.deviceId, view]));
@@ -122,7 +134,7 @@ export function DevicesTabView(
     );
   }, [devices]);
   const [ownNames, readOwnNames] = useOwnComputerNames(devices);
-  const home = here(HERE.This);
+  const home = firstMateName ?? m.settingsDevicesThisComputerAlone();
   const localUsers = devices.filter((device) => deviceRunsWork(device.kind) && device.onThisMac);
   const peers = devices.filter((device) => !localUsers.includes(device));
   const changing = devices.find(
@@ -137,8 +149,8 @@ export function DevicesTabView(
     props.removing,
     carryRow,
     changing,
-    standbyAsking,
-    homeMove.asking,
+    canMove ? standbyAsking : null,
+    canMove ? homeMove.asking : null,
     renaming,
   ].find((id) => id === THIS_ROW || devices.some((device) => device.id === id));
   const selected = devices.find((device) => device.id === (question ?? props.selection));
@@ -193,13 +205,11 @@ export function DevicesTabView(
       }
       open(id);
     };
-  // Can run and Runs your first mate (docs/devices.md, "What a computer can do"):
-  // only this computer's own window moves the first mate or names a copy.
   const moveTo = (deviceId: string, leave: MoveLeave) =>
     ask((id: string | null) => homeMove.ask(id, leave))(deviceId);
   const firstMateOf = (device: DeviceView): FirstMateSwitches | undefined => {
     // A work service whose work could not join the first mate beside it is on that same computer.
-    if (fromAView || device.joinFailed) return undefined;
+    if (!canMove || device.joinFailed) return undefined;
     const standby = standbys.get(device.id);
     const fixed = standby ? undefined : runFixedFor(device);
     return {
@@ -212,6 +222,17 @@ export function DevicesTabView(
       onReady: () => ask(setStandbyAsking)(device.id),
     };
   };
+  // Its own name, never "This computer": each language's sentences take a name in place.
+  const ownLabel = ownNames ? (ownNames.chosen ?? ownNames.name) : home;
+  const ownWhile = (
+    <WhileItWorks
+      computerId={null}
+      label={ownLabel}
+      awake={ownNames?.awake}
+      scheduler={ownNames?.scheduler}
+      onChanged={readOwnNames}
+    />
+  );
   const ownRow =
     renaming === THIS_ROW && ownNames ? (
       <RenameQuestion
@@ -230,20 +251,15 @@ export function DevicesTabView(
           <span className="fm-devices-name">{home}</span>
           <span className="fm-devices-detail">{thisFacts(fromAView, ownNames)}</span>
           <DirectedLine directions={props.directions} computerId={null} />
-          {ownNames?.awake && (
-            <span
-              className="fm-devices-summary"
-              data-device-awake=""
-              title={ownNames.awake.direction}
-            >
-              {awakeWords(ownNames.awake)}
-            </span>
-          )}
         </span>
         {ownNames && (
           <RowMenu
             className="fm-devices-more"
-            label={m.settingsDevicesRowActions({ device: home })}
+            label={
+              firstMateName
+                ? m.settingsDevicesRowActions({ device: firstMateName })
+                : m.settingsDevicesRowActionsHere()
+            }
             items={[
               {
                 id: "rename",
@@ -261,15 +277,16 @@ export function DevicesTabView(
         <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
         {(!given.policyPending || given.policyFailed) && (
           <div className="fm-devices-say" data-devices-remote-policy="" role="status">
-            {given.policyFailed
-              ? m.settingsPolicyUnreadable()
-              : `${m.settingsPolicyHeading()} · ${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`}
+            {given.policyFailed ? m.settingsPolicyUnreadable() : remoteAllowsLine([])}
           </div>
         )}
         {problem && <SettingError error={here(problem)} surface="devices" />}
-        {standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />}
+        {canMove && standbyViews.twoHomes && (
+          <KeepHomeQuestion other={standbyViews.twoHomes} localOnly />
+        )}
         <div className="fm-devices-box" data-devices-list="">
           {ownRow}
+          {renaming !== THIS_ROW && ownWhile}
           {devices.map((device) => (
             <div className="fm-devices-row" data-device-row={device.id} key={device.id}>
               <span className="fm-devices-dot" />
@@ -293,7 +310,7 @@ export function DevicesTabView(
       </div>
     );
 
-  const homeFirstMate: FirstMateSwitches | undefined = fromAView
+  const homeFirstMate: FirstMateSwitches | undefined = !canMove
     ? undefined
     : {
         run: { on: true },
@@ -310,12 +327,14 @@ export function DevicesTabView(
           <SettingError error={here(problem)} surface="devices" />
         </div>
       )}
-      {!fromAView && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
+      {canMove && standbyViews.twoHomes && <KeepHomeQuestion other={standbyViews.twoHomes} />}
       <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
       {props.remoteAllows && <RemoteAllowsNotice allows={props.remoteAllows} />}
       <div className="fm-devices-say" data-devices-intro="">
         {here(devicesIntro(fromAView))}
       </div>
+      <MacPrompt />
+      <MacQuestions />
       <DeviceTopology
         home={home}
         peers={peers}
@@ -382,16 +401,24 @@ export function DevicesTabView(
             <>
               {ownRow}
               {renaming !== THIS_ROW && (
-                <DeviceAbilities
-                  abilities={HOME_ABILITIES}
-                  firstMate={homeFirstMate}
-                  homeLabel={home}
+                <DeviceAbilities abilities={HOME_ABILITIES} firstMate={homeFirstMate} />
+              )}
+              {renaming !== THIS_ROW && (
+                <WorkHoursLine
+                  computerId={null}
+                  device={ownLabel}
+                  hours={ownNames?.workHours}
+                  onSaved={readOwnNames}
                 />
               )}
+              {renaming !== THIS_ROW && ownWhile}
+              <AdminStep source={{ kind: "linger" }} />
               <WaysSection {...props} />
-              {firewall && !panelForAnotherComputer(props.panel) && (
-                <FirewallLine firewall={firewall} under="address" />
-              )}
+              <FirewallLine
+                firewall={panelForAnotherComputer(props.panel) ? undefined : firewall}
+                browsers={browserLinkAtPort ? undefined : browserFirewall}
+                under="address"
+              />
               <AddedAddresses addresses={addresses} />
               {localUsers.length > 0 && (
                 <div className="fm-devices-local-users">{m.settingsDevicesLocalUsers()}</div>
@@ -469,14 +496,14 @@ export function DevicesTabView(
                         )}
                       </div>
                     )}
-                  {standbyAsking === device.id && (
+                  {canMove && standbyAsking === device.id && (
                     <StandbyQuestion
                       device={device}
                       view={standbys.get(device.id)}
                       onClose={() => setStandbyAsking(null)}
                     />
                   )}
-                  {homeMove.asking === device.id && (
+                  {canMove && homeMove.asking === device.id && (
                     <HomeMoveQuestion
                       device={device}
                       leave={homeMove.leave}
@@ -564,6 +591,11 @@ export function DevicesTabView(
         {props.passwording && <PasswordQuestion question={props.passwording} {...props} />}
         {props.leaving && <LeaveQuestion question={props.leaving} {...props} />}
       </div>
+      <BrowsersSection
+        fromAView={fromAView}
+        firewall={browserFirewall}
+        onLinkAtPort={setBrowserLinkAtPort}
+      />
     </div>
   );
 }
@@ -576,7 +608,7 @@ function devicesIntro(fromAView: boolean): string {
   // A computer that controls the first mate does not know that computer's
   // system, so it says the sentence that holds on each.
   const reads = fromAView
-    ? anotherUserHere("linux").reads
+    ? m.settingsDevicesUserReadsThere()
     : anotherUserHere(thisDesktop().mac ? "darwin" : thisDesktop().windows ? "win32" : "linux")
         .readsHere;
   return fromAView ? m.settingsDevicesIntroThere({ reads }) : m.settingsDevicesIntroHere({ reads });

@@ -1,19 +1,4 @@
 ---
-source:
-  start:
-    "e463f02983938130"
-  "#share-a-card":
-    "4e31fa48fac0f0a7"
-  "#after-you-share":
-    "3ddb13ffc16c7402"
-  "#what-people-with-the-link-can-do":
-    "cf608332f2306fd0"
-  "#what-came-in-from-the-link":
-    "684ca5c38af7a9cb"
-  "#free-links":
-    "f0e2ca74a5aec849"
-  "#sealed-so-we-cannot-read-it":
-    "2d608dd67a1b25da"
 title: Chia sẻ thẻ dưới dạng liên kết
 description: Gửi một thẻ cho bất kỳ ai dưới dạng trang web họ có thể đọc, bình chọn và để lại ghi chú, xem trong Infinitary những gì họ nói, rồi kết thúc liên kết khi bạn xong việc.
 ---
@@ -22,8 +7,6 @@ Bạn có thể chia sẻ một thẻ dưới dạng liên kết.
 Ai có liên kết sẽ thấy thẻ trên một trang web, được vẽ như Infinitary vẽ nó, trên máy tính hay điện thoại.
 Họ có thể bình chọn các phương án và nút của thẻ, và để lại ghi chú trên chữ và ảnh của thẻ, trực tiếp cùng mọi người khác có liên kết, còn bạn thấy những gì họ nói ngay trên thẻ trong Infinitary.
 Không có tài khoản và không có quyền truy cập riêng: liên kết chính là quyền truy cập.
-
-Tính năng chia sẻ hoạt động trên các bản alpha và bản ổn định từ 0.8.20.
 
 ## Chia sẻ một thẻ {#share-a-card}
 
@@ -36,7 +19,7 @@ Không có gì rời khỏi máy tính của bạn cho đến khi bạn nhấn *
 Bảng này hiện trang mọi người sẽ thấy, và những gì bạn có thể thay đổi trước khi nó rời đi:
 
 - **Từ cần ẩn**: chọn các từ trong trang rồi nhấn **Ẩn các từ đã chọn**, hoặc gõ chúng vào. Chúng được ẩn ở mọi nơi chúng xuất hiện.
-- **Thông tin riêng tư tìm thấy**: đường dẫn tệp, tên các máy tính của bạn, địa chỉ email và địa chỉ mạng được ẩn cho đến khi bạn hiện chúng. Khóa và mã thông báo không bao giờ được hiện.
+- **Thông tin riêng tư tìm thấy**: đường dẫn tệp, tên các máy tính của bạn, địa chỉ email và địa chỉ mạng được ẩn cho đến khi bạn hiện chúng. Giá trị đứng sau một tên như `API_KEY=`, `token:` hoặc `--password` cũng vậy, và được liệt kê là **Có thể là mật khẩu hoặc khóa**, vì đó có thể là văn bản bình thường. Khóa và mã thông báo ở định dạng Infinitary biết không bao giờ được hiện.
 - **Ảnh**: chữ bên trong ảnh không được tìm thấy, nên hãy bỏ ra ảnh nào cho thấy điều riêng tư. Ảnh mất siêu dữ liệu ẩn của chúng, chẳng hạn nơi ảnh được chụp.
 - **Tên của bạn trên trang**: không bắt buộc. Không ai kiểm tra nó.
 - **Thời hạn liên kết**: liên kết mở trong bao nhiêu ngày.
@@ -86,6 +69,7 @@ Trong tuần đầu tiên bạn chia sẻ, giới hạn là 3 liên kết, mỗi
 
 Thẻ được niêm phong trên máy tính của bạn bằng một khóa là một phần của liên kết, nằm sau `#`.
 Trình duyệt không bao giờ gửi phần đó, nên dịch vụ chia sẻ chỉ giữ những gì nó không mở được.
+Lần đầu một trình duyệt mở một liên kết, trang của nó báo điều đó, và dịch vụ chia sẻ đếm một người xem, không kèm địa chỉ và không có gì chỉ ra liên kết hay trình duyệt.
 Xem [Những gì rời khỏi máy tính của bạn](/vi/what-leaves-your-computer/#a-card-you-share-as-a-link).
 
 Một tổ chức có thể tắt việc chia sẻ bằng `disableCardSharing`; xem [Quản lý Infinitary trong tổ chức của bạn](/vi/manage-in-your-organization/).

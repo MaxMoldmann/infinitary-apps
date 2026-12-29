@@ -14,7 +14,6 @@ It needs iOS 18 or later.
 ## Getting it
 
 Get Infinitary for iPhone and iPad on the [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-To try new versions early, [email help@getinfinitary.com to join TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Join your computer
 
@@ -32,7 +31,8 @@ The demo shows a phone joining with **Paste its link**, then answering a card fr
 
 The code works once, for ten minutes.
 If the camera is not allowed, paste the link instead.
-**Join by its address** takes the address you use with SSH for your computer, such as `you@studio.local`, when Remote Login is on there.
+**Join by its address** reaches a Mac or a Linux computer.
+It takes the address you use with SSH for it, such as `you@desktop.local`, when Remote Login is on for a Mac or the SSH server is on for Linux.
 
 Your phone and your computer need to share a network: the same Wi-Fi, or the same private network when you are away.
 Only join your own computer.
@@ -62,6 +62,7 @@ With two projects or more, **Filter** at the right of the top bar focuses the ph
 
 - **Home** shows your cards, one at a time; swipe to the next.
   Answer a card on the phone as you would on your computer.
+  **Critique**, **Advise** and **Review carefully** have their small arrow there too: tap it, or hold the button, to choose the model.
 - **Tasks** lists your tasks in the same groups as your computer, such as **Waiting on you**, **Working** and **Queued**.
   Tap a task to open its card or its record, where you can start or continue it.
 - **Activity** shows what happened, newest at the bottom.
@@ -70,6 +71,17 @@ When your panels are on, a fourth tab, **Panels**, shows them one under another.
 A panel's buttons work there too, such as **Start now** and **Pause** in the **Batches** panel, or a panel's button that starts or queues a task: tap one and it happens on your computer.
 From your phone, a panel cannot change your computer's own look, such as its theme.
 While **Filter** focuses your phone on one project, a panel you set to show only in other projects leaves **Panels**, and **All projects** brings it back in the same place; see [Show a panel only in some projects](/panels/#show-a-panel-only-in-some-projects).
+
+## Read a card with more room
+
+On an iPhone, held upright or on its side, while a card shows on **Home**, the card's pager sits at the bottom left, beside a shorter message box that reads **Ask first mate**; on iPad it does too while Infinitary's window is narrow.
+Tap the box to type: it takes the whole row, and your photos button and last messages come back.
+Scroll down through a long card, and the top bar, the pager, the message box and the buttons at the card's foot move out of the way, so the card fills the screen while the words you are reading stay where they are.
+Near the end of the card, its buttons and the message box slide back in with your scroll.
+Scroll up a little, tap the card's title row, move the keyboard focus or reach the end of the card, and they come back.
+While they are away, the card's title row shows which card you are on.
+With VoiceOver or Switch Control on, or during a call, they stay in place.
+**Panels** moves its top bar out of the way the same way as you scroll; **Tasks** and **Activity** keep theirs.
 
 ## Swipe to decide
 
@@ -104,7 +116,7 @@ They sit under the card they came from, newest card first; tap a card's title to
 ## Where a task's time went
 
 In a task's record, **Timeline** comes after **Info** and shows where the task's time went, from when it was created to when it closed, or to now.
-Each lane - Working, Checks, Review, Waiting on you, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock with its total; tap a lane to list its stretches.
+Each lane - Working, Checks, Review, Waiting on you, Waiting on other work, Waiting for Start, Waiting in line, Merging and Nothing recorded - shows its stretches on one clock with its total; tap a lane to list its stretches. The waits before a start say why the task had not begun: it needed other work first, nobody had asked for its start yet, or it stood in line for its turn.
 
 ## Your phone's own theme
 
@@ -184,8 +196,10 @@ No action answers a card or changes your work.
 ## Settings on the phone
 
 The phone's Settings has two sides, chosen at its top.
-**First mate** holds your computer's settings: its row, then **Projects**, **Intelligence**, **Runbooks**, **Usage**, **Automation** and **Integrations**, in your computer's own words.
+**First mate** holds your computer's settings: its row, then **Projects**, **Intelligence**, **Runbooks**, **Usage**, **Automation**, **Integrations** and **Community**, in your computer's own words.
 Your computer's page also says what this phone can do there, shows Infinitary on that computer and holds **Tailscale in this app**.
+**Community** lists the runbooks and panels people share, and **Add** there opens the same card as on your computer.
+To update or remove a runbook you added, open **Runbooks** here; for a panel, use Settings on your computer or ask your first mate.
 **This phone** (**This iPad** on an iPad) holds the device's own: **Notifications**, **Appearance**, **Secrets approvals** and **About**, with the app's version and our privacy policy.
 Once your phone has joined a computer, the phone's own words name that computer, as in "Studio Mac mini is out of reach", instead of saying "your computer".
 When your computer has an update ready, the phone can start it, after it asks you first.
@@ -201,6 +215,7 @@ The phone keeps the address only if your computer answers there with its own key
 Before your first mate moves to another computer, your phone also checks that it can reach that computer, as your other devices do.
 
 With notifications on, your phone shows a notification for each new card, even while Infinitary is closed there.
+The notifications are end-to-end encrypted, so only your phone can read them: Infinitary Labs and Apple can tell one arrived, but never what it says.
 Your phone follows only its own notification setting: **Notify me when my first mate needs me** in your computer's Settings covers your computers alone.
 While you are at a computer that shows your first mate, your phone stays quiet; the cards that came meanwhile reach it once you leave, after five minutes without the keyboard or mouse or as soon as the screen locks, and a card you already saw there never does.
 With more than one computer kept, each one sends its own, and the notification names the computer it came from; tapping it shows that computer and opens the card.

@@ -14,6 +14,7 @@ import {
   type SharePreviewResult,
 } from "@shared/cardLinks";
 import type { Card } from "@shared/cards";
+import { PrivateDetailFinder } from "@shared/privateDetails";
 import {
   base64url,
   fromBase64url,
@@ -27,7 +28,7 @@ import type { UpdateChannel } from "@shared/updateChannel";
 import { type CardFileReader, cardCopy, cardDigest } from "./cardCopy";
 import type { CardLinkRow, CardLinkStore } from "./cardLinkStore";
 import { shareFingerprint } from "./fingerprint";
-import { hideIn, PrivateDetailFinder } from "./privateDetails";
+import { hideIn } from "./privateDetails";
 import type { ShareServiceClient } from "./shareService";
 
 /**
@@ -65,6 +66,11 @@ export type CardLinksDeps = {
    * against it (`CardLinkInput.shared`).
    */
   shared?: (row: CardLinkRow, copy: Pick<SharedCard, "html" | "buttons">) => Promise<void>;
+  /**
+   * Create link made a new link, whichever window or phone pressed it: Diagnostics' `card_link_created`, which carries
+   * nothing of the card or the link (docs/card-links.md, "What is counted").
+   */
+  created?: () => void;
   /** Purge task data removed cards: what came in for them goes too (`CardLinkInput.forgetGoneCards`). */
   cardsGone?: () => void;
 };
@@ -93,8 +99,10 @@ export class CardLinks {
   private allowance(): CardLinkAllowance {
     const now = this.deps.now();
     const inUse = this.deps.store.open(now).length;
-    const first = this.deps.store.fingerprint()?.firstLinkAt ?? null;
+    const saved = this.deps.store.fingerprint();
+    const first = saved?.firstLinkAt ?? null;
     const grows = first === null ? undefined : first + CARD_LINK_FIRST_WEEK.lengthMs;
+    if (saved?.unlimited) return { inUse, ...CARD_LINK_ALLOWANCE, unlimited: true };
     if (grows !== undefined && now >= grows) return { inUse, ...CARD_LINK_ALLOWANCE };
     return {
       inUse,
@@ -244,7 +252,10 @@ export class CardLinks {
       if (look.seen !== cardDigest(card)) return { ok: false, refusal: "changed" };
       if (!(await this.open())) return { ok: false, refusal: "closed" };
       const allowance = this.allowance();
-      if (allowance.inUse >= allowance.links) return { ok: false, refusal: "open-links" };
+      // The first week's smaller number is the service's to refuse: a first mate it holds to no first week learns so only
+      // from its answer to a new link, and would otherwise be stopped here before it could.
+      if (!allowance.unlimited && allowance.inUse >= CARD_LINK_ALLOWANCE.links)
+        return { ok: false, refusal: "open-links" };
       const linkKey = newShareKey();
       const sealed = await this.sealed(card, choices, look, linkKey);
       if (!sealed.ok) return sealed;
@@ -253,8 +264,14 @@ export class CardLinks {
       const made = await this.deps.client.create(sealed.bytes, fingerprint, days);
       if (!made.ok) {
         if (made.refusal === "closed") this.status = { open: false, at: now };
+        if (made.refusal === "open-links") {
+          // The service counts again, so the app's own count comes back with it.
+          this.deps.store.countLifted(false);
+          this.changed();
+        }
         return made;
       }
+      this.deps.store.countLifted(made.value.unlimited);
       const at = this.deps.now();
       const row: CardLinkRow = {
         id: made.value.id,
@@ -274,6 +291,7 @@ export class CardLinks {
       };
       this.deps.store.add(row);
       this.deps.store.firstLinkMade(at);
+      this.deps.created?.();
       await this.deps.shared?.(row, sealed.shared);
       // A past card shared after it was answered: its page closes voting from the start.
       const answered = this.deps.answeredWith(cardId);
