@@ -56,7 +56,7 @@ export type Sources = Record<string, number>;
 function sources(dir: string, root: string): string[] {
   const files: string[] = [];
   for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
-    const path = join(dir, entry.name);
+    const path = join(dir, entry.name).replaceAll("\\", "/");
     if (entry.isDirectory()) files.push(...sources(path, root));
     else if (/\.ts$/.test(entry.name) && !/\.test\.ts$|\.d\.ts$/.test(entry.name)) files.push(path);
   }

@@ -76,7 +76,7 @@ function windowFiles(root: string): string[] {
   if (!existsSync(join(root, WINDOW))) return [];
   return readdirSync(join(root, WINDOW), { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)).replaceAll("\\", "/"))
     .filter(
       (file) =>
         /\.tsx?$/.test(file) &&

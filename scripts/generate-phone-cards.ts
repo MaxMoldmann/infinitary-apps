@@ -28,9 +28,14 @@ const modules: Record<string, string[]> = {};
  * the catalog, and the language state, which must be one copy for the catalog's messages and the host's
  * `setCurrentLanguage` to agree.
  */
+const slashPath = (path: string) => path.replaceAll("\\", "/");
+const sharedKey = (path: string) => {
+  const slashed = slashPath(path);
+  return process.platform === "win32" ? slashed.toLowerCase() : slashed;
+};
 const SHARED_MODULES: Record<string, string> = {
-  [join(REPO_ROOT, COMPILED_PATH)]: "catalog",
-  [join(REPO_ROOT, "src/shared/i18n/current.ts")]: "current",
+  [sharedKey(join(REPO_ROOT, COMPILED_PATH))]: "catalog",
+  [sharedKey(join(REPO_ROOT, "src/shared/i18n/current.ts"))]: "current",
 };
 /** Points every import of a shared module, by whatever specifier, at the catalog file's global. */
 function sharedCatalogPlugin(): Plugin {
@@ -40,7 +45,7 @@ function sharedCatalogPlugin(): Plugin {
     async resolveId(source, importer, options) {
       if (!importer) return null;
       const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-      const shared = resolved && SHARED_MODULES[resolved.id.split("?")[0]!];
+      const shared = resolved && SHARED_MODULES[sharedKey(resolved.id.split("?")[0]!)];
       return shared ? { id: `${PHONE_CARD_CATALOG_GLOBAL}.${shared}`, external: true } : null;
     },
   };
@@ -52,7 +57,7 @@ function sharedCatalogPlugin(): Plugin {
  */
 function repoFile(id: string): string | undefined {
   if (id.startsWith("\0") || id.startsWith(`${PHONE_CARD_CATALOG_GLOBAL}.`)) return undefined;
-  const path = relative(REPO_ROOT, id.replace(/\?.*$/, ""));
+  const path = slashPath(relative(REPO_ROOT, id.replace(/\?.*$/, "")));
   return path.startsWith("..") || path.includes("node_modules/") ? undefined : path;
 }
 const repoFiles = (ids: readonly string[]) => ids.map(repoFile).filter((path) => path !== undefined);

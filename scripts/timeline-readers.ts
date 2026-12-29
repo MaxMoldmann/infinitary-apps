@@ -341,13 +341,16 @@ function exportedConstants(texts: Iterable<string>): Map<string, string> {
 export function timelineReads(): { key: string; at: string }[] {
   const files = new Map(
     globSync("src/core/**/*.ts")
+      .map((path) => path.replaceAll("\\", "/"))
       .filter((path) => !/\.test\.|testSupport|fixture/i.test(path) && !LOSES_NOTHING.has(path))
       .sort()
       .map((path) => [path, readFileSync(path, "utf8")] as const),
   );
   const constants = exportedConstants([
     ...files.values(),
-    ...globSync("src/shared/*.ts").map((path) => readFileSync(path, "utf8")),
+    ...globSync("src/shared/*.ts")
+      .map((path) => path.replaceAll("\\", "/"))
+      .map((path) => readFileSync(path, "utf8")),
   ]);
   const eventType = eventTypeIn(files.values());
   return [...files].flatMap(([path, text]) => keysRead(path, text, constants, eventType));

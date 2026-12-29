@@ -1233,13 +1233,17 @@ export function writeCompiledMessages(root = "."): void {
  * `led` is for a build whose words are drawn outside a document, by iOS.
  */
 export function inlineCatalogPlugin(root: string, led = false): { name: string; enforce: "pre"; load(id: string): string | undefined } {
-  const compiled = join(root, COMPILED_PATH);
+  const pathKey = (path: string) => {
+    const slashed = path.replaceAll("\\", "/");
+    return process.platform === "win32" ? slashed.toLowerCase() : slashed;
+  };
+  const compiled = pathKey(join(root, COMPILED_PATH));
   let inline: string | undefined;
   return {
     name: "inline-catalog",
     enforce: "pre",
     load(id) {
-      if (id.split("?")[0] !== compiled) return undefined;
+      if (pathKey(id.split("?")[0] ?? "") !== compiled) return undefined;
       inline ??= compileCatalogs(readCatalogs(root)).inlined(led);
       return inline;
     },

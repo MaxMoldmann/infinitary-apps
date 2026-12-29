@@ -1,0 +1,30 @@
+diff --git a/core.js b/core.js
+index 241b827..c028d97 100644
+--- a/core.js
++++ b/core.js
+@@ -141,9 +141,14 @@ function prepare(module, request, host, io) {
+         },
+     };
+ 
+-    const text = (ptr, len) => decoder.decode(bytes().subarray(ptr, ptr + len));
++    // Infinitary: wasm's i32 pointers past 2 GB arrive negative; convert before use.
++    const text = (ptr, len) => {
++        const start = ptr >>> 0;
++        return decoder.decode(bytes().subarray(start, start + len));
++    };
+     const splitNul = (ptr, len) => {
+-        const b = bytes().subarray(ptr, ptr + len);
++        const start = ptr >>> 0;
++        const b = bytes().subarray(start, start + len);
+         const i = b.indexOf(0);
+         return [decoder.decode(b.subarray(0, i < 0 ? len : i)), b.slice(i < 0 ? len : i + 1)];
+     };
+@@ -190,7 +195,7 @@ function prepare(module, request, host, io) {
+         }
+     };
+ 
+-    const imports = { tsrs_host: { fs: fsCall, fs_take: (ptr) => bytes().set(staged, ptr) }, wasi_snapshot_preview1: {} };
++    const imports = { tsrs_host: { fs: fsCall, fs_take: (ptr) => bytes().set(staged, ptr >>> 0) }, wasi_snapshot_preview1: {} };
+     for (const imp of WebAssembly.Module.imports(module)) {
+         if (imp.module === "wasi_snapshot_preview1") {
+             imports.wasi_snapshot_preview1[imp.name] = wasi[imp.name] ?? (() => ENOSYS);
