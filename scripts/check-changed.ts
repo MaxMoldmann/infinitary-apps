@@ -189,12 +189,35 @@ export function biomeStep(files: string[]): Step | undefined {
   };
 }
 
+/**
+ * How a step starts pnpm's own tooling. When pnpm started this check,
+ * `npm_execpath` names its script, which runs through Node; Node cannot start
+ * pnpm's `.cmd` command on Windows without a shell. A bare `node
+ * scripts/check-changed.ts` on Windows still runs pnpm through the shell.
+ */
+function pnpmLaunch(
+  step: Step,
+  env: NodeJS.ProcessEnv = process.env,
+): { command: string; args: string[]; shell: boolean } {
+  if (step.command !== "pnpm") return { command: step.command, args: step.args, shell: false };
+  const execPath = env.npm_execpath;
+  if (!execPath) return { command: step.command, args: step.args, shell: process.platform === "win32" };
+  return /\.[cm]?js$/.test(execPath)
+    ? { command: process.execPath, args: [execPath, ...step.args], shell: false }
+    : { command: execPath, args: step.args, shell: false };
+}
+
 export function runStep(
   step: Step,
   env: NodeJS.ProcessEnv = process.env,
 ): Promise<{ step: Step; ok: boolean; output: string }> {
   return new Promise((done) => {
-    const child = spawn(step.command, step.args, { env, stdio: ["ignore", "pipe", "pipe"] });
+    const launch = pnpmLaunch(step, env);
+    const child = spawn(launch.command, launch.args, {
+      env,
+      stdio: ["ignore", "pipe", "pipe"],
+      shell: launch.shell,
+    });
     let output = "";
     child.stdout.on("data", (chunk) => {
       output += chunk;

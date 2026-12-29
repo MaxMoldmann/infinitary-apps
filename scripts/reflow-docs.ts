@@ -48,7 +48,9 @@ export function sentenceLineFiles(root: string = REPO_ROOT): string[] {
       if (entry.isDirectory()) {
         if (!SKIPPED_FOLDERS.has(entry.name)) walk(path);
       } else if (entry.name.endsWith(".md")) {
-        found.push(relative(root, path));
+        // Git names paths with forward slashes on every system, and the
+        // changed-lines map keys them that way.
+        found.push(relative(root, path).replaceAll("\\", "/"));
       }
     }
   };
@@ -256,7 +258,10 @@ function leadingSpaces(line: string): number {
  * line, and each changed line over `LONG_LINE` broken at its punctuation.
  */
 export function reflowMarkdown(markdown: string, options: ReflowOptions = {}): string {
-  const lines = markdown.split("\n");
+  // A checkout on Windows writes CRLF line endings; preserve them, so a page
+  // already at one sentence per line compares equal and `--write` keeps them.
+  const eol = markdown.includes("\r\n") ? "\r\n" : "\n";
+  const lines = (eol === "\r\n" ? markdown.replaceAll("\r\n", "\n") : markdown).split("\n");
   const out: string[] = [];
   let run: Run | null = null;
   let fence: { mark: string; length: number } | null = null;
@@ -365,7 +370,7 @@ export function reflowMarkdown(markdown: string, options: ReflowOptions = {}): s
     run = { lines: [line], prefix: lead, indent: lead, at: index };
   }
   flush();
-  return out.join("\n");
+  return out.join("\n").replaceAll("\n", eol);
 }
 
 /** The lines (from 0) each Markdown file under `docs/` and `primitives/` added or edited since `base`. */
