@@ -116,6 +116,7 @@ patchedDependencies:
   '@electron/universal@2.0.3': patches/@electron__universal@2.0.3.patch
   '@vitest/runner@4.1.12': patches/@vitest__runner@4.1.12.patch
   '@vitest/spy@4.1.12': patches/@vitest__spy@4.1.12.patch
+  '@tsrs/wasm@0.18.0-ts7.1.0-dev.20260929': patches/@tsrs__wasm@0.18.0-ts7.1.0-dev.20260929.patch
   electron-updater@6.8.9: patches/electron-updater@6.8.9.patch
   electron-vite@5.0.0: patches/electron-vite@5.0.0.patch
   playwright-core@1.62.1: patches/playwright-core@1.62.1.patch

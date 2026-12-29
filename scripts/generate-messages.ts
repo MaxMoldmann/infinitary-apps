@@ -1191,13 +1191,17 @@ export function writeCompiledMessages(root = "."): void {
  * word them in their document's language at once, with nothing to load.
  */
 export function inlineCatalogPlugin(root: string): { name: string; enforce: "pre"; load(id: string): string | undefined } {
-  const compiled = join(root, COMPILED_PATH);
+  const pathKey = (path: string) => {
+    const slashed = path.replaceAll("\\", "/");
+    return process.platform === "win32" ? slashed.toLowerCase() : slashed;
+  };
+  const compiled = pathKey(join(root, COMPILED_PATH));
   let inline: string | undefined;
   return {
     name: "inline-catalog",
     enforce: "pre",
     load(id) {
-      if (id.split("?")[0] !== compiled) return undefined;
+      if (pathKey(id.split("?")[0] ?? "") !== compiled) return undefined;
       inline ??= compileCatalogs(readCatalogs(root)).inline;
       return inline;
     },
