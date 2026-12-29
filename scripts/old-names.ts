@@ -348,6 +348,11 @@ export function ledger(root: string): LedgerRow[] {
     // No match at all exits 1.
     if ((error as { status?: number }).status !== 1) throw error;
   }
+  return rowsFromGrep(out);
+}
+
+/** The rows `git grep`'s output names, each line classified. */
+export function rowsFromGrep(out: string): LedgerRow[] {
   const rows: LedgerRow[] = [];
   for (const raw of out.split("\n")) {
     // Git on Windows writes a checkout's CRLF line endings, and a rule that
