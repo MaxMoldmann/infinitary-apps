@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "windows-check-changed-scripts",
-      "reason": "Fix the pre-push check's own scripts on Windows: CRLF lines in the old-name ledger and doc reflow, manifest file names read with the system separator, and starting pnpm from Node without a shell. No app behavior changes."
+      "reason": "Fix the pre-push check's own scripts on Windows: a Windows checkout keeps LF line endings, CRLF lines no longer hide old-name rules or fail the doc reflow, release-note paths and manifest hashes handle the system separator, and pnpm starts from Node without a shell. No app behavior changes."
     }
   ]
 }

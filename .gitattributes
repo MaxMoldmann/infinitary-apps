@@ -1,3 +1,8 @@
+# Git stores text files with LF line endings and checks them out that way on
+# Windows too: the gate's checks read them as committed, and a CRLF checkout
+# breaks many of them.
+* text=auto eol=lf
+
 # Files a generator writes, which a merge batch's own check may regenerate as
 # its own commit and the app takes only when every file it changes is marked
 # here (docs/forge.md, "A generated commit"). GitHub folds them in a diff.
@@ -36,6 +41,10 @@ resources/runbooks/architecture/skills/advanced-architecture/parts/map-page.html
 scripts/wsl-computer.sh text eol=lf
 resources/axi-bin/infinitary-win-launch text eol=lf
 resources/axi-bin/*.cmd text eol=crlf
+# Two files are stored as committed with CRLF line endings; keep them as they
+# are rather than rewriting their history.
+android/gradlew.bat -text
+tests/fixtures/cut-logs/run-283-windows-only-tests.txt -text
 
 # pnpm and the postinstall's scripts/apply-skipped-patches.ts read each
 # dependency patch as committed. A Windows checkout would write it with CRLF
