@@ -2,13 +2,14 @@ import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import type { LocalMergeWay } from "@shared/localMergeWay";
 import * as m from "@shared/i18n/messages.generated";
+import type { LocalMergeWay } from "@shared/localMergeWay";
 import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
 import { git, gitFailure, gitFolderOf } from "./git";
 import { GIT_SAYS_ENGLISH, MergeUndo } from "./mergeUndo";
 import { MergeNotSigned, type MergeSigner, PLAIN_REBASE } from "./signedMerge";
+import { taskCloneAt } from "./taskCloneFile";
 
 /**
  * What a local land wrote: the commit the branch it went into stands at
@@ -19,20 +20,31 @@ import { MergeNotSigned, type MergeSigner, PLAIN_REBASE } from "./signedMerge";
  */
 export type LocalLanding = { sha: string; from: string };
 
+/** A way that writes commits of its own, rather than a merge of the task's. */
+export type RewritingWay = Exclude<LocalMergeWay, "merge">;
+
 export type LocalConflict = {
   into: string;
   target: string;
   head: string;
   files: string[];
-  /** The project's local merge way replays commits, so a merge of `into` would be flattened and clash again. */
-  rebase?: true;
+  /** The way the clash was met under; absent is a merge commit. */
+  way?: RewritingWay;
 };
+
+/** Each way writes something else, so a clash met under one says nothing about another. */
+export function conflictHolds(
+  clash: Pick<LocalConflict, "way">,
+  chosen: LocalMergeWay | undefined,
+): boolean {
+  return (clash.way ?? "merge") === (chosen ?? "merge");
+}
 
 export class LocalMergeConflict extends Error {
   constructor(readonly clash: LocalConflict) {
     super(
       // i18n-exempt: instructions for the agent preparing the story, never the Activity line.
-      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. ${clash.rebase ? "Rebase the task branch onto it rather than merging it in" : "Bring the task branch up to date"}, resolve the conflict and commit before showing the merge card.`,
+      `Local merge conflict with ${clash.into} in ${JSON.stringify(clash.files)}. ${clash.way === "rebase" ? "Rebase the task branch onto it rather than merging it in" : "Bring the task branch up to date"}, resolve the conflict and commit before showing the merge card.`,
     );
   }
 }
@@ -137,11 +149,11 @@ export async function checkLocalMergeTree(
   into: string,
   target: string,
   head: string,
-  rebase?: true,
+  way?: RewritingWay,
 ): Promise<string | undefined> {
   if (await isAncestor(repoDir, target, head)) return undefined;
   try {
-    return await localMergeTree(repoDir, into, target, head, rebase);
+    return await localMergeTree(repoDir, into, target, head, way);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
     return undefined;
@@ -154,7 +166,7 @@ async function localMergeTree(
   into: string,
   target: string,
   head: string,
-  rebase?: true,
+  way?: RewritingWay,
 ): Promise<string> {
   try {
     const tree = await git(repoDir, [
@@ -175,7 +187,7 @@ async function localMergeTree(
       .slice(1)
       .filter(Boolean);
     if (!files.length) throw caught;
-    throw new LocalMergeConflict({ into, target, head, files, ...(rebase && { rebase }) });
+    throw new LocalMergeConflict({ into, target, head, files, ...(way && { way }) });
   }
 }
 
@@ -385,17 +397,22 @@ export const TASK_WORKTREE_DIRTY_REFUSAL =
  * The task branch follows its work only after the land, so a folder holding it
  * that could not follow refuses first: uncommitted work, or a held index.
  */
-async function requireTaskFolderFollows(repoDir: string, branch: string): Promise<void> {
-  const holder = await checkedOutAt(repoDir, branch);
+async function requireTaskFolderFollows(
+  repoDir: string,
+  branch: string,
+  cwd: string,
+): Promise<void> {
+  const holder = taskCloneAt(cwd) ? cwd : await checkedOutAt(repoDir, branch);
   if (!holder) return;
   if (await indexHeld(holder))
     // i18n-exempt: retried, then the first mate's settle result, by `landInTurn`.
     throw new FolderBusy(`Another program holds index.lock in ${holder}.`);
-  if (await git(holder, ["status", "--porcelain"])) throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
+  if (await git(holder, ["status", "--porcelain", "--untracked-files=no"]))
+    throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
 }
 
 /**
- * The head a rewriting local merge way lands by fast-forward: the task's work as one
+ * The head a way that writes its own commits lands by fast-forward: the task's work as one
  * commit, or its commits replayed, on `target`. Undefined when a squash finds
  * `target` holding that work already. It refuses what the landing would refuse
  * before the signing program is asked, and moves no branch, so a land refused
@@ -403,30 +420,30 @@ async function requireTaskFolderFollows(repoDir: string, branch: string): Promis
  */
 export async function rewriteFor(
   way: Exclude<LocalMergeWay, "merge">,
-  input: MergeInput & { base: string; inFolder: boolean },
+  input: MergeInput & { base: string; inFolder: boolean; cwd: string },
 ): Promise<string | undefined> {
   const { repoDir, branch, into, head, base, inFolder, check } = input;
   if (inFolder) await requireIdleFolderTakesMerge(repoDir, base, head);
   else await requireNotCheckedOut(repoDir, into);
-  await requireTaskFolderFollows(repoDir, branch);
+  await requireTaskFolderFollows(repoDir, branch, input.cwd);
   check();
   return way === "squash" ? squashOnto(input) : rebaseOnto(input);
 }
 
 async function squashOnto(input: MergeInput): Promise<string | undefined> {
   const { repoDir, target, message, signer } = input;
-  const tree = await squashTree(input);
+  const tree = await squashTree(input, "squash");
   if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
   if (await signer.signs()) return signer.commitTree(tree, [target], message);
   return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
 }
 
 /** `head`'s work on `target`, merged in a scratch worktree by a git before 2.38. */
-async function squashTree(input: MergeInput, rebase?: true): Promise<string> {
+async function squashTree(input: MergeInput, way: RewritingWay): Promise<string> {
   const { repoDir, into, target, head } = input;
   if (await isAncestor(repoDir, target, head)) return git(repoDir, ["rev-parse", `${head}^{tree}`]);
   try {
-    return await localMergeTree(repoDir, into, target, head, rebase);
+    return await localMergeTree(repoDir, into, target, head, way);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
   }
@@ -435,8 +452,7 @@ async function squashTree(input: MergeInput, rebase?: true): Promise<string> {
       await git(scratch, ["merge", "--no-ff", "--no-commit", head], { env: GIT_SAYS_ENGLISH });
     } catch (caught) {
       const files = await unmergedPaths(scratch).catch(() => []);
-      if (files.length)
-        throw new LocalMergeConflict({ into, target, head, files, ...(rebase && { rebase }) });
+      if (files.length) throw new LocalMergeConflict({ into, target, head, files, way });
       throw caught;
     }
     return git(scratch, ["write-tree"]);
@@ -480,13 +496,15 @@ async function rebaseOnto(input: MergeInput): Promise<string> {
     } catch (caught) {
       if (caught instanceof MergeNotSigned) throw caught;
       const files = await unmergedPaths(scratch).catch(() => []);
-      if (files.length) throw new LocalMergeConflict({ into, target, head, files, rebase: true });
-      // i18n-exempt: git's own line for the task's record; plainProblem shows the catalog's.
-      throw new Error(`Rebasing ${branch} onto ${into} failed: ${gitFirstLine(caught)}`);
+      if (files.length) throw new LocalMergeConflict({ into, target, head, files, way: "rebase" });
+      throw new Error(
+        // i18n-exempt: the first mate's settle result; Activity uses the catalog.
+        `Git could not rebase ${branch} onto ${into}, and nothing of the rebase is left in ${repoDir}: ${gitFailure(caught)}`,
+      );
     }
     return git(scratch, ["rev-parse", "HEAD"]);
   });
-  const reviewed = await squashTree(input, true);
+  const reviewed = await squashTree(input, "rebase");
   const lost = (
     await git(repoDir, ["diff-tree", "-r", "--name-only", "-z", reviewed, `${replayed}^{tree}`], {
       trim: false,
@@ -494,44 +512,8 @@ async function rebaseOnto(input: MergeInput): Promise<string> {
   )
     .split("\0")
     .filter(Boolean);
-  if (lost.length) throw new LocalMergeConflict({ into, target, head, files: lost, rebase: true });
+  if (lost.length) throw new LocalMergeConflict({ into, target, head, files: lost, way: "rebase" });
   return replayed;
-}
-
-/** Git's own first line, after the command `gitProcess` writes above it. */
-function gitFirstLine(failure: unknown): string {
-  const message = failure instanceof Error ? failure.message : String(failure);
-  const lines = message
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
-  return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
-}
-
-/**
- * Points the task's branch at the commit that now holds its work, so that work
- * reads as landed; a worktree holding the branch follows. The work has landed
- * by now, so a branch that moved on or cannot move is left and only noted.
- */
-export async function moveTaskBranch(input: {
-  repoDir: string;
-  branch: string;
-  from: string;
-  to: string;
-}): Promise<void> {
-  const { repoDir, branch, from, to } = input;
-  const ref = `refs/heads/${branch}`;
-  try {
-    const holder = await checkedOutAt(repoDir, branch);
-    if (holder && (await git(holder, ["rev-parse", "HEAD"])) === from)
-      await git(holder, ["reset", "--keep", "--quiet", to]);
-    // i18n-exempt: the reflog's line, read only through git.
-    else if (!holder)
-      await git(repoDir, ["update-ref", "-m", `infinitary: landed ${branch}`, ref, to, from]);
-  } catch (caught) {
-    console.warn(`[workspace] ${branch} stays where it was: ${gitFailure(caught)}`);
-  }
 }
 
 /**
@@ -639,7 +621,7 @@ async function paths(repoDir: string, args: string[]): Promise<string[]> {
  * here only on another branch, so holding `branch` now means the person
  * switched it during the merge.
  */
-async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
+export async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
   const list = await git(repo, ["worktree", "list", "--porcelain"]).catch(() => "");
   const held = `refs/heads/${branch}`;
   for (const entry of list.split("\n\n")) {

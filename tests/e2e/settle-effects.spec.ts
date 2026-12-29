@@ -612,7 +612,7 @@ test("the same settle merge effect on a local-only task lands the branch into th
 });
 
 /**
- * Landing task work after the checkout's branch moved on. The captain's ask is
+ * Landing task work after the checkout's branch moved on. Issue #2844 asks for
  * a project setting for a local linear history: unset, the landing writes its
  * merge commit; set to replay, it writes none. Real git repository, real task
  * worktree, the real click.

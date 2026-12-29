@@ -753,7 +753,7 @@ export type TaskDelivery = {
     target: string;
     head: string;
     files: string[];
-    rebase?: true;
+    way?: "squash" | "rebase";
   };
   /**
    * The lines the whole offered change adds and deletes (INF-820), read by

@@ -453,6 +453,7 @@ export class CrewSupervisor {
       closeAnsweredTask: (...answer) => this.settling.declared.closeAnsweredTask(...answer),
       newerMessages: this.facts.newerMessages,
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
+      localClashHolds: (taskId) => this.settleFacts.localClashHolds(taskId),
       theirMark: (card) => this.settleFacts.theirMark(card),
       ...(options.newVersions ? { newVersions: options.newVersions } : {}),
       withTheirStory: (card) =>

@@ -96,6 +96,7 @@ import { currentChange, currentReceipt, mergingClose } from "../storage/changePr
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { crewFilingStateOf } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
+import { conflictHolds } from "../workspace/localLand";
 import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
@@ -562,6 +563,13 @@ export class SettleFacts {
       () => this.host.redraw?.(),
       this.options.hostDefaultBranch,
     );
+  }
+
+  localClashHolds(taskId: string): boolean {
+    const record = this.options.tasks.get(taskId);
+    const clash = record?.delivery?.localConflict;
+    if (!clash) return false;
+    return conflictHolds(clash, this.options.repos.get(record.repoId ?? "")?.localMergeWay);
   }
 
   /**

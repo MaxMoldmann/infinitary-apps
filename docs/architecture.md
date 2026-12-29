@@ -298,6 +298,11 @@ a rebase in a scratch worktree (`rewriteFor` in `src/core/workspace/localLand.ts
 fast-forward the branch work goes into onto them by the same two landings,
 and only then move the task's branch,
 so a refused land leaves the task as it was.
+A task with a clone of its own has the clone moved before the project's branch (`src/core/workspace/taskLanding.ts`),
+so the next sync does not read the branch as someone else's.
+Only edits to tracked files in the task's folder refuse either way,
+and a squash with no story names the task's commit subjects.
+A saved conflict counts only while the repository keeps the way it was met under (`conflictHolds`).
 A merge into a branch the folder does not have checked out is written without touching the folder's files,
 and a conflict read with `git merge-tree` before writing or from unmerged paths goes back to the card’s author for repair and a fresh merge choice.
 A tracked edit in the folder or an untracked file where the merge would write still refuses the merge (`requireFolderTakesMerge`), while any other untracked file stays where it is; the answer names the branch it merged into.

@@ -2,14 +2,13 @@ import {
   type BatchAsks,
   type BatchRecord,
   batchAsksSchema,
-  type LocalMergeWay,
   withFiledRepair,
 } from "@shared/batches";
 import { type BatchNames, batchNamesSchema } from "@shared/batchNames";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { forgeOf, type KnownForgeHost } from "@shared/forge";
-import { localMergeWaySchema } from "@shared/localMergeWay";
+import { type LocalMergeWay, localMergeWaySchema } from "@shared/localMergeWay";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
   type NoChecksRecord,

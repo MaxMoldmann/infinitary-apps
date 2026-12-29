@@ -222,10 +222,6 @@ describe("plainProblem", () => {
         "could not bring it up to date - the work and your project changed the same place",
       ],
       [
-        "Rebasing fm/task-1 onto main hit a conflict; resolve it manually. CONFLICT in README.md",
-        "could not bring it up to date - the work and your project changed the same place",
-      ],
-      [
         "Git could not merge fm/task-1 into main, and nothing of the merge is left in /work/app: fatal: chart.chart: smudge filter chart failed",
         "git could not merge it into your project, which was left as it was - your first mate has git's reason",
       ],
@@ -238,8 +234,8 @@ describe("plainProblem", () => {
         "the task's folder has edits that are not committed yet - commit or set them aside first",
       ],
       [
-        "Rebasing inf/fix-login onto main failed: error: cannot lock ref 'refs/heads/inf/fix-login'",
-        "could not bring it up to date - git would not start it, and the reason is on the task's timeline",
+        "Git could not rebase inf/fix-login onto main, and nothing of the rebase is left in /work/app: error: cannot lock ref 'refs/heads/inf/fix-login'",
+        "git could not merge it into your project, which was left as it was - your first mate has git's reason",
       ],
     ];
     for (const [raw, line] of cases) expect(plainProblem(raw), raw).toBe(line);

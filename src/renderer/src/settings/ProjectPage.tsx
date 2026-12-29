@@ -667,7 +667,10 @@ function RepositorySettings({
       {!personal && (
         <WorkingBranchField repo={repo} error={refusal("workingBranch")} onPatch={onPatch} />
       )}
-      {!personal && <LocalMergeWayRow repo={repo} error={refusal("localMergeWay")} onPatch={onPatch} />}
+      {/* A pull request's history is the host's, so the choice reaches only a local merge. */}
+      {!personal && (repo.delivery ?? "local-only") === "local-only" && (
+        <LocalMergeWayRow repo={repo} error={refusal("localMergeWay")} onPatch={onPatch} />
+      )}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the
