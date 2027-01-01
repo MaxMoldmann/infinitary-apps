@@ -794,6 +794,8 @@ describe("ipc contract", () => {
       "inf:integrations:sign-in-cancel",
       "inf:integrations:sign-in-page",
       "inf:integrations:sign-in-return",
+      // INA-36's part youtrack-connection: a YouTrack instance from its address and token, or a new token for a signed-out row.
+      "inf:integrations:youtrack",
       "inf:knowledge:collections",
       "inf:knowledge:concepts",
       "inf:knowledge:direction",
