@@ -301,7 +301,8 @@ so a refused land leaves the task as it was.
 A task with a clone of its own has the clone moved before the project's branch (`src/core/workspace/taskLanding.ts`),
 so the next sync does not read the branch as someone else's.
 Only edits to tracked files in the task's folder refuse either way,
-and a squash with no story names the task's commit subjects.\nA branch can still hold the commits a squash or rebase merged,
+and a squash with no story names the task's commit subjects.
+A branch can still hold the commits a squash or rebase merged,
 as one brought home from another computer does,
 so the next merge starts from them (`src/core/workspace/landedBase.ts`).
 A saved conflict counts only while the repository keeps the way it was met under (`conflictHolds`).
