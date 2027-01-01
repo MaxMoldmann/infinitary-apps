@@ -111,3 +111,11 @@ export const PROJECT_BRANCH_REF = "refs/infinitary/project-branch";
 export function cloneTreeRefFor(taskId: string): string {
   return `refs/infinitary/clone-tree/${taskId}`;
 }
+
+/** The task's commit a branch's last squash or rebase merged, and the commit that landed it. */
+export function landedRefs(branch: string): { task: string; into: string } {
+  return {
+    task: `refs/infinitary/landed-task/${branch}`,
+    into: `refs/infinitary/landed-into/${branch}`,
+  };
+}

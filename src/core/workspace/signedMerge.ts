@@ -79,18 +79,18 @@ export class MergeSigner {
   }
 
   /**
-   * The head of `worktree`, at `head`, replayed onto `target` with each commit
+   * The head of `worktree`, at `head`, replayed as `onto` says with each commit
    * signed, and remembered as `commitTree`'s commits are. A clash is thrown as
    * git's own failure; a signature that fails or never comes is
    * `MergeNotSigned`.
    */
-  async rebase(worktree: string, target: string, head: string): Promise<string> {
-    const key = ["rebase", target, head].join("\0");
+  async rebase(worktree: string, onto: readonly string[], head: string): Promise<string> {
+    const key = ["rebase", ...onto, head].join("\0");
     const already = this.signed.get(key);
     if (already) return already;
     this.onSigning();
     try {
-      await git(worktree, [...PLAIN_REBASE, "-S", target], { timeoutMs: this.waitMs });
+      await git(worktree, [...PLAIN_REBASE, "-S", ...onto], { timeoutMs: this.waitMs });
     } catch (caught) {
       const { killed, stderr } = caught as { killed?: unknown; stderr?: unknown };
       const said = String(stderr || caught);

@@ -6,6 +6,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { service } from "../../../tests/helpers/workspaceServices";
 import * as gitCommands from "./git";
 import { git } from "./git";
+import { checkLocalMergeTree } from "./localLand";
 import { WorkspaceService } from "./workspaceService";
 
 // Integration budget (docs/test-cohorts.md): real git on every case.
@@ -140,6 +141,65 @@ describe("landTaskWork by the project's local merge way", () => {
       expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
       expect(await git(task.repoDir, ["rev-parse", task.branch])).toBe(main);
       expect((await workspace.taskWorkStatus(task)).unlandedCommits).toBe(0);
+    },
+  );
+
+  /** Lands once, then puts the branch back as a task on another computer brings it home. */
+  async function landedThenBroughtBack(way: "squash" | "rebase", id: string) {
+    const landing = await diverged(way, id);
+    const { workspace, task, head, authored } = landing;
+    await workspace.landTaskWork(authored);
+    await git(task.cwd, ["reset", "--quiet", "--hard", head]);
+    const goOn = (text: string) => {
+      writeFileSync(join(task.cwd, "export.txt"), text);
+      execFileSync("git", ["commit", "-qam", "feat: more rows"], { cwd: task.cwd });
+    };
+    return { ...landing, goOn };
+  }
+
+  // The maintainers' review of #2865: the project still holds the task's own commits there.
+  it.each(["squash", "rebase"] as const)(
+    "merges a later edit of a line it already landed by %s, on a branch set back to its own commits",
+    async (way) => {
+      const { workspace, task, goOn } = await landedThenBroughtBack(way, `again-${way}`);
+      const first = await git(task.repoDir, ["rev-parse", "main"]);
+      goOn("more rows\n");
+      const head = await git(task.cwd, ["rev-parse", "HEAD"]);
+      expect(
+        await checkLocalMergeTree(task.repoDir, "main", first, head, way, task.branch),
+      ).toBeDefined();
+
+      await workspace.landTaskWork(task);
+      expect(await git(task.repoDir, ["show", "main:export.txt"])).toBe("more rows");
+      expect(await git(task.repoDir, ["rev-list", "--merges", "main"])).toBe("");
+      expect(await git(task.repoDir, ["rev-list", "--count", `${first}..main`])).toBe("1");
+    },
+  );
+
+  it.each(["squash", "rebase"] as const)(
+    "reads a branch brought back after it landed by %s as landed, writing nothing",
+    async (way) => {
+      const { workspace, task, head } = await landedThenBroughtBack(way, `back-${way}`);
+      const main = await git(task.repoDir, ["rev-parse", "main"]);
+
+      expect(await workspace.landedHead(task)).toBe(head);
+      expect(await workspace.landTaskWork(task)).toEqual({ mode: "fast-forward", into: "main" });
+      expect(await git(task.repoDir, ["rev-parse", "main"])).toBe(main);
+    },
+  );
+
+  it.each(["squash", "rebase"] as const)(
+    "keeps a revert of work it landed by %s when the task goes on",
+    async (way) => {
+      const { workspace, task, goOn } = await landedThenBroughtBack(way, `revert-${way}`);
+      await git(task.repoDir, ["rm", "--quiet", "header.txt"]);
+      await git(task.repoDir, ["commit", "-m", "revert: the header"]);
+      goOn("more rows\n");
+
+      await workspace.landTaskWork(task);
+      expect(await git(task.repoDir, ["ls-tree", "--name-only", "main"])).toBe(
+        "README.md\nelsewhere.txt\nexport.txt",
+      );
     },
   );
 

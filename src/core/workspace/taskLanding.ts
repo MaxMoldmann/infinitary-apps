@@ -1,5 +1,6 @@
 import type { LocalMergeWay } from "@shared/localMergeWay";
 import { git, gitFailure } from "./git";
+import { keepLanded, mergedBefore } from "./landedBase";
 import {
   checkedOutAt,
   type LocalLanding,
@@ -52,18 +53,19 @@ export async function landTaskWorkNow(
   };
   if (authored && authored.head !== head)
     throw new Error("The local branch changed after its story was checked.");
+  const from = await mergedBefore(repoDir, branch, target, head);
   // A branch already in, merged by hand (#1074), lands with nothing to
   // write: a merge commit beside the folder would add an empty one. It
   // names nothing landed, since this land brought no commit in.
-  if (base === head) {
+  if (base === head || from === head) {
     check();
     return { mode: "fast-forward", into };
   }
   const way = choices.localMergeWay?.(repoDir) ?? "merge";
   const message = authored
     ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
-    : await unstoriedMessage(way, repoDir, target, head);
-  const input = { repoDir, branch, into, target, head, message, signer, check };
+    : await unstoriedMessage(way, repoDir, target, head, from);
+  const input = { repoDir, branch, into, target, head, from, message, signer, check };
   const inFolder = into === current;
   if (way === "merge") {
     const { mode, landed } = inFolder
@@ -74,6 +76,7 @@ export async function landTaskWorkNow(
   const rewritten = await rewriteFor(way, { ...input, base, inFolder, cwd });
   if (!rewritten) {
     check();
+    await keepLanded(repoDir, branch, head, target);
     await moveTaskBranch({ repoDir, branch, cwd, from: head, to: target });
     return { mode: "fast-forward", into };
   }
@@ -82,6 +85,7 @@ export async function landTaskWorkNow(
   const { mode, landed } = inFolder
     ? await landInFolder({ ...onto, base: target })
     : await landBesideFolder(onto);
+  await keepLanded(repoDir, branch, head, rewritten);
   await moveTaskBranch({ repoDir, branch, cwd, from: head, to: rewritten });
   return { mode, into, landed };
 }
@@ -92,12 +96,20 @@ async function unstoriedMessage(
   repoDir: string,
   target: string,
   head: string,
+  from: string | undefined,
 ): Promise<string> {
   // i18n-exempt: a commit message, in the repository's own history.
   const general = "integrate task work";
   if (way !== "squash") return general;
   const subjects = (
-    await git(repoDir, ["log", "--reverse", "--no-merges", "--format=%s", `${target}..${head}`])
+    await git(repoDir, [
+      "log",
+      "--reverse",
+      "--no-merges",
+      "--format=%s",
+      `${target}..${head}`,
+      ...(from ? [`^${from}`] : []),
+    ])
   )
     .split("\n")
     .filter(Boolean);

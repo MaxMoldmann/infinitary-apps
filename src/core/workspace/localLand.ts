@@ -7,6 +7,7 @@ import type { LocalMergeWay } from "@shared/localMergeWay";
 import { KeyedTurns } from "../keyedTurns";
 import { defaultBranchName, resolveCommit } from "./changeReading";
 import { git, gitFailure, gitFolderOf } from "./git";
+import { mergedBefore, mergeSide } from "./landedBase";
 import { GIT_SAYS_ENGLISH, MergeUndo } from "./mergeUndo";
 import { MergeNotSigned, type MergeSigner, PLAIN_REBASE } from "./signedMerge";
 import { taskCloneAt } from "./taskCloneFile";
@@ -150,10 +151,12 @@ export async function checkLocalMergeTree(
   target: string,
   head: string,
   way?: RewritingWay,
+  branch?: string,
 ): Promise<string | undefined> {
   if (await isAncestor(repoDir, target, head)) return undefined;
+  const from = way && branch ? await mergedBefore(repoDir, branch, target, head) : undefined;
   try {
-    return await localMergeTree(repoDir, into, target, head, way);
+    return await localMergeTree(repoDir, into, target, head, way, from);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
     return undefined;
@@ -167,7 +170,9 @@ async function localMergeTree(
   target: string,
   head: string,
   way?: RewritingWay,
+  from?: string,
 ): Promise<string> {
+  const side = from ? await mergeSide(repoDir, target, from) : target;
   try {
     const tree = await git(repoDir, [
       "merge-tree",
@@ -175,7 +180,7 @@ async function localMergeTree(
       "--name-only",
       "--no-messages",
       "-z",
-      target,
+      side,
       head,
     ]);
     return tree.split("\0")[0] ?? "";
@@ -198,6 +203,8 @@ type MergeInput = {
   target: string;
   head: string;
   message: string;
+  /** The task's commit an earlier squash or rebase merged (`mergedBefore`). */
+  from?: string | undefined;
   signer: MergeSigner;
   /** Runs before each write, and throws what refuses the merge. */
   check: () => void;
@@ -440,14 +447,15 @@ async function squashOnto(input: MergeInput): Promise<string | undefined> {
 
 /** `head`'s work on `target`, merged in a scratch worktree by a git before 2.38. */
 async function squashTree(input: MergeInput, way: RewritingWay): Promise<string> {
-  const { repoDir, into, target, head } = input;
+  const { repoDir, into, target, head, from } = input;
   if (await isAncestor(repoDir, target, head)) return git(repoDir, ["rev-parse", `${head}^{tree}`]);
   try {
-    return await localMergeTree(repoDir, into, target, head, way);
+    return await localMergeTree(repoDir, into, target, head, way, from);
   } catch (caught) {
     if ((caught as { code?: unknown }).code !== 129) throw caught;
   }
-  return inScratchWorktree(repoDir, target, async (scratch) => {
+  const side = from ? await mergeSide(repoDir, target, from) : target;
+  return inScratchWorktree(repoDir, side, async (scratch) => {
     try {
       await git(scratch, ["merge", "--no-ff", "--no-commit", head], { env: GIT_SAYS_ENGLISH });
     } catch (caught) {
@@ -483,7 +491,7 @@ async function inScratchWorktree<T>(
  * is not the merge's is refused: only the work that was reviewed lands.
  */
 async function rebaseOnto(input: MergeInput): Promise<string> {
-  const { repoDir, branch, into, target, head, signer } = input;
+  const { repoDir, branch, into, target, head, from, signer } = input;
   if (
     (await isAncestor(repoDir, target, head)) &&
     !(await git(repoDir, ["rev-list", "--merges", `${target}..${head}`]))
@@ -491,8 +499,10 @@ async function rebaseOnto(input: MergeInput): Promise<string> {
     return head;
   const replayed = await inScratchWorktree(repoDir, head, async (scratch) => {
     try {
-      if (await signer.signs()) return await signer.rebase(scratch, target, head);
-      await git(scratch, [...PLAIN_REBASE, target], { env: GIT_SAYS_ENGLISH });
+      // Commits an earlier landing already wrote are not replayed again.
+      const onto = from ? ["--onto", target, from] : [target];
+      if (await signer.signs()) return await signer.rebase(scratch, onto, head);
+      await git(scratch, [...PLAIN_REBASE, ...onto], { env: GIT_SAYS_ENGLISH });
     } catch (caught) {
       if (caught instanceof MergeNotSigned) throw caught;
       const files = await unmergedPaths(scratch).catch(() => []);
@@ -548,7 +558,11 @@ export async function headLandedIn(
   if (!into) return undefined;
   const ref = `refs/heads/${branch}^{commit}`;
   const head = await git(repoDir, ["rev-parse", "--verify", "--quiet", ref]).catch(() => "");
-  return head && (await isAncestor(repoDir, head, `refs/heads/${into}`)) ? head : undefined;
+  if (!head) return undefined;
+  const landed =
+    (await isAncestor(repoDir, head, `refs/heads/${into}`)) ||
+    (await mergedBefore(repoDir, branch, `refs/heads/${into}`, head)) === head;
+  return landed ? head : undefined;
 }
 
 /**
