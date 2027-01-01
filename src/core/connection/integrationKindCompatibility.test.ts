@@ -98,3 +98,42 @@ it.each(NEWER)(
     await current.close();
   },
 );
+
+// INA-36's part youtrack-connection (`youtrack-token`): a YouTrack row is an ordinary MCP row, so an
+// older window or phone still lists it, but its strict view knows no `youtrack` field, so the field
+// is left out of what it is answered or pushed; a view naming the change reads it.
+it("leaves a YouTrack row's mark out for a view without youtrack-token", async () => {
+  const row = {
+    id: "mcp-work-tracker",
+    kind: "mcp" as const,
+    name: "Work tracker",
+    account: "Mia Lind (mia)",
+    health: "needs_reauth" as const,
+    paused: false,
+    runs: "https://acme.youtrack.cloud/mcp",
+    actions: [],
+    youtrack: true as const,
+  } satisfies IntegrationsView["integrations"][number];
+  const listed: IntegrationsView = {
+    integrations: [row],
+    addable: [{ kind: "mcp", name: "MCP server" }],
+  };
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:integrations:list") return listed;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const before = ["discord-integration", "x-integration", "cloud-sandboxes"];
+  const older = await connectClient(grant, { changes: before });
+  const current = await connectClient(grant, { changes: [...before, "youtrack-token"] });
+  const { youtrack: _youtrack, ...asOlder } = row;
+  expect(await older.invoke("inf:integrations:list", [])).toEqual({
+    ...listed,
+    integrations: [asOlder],
+  });
+  expect(await current.invoke("inf:integrations:list", [])).toEqual(listed);
+  await older.close();
+  await current.close();
+});

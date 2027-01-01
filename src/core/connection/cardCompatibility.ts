@@ -587,6 +587,7 @@ export function lookFor(channel: string, value: unknown, unread: readonly string
         "runsRevision",
         "runsAt",
         "outOfCredits",
+        YOUTRACK_UNREAD,
         ...INTEGRATION_USE_ON_FIELDS,
       ].filter((field) => unread.includes(field));
       const rows =
@@ -733,6 +734,7 @@ function integrationRowsRead(channel: string, unread: readonly string[]): boolea
       unread.includes("runsRevision") ||
       unread.includes("runsAt") ||
       unread.includes("outOfCredits") ||
+      unread.includes(YOUTRACK_UNREAD) ||
       INTEGRATION_USE_ON_FIELDS.some((field) => unread.includes(field)) ||
       unread.includes("signInAttempt") ||
       unread.includes("signInTokenHost"))
