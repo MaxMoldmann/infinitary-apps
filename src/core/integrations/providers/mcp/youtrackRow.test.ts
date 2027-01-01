@@ -1,5 +1,4 @@
 import { readFileSync } from "node:fs";
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { fencedSpans } from "@shared/outsideData";
@@ -16,9 +15,13 @@ import {
   type NotesHttpServer,
   SAMPLE_NOTES,
   type StandInEra,
-  serveNotesHttp,
 } from "../../../../../tests/helpers/mcpStandIn";
 import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
+import {
+  serveYouTrack,
+  YOUTRACK_NEXT_TOKEN,
+  YOUTRACK_TOKEN,
+} from "../../../../../tests/helpers/youtrackStandIn";
 
 vi.setConfig({ testTimeout: 15_000 });
 
@@ -31,47 +34,8 @@ afterEach(closeOpened);
 describe.each(["legacy", "modern"] as const)(
   "a YouTrack instance connected with a permanent token (%s MCP)",
   (era) => {
-    /** A token a YouTrack profile might hand out; the stand-in checks it. */
-    const TOKEN = "perm:bWlh.NjEtMQ==.8Qk3ZxT2vYw9LmC4pRb7Yd1HnUe5Jg";
-    const NEXT_TOKEN = "perm:bWlh.NjEtMg==.Zp4Hc8Ls2Vt6NqA9Rw3Ed7KyMb1XuF";
-
-    type Seen = { path: string; bearer: string | undefined };
-
-    /** A YouTrack instance as the stand-in serves it: who the valid token is, and every request that reached it. */
-    async function instance(era: StandInEra, who = { login: "mia", name: "Mia Lind" }) {
-      const state = { valid: TOKEN, seen: [] as Seen[], asYouTrack: true };
-      const bearerOf = (request: IncomingMessage) =>
-        /^Bearer (.+)$/.exec(request.headers.authorization ?? "")?.[1];
-      const refuse = (reply: ServerResponse) => {
-        reply.writeHead(401, { "content-type": "application/json" });
-        reply.end(JSON.stringify({ error: "Unauthorized", error_description: "Invalid token" }));
-      };
-      const http: NotesHttpServer = await serveNotesHttp(
-        era,
-        () => [],
-        (request, reply) => {
-          if (!request.url?.startsWith("/api/users/me")) return false;
-          state.seen.push({ path: "/api/users/me", bearer: bearerOf(request) });
-          if (!state.asYouTrack) {
-            reply.writeHead(404, { "content-type": "text/html" });
-            reply.end("<html>Not here</html>");
-          } else if (bearerOf(request) !== state.valid) refuse(reply);
-          else {
-            reply.writeHead(200, { "content-type": "application/json" });
-            reply.end(JSON.stringify(who));
-          }
-          return true;
-        },
-        undefined,
-        (reply, _body, bearer) => {
-          state.seen.push({ path: "/mcp", bearer });
-          if (bearer === state.valid) return false;
-          refuse(reply);
-          return true;
-        },
-      );
-      return { http, state, address: http.url.replace(/\/mcp$/, "") };
-    }
+    const TOKEN = YOUTRACK_TOKEN;
+    const NEXT_TOKEN = YOUTRACK_NEXT_TOKEN;
 
     async function world(era: StandInEra) {
       const root = scratchDir("youtrack-row-");
@@ -86,7 +50,7 @@ describe.each(["legacy", "modern"] as const)(
         },
       });
       const open = async (who?: { login: string; name: string }) => {
-        const served = await instance(era, who);
+        const served = await serveYouTrack(era, who);
         started.push(served.http);
         return served;
       };

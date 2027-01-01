@@ -293,6 +293,45 @@ describe("action permissions and channel parity", () => {
       item: "mcp?name=Not+Slack&runs=https%3A%2F%2Fmcp.slack.com.example%2Fmcp",
     });
   });
+  // INA-36's part youtrack-connection: the first mate's integration-add of a YouTrack address opens YouTrack's setup on a card and never takes a token.
+  it("integration-add for a YouTrack address opens YouTrack's setup with its name and address, and takes no token", () => {
+    const add = ACTIONS["integration-add"];
+    const view = { integrations: [], addable: [{ kind: "mcp", name: "MCP server" }] };
+    const offer = add.offer?.(
+      { kind: "mcp", name: "Work tracker", runs: "https://acme.youtrack.cloud/mcp" },
+      view,
+      { platform: "darwin" },
+    );
+    expect(offer).toMatchObject({
+      title: "Add Work tracker",
+      arrival: {
+        section: "integrations",
+        item: "youtrack?name=Work+tracker&address=https%3A%2F%2Facme.youtrack.cloud",
+      },
+    });
+    expect(offer?.arrival).not.toHaveProperty("signIn");
+    expect(() =>
+      add.offer?.(
+        {
+          kind: "mcp",
+          name: "Work tracker",
+          runs: "https://acme.youtrack.cloud",
+          token: "perm:not-a-real-token",
+        },
+        view,
+        { platform: "darwin" },
+      ),
+    ).toThrow("A token is never given here");
+    // An address that is no YouTrack's keeps the MCP form.
+    expect(
+      add.offer?.({ kind: "mcp", name: "Other", runs: "https://tracker.example.com/mcp" }, view, {
+        platform: "darwin",
+      })?.arrival,
+    ).toEqual({
+      section: "integrations",
+      item: "mcp?name=Other&runs=https%3A%2F%2Ftracker.example.com%2Fmcp",
+    });
+  });
   it("changes an OpenRouter decision pick without creating outbound consent", () => {
     const answerer = { kind: "openrouter" as const, model: "jaredpalmer/kev-4b" };
     const current = {

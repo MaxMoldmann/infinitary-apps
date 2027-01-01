@@ -26,6 +26,7 @@ import { GOOGLE_DATA_FENCE } from "./outsideData";
 import { isSlackAddress } from "./slack";
 import { withOptional } from "./withOptional";
 import { isXAddress, X_DATA_FENCE } from "./x";
+import { isYouTrackAddress, youTrackBase } from "./youtrack";
 
 /**
  * Each server's offer goes up under its own card, so two offered in one
@@ -105,6 +106,25 @@ function mcpSignInOffer(v: Record<string, unknown>, view: IntegrationsView) {
       arrival: { section: "integrations", item: x.length <= 128 ? x : "x" },
     };
   }
+  // YouTrack signs in only with a permanent token the captain makes: its card opens YouTrack's setup, where the token is pasted and never sent in a message.
+  if (isYouTrackAddress(server.runs)) {
+    if (v.token !== undefined)
+      throw new Error("A token is never given here: the captain pastes it in YouTrack's setup.");
+    const base = youTrackBase(server.runs) ?? server.runs;
+    const youtrack = `youtrack?${new URLSearchParams({ name: server.name, address: base })}`;
+    return {
+      cardId: mcpOfferCardId(server),
+      title: m.integrationsMcpAdd({ name: server.name }),
+      paragraphs: [
+        m.integrationsYouTrackOfferBody({ name: server.name }),
+        m.integrationsYouTrackOfferOpen(),
+      ],
+      label: m.integrationsMcpOfferButton(),
+      decline: m.integrationsMcpOfferNotNow(),
+      // An address too long for the arrival opens the setup empty rather than cut.
+      arrival: { section: "integrations", item: youtrack.length <= 128 ? youtrack : "youtrack" },
+    };
+  }
   const item = `mcp?${new URLSearchParams({ name: server.name, runs: server.runs })}`;
   return {
     cardId: mcpOfferCardId(server),
@@ -179,7 +199,7 @@ export const integrationLines = {
       provider: cloudProviderSchema.optional(),
     }),
     waitsOnPerson: true,
-    line: "Connect an integration when asked (kind: github, gitlab, github-enterprise, google for Gmail, Calendar, Drive, Docs and Sheets, discord for a bot of the captain's own, cloud-sandboxes with provider e2b, boat or agent37 for an account whose cloud sandboxes run tasks, inbox for the Infinitary command, or mcp with name and runs for a server that asks for a sign-in, Slack's being https://mcp.slack.com/mcp and X's https://api.x.com/mcp; optional host): app_change puts up the captain's card, and their click opens Settings → Integrations with the sign-in started, at the command's switch, at Slack's, X's, Discord's or the provider's setup, or at the MCP form filled in. The sign-in, a bot's token and a provider's key are always theirs.",
+    line: "Connect an integration when asked (kind: github, gitlab, github-enterprise, google for Gmail, Calendar, Drive, Docs and Sheets, discord for a bot of the captain's own, cloud-sandboxes with provider e2b, boat or agent37 for an account whose cloud sandboxes run tasks, inbox for the Infinitary command, or mcp with name and runs for a server that asks for a sign-in, Slack's being https://mcp.slack.com/mcp and X's https://api.x.com/mcp, and a YouTrack instance's being its own address, whose card opens YouTrack's setup for the captain's permanent token; optional host): app_change puts up the captain's card, and their click opens Settings → Integrations with the sign-in started, at the command's switch, at Slack's, X's, Discord's or the provider's setup, or at the MCP form filled in. The sign-in, a bot's token and a provider's key are always theirs.",
     alwaysTrail: true,
     offer: (v, current) => {
       const kind = v.kind as keyof typeof INTEGRATION_KIND_NAMES;

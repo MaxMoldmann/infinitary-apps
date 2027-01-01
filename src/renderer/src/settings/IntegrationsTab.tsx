@@ -33,6 +33,7 @@ import type { RepoView } from "@shared/repos";
 import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shared/x";
+import { YOUTRACK_NAME } from "@shared/youtrack";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { ChipLead } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
@@ -99,6 +100,7 @@ import { LABEL_GAP, ROW_GAP, SECTION_GAP, SectionLabel, SettingError } from "./s
 import { allSaid, rowAt, type SettingDraw } from "./settingSave";
 import { useSettingSave } from "./useSettingSave";
 import { XSetup } from "./XSetup";
+import { YouTrackRowDetail, YouTrackSetup } from "./YouTrackSetup";
 import "../accounts/connectChips.css";
 import "./forges.css";
 
@@ -192,6 +194,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const slackChip = useRef<HTMLButtonElement>(null);
   const xChip = useRef<HTMLButtonElement>(null);
   const discordChip = useRef<HTMLButtonElement>(null);
+  const youtrackChip = useRef<HTMLButtonElement>(null);
   /** What the MCP form opens with - a pick, or a card's server - and whether it connects at once. */
   const [mcpPreset, setMcpPreset] = useState<{ server: IntegrationMcpAdd; go: boolean } | null>(
     null,
@@ -206,6 +209,15 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
    * "Discord"), with the row it connected once Connect went through.
    */
   const [discordSetup, setDiscordSetup] = useState<{ connected?: string } | null>(null);
+  /**
+   * YouTrack's setup, in the form's place as Discord's is (docs/integrations.md,
+   * "YouTrack"), with the name and address a card's link filled in.
+   */
+  const [youtrackSetup, setYouTrackSetup] = useState<{ name?: string; address?: string } | null>(
+    null,
+  );
+  /** A YouTrack row was removed here: its token stays valid until the person revokes it in YouTrack. */
+  const [youtrackRemoved, setYouTrackRemoved] = useState(false);
   /** A cloud sandbox provider's form, in the form's place as Discord's is (docs/integrations.md, "Cloud sandboxes"). */
   const [cloudSetup, setCloudSetup] = useState<CloudProvider | null>(null);
   /** The cloud row just connected, or whose Use on was just saved: projects already in cloud sandboxes are asked about. */
@@ -480,6 +492,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       setSlackSetup(null);
       setXSetup(null);
       setDiscordSetup(null);
+      setYouTrackSetup(null);
       setCloudSetup(null);
       setAdding(true);
     },
@@ -504,6 +517,13 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     openMcpForm(null);
     setDiscordSetup({});
   }, [openMcpForm]);
+  const openYouTrackSetup = useCallback(
+    (asked: { name?: string; address?: string }) => {
+      openMcpForm(null);
+      setYouTrackSetup(asked);
+    },
+    [openMcpForm],
+  );
   const openCloudSetup = useCallback(
     (provider: CloudProvider) => {
       openMcpForm(null);
@@ -604,7 +624,9 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         ? xChip
         : discordSetup
           ? discordChip
-          : addChip
+          : youtrackSetup
+            ? youtrackChip
+            : addChip
     ).current?.focus();
   };
 
@@ -619,6 +641,21 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     useShellStore.getState().clearSettingsItem();
     openDiscordSetup();
   }, [discordArrival, loaded, openDiscordSetup]);
+  // A card's YouTrack (`settingsItem` "youtrack?name=…&address=…") opens YouTrack's setup; nothing starts before Connect.
+  const youtrackArrival = useShellStore((s) =>
+    s.settingsItem?.section === "integrations" && /^youtrack(\?|$)/.test(s.settingsItem.item)
+      ? s.settingsItem.item
+      : null,
+  );
+  useEffect(() => {
+    if (!youtrackArrival || !loaded) return;
+    useShellStore.getState().clearSettingsItem();
+    const asked = new URLSearchParams(youtrackArrival.split("?")[1] ?? "");
+    openYouTrackSetup({
+      ...(asked.get("name") ? { name: asked.get("name") ?? "" } : {}),
+      ...(asked.get("address") ? { address: asked.get("address") ?? "" } : {}),
+    });
+  }, [youtrackArrival, loaded, openYouTrackSetup]);
   // A card's cloud sandbox provider (`settingsItem` "cloud-sandboxes?provider=…") opens its form.
   const cloudArrival = useShellStore((s) =>
     s.settingsItem?.section === "integrations" && /^cloud-sandboxes(\?|$)/.test(s.settingsItem.item)
@@ -743,6 +780,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
     if (integration.kind === "mcp" && integration.runs && isXAddress(integration.runs))
       setXRemoved(true);
     if (integration.kind === "discord") setDiscordRemoved(true);
+    if (integration.youtrack) setYouTrackRemoved(true);
     const left = mcpLeftover(integration, "removed");
     if (left) setLeftover(left);
   };
@@ -914,23 +952,31 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           onSignIn={
             integration.kind === "github"
               ? () => signIn(forge?.key ?? INTEGRATIONS_SIGN_IN_HOST)
-              : integration.kind === "mcp"
-                ? () => mcpSignInAgain(integration)
-                : integration.kind === "discord"
-                  ? // A bot signs in again with a new token, pasted in the field under its row.
-                    () =>
-                      document
-                        .querySelector<HTMLInputElement>(
-                          `[data-integration-discord-new-token="${CSS.escape(integration.id)}"]`,
-                        )
-                        ?.focus()
-                  : integration.host
-                    ? () => hostSignIn.connect(integration.host ?? "")
-                    : () =>
-                        beginSignIn(
-                          integration.kind,
-                          integration.kind === "google" ? googleRowAt(integration.id) : undefined,
-                        )
+              : integration.youtrack
+                ? // A YouTrack row signs in again with a new token, pasted in the field under its row.
+                  () =>
+                    document
+                      .querySelector<HTMLInputElement>(
+                        `[data-integration-youtrack-new-token="${CSS.escape(integration.id)}"]`,
+                      )
+                      ?.focus()
+                : integration.kind === "mcp"
+                  ? () => mcpSignInAgain(integration)
+                  : integration.kind === "discord"
+                    ? // A bot signs in again with a new token, pasted in the field under its row.
+                      () =>
+                        document
+                          .querySelector<HTMLInputElement>(
+                            `[data-integration-discord-new-token="${CSS.escape(integration.id)}"]`,
+                          )
+                          ?.focus()
+                    : integration.host
+                      ? () => hostSignIn.connect(integration.host ?? "")
+                      : () =>
+                          beginSignIn(
+                            integration.kind,
+                            integration.kind === "google" ? googleRowAt(integration.id) : undefined,
+                          )
           }
           onCheck={() =>
             void ask(rowAt(integration.id, "check"), () =>
@@ -1094,6 +1140,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
             }}
           />
         )}
+        {integration.youtrack && <YouTrackRowDetail integration={integration} onView={take} />}
         {integration.outOfCredits && (
           <p className="fm-integrations-renamed" data-integration-out-of-credits={integration.id}>
             {m.integrationsXOutOfCredits()}{" "}
@@ -1294,10 +1341,13 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
   const cloudAddable = view.addable.some((entry) => entry.kind === "cloud-sandboxes");
   const discordAddable = view.addable.some((entry) => entry.kind === "discord");
   const mcpAddable = view.addable.some((entry) => entry.kind === "mcp");
+  // YouTrack is an MCP server at the person's own address, so it is offered wherever one can be added.
+  const youtrackAddable = mcpAddable;
   const xOffered = !isView(thisMac) || thisMac.xIntegration === true;
   const connectionsFootOpen =
     connectionKinds.length > 0 ||
     discordAddable ||
+    youtrackAddable ||
     cloudAddable ||
     adding ||
     (setup && googleAt.place === null) ||
@@ -1414,6 +1464,11 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
           )}
         </div>
         {others.map((integration) => connectionBlock(integration, { where: homeWhere }))}
+        {youtrackRemoved && (
+          <p className="fm-integrations-renamed" role="status" data-integration-youtrack-removed="">
+            {m.integrationsYouTrackRemoved()}
+          </p>
+        )}
         {discordRemoved && (
           <p className="fm-integrations-renamed" role="status" data-integration-discord-removed="">
             {m.integrationsDiscordRemoved()}{" "}
@@ -1451,7 +1506,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
         )}
         {connectionsFootOpen && (
           <div className="fm-forges-add">
-            {(connectionKinds.length > 0 || discordAddable) && (
+            {(connectionKinds.length > 0 || discordAddable || youtrackAddable) && (
               <div className="fm-connect-chips" data-connect-chips="connections">
                 {connectionKinds.map((kind) => (
                   <span
@@ -1470,6 +1525,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                           slackSetup === null &&
                           xSetup === null &&
                           discordSetup === null &&
+                          youtrackSetup === null &&
                           cloudSetup === null
                         }
                         onClick={() => openMcpForm(null)}
@@ -1556,6 +1612,21 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                   >
                     {plusIcon}
                     <span>{m.integrationsDiscordChip()}</span>
+                  </button>
+                )}
+                {/* YouTrack connects an instance with a permanent token; another instance or account adds another row. */}
+                {youtrackAddable && (
+                  <button
+                    ref={youtrackChip}
+                    type="button"
+                    className="fm-connect-chip"
+                    data-integration-youtrack=""
+                    aria-label={m.integrationsMcpAdd({ name: YOUTRACK_NAME })}
+                    aria-expanded={adding && youtrackSetup !== null}
+                    onClick={() => openYouTrackSetup({})}
+                  >
+                    {plusIcon}
+                    <span>{m.integrationsYouTrackChip()}</span>
                   </button>
                 )}
               </div>
@@ -1645,7 +1716,24 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
                 }}
               />
             )}
-            {adding && !slackSetup && !xSetup && !discordSetup && !cloudSetup && (
+            {adding && youtrackSetup && (
+              <YouTrackSetup
+                key={mcpForm.current}
+                preset={youtrackSetup}
+                onAdded={(id, next) => {
+                  take(next);
+                  setAdding(false);
+                  setYouTrackSetup(null);
+                  setOpen(id);
+                }}
+                onDone={() => {
+                  setAdding(false);
+                  setYouTrackSetup(null);
+                  youtrackChip.current?.focus();
+                }}
+              />
+            )}
+            {adding && !slackSetup && !xSetup && !discordSetup && !youtrackSetup && !cloudSetup && (
               <McpAddForm
                 key={mcpForm.current}
                 preset={mcpPreset}

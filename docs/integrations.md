@@ -1108,6 +1108,38 @@ A 202 from the search, which Discord answers while it prepares a server's search
 A mention or direct message look fails with the words a send says while a Discord team owns the application and no member is chosen as the person.
 A row already signed out asks Discord for nothing.
 
+## YouTrack
+
+YouTrack connects with a permanent token the person makes in their YouTrack profile, at the instance's own MCP server, `<instance>/mcp` (`src/shared/youtrack.ts`, `src/core/integrations/providers/mcp/youtrackRows.ts`).
+It is an MCP row ("MCP servers") whose sign-in is a token the person pastes, never a browser sign-in and never renewed.
+One row is one instance and one account; a second instance or account is another row under a name the person gives, with its own rules and Use on ("Several accounts").
+Settings offers the YouTrack chip beside Discord's wherever an MCP server can be added, and it opens YouTrack's setup in the MCP form's place (`YouTrackSetup.tsx`):
+
+1. Give the instance's address, `https` or, on this computer, `http`, with no sign-in, query or `#`; a trailing `/mcp` or `/api` is taken off.
+2. Open the instance's profile (Account Security) and make a permanent token.
+3. Paste the token and press Connect (`inf:integrations:youtrack`, `ask: "add"`); the name is optional and defaults to "YouTrack (host)".
+
+Connect asks the instance who the token is (`GET <instance>/api/users/me`) before anything is kept.
+That answer is also how the address is known to be YouTrack: a 200 with a `login` is it, a 401 or 403 with a JSON `error` is YouTrack refusing the token, and anything else says the address does not answer like YouTrack; the form shows which, and no row and no key are kept.
+The token is then kept in Secrets as the hidden entry "<name>: YouTrack token" and the row lists the instance's MCP tools as actions, each starting at Asks you, with the account as "Name (login)".
+The host name alone never decides: `isYouTrackAddress` only chooses which card the first mate offers.
+
+Every request with the token goes through the `mcp-youtrack-token` broker, which adds `Authorization: Bearer <token>` to one checked POST or DELETE to that row's own MCP address at a time and hands back only the answer; the binding and the crew never read the token (`docs/secrets.md`).
+Only `accept`, `content-type` and `mcp-*` headers of the MCP client ride along.
+The stream a server may offer on a GET is answered as not offered, so nothing is sent with the token outside a request.
+Answers are fenced as `mcp-data` like any MCP server's: a read-only tool's answer reaches the crew as data from outside, and a tool that is not read-only asks on an approval card first.
+
+A 401 from the instance, or a 403 carrying its JSON error, signs the row out at once: the mark is set in memory before it is written, the row's health is `needs_reauth` and nothing more is sent with that token, a signed-out row asking the instance for nothing.
+The row then asks for a new token; pasting one (`ask: "token"`) checks it with the instance, keeps it, forgets the earlier one in Secrets and ends every Always allow on the row, as any sign-in again does (`SignInTurns.keep`).
+A token the instance refuses leaves the row and its key as they were.
+Removing the row forgets its token in Secrets, and Settings says the token stays valid in YouTrack until the person revokes it in their profile.
+
+`mcp-youtrack.json` marks the rows, so `mcp.json`, which an older build reads strictly, keeps its shape (`docs/saved-data/mcp-youtrack.md`).
+The change is `youtrack-token` (`src/shared/contract-changes/youtrack-token.md`): a view that does not list it is sent rows without the `youtrack` field.
+The first mate's `integration-add` with kind `mcp` for a YouTrack address puts up a card whose click opens the setup (`settingsItem` `youtrack?name=…&address=…`); it takes no token, and a token in the call is refused.
+The phone gets nothing new: both phone apps read a row's kind as a string, so a YouTrack row is not shown there.
+A run against a stand-in instance is `youtrackRow.test.ts`, which answers `/api/users/me` and an MCP server at `/mcp` and counts what reaches it.
+
 ## An MCP server's events
 
 An MCP server that lets a client subscribe to its resources tells one event, `resource_changed` ("A resource changed"): the binding subscribes when a rule first looks, through the 2026-07-28 era's `subscriptions/listen` or the 2025 era's per-resource subscribe, and keeps each change it hears with its resource's address.

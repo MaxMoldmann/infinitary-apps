@@ -812,5 +812,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     WORDING_MARKS_MAX_PIECES: physical(
       "both wordings show whole and unmarked side by side; the captain reads them as written",
     ),
+  },  // An address and a token travel in one request to one instance and into Secrets, which hold a bounded value.
+  "src/shared/youtrack.ts": {
+    YOUTRACK_ADDRESS_MAX: physical(
+      "the same bound as any MCP server's address; a longer one is refused on the form in words",
+    ),
+    YOUTRACK_TOKEN_MAX: physical(
+      "bounds the value Secrets keeps and the header sent; YouTrack's own tokens are far shorter and a longer paste is refused in words",
+    ),
   },
 };
