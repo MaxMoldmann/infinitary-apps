@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "youtrack-connection",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Connect YouTrack with a permanent token",
+      "body": "Settings → Integrations has a YouTrack button. Give it your instance's address and a permanent token from your YouTrack profile, and the instance's own tools join your other connections, each starting at Asks you, with what comes back marked as words from outside. The token is kept in Secrets and sent only to that instance. If YouTrack stops accepting it, the row asks for a new one, and pasting it ends every Always allow on that row. A second instance or account is another row with its own rules.",
+      "noDocsSite": "No page covers connecting a YouTrack instance yet; it is described in the integrations reference until it has been checked against a live instance.",
+      "provenance": {
+        "origin": "change"
+      },
+      "noPicture": "The setup is a form in Settings that has not been photographed yet: the build here could not run the app, so its hero pair is owed by a release review."
+    }
+  ],
+  "exclusions": []
+}
