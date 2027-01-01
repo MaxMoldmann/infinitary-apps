@@ -7,7 +7,7 @@ import {
 import { type BatchNames, batchNamesSchema } from "@shared/batchNames";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
-import { forgeOf, type KnownForgeHost } from "@shared/forge";
+import { forgeOf, type KnownForgeHost, withoutSignIn } from "@shared/forge";
 import { type LocalMergeWay, localMergeWaySchema } from "@shared/localMergeWay";
 import { AUTOMATIC_COMPUTER, placementRequirementsSchema } from "@shared/placement";
 import {
