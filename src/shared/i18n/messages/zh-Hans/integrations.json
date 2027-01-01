@@ -366,6 +366,7 @@
   "integrationsYouTrackBadAddress": "请写出完整的实例地址，例如 https://example.youtrack.cloud，不要带查询或 #。",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}：YouTrack 令牌",
+  "integrationsYouTrackMarkUnreadable": "Infinitary 无法读取标记 YouTrack 行的文件，因此没有连接或更改任何 YouTrack 行。",
   "integrationsYouTrackMcpRefused": "{name} 接受了令牌，但它的 MCP 服务器拒绝了。请检查这个实例是否开启了 YouTrack 的 MCP 服务器。",
   "integrationsYouTrackNameField": "名称（可选）",
   "integrationsYouTrackNewToken": "新的永久令牌",

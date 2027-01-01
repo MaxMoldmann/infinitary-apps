@@ -321,6 +321,22 @@ Für einen weiteren Bot drück **Discord** noch einmal.
 Das Entfernen einer Zeile für Discord vergisst ihr Token; das Token funktioniert weiter, bis du es zurücksetzt oder die Anwendung im Developer Portal löschst, das der Tab dir zu öffnen anbietet.
 Dein erster Offizier kann dir Discord auch auf einer Karte anbieten: ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bevor du **Verbinden** drückst.
 
+#### YouTrack {#youtrack}
+
+**YouTrack** verbindet eine YouTrack-Instanz über ein permanentes Token, das du in deinem YouTrack-Profil erstellst.
+Jede Instanz und jedes Konto ist eine Zeile, und die eigenen Werkzeuge der Instanz kommen zu deinen anderen Verbindungen.
+
+1. Drück **YouTrack**; es öffnet sich **YouTrack verbinden**.
+2. Schreib die Adresse deiner Instanz, etwa `https://example.youtrack.cloud`.
+3. Drück **Token-Seite in YouTrack öffnen**, öffne in deinem Profil **Account Security** und erstell ein permanentes Token.
+4. Füg das Token in die Einrichtung ein und drück **Verbinden**. Infinitary prüft das Token bei deiner Instanz, bevor es etwas aufbewahrt.
+
+Infinitary bewahrt das Token in [Geheimnisse](/de/secrets/) auf und sendet es nur an deine YouTrack-Instanz; dein erster Offizier und deine Crew sehen es nie.
+Jedes Werkzeug beginnt bei **Fragt dich**, und was ein Werkzeug zurückgibt, ist als Worte von außen gekennzeichnet.
+Wenn YouTrack das Token nicht mehr annimmt, sagt die Zeile **muss neu angemeldet werden**; füg in der Zeile ein neues Token ein, was auch jedes **Immer erlauben** darauf beendet.
+Wenn du die Zeile entfernst, vergisst Infinitary das Token; es bleibt in YouTrack gültig, bis du es in deinem Profil widerrufst.
+Dein erster Offizier kann YouTrack auch auf einer Karte anbieten: Ihr **Integrationen öffnen** öffnet diese Einrichtung, und nichts beginnt, bis du **Verbinden** drückst.
+
 #### Ein Server, der eine eigene App braucht {#a-server-that-needs-an-app-of-your-own}
 
 Manche Dienste, etwa Slack, Asana, HubSpot und GitHub, lassen Infinitary sich nicht selbst für die Anmeldung registrieren.

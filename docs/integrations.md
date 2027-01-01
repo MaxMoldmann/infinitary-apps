@@ -1129,7 +1129,7 @@ Only `accept`, `content-type` and `mcp-*` headers of the MCP client ride along.
 The stream a server may offer on a GET is answered as not offered, so nothing is sent with the token outside a request.
 Answers are fenced as `mcp-data` like any MCP server's: a read-only tool's answer reaches the crew as data from outside, and a tool that is not read-only asks on an approval card first.
 
-A 401 from the instance, or a 403 carrying its JSON error, signs the row out at once: the mark is set in memory before it is written, the row's health is `needs_reauth` and nothing more is sent with that token, a signed-out row asking the instance for nothing.
+A 401 from the instance on a call signs the row out at once (a 403 with its JSON error is read only at the connect form, where it says the token was refused): the mark is set in memory before it is written, the row's health is `needs_reauth` and nothing more is sent with that token, a signed-out row asking the instance for nothing.
 The row then asks for a new token; pasting one (`ask: "token"`) checks it with the instance, keeps it, forgets the earlier one in Secrets and ends every Always allow on the row, as any sign-in again does (`SignInTurns.keep`).
 A token the instance refuses leaves the row and its key as they were.
 Removing the row forgets its token in Secrets, and Settings says the token stays valid in YouTrack until the person revokes it in their profile.

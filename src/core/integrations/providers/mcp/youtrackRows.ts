@@ -254,6 +254,8 @@ export function mcpYouTrack(ways: YouTrackWays) {
   };
 
   return {
+    /** False when the mark file could not be read: no row is then added or given a token, since its mark would not reach disk. */
+    writable: () => launched !== undefined,
     has: (id: string) => rowOf(id) !== undefined,
     /** The marked rows, for the sweep of a token no row names. */
     rows: () => saved,

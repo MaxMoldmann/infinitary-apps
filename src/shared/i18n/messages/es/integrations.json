@@ -380,6 +380,7 @@
   "integrationsYouTrackBadAddress": "Escribe la dirección de la instancia completa, como https://example.youtrack.cloud, sin consulta ni #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: token de YouTrack",
+  "integrationsYouTrackMarkUnreadable": "Infinitary no puede leer el archivo que marca las filas de YouTrack, así que no conectó ni cambió ninguna fila de YouTrack.",
   "integrationsYouTrackMcpRefused": "{name} aceptó el token, pero su servidor MCP lo rechazó. Comprueba que el servidor MCP de YouTrack esté activado en esta instancia.",
   "integrationsYouTrackNameField": "Nombre (opcional)",
   "integrationsYouTrackNewToken": "Token permanente nuevo",

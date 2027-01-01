@@ -803,7 +803,10 @@ export function mcpIntegration(
     ...(serviceOf(server) === "x" ? { about: X_ABOUT } : {}),
     ...eventsOf(server, serviceOf(server)),
     ...(youtrack.has(server.id)
-      ? { youtrack: true as const }
+      ? {
+          youtrack: true as const,
+          ...(server.health === "needs_reauth" ? { signIn: true as const } : {}),
+        }
       : signIns().some((entry) => entry.id === server.id)
         ? { signIn: true as const }
         : server.health === "needs_reauth" && isAddress(server.runs)
@@ -907,6 +910,7 @@ export function mcpIntegration(
 
   /** The address a typed YouTrack instance is reached at, held to the allowlist and the network rules. */
   const youTrackPlace = async (address: string) => {
+    if (!youtrack.writable()) throw new McpConnectError(m.integrationsYouTrackMarkUnreadable());
     const base = youTrackBase(address);
     if (!base) throw new McpConnectError(m.integrationsYouTrackBadAddress());
     const runs = youTrackMcpAddress(base);

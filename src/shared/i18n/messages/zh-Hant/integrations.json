@@ -366,6 +366,7 @@
   "integrationsYouTrackBadAddress": "請寫出完整的執行個體位址，例如 https://example.youtrack.cloud，不要帶查詢或 #。",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}：YouTrack 權杖",
+  "integrationsYouTrackMarkUnreadable": "Infinitary 無法讀取標記 YouTrack 列的檔案，因此沒有連線或變更任何 YouTrack 列。",
   "integrationsYouTrackMcpRefused": "{name} 接受了權杖，但它的 MCP 伺服器拒絕了。請檢查這個執行個體是否開啟了 YouTrack 的 MCP 伺服器。",
   "integrationsYouTrackNameField": "名稱（選填）",
   "integrationsYouTrackNewToken": "新的永久權杖",

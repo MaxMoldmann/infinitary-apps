@@ -3,17 +3,13 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { INTEGRATIONS_MCP_WORDS } from "../../src/shared/integrations";
-import { youTrackDefaultName } from "../../src/shared/youtrack";
 import { scratchDir } from "../helpers/scratchDirs";
-import {
-  YOUTRACK_NEXT_TOKEN,
-  YOUTRACK_TOKEN,
-  serveYouTrack,
-} from "../helpers/youtrackStandIn";
+import { serveYouTrack, YOUTRACK_NEXT_TOKEN, YOUTRACK_TOKEN } from "../helpers/youtrackStandIn";
 import { handoverCard, leaveSettings, offeredCard } from "./handoverCards";
 import { askFirstmate } from "./lastTurn";
 import type { LaunchedApp } from "./launch";
 import { APP_CATALOG_PROMPT_MARKER } from "./mockProvider";
+import { heroShot, regionShot } from "./pictures";
 import { launchSecrets } from "./secretsHarness";
 import { settingsSection } from "./settings";
 import { focusOn, pressKey, runFromSearch, typeInto, untilFocused } from "./windowKeys";
@@ -52,7 +48,7 @@ test.afterEach(async () => {
 test("YouTrack connects with a permanent token from its setup by keys, signs out on a refused token and removes", async () => {
   const userDataDir = scratchDir("infinitary-youtrack-");
   const youtrack = await serveYouTrack("legacy");
-  const name = youTrackDefaultName(youtrack.address);
+  const name = `YouTrack (${new URL(youtrack.address).host})`;
   try {
     launched = await launchSecrets({ userDataDir, withMockProvider: true });
     const { app, page } = launched;
@@ -70,7 +66,9 @@ test("YouTrack connects with a permanent token from its setup by keys, signs out
       await runFromSearch(app, page, "settings.integrations");
       await pressKey(tab.locator("[data-integration-youtrack]"), "Enter");
       await untilFocused(setup);
-      await expect(setup.getByRole("button", { name: m.integrationsSlackSetupConnect() })).toBeDisabled();
+      await expect(
+        setup.getByRole("button", { name: m.integrationsSlackSetupConnect() }),
+      ).toBeDisabled();
     });
 
     await test.step("a token the instance refuses is not kept, and the setup says why", async () => {
@@ -78,6 +76,12 @@ test("YouTrack connects with a permanent token from its setup by keys, signs out
       await typeInto(address, youtrack.address);
       await focusOn(token);
       await typeInto(token, YOUTRACK_NEXT_TOKEN);
+      const evidence =
+        test.info().repeatEachIndex === 0 ? process.env.INFINITARY_TASK_EVIDENCE_DIR : undefined;
+      if (evidence) {
+        await regionShot(setup, join(evidence, "youtrack-setup-after.png"));
+        await heroShot(app, page, { region: setup, name: "youtrack-connection" });
+      }
       await pressKey(token, "Enter");
       await expect(problem).toHaveText(m.integrationsYouTrackTokenRefused(), { timeout: 30_000 });
       expect(await rowId()).toBeUndefined();

@@ -321,6 +321,22 @@ Khi Discord không còn chấp nhận token, hàng hiển thị **cần đăng n
 Gỡ một hàng Discord sẽ quên token của nó; token vẫn dùng được cho đến khi bạn đặt lại nó hoặc xóa ứng dụng trong Developer Portal, mà thẻ mục đề nghị mở cho bạn.
 Thuyền phó cũng có thể đề xuất Discord trên một thẻ: nút **Mở Tích hợp** trên thẻ mở phần thiết lập này, và không gì bắt đầu cho đến khi bạn nhấn **Kết nối**.
 
+#### YouTrack {#youtrack}
+
+**YouTrack** kết nối một phiên bản YouTrack bằng token vĩnh viễn mà bạn tạo trong hồ sơ YouTrack của mình.
+Mỗi phiên bản và tài khoản là một hàng, và các công cụ của chính phiên bản đó nằm cạnh các kết nối khác của bạn.
+
+1. Nhấn **YouTrack**, mục **Kết nối YouTrack** sẽ mở ra.
+2. Viết địa chỉ phiên bản của bạn, chẳng hạn `https://example.youtrack.cloud`.
+3. Nhấn **Mở trang token trong YouTrack**, mở **Account Security** trong hồ sơ của bạn và tạo một token vĩnh viễn.
+4. Dán token vào phần thiết lập và nhấn **Kết nối**. Infinitary kiểm tra token với phiên bản của bạn trước khi giữ bất cứ thứ gì.
+
+Infinitary giữ token trong [Bí mật](/vi/secrets/) và chỉ gửi nó tới phiên bản YouTrack của bạn; thuyền phó và thủy thủ đoàn của bạn không bao giờ thấy được.
+Mỗi công cụ bắt đầu ở **Hỏi bạn**, và những gì công cụ trả về được đánh dấu là lời từ bên ngoài.
+Khi YouTrack không còn nhận token, hàng ghi **cần đăng nhập lại**; dán token mới vào hàng, việc này cũng chấm dứt mọi **Luôn cho phép** trên hàng đó.
+Khi xóa hàng, Infinitary quên token; token vẫn còn hiệu lực trong YouTrack cho đến khi bạn thu hồi nó trong hồ sơ.
+Thuyền phó cũng có thể đề nghị YouTrack trên một thẻ: nút **Mở Tích hợp** của thẻ mở phần thiết lập này, và không có gì bắt đầu cho đến khi bạn nhấn **Kết nối**.
+
 #### Máy chủ cần một ứng dụng của riêng bạn {#a-server-that-needs-an-app-of-your-own}
 
 Một số dịch vụ, như Slack, Asana, HubSpot và GitHub, không cho Infinitary tự đăng ký để đăng nhập.

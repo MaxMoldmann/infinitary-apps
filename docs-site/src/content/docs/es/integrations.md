@@ -321,6 +321,22 @@ Para conectar otro bot, pulsa **Discord** otra vez.
 Quitar una fila de Discord olvida su token; el token sigue funcionando hasta que lo restablezcas o elimines la aplicación en el Developer Portal, que la pestaña te ofrece abrir.
 Tu primer oficial también puede ofrecerte Discord en una tarjeta: su **Abrir Integraciones** abre esta configuración, y nada empieza hasta que pulses **Conectar**.
 
+#### YouTrack {#youtrack}
+
+**YouTrack** conecta una instancia de YouTrack con un token permanente que creas en tu perfil de YouTrack.
+Cada instancia y cuenta es una fila, y las herramientas de la propia instancia se suman a tus demás conexiones.
+
+1. Pulsa **YouTrack**, que abre **Conectar YouTrack**.
+2. Escribe la dirección de tu instancia, como `https://example.youtrack.cloud`.
+3. Pulsa **Abrir la página de tokens en YouTrack**, abre **Account Security** en tu perfil y crea un token permanente.
+4. Pega el token en la configuración y pulsa **Conectar**. Infinitary comprueba el token con tu instancia antes de guardar nada.
+
+Infinitary guarda el token en [Secretos](/es/secrets/) y solo lo envía a tu instancia de YouTrack; tu primer oficial y tu tripulación nunca lo ven.
+Cada herramienta empieza en **Te pregunta**, y lo que devuelve una herramienta se marca como palabras de fuera.
+Cuando YouTrack deja de aceptar el token, la fila dice **necesita volver a iniciar sesión**; pega un token nuevo en la fila, lo que también termina todo **Permitir siempre** en ella.
+Al quitar la fila, Infinitary olvida el token; sigue siendo válido en YouTrack hasta que lo revoques en tu perfil.
+Tu primer oficial también puede ofrecer YouTrack en una tarjeta: su **Abrir Integraciones** abre esta configuración, y no empieza nada hasta que pulsas **Conectar**.
+
 #### Un servidor que necesita una app propia {#a-server-that-needs-an-app-of-your-own}
 
 Algunos servicios, como Slack, Asana, HubSpot y GitHub, no dejan que Infinitary se registre por sí mismo para iniciar sesión.

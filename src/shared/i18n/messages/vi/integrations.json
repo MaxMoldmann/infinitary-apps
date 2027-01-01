@@ -366,6 +366,7 @@
   "integrationsYouTrackBadAddress": "Hãy viết đầy đủ địa chỉ phiên bản, như https://example.youtrack.cloud, không có truy vấn hay #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: token YouTrack",
+  "integrationsYouTrackMarkUnreadable": "Infinitary không đọc được tệp đánh dấu các dòng YouTrack nên đã không kết nối hay thay đổi dòng YouTrack nào.",
   "integrationsYouTrackMcpRefused": "{name} đã nhận token nhưng máy chủ MCP của nó từ chối. Hãy kiểm tra máy chủ MCP của YouTrack đã bật cho phiên bản này.",
   "integrationsYouTrackNameField": "Tên (không bắt buộc)",
   "integrationsYouTrackNewToken": "Token vĩnh viễn mới",

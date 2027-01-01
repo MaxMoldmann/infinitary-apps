@@ -321,6 +321,22 @@ Para conectar outro bot, pressione **Discord** de novo.
 Remover uma linha do Discord esquece o token dela; o token continua funcionando até você redefini-lo ou excluir o aplicativo no Developer Portal, que a aba oferece abrir.
 Seu imediato também pode oferecer o Discord em um cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.
 
+#### YouTrack {#youtrack}
+
+O **YouTrack** conecta uma instância do YouTrack por um token permanente que você cria no seu perfil do YouTrack.
+Cada instância e conta é uma linha, e as ferramentas da própria instância se juntam às suas outras conexões.
+
+1. Pressione **YouTrack**, que abre **Conectar o YouTrack**.
+2. Escreva o endereço da sua instância, como `https://example.youtrack.cloud`.
+3. Pressione **Abrir a página de tokens no YouTrack**, abra **Account Security** no seu perfil e crie um token permanente.
+4. Cole o token na configuração e pressione **Conectar**. O Infinitary verifica o token com a sua instância antes de guardar qualquer coisa.
+
+O Infinitary guarda o token em [Segredos](/pt-br/secrets/) e o envia só para a sua instância do YouTrack; seu imediato e sua tripulação nunca o veem.
+Cada ferramenta começa em **Pergunta a você**, e o que uma ferramenta devolve é marcado como palavras de fora.
+Quando o YouTrack deixa de aceitar o token, a linha diz **precisa fazer login de novo**; cole um token novo na linha, o que também encerra todo **Sempre permitir** nela.
+Ao remover a linha, o Infinitary esquece o token; ele continua válido no YouTrack até você revogá-lo no seu perfil.
+Seu imediato também pode oferecer o YouTrack num cartão: o **Abrir Integrações** dele abre esta configuração, e nada começa até você pressionar **Conectar**.
+
 #### Um servidor que precisa de um app seu {#a-server-that-needs-an-app-of-your-own}
 
 Alguns serviços, como Slack, Asana, HubSpot e GitHub, não deixam o Infinitary se registrar sozinho para fazer login.

@@ -380,6 +380,7 @@
   "integrationsYouTrackBadAddress": "Écrivez l’adresse de l’instance en entier, comme https://example.youtrack.cloud, sans requête ni #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name} : jeton YouTrack",
+  "integrationsYouTrackMarkUnreadable": "Infinitary ne peut pas lire le fichier qui marque les lignes YouTrack, donc il n'a ni connecté ni modifié de ligne YouTrack.",
   "integrationsYouTrackMcpRefused": "{name} a accepté le jeton, mais son serveur MCP l’a refusé. Vérifiez que le serveur MCP de YouTrack est activé pour cette instance.",
   "integrationsYouTrackNameField": "Nom (facultatif)",
   "integrationsYouTrackNewToken": "Nouveau jeton permanent",

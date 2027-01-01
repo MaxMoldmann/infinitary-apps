@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { fencedSpans } from "@shared/outsideData";
@@ -193,7 +193,11 @@ describe.each(["legacy", "modern"] as const)(
         "Read the issues.",
       );
       expect(refused.refused).toBeDefined();
-      expect(rowOf(service, id)?.health).toBe("needs_reauth");
+      expect(rowOf(service, id)).toMatchObject({
+        health: "needs_reauth",
+        youtrack: true,
+        signIn: true,
+      });
       expect(JSON.parse(saved(root, "mcp-youtrack.json")).rows[0]).toMatchObject({
         id,
         signedOut: true,
@@ -216,6 +220,24 @@ describe.each(["legacy", "modern"] as const)(
       expect(entry?.ref).not.toBe(earlier?.ref);
       expect(saved(root, "mcp-youtrack.json")).not.toContain("signedOut");
       expect(saved(root, "mcp-youtrack.json")).not.toContain(NEXT_TOKEN);
+    });
+
+    it("connects no row while the file that marks YouTrack rows cannot be read, and keeps no key", async () => {
+      const root = scratchDir("youtrack-row-");
+      writeFileSync(join(root, "mcp-youtrack.json"), "{ not json");
+      const secrets = integrationKeys();
+      const one = serviceIn(root, secrets.keys);
+      opened.push(one);
+      const served = await serveYouTrack(era);
+      await expect(
+        one.service.add("mcp", {
+          name: "Work tracker",
+          youtrack: { address: served.address, token: TOKEN },
+        }),
+      ).rejects.toThrow(m.integrationsYouTrackMarkUnreadable());
+      expect(one.service.view().integrations).toEqual([]);
+      expect(await secrets.entries()).toEqual([]);
+      await served.http.close();
     });
 
     it("keeps the old key and row when a pasted token is refused too", async () => {

@@ -321,6 +321,22 @@ Discord 禁止未經其許可用訊息的文字內容訓練 AI 模型；你的 A
 移除 Discord 那一列會忘記它的權杖；在你於 Developer Portal 中重設權杖或刪除該應用程式之前，權杖仍然有效，這個分頁會提供開啟那裡的入口。
 你的大副也可以在卡片上向你提供 Discord：卡片上的 **開啟整合** 會開啟這個設定，你按下 **連線** 之前什麼都不會開始。
 
+#### YouTrack {#youtrack}
+
+**YouTrack** 透過你在 YouTrack 個人資料中建立的永久權杖連線一個 YouTrack 執行個體。
+每個執行個體和帳戶是一列，執行個體自帶的工具會加入你的其他連線。
+
+1. 按下 **YouTrack**，開啟 **連線 YouTrack**。
+2. 寫下你的執行個體位址，例如 `https://example.youtrack.cloud`。
+3. 按下 **在 YouTrack 中開啟權杖頁面**，在個人資料中開啟 **Account Security**，建立一個永久權杖。
+4. 把權杖貼到設定中，按下 **連線**。Infinitary 會先向你的執行個體檢查權杖，然後才保存任何內容。
+
+Infinitary 把權杖保存在[機密](/zh-hant/secrets/)中，並且只傳送給你的 YouTrack 執行個體；你的大副和船員永遠看不到它。
+每個工具起初都是 **詢問你**，工具回傳的內容會被標記為來自外部的文字。
+YouTrack 不再接受權杖時，這一列會顯示 **需要重新登入**；在這一列貼上新權杖，同時也會結束這一列上所有的 **一律允許**。
+移除這一列後 Infinitary 會忘掉權杖；在你到個人資料中撤銷它之前，它在 YouTrack 中仍然有效。
+你的大副也可以用卡片提供 YouTrack：它的 **開啟整合** 會開啟這個設定，在你按下 **連線** 之前不會開始任何事。
+
 #### 需要你自己的 App 的伺服器 {#a-server-that-needs-an-app-of-your-own}
 
 有些服務，例如 Slack、Asana、HubSpot 和 GitHub，不讓 Infinitary 自行註冊來登入。

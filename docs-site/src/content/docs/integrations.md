@@ -321,6 +321,22 @@ To connect another bot, press **Discord** again.
 Removing a Discord row forgets its token; the token keeps working until you reset it or delete the application in the Developer Portal, which the tab offers to open.
 Your first mate can offer Discord on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
 
+#### YouTrack
+
+**YouTrack** connects a YouTrack instance through a permanent token you make in your YouTrack profile.
+Each instance and account is one row, and the instance's own tools join your other connections.
+
+1. Press **YouTrack**, which opens **Connect YouTrack**.
+2. Write your instance's address, such as `https://example.youtrack.cloud`.
+3. Press **Open the token page in YouTrack**, open **Account Security** in your profile and make a permanent token.
+4. Paste the token into the setup and press **Connect**. Infinitary checks the token with your instance before it keeps anything.
+
+Infinitary keeps the token in [Secrets](/secrets/) and sends it only to your YouTrack instance; your first mate and your crew never see it.
+Each tool starts at **Asks you**, and what a tool returns is marked as words from outside.
+When YouTrack stops accepting the token, the row says **needs a sign-in again**; paste a new token on the row, which also ends every **Always allow** on it.
+Removing the row makes Infinitary forget the token; it stays valid in YouTrack until you revoke it in your profile.
+Your first mate can offer YouTrack on a card too: its **Open Integrations** opens this setup, and nothing starts until you press **Connect**.
+
 #### A server that needs an app of your own
 
 Some services, such as Slack, Asana, HubSpot and GitHub, do not let Infinitary register itself to sign in.

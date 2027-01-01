@@ -321,6 +321,22 @@ Discord 禁止未经其许可用消息的文字内容训练 AI 模型；你的 A
 移除 Discord 那一行会忘记它的令牌；在你于 Developer Portal 中重置令牌或删除该应用之前，令牌仍然有效，这个标签页会提供打开那里的入口。
 你的大副也可以在卡片上向你提供 Discord：卡片上的 **打开集成** 会打开这个设置，你按下 **连接** 之前什么都不会开始。
 
+#### YouTrack {#youtrack}
+
+**YouTrack** 通过你在 YouTrack 个人资料中创建的永久令牌连接一个 YouTrack 实例。
+每个实例和账户是一行，实例自带的工具会加入你的其他连接。
+
+1. 按下 **YouTrack**，打开 **连接 YouTrack**。
+2. 写下你的实例地址，例如 `https://example.youtrack.cloud`。
+3. 按下 **在 YouTrack 中打开令牌页面**，在个人资料中打开 **Account Security**，创建一个永久令牌。
+4. 把令牌粘贴到设置中，按下 **连接**。Infinitary 会先向你的实例检查令牌，然后才保存任何内容。
+
+Infinitary 把令牌保存在[机密](/zh-hans/secrets/)中，并且只发送给你的 YouTrack 实例；你的大副和船员永远看不到它。
+每个工具起初都是 **询问你**，工具返回的内容会被标记为来自外部的文字。
+YouTrack 不再接受令牌时，这一行会显示 **需要重新登录**；在这一行粘贴新令牌，同时也会结束这一行上所有的 **始终允许**。
+移除这一行后 Infinitary 会忘掉令牌；在你到个人资料中撤销它之前，它在 YouTrack 中仍然有效。
+你的大副也可以用卡片提供 YouTrack：它的 **打开集成** 会打开这个设置，在你按下 **连接** 之前不会开始任何事。
+
 #### 需要你自己的应用的服务器 {#a-server-that-needs-an-app-of-your-own}
 
 有些服务，例如 Slack、Asana、HubSpot 和 GitHub，不允许 Infinitary 自行注册来登录。

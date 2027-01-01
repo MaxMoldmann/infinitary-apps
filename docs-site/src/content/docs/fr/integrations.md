@@ -321,6 +321,22 @@ Pour connecter un autre bot, appuyez de nouveau sur **Discord**.
 Retirer une ligne Discord oublie son jeton ; le jeton fonctionne encore jusqu’à ce que vous le réinitialisiez ou supprimiez l’application dans le Developer Portal, que l’onglet propose d’ouvrir.
 Votre second peut aussi vous proposer Discord sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
 
+#### YouTrack {#youtrack}
+
+**YouTrack** connecte une instance YouTrack par un jeton permanent que vous créez dans votre profil YouTrack.
+Chaque instance et chaque compte forment une ligne, et les outils propres à l’instance s’ajoutent à vos autres connexions.
+
+1. Appuyez sur **YouTrack**, qui ouvre **Connecter YouTrack**.
+2. Écrivez l’adresse de votre instance, par exemple `https://example.youtrack.cloud`.
+3. Appuyez sur **Ouvrir la page des jetons dans YouTrack**, ouvrez **Account Security** dans votre profil et créez un jeton permanent.
+4. Collez le jeton dans la configuration et appuyez sur **Connecter**. Infinitary vérifie le jeton auprès de votre instance avant de garder quoi que ce soit.
+
+Infinitary garde le jeton dans [Secrets](/fr/secrets/) et ne l’envoie qu’à votre instance YouTrack ; votre second et votre équipage ne le voient jamais.
+Chaque outil commence à **Vous demande**, et ce qu’un outil renvoie est marqué comme des mots venus de l’extérieur.
+Quand YouTrack n’accepte plus le jeton, la ligne indique **doit se reconnecter** ; collez un nouveau jeton sur la ligne, ce qui met aussi fin à tout **Toujours autoriser** sur elle.
+Retirer la ligne fait oublier le jeton à Infinitary ; il reste valable dans YouTrack jusqu’à ce que vous le révoquiez dans votre profil.
+Votre second peut aussi proposer YouTrack sur une carte : son **Ouvrir Intégrations** ouvre cette configuration, et rien ne démarre avant que vous appuyiez sur **Connecter**.
+
 #### Un serveur qui a besoin de votre propre app {#a-server-that-needs-an-app-of-your-own}
 
 Certains services, comme Slack, Asana, HubSpot et GitHub, ne laissent pas Infinitary s’enregistrer lui-même pour se connecter.

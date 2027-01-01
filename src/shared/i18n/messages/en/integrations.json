@@ -373,6 +373,7 @@
   "integrationsYouTrackBadAddress": "Write the instance's address whole, such as https://example.youtrack.cloud, with no query or #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: YouTrack token",
+  "integrationsYouTrackMarkUnreadable": "Infinitary cannot read the file that marks YouTrack rows, so it did not connect or change a YouTrack row.",
   "integrationsYouTrackMcpRefused": "{name} accepted the token, but its MCP server refused it. Check that YouTrack's MCP server is on for this instance.",
   "integrationsYouTrackNameField": "Name (optional)",
   "integrationsYouTrackNewToken": "New permanent token",

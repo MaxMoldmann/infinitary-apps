@@ -401,6 +401,7 @@
   "integrationsYouTrackBadAddress": "اكتب عنوان النسخة كاملًا، مثل https://example.youtrack.cloud، بلا استعلام أو #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: رمز YouTrack",
+  "integrationsYouTrackMarkUnreadable": "لا يستطيع Infinitary قراءة الملف الذي يحدد صفوف YouTrack، لذلك لم يتصل بصف YouTrack ولم يغيّره.",
   "integrationsYouTrackMcpRefused": "قبل {name} الرمز لكن خادم MCP الخاص به رفضه. تحقق من أن خادم MCP في YouTrack مفعّل لهذه النسخة.",
   "integrationsYouTrackNameField": "الاسم (اختياري)",
   "integrationsYouTrackNewToken": "رمز دائم جديد",

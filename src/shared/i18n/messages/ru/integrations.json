@@ -387,6 +387,7 @@
   "integrationsYouTrackBadAddress": "Напишите адрес экземпляра целиком, например https://example.youtrack.cloud, без запроса и без #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: токен YouTrack",
+  "integrationsYouTrackMarkUnreadable": "Infinitary не может прочитать файл, который помечает строки YouTrack, поэтому не подключил и не изменил строку YouTrack.",
   "integrationsYouTrackMcpRefused": "{name} принял токен, но его MCP-сервер его отклонил. Проверьте, что MCP-сервер YouTrack включён для этого экземпляра.",
   "integrationsYouTrackNameField": "Название (необязательно)",
   "integrationsYouTrackNewToken": "Новый постоянный токен",

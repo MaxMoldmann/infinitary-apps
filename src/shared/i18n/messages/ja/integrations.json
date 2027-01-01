@@ -366,6 +366,7 @@
   "integrationsYouTrackBadAddress": "インスタンスのアドレスを https://example.youtrack.cloud のようにすべて書いてください。クエリや # は付けません。",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: YouTrack トークン",
+  "integrationsYouTrackMarkUnreadable": "YouTrack の行を示すファイルを Infinitary が読めないため、YouTrack の行の接続も変更も行いませんでした。",
   "integrationsYouTrackMcpRefused": "{name} はトークンを受け付けましたが、その MCP サーバーが拒否しました。このインスタンスで YouTrack の MCP サーバーがオンになっているか確認してください。",
   "integrationsYouTrackNameField": "名前（省略可）",
   "integrationsYouTrackNewToken": "新しい永続トークン",

@@ -366,6 +366,7 @@
   "integrationsYouTrackBadAddress": "인스턴스 주소를 https://example.youtrack.cloud처럼 전부 쓰세요. 쿼리나 #은 넣지 마세요.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: YouTrack 토큰",
+  "integrationsYouTrackMarkUnreadable": "YouTrack 행을 표시하는 파일을 Infinitary가 읽을 수 없어 YouTrack 행을 연결하거나 바꾸지 않았습니다.",
   "integrationsYouTrackMcpRefused": "{name}이(가) 토큰을 받았지만 MCP 서버가 거부했어요. 이 인스턴스에서 YouTrack의 MCP 서버가 켜져 있는지 확인하세요.",
   "integrationsYouTrackNameField": "이름(선택)",
   "integrationsYouTrackNewToken": "새 영구 토큰",

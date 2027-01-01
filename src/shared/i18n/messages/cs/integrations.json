@@ -387,6 +387,7 @@
   "integrationsYouTrackBadAddress": "Napište adresu instance celou, například https://example.youtrack.cloud, bez dotazu a bez #.",
   "integrationsYouTrackChip": "YouTrack",
   "integrationsYouTrackKeyLabel": "{name}: token YouTrack",
+  "integrationsYouTrackMarkUnreadable": "Infinitary nemůže přečíst soubor, který označuje řádky YouTrack, proto řádek YouTrack nepřipojil ani nezměnil.",
   "integrationsYouTrackMcpRefused": "Služba {name} token přijala, ale její server MCP ho odmítl. Zkontrolujte, že je server MCP YouTrack pro tuto instanci zapnutý.",
   "integrationsYouTrackNameField": "Název (volitelné)",
   "integrationsYouTrackNewToken": "Nový trvalý token",
