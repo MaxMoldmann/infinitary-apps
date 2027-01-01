@@ -96,7 +96,6 @@ import { currentChange, currentReceipt, mergingClose } from "../storage/changePr
 import type { RunWatch, TaskDelivery, TaskRecord } from "../storage/taskRecords";
 import { crewFilingStateOf } from "../tasks/queueWait";
 import { TaskService } from "../tasks/taskService";
-import { conflictHolds } from "../workspace/localLand";
 import { escapeCardText } from "./cardText";
 import { ChangeBase } from "./changeBase";
 import { checkVerdicts } from "./checkVerdicts";
@@ -106,6 +105,7 @@ import { currentHandoff } from "./draftHandoff";
 import { ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview, owedProjectReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
+import { localConflictFills, mergeReplayLine } from "./settleMergeWay";
 import { reviewSlot, type TheirChange, type TheirStory, theirChangeOf } from "./theirChange";
 
 /**
@@ -175,10 +175,6 @@ export type MergeBehind = {
 /** Whether a reason refuses the card's click, and so holds its Merge. */
 export function holdsMerge(behind: MergeBehind | null | undefined): behind is MergeBehind {
   return behind != null && behind.why !== "story";
-}
-
-export function localConflictFills(conflict: { into: string; files: string[] }) {
-  return { branch: conflict.into, files: conflict.files.join(", ") };
 }
 
 /** The held line itself, keeping the merges it took off. */
@@ -563,13 +559,6 @@ export class SettleFacts {
       () => this.host.redraw?.(),
       this.options.hostDefaultBranch,
     );
-  }
-
-  localClashHolds(taskId: string): boolean {
-    const record = this.options.tasks.get(taskId);
-    const clash = record?.delivery?.localConflict;
-    if (!clash) return false;
-    return conflictHolds(clash, this.options.repos.get(record.repoId ?? "")?.localMergeWay);
   }
 
   /**
@@ -1022,12 +1011,6 @@ export class SettleFacts {
             lines.projectSettings ?? [],
           )
         : "";
-    // Said before the click: a replay writes no commit that could carry the change's words.
-    // Never a `div`: the fact strip ends at the first `</div>` (`splitSettleFacts`).
-    const replayLine =
-      part === "whole" && delivery === "local-only" && repo?.localMergeWay === "rebase"
-        ? `<p class="inf-foot-files" data-local-merge-way>${saidMark(said("mergeReplaysWords"))}</p>`
-        : "";
     if (!scoped) this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
@@ -1057,7 +1040,7 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}${replayLine}`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}${mergeReplayLine(part, delivery, repo)}`;
     // The host's own buttons beside the merge carry English labels, which
     // the served record and the crew read; the facts they were worded from
     // ride the strip, so each window and phone words them in its own

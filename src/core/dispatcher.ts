@@ -67,6 +67,7 @@ import { dictationHandlers } from "./dispatcher/dictationHandlers";
 import { integrationHandlers } from "./dispatcher/integrationHandlers";
 import { knowledgeHandlers } from "./dispatcher/knowledgeHandlers";
 import { localYesHandlers } from "./dispatcher/localYesHandlers";
+import { applyFileSettings, redrawMergeWay } from "./dispatcher/mergeWayCards";
 import {
   answerBrowserFrames,
   answerBrowserPush,
@@ -624,8 +625,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
             configureWithAccount(services, before, repoId, rest),
           ),
         );
-        // An open merge card says how its merge is written (`mergeReplaysWords`).
-        if (changes.localMergeWay !== undefined) services.supervisor.cards.refreshSettleFacts();
+        redrawMergeWay(services, changes);
         return saved;
       } catch (caught) {
         const text = caught instanceof Error ? caught.message : String(caught);
@@ -639,13 +639,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:batch-name-files": (repoId, name) => batchNameFiles(services, repoId, name),
 
-    "inf:repos:apply-file-settings": async (repoId, commit) => {
-      await services.projectFiles.applySettings(repoId, commit);
-      services.supervisor.cards.refreshSettleFacts();
-      const repo = services.repos.get(repoId);
-      if (!repo) throw new Error(`Unknown repo_id "${repoId}".`);
-      return repo;
-    },
+    "inf:repos:apply-file-settings": (repoId, commit) =>
+      applyFileSettings(services, repoId, commit),
 
     "inf:repos:offer-folder": (path) => services.projectSetups.offerFolder(path),
 

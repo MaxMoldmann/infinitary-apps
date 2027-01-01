@@ -15,6 +15,7 @@ import {
   noChecksRecordSchema,
   type RepoDelivery,
   type RepoKind,
+  type RepoPolicyPatch,
   type RepoSetupKind,
   type RepoView,
   type ReviewGateRecord,
@@ -25,6 +26,7 @@ import type { Rigor } from "@shared/rigor";
 import { CLOUD } from "@shared/runsIn";
 import type { AppDatabase } from "../storage/db";
 import { ensureRepoProject, joinableProject } from "../storage/projectStore";
+import { fileManages } from "./repoFileSettings";
 import { forgetProjectServers, type HostRow, hostOf } from "./repoHosts";
 
 /**
@@ -155,6 +157,25 @@ export function batchAsksOf(json: string): { batchAsks?: BatchAsks } {
   } catch {
     return {};
   }
+}
+
+/** The settings a repository's file can name: as for scope and rigor, the app's saved value stays beneath the file's. */
+export function saveFileSettableColumns(
+  db: AppDatabase,
+  repo: RepoView,
+  id: string,
+  changes: RepoPolicyPatch,
+): void {
+  if (changes.workingBranch !== undefined && !fileManages(repo, "workingBranch"))
+    db
+      // i18n-exempt: SQL, never shown
+      .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
+      .run(changes.workingBranch, id);
+  if (changes.localMergeWay !== undefined && !fileManages(repo, "localMergeWay"))
+    db
+      // i18n-exempt: SQL, never shown
+      .prepare("UPDATE repos SET local_merge_way = ? WHERE id = ?")
+      .run(changes.localMergeWay, id);
 }
 
 /** A new project's row as `saveNewRepo` saves it; each absent policy takes the registry's default. */
