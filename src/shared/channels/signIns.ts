@@ -52,6 +52,7 @@ import {
   integrationSignInConsentSchema,
   integrationSignInTargetSchema,
   integrationsViewSchema,
+  integrationYouTrackRequestSchema,
 } from "../integrations";
 import { slotSchema } from "../modelSlots";
 import { providerViewSchema } from "../providers";
@@ -647,6 +648,18 @@ export const signInChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([integrationDiscordRequestSchema]),
+    response: z
+      .object({ id: integrationIdSchema.optional(), view: integrationsViewSchema })
+      .strict(),
+  },
+  // A YouTrack instance from its address and a permanent token, or a new
+  // token for a row YouTrack signed out (docs/integrations.md, "YouTrack").
+  // The token goes into Secrets, and the answer never carries it.
+  "inf:integrations:youtrack": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([integrationYouTrackRequestSchema]),
     response: z
       .object({ id: integrationIdSchema.optional(), view: integrationsViewSchema })
       .strict(),

@@ -154,6 +154,10 @@ const FIRST_GOOGLE = "google";
 export const MCP_OWN_APP_TOKEN_HOST = contractChange("mcp-own-app-token-host");
 /** X's row: its credits line and a second row's kept app (`x-integration.md`). */
 export const X_INTEGRATION = contractChange("x-integration");
+/** A YouTrack row's mark and its setup's request (`youtrack-token.md`). */
+export const YOUTRACK_TOKEN = contractChange("youtrack-token");
+/** What `unreadLook` names for a view without `youtrack-token`. */
+export const YOUTRACK_UNREAD = "youtrack";
 /** Discord's kind, its rows and its setup's request (`discord-integration.md`). */
 export const DISCORD_INTEGRATION = contractChange("discord-integration");
 /** What `unreadLook` names for a view without `discord-integration`. */

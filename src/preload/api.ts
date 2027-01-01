@@ -1368,6 +1368,10 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:integrations:discord", () =>
           invoke("inf:integrations:discord", request),
         ),
+      youtrack: (request) =>
+        readableRequest("inf:integrations:youtrack", () =>
+          invoke("inf:integrations:youtrack", request),
+        ),
       cloud: (request) =>
         readableRequest("inf:integrations:cloud", () => invoke("inf:integrations:cloud", request)),
       keepClient: (kind, file, target) =>

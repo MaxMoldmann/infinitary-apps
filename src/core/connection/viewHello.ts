@@ -91,6 +91,8 @@ import {
   WORK_JOINS_HOME,
   WORK_UPDATE_SAVING,
   X_INTEGRATION,
+  YOUTRACK_TOKEN,
+  YOUTRACK_UNREAD,
 } from "./cardCompatibility";
 import { listsChange } from "./contractChanges";
 import { DEVICE_ABILITIES_CHANGE } from "./controlOff";
@@ -282,6 +284,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, MCP_OWN_APP_TOKEN_HOST) ? [] : ["signInTokenHost"]),
     // X's credits line, which an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, X_INTEGRATION) ? [] : ["outOfCredits"]),
+    // A YouTrack row's mark, which an older view's strict integrations view cannot read.
+    ...(listsChange(hello.changes, YOUTRACK_TOKEN) ? [] : [YOUTRACK_UNREAD]),
     // Discord's rows and chip, a kind an older view's strict integrations view cannot read.
     ...(listsChange(hello.changes, DISCORD_INTEGRATION) ? [] : [DISCORD_UNREAD]),
     // The accounts at cloud sandbox providers, a kind an older view's strict integrations view cannot read.

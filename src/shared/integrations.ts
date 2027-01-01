@@ -23,6 +23,7 @@ import {
   BUILD_ROW_FIELD,
   type SavedPlace,
 } from "./writeAsk";
+import { YOUTRACK_ADDRESS_MAX, YOUTRACK_TOKEN_MAX } from "./youtrack";
 
 /**
  * Integrations (docs/integrations.md): a connection to something outside
@@ -442,6 +443,27 @@ export const integrationDiscordRequestSchema = z.discriminatedUnion("ask", [
 ]);
 export type IntegrationDiscordRequest = z.infer<typeof integrationDiscordRequestSchema>;
 
+/**
+ * What Settings asks of a YouTrack row (`inf:integrations:youtrack`): add an
+ * instance from its address and a permanent token, or keep a new token for a
+ * row YouTrack signed out (docs/integrations.md, "YouTrack"). The token goes
+ * into Secrets, and no answer carries it.
+ */
+export const integrationYouTrackRequestSchema = z.discriminatedUnion("ask", [
+  z.strictObject({
+    ask: z.literal("add"),
+    address: z.string().trim().min(1).max(YOUTRACK_ADDRESS_MAX),
+    token: z.string().trim().min(1).max(YOUTRACK_TOKEN_MAX),
+    name: integrationNameSchema.optional(),
+  }),
+  z.strictObject({
+    ask: z.literal("token"),
+    id: integrationIdSchema,
+    token: z.string().trim().min(1).max(YOUTRACK_TOKEN_MAX),
+  }),
+]);
+export type IntegrationYouTrackRequest = z.infer<typeof integrationYouTrackRequestSchema>;
+
 export const integrationViewSchema = z
   .object({
     id: integrationIdSchema,
@@ -523,6 +545,12 @@ export const integrationViewSchema = z
      * page on the row until a call goes through (`x-integration` change).
      */
     outOfCredits: z.literal(true).optional(),
+    /**
+     * A YouTrack row: an MCP server signed in with a permanent token, so a
+     * signed-out row asks for a new token rather than a browser sign-in
+     * (`youtrack-token` change).
+     */
+    youtrack: z.literal(true).optional(),
     /** A Discord row's bot, for Settings alone (`discord-integration` change); absent on every other kind. */
     discord: integrationDiscordViewSchema.optional(),
     /** An account at a cloud sandbox provider, for Settings alone (`cloud-sandboxes` change); absent on every other kind. */

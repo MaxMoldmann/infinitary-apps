@@ -1030,6 +1030,7 @@ const actionLines = {
       "inf:integrations:client",
       "inf:integrations:forget-client",
       "inf:integrations:discord",
+      "inf:integrations:youtrack",
       "inf:integrations:cloud",
     ],
     "settings",

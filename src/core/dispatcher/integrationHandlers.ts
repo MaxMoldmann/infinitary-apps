@@ -1,4 +1,5 @@
 import type { CoreInvokeChannel, InvokeRequest, InvokeResponse } from "@shared/ipc";
+import { YOUTRACK_NAME, youTrackBase, youTrackDefaultName } from "@shared/youtrack";
 import type { CoreServices } from "../coreServices";
 import { SIGN_IN_RETURN_WORDS, type SignInReturns } from "../signInReturns";
 
@@ -29,6 +30,17 @@ export function integrationHandlers(
         await services.integrationDiscord.replaceToken(request.id, request.token);
       else await services.integrationDiscord.chooseYou(request.id, request.member);
       return { view: services.integrations.changed() };
+    },
+    "inf:integrations:youtrack": async (request) => {
+      if (request.ask === "add") {
+        // The name is held before the instance is asked, so it is chosen here.
+        const base = youTrackBase(request.address);
+        return services.integrations.add("mcp", {
+          name: request.name ?? (base ? youTrackDefaultName(base) : YOUTRACK_NAME),
+          youtrack: { address: request.address, token: request.token },
+        });
+      }
+      return { view: await services.integrations.keepYouTrackToken(request.id, request.token) };
     },
     "inf:integrations:cloud": async (request) => {
       const { cloudSandboxes: cloud, repos } = services;

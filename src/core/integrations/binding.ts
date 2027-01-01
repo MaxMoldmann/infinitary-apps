@@ -291,6 +291,8 @@ export type IntegrationConnection = {
    * goes through: Settings says so on the row with where to add them.
    */
   outOfCredits?: true;
+  /** A YouTrack row: signed in with a permanent token, so a signed-out row asks for a new one (`IntegrationView.youtrack`). */
+  youtrack?: true;
   /** A Discord row's bot, for Settings alone (`IntegrationView.discord`). */
   discord?: IntegrationDiscordView;
   /** An account at a cloud sandbox provider, for Settings alone (`IntegrationView.cloud`). */
@@ -579,6 +581,14 @@ export type IntegrationBinding = {
     signIn: IntegrationSignInHandle,
     commit: (save: () => void) => void,
   ) => Promise<void>;
+  /**
+   * Keep a new permanent token for a row signed in with one (a YouTrack
+   * row whose token the instance refused): the new token is tried before it
+   * hands `commit` the save that puts it in the earlier one's place, as
+   * `signInAgain` does. When it cannot, it throws words and the earlier token
+   * stays as it was.
+   */
+  keepToken?: (id: string, token: string, commit: (save: () => void) => void) => Promise<void>;
   /**
    * Sign in where the person signs in in their own browser (Google's
    * loopback sign-in) and answer the connection's id once it comes back;

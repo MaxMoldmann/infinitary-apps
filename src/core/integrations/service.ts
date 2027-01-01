@@ -1035,6 +1035,29 @@ Do not repeat this call; read ${name} to check what happened first.`
     return view;
   }
 
+  /**
+   * Keep a new permanent token for a row the instance refused the last one of
+   * (a YouTrack row). Its yeses end and its switches stay, as a browser
+   * sign-in again leaves them (`SignInTurns`).
+   */
+  async keepYouTrackToken(id: string, token: string): Promise<IntegrationsView> {
+    const row = this.byId(id);
+    if (!row.binding.keepToken || !row.connection.youtrack)
+      throw new IntegrationRefusal(m.integrationsSignInNoneAgain({ name: this.viewOf(row).name }));
+    try {
+      await row.binding.keepToken(
+        row.connection.id,
+        token,
+        this.signInTurns.keep(row, undefined, () => this.rows()),
+      );
+    } catch (error) {
+      throw new IntegrationRefusal(error instanceof Error ? error.message : String(error));
+    }
+    const view = this.changed();
+    this.options.ruleChanged?.();
+    return view;
+  }
+
   /** Open the waiting sign-in's page once more (`BrowserSignInWait.openPage`). */
   async openSignInPage(attempt?: string): Promise<IntegrationsView> {
     await this.browserSignIn.openPage(attempt);

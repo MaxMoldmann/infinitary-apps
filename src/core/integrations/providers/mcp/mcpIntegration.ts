@@ -31,6 +31,12 @@ import {
 import { isSlackAddress } from "@shared/slack";
 import { cutTextEnd } from "@shared/textCut";
 import { isXAddress, X_DATA_FENCE, X_NAME } from "@shared/x";
+import {
+  YOUTRACK_NAME,
+  youTrackBase,
+  youTrackDefaultName,
+  youTrackMcpAddress,
+} from "@shared/youtrack";
 import { seatTool } from "../../../axi/appToolWords";
 import { type ProgramStarted, programSecretBroker } from "../../../secrets/programBroker";
 import type { KeyUnavailable, UseState } from "../../../secrets/requests";
@@ -101,6 +107,7 @@ import {
 } from "./toolCall";
 import { X_ABOUT } from "./x";
 import { X_KEPT, xCredits } from "./xRow";
+import { mcpYouTrack } from "./youtrackRows";
 
 /**
  * MCP servers as integrations (docs/integrations.md, "MCP servers"; INF-775
@@ -365,6 +372,11 @@ export function mcpIntegration(
         if (response.status === 401) challenges.set(server.id, challengeOf(response));
         return response;
       };
+      // A YouTrack row sends its permanent token through Secrets on each request.
+      if (youtrack.has(server.id))
+        return new StreamableHTTPClientTransport(new URL(destination.baseUrl), {
+          fetch: youtrack.fetchOf(server.id),
+        });
       // Listening for a sign-in's ask sends no key: it is what a server says
       // before anyone has signed in.
       if (heard) {
@@ -465,8 +477,8 @@ export function mcpIntegration(
     pendingSignIns,
     access,
     turnOf,
-    signedOut,
-    signedOutBy,
+    signedOut: signedOutSignIn,
+    signedOutBy: signedOutBySignIn,
     authOf,
     forgetSignIn,
     noteWho,
@@ -489,6 +501,25 @@ export function mcpIntegration(
     now,
     ownAppPort,
   });
+
+  const youtrack = mcpYouTrack({
+    root: options.root,
+    keys: options.keys,
+    ...(options.resolve ? { resolve: options.resolve } : {}),
+    restrict,
+    servers: () => servers,
+    serversReadWhole: launched !== undefined,
+    nameOf,
+    networkOf,
+    setHealth,
+    stop: (id) => stop(id),
+    changed: options.changed,
+  });
+  /** A refusal of a YouTrack row's token asks for a new one; any other row's is its sign-in's. */
+  const signedOutBy = (id: string, error: unknown, turn: number | undefined) =>
+    youtrack.has(id) ? youtrack.outBy(id, error) : signedOutBySignIn(id, error, turn);
+  const signedOut = (id: string, turn: number | undefined) =>
+    youtrack.has(id) ? youtrack.signedOutError(id) : signedOutSignIn(id, turn);
 
   let registered = false;
   /**
@@ -755,7 +786,10 @@ export function mcpIntegration(
 
   const connectionOf = (server: McpSavedServer): IntegrationConnection => ({
     id: server.id,
-    account: signIns().find((entry) => entry.id === server.id)?.account ?? null,
+    account:
+      youtrack.rowOf(server.id)?.account ??
+      signIns().find((entry) => entry.id === server.id)?.account ??
+      null,
     health: server.health,
     ...withHeld(heldByPolicy(server)),
     ...withFacts(serverFacts(server.runs)),
@@ -768,11 +802,13 @@ export function mcpIntegration(
     ...(serviceOf(server) === "slack" ? { about: SLACK_ABOUT } : {}),
     ...(serviceOf(server) === "x" ? { about: X_ABOUT } : {}),
     ...eventsOf(server, serviceOf(server)),
-    ...(signIns().some((entry) => entry.id === server.id)
-      ? { signIn: true as const }
-      : server.health === "needs_reauth" && isAddress(server.runs)
-        ? { signIn: true as const, firstSignIn: true as const }
-        : {}),
+    ...(youtrack.has(server.id)
+      ? { youtrack: true as const }
+      : signIns().some((entry) => entry.id === server.id)
+        ? { signIn: true as const }
+        : server.health === "needs_reauth" && isAddress(server.runs)
+          ? { signIn: true as const, firstSignIn: true as const }
+          : {}),
     ...(serviceOf(server) === "x"
       ? { fence: X_DATA_FENCE, kept: X_KEPT }
       : isAddress(server.runs)
@@ -829,6 +865,97 @@ export function mcpIntegration(
     return { ...to, network: under };
   };
 
+  /** Keep a YouTrack token in Secrets, or say in words why not. */
+  const keepToken = async (label: string, token: string): Promise<string> => {
+    const keys = options.keys;
+    if (!keys?.shown()) throw new McpConnectError(m.integrationsYouTrackNoSecrets());
+    const ref = await keys.keepHidden({ label, value: Buffer.from(token, "utf8") });
+    if (!ref) throw new McpConnectError(m.integrationsMcpEditSecretsLocked());
+    return ref;
+  };
+
+  /**
+   * Reach a YouTrack instance with a token kept under `ref` and list its
+   * tools, as an addition or a new token does; a 401 now is the token's
+   * refusal, not an ended sign-in.
+   */
+  const connectYouTrack = async (
+    server: Pick<McpSavedServer, "id" | "name" | "runs" | "network">,
+    base: string,
+    ref: string,
+  ) => {
+    youtrack.hold({ id: server.id, base, token: ref });
+    adding.set(server.id, {
+      name: server.name,
+      runs: server.runs,
+      ...(server.network ? { network: server.network } : {}),
+    });
+    let link: Link | undefined;
+    try {
+      link = await connect(server);
+      return { link, lists: await listed(link.client) };
+    } catch (error) {
+      await link?.client.close().catch(() => undefined);
+      if (error instanceof McpSignedOutError)
+        throw new McpConnectError(m.integrationsYouTrackMcpRefused({ name: server.name }));
+      throw link ? new McpConnectError(wordsOf(error, link), undefined, error) : error;
+    } finally {
+      youtrack.release(server.id);
+      adding.delete(server.id);
+    }
+  };
+
+  /** The address a typed YouTrack instance is reached at, held to the allowlist and the network rules. */
+  const youTrackPlace = async (address: string) => {
+    const base = youTrackBase(address);
+    if (!base) throw new McpConnectError(m.integrationsYouTrackBadAddress());
+    const runs = youTrackMcpAddress(base);
+    const refused = policyRefusal(runs);
+    if (refused) throw new McpConnectError(refused);
+    let network: NonNullable<McpSavedServer["network"]>;
+    try {
+      network = (await readMcpDestination(reachOf(runs), options.resolve, restrict())).mode;
+    } catch (error) {
+      throw connectError(error);
+    }
+    return { base, runs, network };
+  };
+
+  const addYouTrack = async (
+    given: { address: string; token: string },
+    typedName: string | undefined,
+    claim?: (id: string) => boolean,
+  ): Promise<string> => {
+    const { base, runs, network } = await youTrackPlace(given.address);
+    const name = typedName ?? youTrackDefaultName(base);
+    const id = freeId(name, servers, claim);
+    const who = await youtrack.whoIs(base, given.token, network);
+    const ref = await keepToken(m.integrationsYouTrackKeyLabel({ name }), given.token);
+    let saved = false;
+    try {
+      const { link, lists } = await connectYouTrack({ id, name, runs, network }, base, ref);
+      try {
+        // The mark first: a stop between the two files leaves a mark no server has, which the next start forgets.
+        youtrack.keep({ id, base, token: ref, account: who.account });
+        save([...servers, { id, name, runs, network, health: "ok", ...takeLists(link, lists) }]);
+        saved = true;
+      } catch (error) {
+        await link.client.close().catch(() => undefined);
+        throw connectError(error, link);
+      }
+      installLink(id, link);
+      return id;
+    } catch (error) {
+      console.warn(`[integrations] could not connect YouTrack ${name}: ${loggedWhy(error)}`);
+      throw error;
+    } finally {
+      if (!saved) {
+        youtrack.forget(id);
+        await options.keys?.forgetHidden(ref).catch(() => false);
+      }
+    }
+  };
+
   const binding: IntegrationBinding & {
     moveKeys: () => Promise<void>;
     policyChanged: () => Promise<void>;
@@ -847,6 +974,9 @@ export function mcpIntegration(
     },
 
     add: async (input, claim, signIn, key) => {
+      const asked = input as { name?: string; youtrack?: { address: string; token: string } };
+      if (asked && typeof asked === "object" && asked.youtrack)
+        return addYouTrack(asked.youtrack, asked.name, claim);
       const { name, runs: typed } = integrationMcpAddSchema.parse(input);
       // The id is held before anything waits, so an overlapping addition takes another.
       const id = freeId(name, servers, claim);
@@ -1084,6 +1214,36 @@ export function mcpIntegration(
       if (replaced) await forgetSignIn(replaced.signIn, replaced.tokens, replaced.renewal);
     },
 
+    keepToken: async (id, token, commit) => {
+      const server = serverOf(id);
+      const row = youtrack.rowOf(id);
+      if (!row) throw new McpConnectError(`${server.name} is not a ${YOUTRACK_NAME} row.`);
+      const { base, network } = await youTrackPlace(row.base);
+      const who = await youtrack.whoIs(base, token, network);
+      const ref = await keepToken(m.integrationsYouTrackKeyLabel({ name: server.name }), token);
+      // The new token is tried under an id no server has, so the row and its link serve as they were until it is kept.
+      const trying = randomUUID();
+      let earlier: string | undefined;
+      let kept = false;
+      try {
+        const { link, lists } = await connectYouTrack(
+          { ...server, id: trying, network: network },
+          base,
+          ref,
+        );
+        await link.client.close().catch(() => undefined);
+        commit(() => {
+          void stop(id);
+          earlier = youtrack.replace(id, ref, who.account);
+          kept = true;
+          update(id, { ...takeLists({ tools: new Map() }, lists, serverOf(id)), health: "ok" });
+        });
+      } finally {
+        if (!kept) await options.keys?.forgetHidden(ref).catch(() => false);
+      }
+      if (earlier) await options.keys?.forgetHidden(earlier).catch(() => false);
+    },
+
     check: async (id) => {
       await stop(id);
       await linkOf(id)
@@ -1099,6 +1259,9 @@ export function mcpIntegration(
     remove: async (id) => {
       editing.delete(id);
       credits.forget(id);
+      // A YouTrack token goes with its row; the instance keeps it valid until the person revokes it there.
+      const tokenRef = youtrack.forget(id);
+      if (tokenRef) await options.keys?.forgetHidden(tokenRef).catch(() => false);
       challenges.delete(id);
       const removed = servers.find((entry) => entry.id === id);
       void stop(id);
@@ -1248,6 +1411,9 @@ export function mcpIntegration(
     moveKeys: async () => {
       // Side by side: a server slow to answer about a sign-in holds no other server's keys back.
       await Promise.all([endLeft(), moveKeys()]);
+      const orphaned = youtrack.orphans();
+      youtrack.dropOrphans();
+      for (const ref of orphaned) await options.keys?.forgetHidden(ref).catch(() => false);
       if (launched !== undefined) await givenApps.sweep(servers, now());
     },
 

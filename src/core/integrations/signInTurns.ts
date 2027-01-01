@@ -59,12 +59,13 @@ export class SignInTurns {
    */
   keep(
     row: IntegrationRow,
-    waiting: ReturnType<BrowserSignInWait["start"]>,
+    waiting: ReturnType<BrowserSignInWait["start"]> | undefined,
     now: () => readonly IntegrationRow[],
   ): (save: () => void) => void {
     return (save) => {
       // From here neither Cancel nor another sign-in ends it: it is kept.
-      if (!waiting.settle()) throw new IntegrationRefusal(m.integrationsSignInCancelled());
+      if (waiting && !waiting.settle())
+        throw new IntegrationRefusal(m.integrationsSignInCancelled());
       // Removed, or removed and added again, while the browser was open.
       if (now().find((entry) => entry.connection.id === row.connection.id)?.ref !== row.ref)
         throw new IntegrationRefusal(m.integrationsMcpEditChanged());

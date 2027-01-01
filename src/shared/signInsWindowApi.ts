@@ -36,6 +36,7 @@ import type {
   IntegrationSignInConsent,
   IntegrationSignInTarget,
   IntegrationsView,
+  IntegrationYouTrackRequest,
 } from "./integrations";
 import type { AuthNotice, AuthPromptView, ProviderView } from "./providers";
 import type { SavedResetResult, UseSavedResetOptions } from "./savedResets";
@@ -285,6 +286,10 @@ export type SignInsApi = {
     /** A Discord bot from its token, a new token for its row, or which team member is the person; nothing hands the token back. */
     discord: (
       request: IntegrationDiscordRequest,
+    ) => Promise<{ id?: string; view: IntegrationsView }>;
+    /** A YouTrack instance from its address and a permanent token, or a new token for its row; nothing hands the token back. */
+    youtrack: (
+      request: IntegrationYouTrackRequest,
     ) => Promise<{ id?: string; view: IntegrationsView }>;
     /** An account at a cloud sandbox provider: its key, its limits, its place in the order, and the yes to a project's code going there; nothing hands the key back. */
     cloud: (request: IntegrationCloudRequest) => Promise<{ id?: string; view: IntegrationsView }>;
